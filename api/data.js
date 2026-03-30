@@ -15,6 +15,7 @@ import handleSettings from './_lib/handlers/settings.js';
 import handleSync from './_lib/handlers/sync.js';
 import handleAdmin from './_lib/handlers/admin.js';
 import handleWorkflows from './_lib/handlers/workflows.js';
+import handleNotifications from './_lib/handlers/notifications.js';
 import handleTrust from './_lib/handlers/trust.js';
 import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
@@ -181,6 +182,10 @@ const HANDLERS = {
   // workflows
   workflows: handleWorkflows,
   'workflow-instances': handleWorkflows,
+  
+  // notifications
+  notifications: handleNotifications,
+  'notification-check': handleNotifications,
 
   // trust (merged from api/trust.js)
   trust: handleTrust,
