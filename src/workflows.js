@@ -236,7 +236,7 @@ export async function executeStep(instanceId, stepIndex) {
       // If assigned to agent and auto_assign, trigger execution (Phase 5.6)
       if (assigneeType === 'agent' && step.auto_assign) {
         try {
-          const execResult = await agentExecution.execute(taskResult.id);
+          const execResult = await agentExecution.executeTask(taskResult.id);
           if (execResult.status === 'complete') {
             await onTaskComplete(taskResult.id);
           }
