@@ -10,12 +10,15 @@ import { createNode, realizeNode, linkNodes } from '../../src/entityGraph.js';
 import { checkGate } from '../trustLadder.js';
 import { ClaudeCodeAdapter } from './ClaudeCodeAdapter.js';
 import { OpenClawAdapter } from './OpenClawAdapter.js';
+import { MCPAdapter } from './MCPAdapter.js';
 
 // Worker adapter registry
 const ADAPTERS = {
   cli_subprocess: ClaudeCodeAdapter,
-  websocket: OpenClawAdapter,
-  // mcp: MCPAdapter, // Future
+  http: OpenClawAdapter,
+  websocket: OpenClawAdapter, // backward compat — routes to HTTP adapter
+  queue: OpenClawAdapter,
+  mcp: MCPAdapter,
 };
 
 /**
@@ -47,13 +50,44 @@ function validatePolicy(executionPackage) {
 
 /**
  * Select the best available worker for the execution package.
+ * Checks both worker_capabilities (persistent registry) and
+ * worker_connections (active sessions), preferring active connections.
  */
 async function selectWorker(db, requiredCapabilities) {
+  // Check active connections first (more current)
+  let connections = [];
+  try {
+    const [rows] = await db.execute(
+      "SELECT *, 'http' as type FROM worker_connections WHERE status = 'online' ORDER BY last_seen DESC"
+    );
+    connections = rows;
+  } catch {
+    // worker_connections table may not exist yet
+  }
+
+  // Also check persistent registry
   const [workers] = await db.execute(
     "SELECT * FROM worker_capabilities WHERE status = 'online' ORDER BY last_seen DESC"
   );
 
+  // Merge: active connections first, then persistent registry
+  const seen = new Set();
+  const merged = [];
+
+  for (const conn of connections) {
+    if (!seen.has(conn.worker_id)) {
+      seen.add(conn.worker_id);
+      merged.push(conn);
+    }
+  }
   for (const worker of workers) {
+    if (!seen.has(worker.worker_id)) {
+      seen.add(worker.worker_id);
+      merged.push(worker);
+    }
+  }
+
+  for (const worker of merged) {
     const caps = typeof worker.capabilities === 'string'
       ? JSON.parse(worker.capabilities)
       : worker.capabilities;
@@ -126,6 +160,7 @@ export async function executeViaUAB(db, executionPackage) {
 
   // 5. Execute via adapter
   const adapter = new AdapterClass(worker);
+  adapter.db = db; // Pass db for queue-based dispatch
   const startTime = Date.now();
 
   let result;

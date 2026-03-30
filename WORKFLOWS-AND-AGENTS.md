@@ -368,7 +368,76 @@ Best for: end-to-end processes that span disciplines (strategy → dev → conte
 
 ---
 
-## Part 5: Troubleshooting
+## Part 5: Worker Dispatch (External Execution)
+
+Some workflow steps need to run on external machines — video rendering on a powerful desktop, browser automation on a cloud instance, etc. This is handled by the **Universal Agent Bridge (UAB)** and the **worker system**.
+
+### How workers connect
+
+Workers register with Brain OS by POSTing their capabilities to `/api/worker?action=register`. They then receive jobs via SSE (real-time) or polling (fallback). The worker lifecycle:
+
+```
+Worker starts → detects capabilities → registers with Brain OS → connects via SSE/poll
+Brain OS queues job → worker picks it up → executes → reports result back
+```
+
+### Capability-based routing
+
+Workers declare what they can do. Jobs declare what they need. The system matches them:
+
+```
+Worker A (cloud):                    Worker B (desktop):
+  caps: {                              caps: {
+    shell: true,                         shell: true,
+    web_search: true,                    video.render: { available: true },
+    browser: { available: true }         ffmpeg: { available: true },
+  }                                      cpus: 16, memory_gb: 32
+                                       }
+
+video.render job → Worker A skips (no capability) → Worker B grabs it ✓
+shell.execute job → Either worker can grab it (universal type) ✓
+```
+
+Jobs stay in the queue until a capable worker connects. A low-spec cloud machine will never grab a rendering job it can't handle.
+
+### Worker types and adapters
+
+| Type | Adapter | Use Case |
+|------|---------|----------|
+| `cli_subprocess` | `ClaudeCodeAdapter` | Local shell execution (Claude Code, Kilo) |
+| `http` | `OpenClawAdapter` | Direct HTTP push to reachable workers |
+| `queue` | `OpenClawAdapter` | Queue-based dispatch via `job_queue` table |
+| `mcp` | `MCPAdapter` | MCP-compatible servers (JSON-RPC over HTTP) |
+| `websocket` | `OpenClawAdapter` | Backward compat alias for `http` |
+
+### Auto-detected capabilities
+
+The spine-worker auto-detects: `video.render` (Remotion), `ffmpeg`, `git`, `docker`, `python`, `shell`, `browser` (Playwright/Puppeteer/Chrome), `gpu` (NVIDIA), `cpus`, `memory_gb`.
+
+### Declared capabilities
+
+Capabilities that can't be auto-detected (API integrations, LLM access, etc.) are declared in the worker config file (`~/.spine/worker.json`):
+
+```json
+{
+  "capabilities": {
+    "web_search": true,
+    "web_fetch": true,
+    "llm": true,
+    "image.generate": true
+  }
+}
+```
+
+These are merged with auto-detected capabilities at registration time.
+
+### Pipeline steps that use workers
+
+Steps with `worker_required: true` in the workflow definition are queued as jobs instead of being executed by the AI agent system. Currently, `video.render` is the primary worker job type. The YouTube Factory pipeline step 9 (Render) uses this path.
+
+---
+
+## Part 6: Troubleshooting
 
 ### "No workflow templates showing in the Workflows tab"
 
@@ -403,7 +472,7 @@ To improve results: write more specific `sop` text in the workflow step, or edit
 
 ---
 
-## Part 6: Quick Reference
+## Part 7: Quick Reference
 
 ### Adding a new capability area
 
@@ -439,3 +508,11 @@ To improve results: write more specific `sop` text in the workflow step, or edit
 | Agent manager UI | `src/components/AgentManager.jsx` |
 | Agent execution API | `api/agents.js` |
 | Task + workflow API routes | `api/data.js` (lines 3181+) |
+| Universal Agent Bridge | `api/_lib/executors/UniversalAgentBridge.js` |
+| HTTP/Queue adapter | `api/_lib/executors/OpenClawAdapter.js` |
+| MCP adapter | `api/_lib/executors/MCPAdapter.js` |
+| CLI adapter | `api/_lib/executors/ClaudeCodeAdapter.js` |
+| Worker API (register/SSE/poll) | `api/worker.js` |
+| Worker job queue API | `api/workflow-job.js` |
+| Spine worker (desktop) | `packages/spine-worker/` |
+| Capability detector | `packages/spine-worker/src/capabilities/detector.js` |
