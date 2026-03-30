@@ -501,6 +501,10 @@ export const userAISettings = {
   update: (settings) =>
     put(`${BASE}/api/data?resource=user-ai-settings`, settings),
   deleteKey: () => del(`${BASE}/api/data?resource=user-ai-settings`),
+  // Get all available providers with pricing info
+  getProviders: () => get(`${BASE}/api/data?resource=user-ai-settings&providers=true`),
+  // Get only free tier providers
+  getFreeTierProviders: () => get(`${BASE}/api/data?resource=user-ai-settings&free_tier=true`),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────

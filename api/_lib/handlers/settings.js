@@ -1,6 +1,8 @@
 // Handler for settings-related resources: settings, user-ai-settings, outreach-log, ai-metadata-suggestions
 // Extracted from api/data.js
 
+import { getAllProviders, getFreeTierProviders } from '../providers.js';
+
 export default async function handleSettings(req, res, { db, userId, ok, err, safeJson }) {
   const { resource, id: resourceId, date, days } = req.query;
 
@@ -22,10 +24,36 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
   // ── USER AI SETTINGS ─────────────────────────────────────────
   if (resource === 'user-ai-settings') {
     if (req.method === 'GET') {
+      const { providers: listProviders, free_tier } = req.query;
+      
+      // Return provider list if requested
+      if (listProviders === 'true') {
+        const allProviders = getAllProviders();
+        const freeProviders = getFreeTierProviders();
+        return ok(res, {
+          providers: allProviders,
+          freeTierProviders: freeProviders,
+          recommended: {
+            free: 'openrouter', // Most free models
+            cheap: 'deepseek',  // Cheapest paid
+            tools: 'anthropic', // Best tool support
+          }
+        });
+      }
+      
+      // Return free tier only if requested
+      if (free_tier === 'true') {
+        return ok(res, {
+          providers: getFreeTierProviders()
+        });
+      }
+      
+      // Return user settings
       const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
       return ok(res, { 
         provider: rows[0]?.ai_provider || null,
-        settings: safeJson(rows[0]?.ai_settings, {})
+        settings: safeJson(rows[0]?.ai_settings, {}),
+        providers: getAllProviders(), // Always include provider list
       });
     }
     if (req.method === 'PUT') {
