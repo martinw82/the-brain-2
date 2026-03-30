@@ -63,16 +63,28 @@ function estimateTokens(text) {
 async function getUserAISettings(db, userId) {
   try {
     const [rows] = await db.execute(
-      'SELECT * FROM user_ai_settings WHERE user_id = ?',
+      'SELECT ai_provider, ai_settings FROM users WHERE id = ?',
       [userId]
     );
-    if (rows.length > 0) return rows[0];
+    if (rows.length > 0) {
+      const u = rows[0];
+      const saved =
+        typeof u.ai_settings === 'string'
+          ? JSON.parse(u.ai_settings || '{}')
+          : u.ai_settings || {};
+      return {
+        provider: u.ai_provider || 'openrouter',
+        model: saved.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        max_tokens: saved.max_tokens || 1000,
+        temperature: saved.temperature ?? 0.7,
+        api_key_encrypted: saved.api_key_encrypted || null,
+      };
+    }
     return {
-      provider: 'anthropic',
-      model: 'claude-sonnet-4-6',
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
       max_tokens: 1000,
       temperature: 0.7,
-      enabled: 1,
     };
   } catch (e) {
     console.error('[AI] Failed to get user AI settings:', e.message);
