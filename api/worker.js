@@ -104,6 +104,42 @@ async function ensureTablesExist(db) {
   }
 }
 
+/**
+ * Get a worker's capabilities from worker_connections.
+ * Used to filter jobs — only assign jobs the worker can handle.
+ */
+async function getWorkerCapabilities(db, workerId) {
+  try {
+    const [rows] = await db.execute(
+      'SELECT capabilities FROM worker_connections WHERE worker_id = ?',
+      [workerId]
+    );
+    if (rows.length === 0) return {};
+    return typeof rows[0].capabilities === 'string'
+      ? JSON.parse(rows[0].capabilities)
+      : rows[0].capabilities || {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Check if a worker can handle a specific job type.
+ * Workers with the job_type key in their capabilities (truthy) match.
+ * shell.execute matches any worker (universal capability).
+ */
+function canWorkerHandleJob(workerCaps, jobType) {
+  // Universal job types any worker can handle
+  if (jobType === 'shell.execute') return true;
+
+  // Check if worker has the capability
+  const cap = workerCaps[jobType];
+  if (cap === true) return true;
+  if (cap && typeof cap === 'object' && cap.available !== false) return true;
+
+  return false;
+}
+
 // ═════════════════════════════════════════════════════════════════
 // ROUTER
 // ═════════════════════════════════════════════════════════════════
@@ -312,23 +348,27 @@ async function handleSSE(req, res) {
     }
   }, 30000); // 30 second heartbeat
 
+  // Load worker capabilities for job filtering
+  const workerCaps = await getWorkerCapabilities(db, worker_id);
+
   // Job checking interval
   const jobCheckInterval = setInterval(async () => {
     try {
-      // Look for pending jobs assigned to this worker or unassigned jobs
+      // Fetch pending jobs (up to 10) and filter by capability
       const [jobs] = await db.execute(
-        `SELECT * FROM job_queue 
-         WHERE user_id = ? 
+        `SELECT * FROM job_queue
+         WHERE user_id = ?
            AND status = 'pending'
            AND (assigned_to IS NULL OR assigned_to = ?)
          ORDER BY priority ASC, created_at ASC
-         LIMIT 1`,
+         LIMIT 10`,
         [user_id, worker_id]
       );
 
-      if (jobs.length > 0) {
-        const job = jobs[0];
-        
+      // Find first job this worker can handle
+      const job = jobs.find(j => canWorkerHandleJob(workerCaps, j.job_type));
+
+      if (job) {
         // Assign job to this worker
         await db.execute(
           `UPDATE job_queue 
@@ -399,22 +439,23 @@ async function handlePoll(req, res) {
       [worker_id]
     );
 
-    // Look for jobs
-    const [jobs] = await db.execute(
-      `SELECT * FROM job_queue 
-       WHERE user_id = ? 
+    // Fetch pending jobs and filter by worker capability
+    const workerCaps = await getWorkerCapabilities(db, worker_id);
+    const [allJobs] = await db.execute(
+      `SELECT * FROM job_queue
+       WHERE user_id = ?
          AND status = 'pending'
          AND (assigned_to IS NULL OR assigned_to = ?)
        ORDER BY priority ASC, created_at ASC
-       LIMIT 1`,
+       LIMIT 10`,
       [user_id, worker_id]
     );
 
-    if (jobs.length === 0) {
+    const job = allJobs.find(j => canWorkerHandleJob(workerCaps, j.job_type));
+
+    if (!job) {
       return res.status(200).json({ jobs: [] });
     }
-
-    const job = jobs[0];
 
     // Assign job to this worker
     await db.execute(
