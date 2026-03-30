@@ -4,7 +4,11 @@
  */
 
 import { useState, useEffect } from 'react';
-import { workflows, workflowInstances } from '../api.js';
+import {
+  workflows,
+  workflowInstances,
+  projects as projectsApi,
+} from '../api.js';
 import {
   startWorkflow,
   getProgress,
@@ -84,10 +88,21 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [activeInstance, setActiveInstance] = useState(null);
   const [showStartModal, setShowStartModal] = useState(false);
+  const [allProjects, setAllProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState(projectId);
 
   useEffect(() => {
     loadData();
+    setSelectedProjectId(projectId);
   }, [projectId]);
+
+  useEffect(() => {
+    if (showStartModal) {
+      projectsApi.list().then((res) => {
+        setAllProjects(res?.projects || []);
+      });
+    }
+  }, [showStartModal]);
 
   const loadData = async () => {
     setLoading(true);
@@ -110,7 +125,10 @@ export default function WorkflowRunner({ projectId, project, agents }) {
 
   const handleStart = async (templateId) => {
     try {
-      const result = await startWorkflow(templateId, projectId);
+      const result = await startWorkflow(
+        templateId,
+        selectedProjectId || projectId
+      );
       if (result.success) {
         showToast(`✓ Workflow started: ${result.instance.template_name}`);
         setShowStartModal(false);
@@ -412,8 +430,37 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               </button>
             </div>
 
-            <div style={{ fontSize: 10, color: C.dim, marginBottom: 12 }}>
-              Project: {project?.emoji} {project?.name}
+            <div style={{ marginBottom: 12 }}>
+              <label
+                style={{
+                  fontSize: 10,
+                  color: C.dim,
+                  display: 'block',
+                  marginBottom: 4,
+                }}
+              >
+                Project
+              </label>
+              <select
+                value={selectedProjectId || ''}
+                onChange={(e) => setSelectedProjectId(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '6px 8px',
+                  fontSize: 12,
+                  background: C.bg,
+                  color: C.text,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 6,
+                  outline: 'none',
+                }}
+              >
+                {allProjects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.emoji} {p.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -587,7 +634,10 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
             const isCurrent = idx === instance.current_step_index;
             const isComplete = result?.status === 'complete';
             const isPending = idx > instance.current_step_index;
-            const isWaitingForWorker = isCurrent && step.worker_required && instance.status === 'waiting_for_worker';
+            const isWaitingForWorker =
+              isCurrent &&
+              step.worker_required &&
+              instance.status === 'waiting_for_worker';
 
             return (
               <div
@@ -598,7 +648,11 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                   gap: 10,
                   padding: '8px 10px',
                   borderRadius: 5,
-                  background: isCurrent ? (isWaitingForWorker ? C.amber + '15' : C.blue + '15') : 'transparent',
+                  background: isCurrent
+                    ? isWaitingForWorker
+                      ? C.amber + '15'
+                      : C.blue + '15'
+                    : 'transparent',
                   border: `1px solid ${isCurrent ? (isWaitingForWorker ? C.amber : C.blue) : C.border}`,
                   opacity: isPending ? 0.5 : 1,
                 }}
@@ -611,7 +665,9 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                     background: isComplete
                       ? C.green
                       : isCurrent
-                        ? (isWaitingForWorker ? C.amber : C.blue)
+                        ? isWaitingForWorker
+                          ? C.amber
+                          : C.blue
                         : C.border,
                     display: 'flex',
                     alignItems: 'center',

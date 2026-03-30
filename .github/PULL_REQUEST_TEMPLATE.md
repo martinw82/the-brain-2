@@ -4,6 +4,8 @@
 
 ## Philosophy Checklist (required — tick all before requesting review)
 
+> **Note:** For code-only PRs (no runtime entities created), items 1-3 are N/A — these relation checks apply to entities created at runtime through the Brain's UAB pipeline, not to source code changes.
+
 - [ ] Does this entity know what created it? (`generated_by` relation exists)
 - [ ] Does this entity know what it requires? (`depends_on` relations exist)
 - [ ] Does this entity know what it enables? (`succeeded_by` relations exist)

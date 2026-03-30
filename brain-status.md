@@ -4,7 +4,7 @@
 
 **Product Name:** Spine (codebase: `the-brain-2`, repo: `martinw82/the-brain-2`)  
 **Live URL:** the-brain-2.vercel.app  
-**Last Updated:** 2026-03-28  
+**Last Updated:** 2026-03-29  
 **Status:** v2.0 SHIPPED ✅ | v2.2 (Brain OS) SHIPPED ✅ | Frontend Refactored ✅ | Test Suite Complete ✅
 
 ---
@@ -39,7 +39,7 @@ Spine is a **personal AI orchestration OS** — a solo-operator's command centre
 |-------|-----------|-------|
 | Frontend | React 18 + Vite 6 | Modular: orchestrator + 11 hooks + 2 panels + 20+ components |
 | Styling | Inline dark monospace | JetBrains Mono / Fira Code |
-| API | Vercel serverless | **8/12 functions used** — see constraints §10 |
+| API | Vercel serverless | **7/12 functions used** — see constraints §6 |
 | Database | TiDB Cloud Serverless (MySQL) | Free tier, EU-central-1, **39 tables** |
 | Auth | JWT + bcrypt | Register/login/sessions |
 | AI | Multi-provider proxy | Anthropic, Moonshot, DeepSeek, Mistral, OpenAI |
@@ -112,9 +112,19 @@ Three tiers: T1 = full approval every gate, T2 = batch digest, T3 = autopilot.
 T1→T2: 20 runs + 90% approval + 5 consecutive. T2→T3: 40 runs + 95% + 10 consecutive.  
 Regression: T3→T2 if ≥15% errors in last 10 runs, 24h cooldown.
 
-**Universal Agent Bridge (`api/_lib/executors/UniversalAgentBridge.js`)**  
-Routes execution packages to capable workers. Creates REL nodes before execution (pending), realizes them with output + `generated_by` edge on completion.  
-Adapters: `ClaudeCodeAdapter.js` (CLI subprocess), `OpenClawAdapter.js` (WebSocket/JSON-RPC).
+**Universal Agent Bridge (`api/_lib/executors/UniversalAgentBridge.js`)**
+Routes execution packages to capable workers. Creates REL nodes before execution (pending), realizes them with output + `generated_by` edge on completion. Selects workers from both `worker_capabilities` (persistent registry) and `worker_connections` (active sessions), preferring active connections.
+Adapters: `ClaudeCodeAdapter.js` (CLI subprocess), `OpenClawAdapter.js` (HTTP/queue dual-path), `MCPAdapter.js` (MCP JSON-RPC over HTTP).
+
+**Worker Dispatch — HTTP Bridge + Capability Routing (Phase 2)**
+The OpenClaw adapter was upgraded from a WebSocket stub to a working HTTP bridge with two dispatch paths:
+- **Direct HTTP push**: POST JSON-RPC to a reachable worker's `http_url` endpoint
+- **Queue fallback**: INSERT into `job_queue` table, worker picks up via SSE/polling (`api/worker.js`)
+
+Jobs are filtered by worker capability before assignment. Workers declare capabilities on registration (auto-detected + config-declared). A `video.render` job won't be assigned to a worker without that capability — it stays pending until a capable worker connects.
+
+**MCP Adapter (`api/_lib/executors/MCPAdapter.js`)**
+Speaks Model Context Protocol (JSON-RPC) over HTTP. Supports `tools/call` for execution and `tools/list` for capability discovery. Workers exposing MCP servers self-describe their available tools.
 
 **Cost Guard (`api/_lib/costGuard.js`)**  
 Budget cap: £15/mo. Five functions: `getMonthlySpend`, `checkBudget`, `suggestProvider`, `recordCost`, `getProviderStats`. Provider fallback order: Haiku → Sonnet → Opus.
@@ -122,8 +132,8 @@ Budget cap: £15/mo. Five functions: `getMonthlySpend`, `checkBudget`, `suggestP
 **Trust Approval Panel (`src/components/TrustApprovalPanel.jsx`)**  
 Unified approval inbox with project filter. Shows pending gates, approve/reject/modify with notes.
 
-**Trust API (`api/trust.js`)**  
-GET pending gates, POST record decision. Combined into one file to respect Vercel function limit.
+**Trust API (`api/_lib/handlers/trust.js`)**
+GET pending gates, POST record decision. Merged into `data.js` router as `?resource=trust`.
 
 **Relation Maintainer Agent (`public/agents/system-relation-maintainer.md`)**  
 Daily audit: orphan detection/flagging, circular dependency detection, graph health report.
@@ -162,29 +172,35 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 - Remotion PoC not yet executed — renders unvalidated
 
 ### v2.2 Specific
-- `OpenClawAdapter.js` is Phase 1 stub — logs intent, returns mock. Real WebSocket in Phase 2 when Playwright worker is ready
+- ~~`OpenClawAdapter.js` is Phase 1 stub~~ → **Fixed**: replaced with HTTP/queue dual-path bridge + capability-based job routing
 - OAuth flows for Gmail/LinkedIn not implemented — required for inbound monitor and LinkedIn outreach
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
+
+### Roadmap: Linear Pipelines First, Then Iterative Coding Workflows
+1. **Now:** Validate linear pipelines end-to-end (YouTube, Competition, B2B) — these are step-by-step workflows that test the core infrastructure: workflow engine, agent dispatch, trust gates, worker jobs, REL entity tracking, cost guard
+2. **After linear pipelines are stable:** Add iterative/codebase workflow support — conditional branching, test-fix loops, Claude Code CLI as a worker type. This requires: workflow engine enhancements (loop/conditional constructs), enhanced ClaudeCodeAdapter for interactive dev cycles, structured code context passing to agents
+3. **Then:** Register "Brain/Spine development" as a project inside the Brain itself — dogfooding the system with its own codebase as a managed project
 
 ---
 
 ## 6. Critical Constraints (read before adding anything)
 
-### Vercel Hobby Plan — 8/12 Serverless Functions Used
+### Vercel Hobby Plan — 7/12 Serverless Functions Used
 
-Every `.js` file in `api/` (except `api/_lib/`) counts as a function. **4 slots remain.**
+Every `.js` file in `api/` (except `api/_lib/`) counts as a function. **5 slots remain.**
 
 | Function | Purpose |
 |----------|---------|
 | `api/agent-execute.js` | Agent execution with function calling |
-| `api/agents.js` | Agent management |
-| `api/ai.js` | Multi-provider AI proxy |
-| `api/auth.js` | Authentication |
-| `api/data.js` | Core CRUD + all generic resources |
-| `api/integrations.js` | GitHub integration |
-| `api/projects.js` | Project CRUD + files |
-| `api/trust.js` | Trust gates (GET pending + POST decision) |
+| `api/agents.js` | Agent task execution (mode-aware) |
+| `api/ai.js` | Multi-provider AI proxy (streaming) |
+| `api/data.js` | Router hub — CRUD, auth, trust, upload, integrations, workflows (14+ resource types) |
+| `api/projects.js` | Project CRUD + file/folder operations |
+| `api/worker.js` | Desktop worker management (SSE, polling, job results) |
+| `api/workflow-job.js` | Queue workflow steps for worker execution |
+
+**Consolidated (2026-03-29):** `auth.js`, `trust.js`, `upload.js`, `integrations.js` merged into `data.js` handlers. `quick-test.js` (dev-only) deleted.
 
 **Rule:** New utility/library modules go in `api/_lib/`. Multiple related endpoints must be merged into one file with method routing.
 
@@ -298,3 +314,16 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Updated documentation map (archive pattern)
 - Removed verbose repetition from sections 5-8 (content now in dedicated docs)
 - Dev log gap noted: Sessions 033-056 logged, Session 057 (v2.2) missing from dev-log.md — see CHANGELOG.md
+
+**Edit 2026-03-30 (OpenClaw HTTP bridge + capability routing):**
+- UAB section updated: OpenClawAdapter now HTTP/queue dual-path (was WebSocket stub). MCPAdapter implemented (was empty stub)
+- Added Worker Dispatch section documenting HTTP bridge, queue fallback, and capability-based job routing
+- Removed OpenClawAdapter known issue (fixed)
+- Worker selection now merges `worker_capabilities` + `worker_connections` tables
+- Job assignment filters by worker capability — light workers skip heavy jobs (video.render), heavy workers skip light jobs they don't support
+- Capability detector expanded: browser (Playwright/Puppeteer/Chrome), GPU (nvidia-smi) detection added
+- Adapter registry: `cli_subprocess`, `http`, `websocket` (compat), `queue`, `mcp`
+
+**Edit 2026-03-30 (PR template + roadmap):**
+- Added note to PR template: relation checklist items (1-3) are N/A for code-only PRs
+- Added roadmap to §5: linear pipelines first, then iterative coding workflows, then Brain self-development
