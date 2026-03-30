@@ -173,6 +173,7 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 
 ### v2.2 Specific
 - ~~`OpenClawAdapter.js` is Phase 1 stub~~ → **Fixed**: replaced with HTTP/queue dual-path bridge + capability-based job routing
+- ~~Workflow selection in modal does nothing~~ → **Fixed**: `handleStart` now validates `projectId` is set, auto-selects first project when modal opens, and shows error toast on failure (was silently failing when no project selected)
 - OAuth flows for Gmail/LinkedIn not implemented — required for inbound monitor and LinkedIn outreach
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
@@ -327,3 +328,10 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 **Edit 2026-03-30 (PR template + roadmap):**
 - Added note to PR template: relation checklist items (1-3) are N/A for code-only PRs
 - Added roadmap to §5: linear pipelines first, then iterative coding workflows, then Brain self-development
+
+**Edit 2026-03-30 (workflow selection bug fix):**
+- Fixed: Workflow selection modal silently failed when no project was selected
+- Added validation in `handleStart` to check `projectId` before starting
+- Auto-select first project when modal opens if none currently selected
+- Added error handling with toast feedback for failed workflow starts
+- Updated §5 Known Issues to mark this as fixed in v2.2
