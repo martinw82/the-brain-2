@@ -335,3 +335,10 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Auto-select first project when modal opens if none currently selected
 - Added error handling with toast feedback for failed workflow starts
 - Updated §5 Known Issues to mark this as fixed in v2.2
+
+**Edit 2026-03-30 (workflow 500 error fix):**
+- Root cause: `workflow_instances` table missing `trust_tier` and `pending_gate` columns (from v2.2 migration)
+- Fixed: Added migrations 26-30 to `scripts/migrate.js` for REL foundation tables
+- Fixed: Updated `schema.sql` to include new columns in `workflow_instances` table
+- Fixed: Added 'waiting_for_worker' to status ENUM in both schema and migration 21
+- Migration 30 adds columns to existing databases; fresh installs get all columns from migration 21
