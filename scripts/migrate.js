@@ -369,7 +369,7 @@ const migrations = [
           workflow_template_id VARCHAR(64) NOT NULL,
           project_id VARCHAR(64) DEFAULT NULL,
           user_id VARCHAR(36) NOT NULL,
-          status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted') DEFAULT 'pending',
+          status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted', 'waiting_for_worker') DEFAULT 'pending',
           current_step_index INT DEFAULT 0,
           step_results JSON,
           execution_log TEXT,
@@ -377,6 +377,8 @@ const migrations = [
           started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           completed_at DATETIME DEFAULT NULL,
           estimated_completion DATETIME DEFAULT NULL,
+          trust_tier INT DEFAULT 1,
+          pending_gate TEXT DEFAULT NULL,
           FOREIGN KEY (workflow_template_id) REFERENCES workflow_templates(id) ON DELETE CASCADE,
           FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
           FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -511,6 +513,117 @@ const migrations = [
           INDEX idx_worker_id (worker_id),
           INDEX idx_created_at (created_at)
         );`
+    },
+    {
+        version: 26,
+        name: 'add_rel_entity_graph_tables',
+        sql: `CREATE TABLE IF NOT EXISTS rel_entities (
+          uri VARCHAR(255) PRIMARY KEY,
+          type VARCHAR(50) NOT NULL,
+          status VARCHAR(20) DEFAULT 'pending',
+          checksum VARCHAR(64) DEFAULT NULL,
+          metadata JSON,
+          scope VARCHAR(20) DEFAULT NULL,
+          memory_type VARCHAR(20) DEFAULT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_rel_type_status (type, status),
+          INDEX idx_rel_scope (scope, memory_type)
+        );
+
+        CREATE TABLE IF NOT EXISTS rel_entity_links (
+          id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+          source_uri VARCHAR(255) NOT NULL,
+          target_uri VARCHAR(255) NOT NULL,
+          relation_type VARCHAR(30) NOT NULL,
+          confidence FLOAT DEFAULT 1.0,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (source_uri) REFERENCES rel_entities(uri) ON DELETE CASCADE,
+          FOREIGN KEY (target_uri) REFERENCES rel_entities(uri) ON DELETE CASCADE,
+          UNIQUE KEY unique_rel_link (source_uri, target_uri, relation_type),
+          INDEX idx_rel_source (source_uri, relation_type),
+          INDEX idx_rel_target (target_uri, relation_type)
+        );
+
+        CREATE TABLE IF NOT EXISTS rel_entity_tags (
+          uri VARCHAR(255) NOT NULL,
+          tag VARCHAR(100) NOT NULL,
+          inherited BOOLEAN DEFAULT FALSE,
+          PRIMARY KEY (uri, tag),
+          FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
+        );`
+    },
+    {
+        version: 27,
+        name: 'add_worker_capabilities_table',
+        sql: `CREATE TABLE IF NOT EXISTS worker_capabilities (
+          worker_id VARCHAR(255) PRIMARY KEY,
+          type VARCHAR(20) NOT NULL,
+          capabilities JSON,
+          status VARCHAR(20) DEFAULT 'offline',
+          last_seen DATETIME DEFAULT NULL,
+          INDEX idx_worker_status (status)
+        );`
+    },
+    {
+        version: 28,
+        name: 'add_execution_log_table',
+        sql: `CREATE TABLE IF NOT EXISTS execution_log (
+          id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+          run_id VARCHAR(36) DEFAULT NULL,
+          parent_run_id VARCHAR(36) DEFAULT NULL,
+          workflow_id VARCHAR(255) DEFAULT NULL,
+          worker_id VARCHAR(255) DEFAULT NULL,
+          provider VARCHAR(100) DEFAULT NULL,
+          cost_usd DECIMAL(10,6) DEFAULT NULL,
+          tokens_used INT DEFAULT NULL,
+          duration_ms INT DEFAULT NULL,
+          quality_score FLOAT DEFAULT NULL,
+          status VARCHAR(20) DEFAULT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_run (run_id),
+          INDEX idx_exec_workflow (workflow_id),
+          INDEX idx_exec_run (run_id)
+        );`
+    },
+    {
+        version: 29,
+        name: 'add_workflow_trust_tables',
+        sql: `CREATE TABLE IF NOT EXISTS workflow_trust (
+          id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+          workflow_id VARCHAR(255) NOT NULL,
+          project_id VARCHAR(255) DEFAULT NULL,
+          current_tier INT DEFAULT 1,
+          run_count INT DEFAULT 0,
+          approval_count INT DEFAULT 0,
+          consecutive_approvals INT DEFAULT 0,
+          last_regression_at DATETIME DEFAULT NULL,
+          promoted_to_tier2_at DATETIME DEFAULT NULL,
+          promoted_to_tier3_at DATETIME DEFAULT NULL,
+          tier_locked BOOLEAN DEFAULT FALSE,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_workflow_trust (workflow_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS trust_events (
+          id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+          workflow_id VARCHAR(255) NOT NULL,
+          run_id VARCHAR(36) DEFAULT NULL,
+          gate_name VARCHAR(255) DEFAULT NULL,
+          decision VARCHAR(20) NOT NULL,
+          notes TEXT DEFAULT NULL,
+          decided_by VARCHAR(255) DEFAULT NULL,
+          decided_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_trust_workflow (workflow_id)
+        );`
+    },
+    {
+        version: 30,
+        name: 'add_trust_columns_to_workflow_instances',
+        sql: `ALTER TABLE workflow_instances
+          ADD COLUMN IF NOT EXISTS trust_tier INT DEFAULT 1,
+          ADD COLUMN IF NOT EXISTS pending_gate TEXT DEFAULT NULL;`
     }
 ];
 

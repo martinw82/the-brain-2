@@ -99,10 +99,15 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   useEffect(() => {
     if (showStartModal) {
       projectsApi.list().then((res) => {
-        setAllProjects(res?.projects || []);
+        const projects = res?.projects || [];
+        setAllProjects(projects);
+        // Auto-select first project if none selected
+        if (!selectedProjectId && projects.length > 0) {
+          setSelectedProjectId(projects[0].id);
+        }
       });
     }
-  }, [showStartModal]);
+  }, [showStartModal, selectedProjectId]);
 
   const loadData = async () => {
     setLoading(true);
@@ -124,20 +129,28 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   };
 
   const handleStart = async (templateId) => {
+    const targetProjectId = selectedProjectId || projectId;
+
+    if (!targetProjectId) {
+      showToast('⚠ Please select a project first');
+      return;
+    }
+
     try {
-      const result = await startWorkflow(
-        templateId,
-        selectedProjectId || projectId
-      );
+      const result = await startWorkflow(templateId, targetProjectId);
       if (result.success) {
-        showToast(`✓ Workflow started: ${result.instance.template_name}`);
+        showToast(
+          `✓ Workflow started: ${result.instance.template_name || result.instance.id}`
+        );
         setShowStartModal(false);
         await loadData();
         setActiveInstance(result.instance);
+      } else {
+        showToast(`✗ Failed to start: ${result.error || 'Unknown error'}`);
       }
     } catch (e) {
       console.error('Failed to start workflow:', e);
-      showToast('Failed to start workflow');
+      showToast(`✗ Failed to start: ${e.message || 'Unknown error'}`);
     }
   };
 

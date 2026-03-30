@@ -2,11 +2,8 @@
 
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
-import { createRequire } from 'module';
 import { getCorsHeaders } from './_lib/cors.js';
-
-const require = createRequire(import.meta.url);
-const agentConfig = require('../agent-config.json');
+import { AI_PROVIDERS, getProvider } from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
@@ -195,186 +192,14 @@ const FUNCTION_DEFINITIONS = [
 ];
 
 // Provider adapters with tool support
-const PROVIDERS = {
-  anthropic: {
-    name: 'Anthropic (Claude)',
-    baseUrl: 'https://api.anthropic.com/v1/messages',
-    supportsTools: true,
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-    }),
-    formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'claude-sonnet-4-6',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature || 0.7,
-      system: systemPrompt,
-      messages,
-      tools: tools?.map((t) => ({
-        name: t.name,
-        description: t.description,
-        input_schema: t.parameters,
-      })),
-    }),
-    parseResponse: (data) => {
-      const content = data.content || [];
-      const textContent = content.find((c) => c.type === 'text');
-      const toolUse = content.filter((c) => c.type === 'tool_use');
+// Use centralized provider registry
+const PROVIDERS = AI_PROVIDERS;
 
-      return {
-        content: textContent?.text || '',
-        toolUse,
-        usage: {
-          input_tokens: data.usage?.input_tokens || 0,
-          output_tokens: data.usage?.output_tokens || 0,
-        },
-        model: data.model,
-        stopReason: data.stop_reason,
-      };
-    },
-    getApiKey: (userSettings, envKeys) =>
-      userSettings?.api_key || envKeys.anthropic,
-  },
-
-  openai: {
-    name: 'OpenAI (GPT)',
-    baseUrl: 'https://api.openai.com/v1/chat/completions',
-    supportsTools: true,
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'gpt-4o',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature || 0.7,
-      messages: [
-        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-        ...messages,
-      ],
-      tools: tools?.map((t) => ({
-        type: 'function',
-        function: {
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        },
-      })),
-    }),
-    parseResponse: (data) => {
-      const message = data.choices?.[0]?.message;
-      return {
-        content: message?.content || '',
-        toolCalls: message?.tool_calls || [],
-        usage: {
-          input_tokens: data.usage?.prompt_tokens || 0,
-          output_tokens: data.usage?.completion_tokens || 0,
-        },
-        model: data.model,
-        stopReason: data.choices?.[0]?.finish_reason,
-      };
-    },
-    getApiKey: (userSettings, envKeys) =>
-      userSettings?.api_key || envKeys.openai,
-  },
-
-  deepseek: {
-    name: 'DeepSeek',
-    baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-    supportsTools: false, // DeepSeek doesn't support tools yet
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    formatRequest: (systemPrompt, messages, settings) => ({
-      model: settings.model || 'deepseek-chat',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature || 0.7,
-      messages: [
-        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-        ...messages,
-      ],
-    }),
-    parseResponse: (data) => ({
-      content: data.choices?.[0]?.message?.content || '',
-      usage: {
-        input_tokens: data.usage?.prompt_tokens || 0,
-        output_tokens: data.usage?.completion_tokens || 0,
-      },
-      model: data.model,
-    }),
-    getApiKey: (userSettings, envKeys) =>
-      userSettings?.api_key || envKeys.deepseek,
-  },
-
-  moonshot: {
-    name: 'Moonshot AI (Kimi)',
-    baseUrl: 'https://api.moonshot.cn/v1/chat/completions',
-    supportsTools: false,
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    formatRequest: (systemPrompt, messages, settings) => ({
-      model: settings.model || 'moonshot-v1-8k',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature || 0.7,
-      messages: [
-        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-        ...messages,
-      ],
-    }),
-    parseResponse: (data) => ({
-      content: data.choices?.[0]?.message?.content || '',
-      usage: {
-        input_tokens: data.usage?.prompt_tokens || 0,
-        output_tokens: data.usage?.completion_tokens || 0,
-      },
-      model: data.model,
-    }),
-    getApiKey: (userSettings, envKeys) =>
-      userSettings?.api_key || envKeys.moonshot,
-  },
-
-  mistral: {
-    name: 'Mistral AI',
-    baseUrl: 'https://api.mistral.ai/v1/chat/completions',
-    supportsTools: true,
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'mistral-large',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature || 0.7,
-      messages: [
-        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-        ...messages,
-      ],
-      tools: tools?.map((t) => ({
-        type: 'function',
-        function: {
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        },
-      })),
-    }),
-    parseResponse: (data) => ({
-      content: data.choices?.[0]?.message?.content || '',
-      toolCalls: data.choices?.[0]?.message?.tool_calls || [],
-      usage: {
-        input_tokens: data.usage?.prompt_tokens || 0,
-        output_tokens: data.usage?.completion_tokens || 0,
-      },
-      model: data.model,
-    }),
-    getApiKey: (userSettings, envKeys) =>
-      userSettings?.api_key || envKeys.mistral,
-  },
-};
+// Add getApiKey helper to each provider
+Object.keys(PROVIDERS).forEach(key => {
+  PROVIDERS[key].getApiKey = (userSettings, envKeys) =>
+    userSettings?.api_key || envKeys[key] || envKeys.anthropic;
+});
 
 const ENV_API_KEYS = {
   anthropic: process.env.ANTHROPIC_API_KEY,
@@ -382,6 +207,11 @@ const ENV_API_KEYS = {
   deepseek: process.env.DEEPSEEK_API_KEY,
   mistral: process.env.MISTRAL_API_KEY,
   openai: process.env.OPENAI_API_KEY,
+  openrouter: process.env.OPENROUTER_API_KEY,
+  kilocode: process.env.KILOCODE_API_KEY,
+  google: process.env.GOOGLE_API_KEY,
+  groq: process.env.GROQ_API_KEY,
+  together: process.env.TOGETHER_API_KEY,
 };
 
 // Execute a function

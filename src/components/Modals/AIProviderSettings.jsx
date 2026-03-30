@@ -5,28 +5,43 @@ import { userAISettings } from '../../api.js';
 // ── AI PROVIDER SETTINGS COMPONENT ───────────────────────────
 const AIProviderSettings = () => {
   const [aiSettings, setAiSettings] = useState({
-    provider: 'anthropic',
-    model: 'claude-sonnet-4-6',
+    provider: 'openrouter',
+    model: 'meta-llama/llama-3.2-3b-instruct:free',
     max_tokens: 1000,
     temperature: 0.7,
     api_key: '',
   });
   const [providers, setProviders] = useState([]);
+  const [freeProviders, setFreeProviders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [showKey, setShowKey] = useState(false);
+  const [activeTab, setActiveTab] = useState('all'); // 'all', 'free', 'cheap'
 
   useEffect(() => {
-    // Load settings on mount
-    userAISettings
-      .get()
-      .then((data) => {
-        if (data.settings) {
-          setAiSettings((prev) => ({ ...prev, ...data.settings, api_key: '' }));
+    // Load settings and providers on mount
+    Promise.all([
+      userAISettings.get(),
+      userAISettings.getProviders(),
+    ])
+      .then(([settingsData, providersData]) => {
+        // Apply saved settings
+        if (settingsData.settings) {
+          setAiSettings((prev) => ({ 
+            ...prev, 
+            ...settingsData.settings, 
+            api_key: '' // Don't show saved key
+          }));
         }
-        if (data.providers) setProviders(data.providers);
+        // Set providers list
+        if (providersData.providers) {
+          setProviders(providersData.providers);
+        }
+        if (providersData.freeTierProviders) {
+          setFreeProviders(providersData.freeTierProviders);
+        }
       })
-      .catch((e) => console.error('[sync]', e.message));
+      .catch((e) => console.error('[AI Settings] Error loading:', e.message));
   }, []);
 
   const handleSave = async () => {
@@ -55,7 +70,14 @@ const AIProviderSettings = () => {
   };
 
   const selectedProvider = providers.find((p) => p.key === aiSettings.provider);
-  const models = selectedProvider?.models || ['claude-sonnet-4-6'];
+  const models = selectedProvider?.models || [];
+  
+  // Filter providers based on active tab
+  const filteredProviders = providers.filter((p) => {
+    if (activeTab === 'free') return p.freeTier;
+    if (activeTab === 'cheap') return p.pricing.input < 0.5;
+    return true;
+  });
 
   return (
     <div
@@ -77,6 +99,27 @@ const AIProviderSettings = () => {
         🤖 AI Provider
       </div>
 
+      {/* Provider Filter Tabs */}
+      <div style={{ display: 'flex', gap: 4, marginBottom: 10 }}>
+        {['all', 'free', 'cheap'].map((tab) => (
+          <button
+            key={tab}
+            style={{
+              ...S.btn(activeTab === tab ? 'primary' : 'ghost'),
+              fontSize: 8,
+              padding: '4px 8px',
+              textTransform: 'capitalize',
+              background: activeTab === tab ? C.purple : 'transparent',
+            }}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab === 'all' && '🌐 All'}
+            {tab === 'free' && '🆓 Free Tier'}
+            {tab === 'cheap' && '💰 Under $0.5/M'}
+          </button>
+        ))}
+      </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* Provider Selection */}
         <div>
@@ -89,21 +132,22 @@ const AIProviderSettings = () => {
               setAiSettings((prev) => ({
                 ...prev,
                 provider: e.target.value,
-                model: provider?.models?.[0] || 'claude-sonnet-4-6',
+                model: provider?.models?.[0]?.id || '',
               }));
             }}
           >
-            {providers.map((p) => (
+            {filteredProviders.map((p) => (
               <option key={p.key} value={p.key}>
-                {p.name} {p.freeTier ? '(Free tier)' : ''} - ${p.pricing.input}
-                /M tok
+                {p.name} {p.freeTier ? '🆓' : ''} - ${p.pricing.input}/M tok
               </option>
             ))}
           </select>
           <div style={{ fontSize: 8, color: C.muted, marginTop: 2 }}>
-            {selectedProvider?.freeTier
-              ? '✅ Free tier available'
-              : '💳 Paid service'}
+            {selectedProvider?.freeTier ? (
+              <span style={{ color: C.green }}>✅ Free tier available</span>
+            ) : (
+              <span>💳 ${selectedProvider?.pricing.input}/M input, ${selectedProvider?.pricing.output}/M output</span>
+            )}
           </div>
         </div>
 
@@ -118,11 +162,18 @@ const AIProviderSettings = () => {
             }
           >
             {models.map((m) => (
-              <option key={m} value={m}>
-                {m}
+              <option key={m.id} value={m.id}>
+                {m.name} {m.free ? '🆓' : ''} ({m.context.toLocaleString()} ctx)
               </option>
             ))}
           </select>
+          {selectedProvider && (
+            <div style={{ fontSize: 8, color: C.muted, marginTop: 2 }}>
+              Context: {models.find(m => m.id === aiSettings.model)?.context.toLocaleString()} tokens
+              {' | '}
+              {selectedProvider.supportsTools ? '✅ Tools supported' : '❌ No tools'}
+            </div>
+          )}
         </div>
 
         {/* API Key */}
@@ -232,20 +283,49 @@ const AIProviderSettings = () => {
         >
           <div style={{ marginBottom: 4 }}>
             <strong>💡 About {selectedProvider?.name}</strong>
+            {selectedProvider?.freeTier && (
+              <span style={{ color: C.green, marginLeft: 8 }}>🆓 Free tier</span>
+            )}
           </div>
-          <div>
-            Input: ${selectedProvider?.pricing?.input}/M tokens | Output: $
-            {selectedProvider?.pricing?.output}/M tokens
+          <div style={{ marginBottom: 4 }}>
+            💰 Input: ${selectedProvider?.pricing?.input}/M | Output: ${selectedProvider?.pricing?.output}/M
           </div>
+          <div style={{ marginBottom: 4 }}>
+            🔧 Tools: {selectedProvider?.supportsTools ? '✅ Supported' : '❌ Not supported'}
+            {' | '}
+            📡 Streaming: {selectedProvider?.supportsStreaming ? '✅' : '❌'}
+          </div>
+          
+          {/* Provider-specific notes */}
           {selectedProvider?.key === 'deepseek' && (
-            <div>🔥 Cheapest option with great quality</div>
+            <div style={{ color: C.amber }}>🔥 Cheapest paid option - great for testing</div>
           )}
-          {selectedProvider?.key === 'mistral' && (
-            <div>🎁 Generous free tier available</div>
+          {selectedProvider?.key === 'openrouter' && (
+            <div style={{ color: C.green }}>🎁 Many free models available - best for testing!</div>
           )}
           {selectedProvider?.key === 'moonshot' && (
-            <div>🇨🇳 Chinese-optimized, good for Asian markets</div>
+            <div>🇨🇳 Chinese-optimized models with generous free tier</div>
           )}
+          {selectedProvider?.key === 'mistral' && (
+            <div>🎁 Free tier with Mistral Tiny - good for simple tasks</div>
+          )}
+          {selectedProvider?.key === 'groq' && (
+            <div>⚡ Extremely fast inference - great for real-time use</div>
+          )}
+          {selectedProvider?.key === 'google' && (
+            <div>🎁 Very generous free tier with Gemini Flash</div>
+          )}
+          {selectedProvider?.key === 'anthropic' && (
+            <div>🥇 Best tool use - recommended for agent workflows</div>
+          )}
+          
+          {/* Recommended for testing */}
+          <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${C.border}` }}>
+            <strong>🎯 Recommended for Testing:</strong>
+            <div>• Free: OpenRouter (Llama 3.2 3B free) or Google Gemini Flash</div>
+            <div>• Cheap: DeepSeek V3 ($0.14/M input)</div>
+            <div>• Best tools: Anthropic Claude 3.5 Sonnet</div>
+          </div>
         </div>
       </div>
     </div>

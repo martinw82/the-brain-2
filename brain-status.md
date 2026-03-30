@@ -173,9 +173,43 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 
 ### v2.2 Specific
 - ~~`OpenClawAdapter.js` is Phase 1 stub~~ → **Fixed**: replaced with HTTP/queue dual-path bridge + capability-based job routing
+- ~~Workflow selection in modal does nothing~~ → **Fixed**: `handleStart` now validates `projectId` is set, auto-selects first project when modal opens, and shows error toast on failure (was silently failing when no project selected)
+- ~~Workflow 500 error on start~~ → **Fixed**: Added missing `trust_tier` and `pending_gate` columns to `workflow_instances` INSERT statement
 - OAuth flows for Gmail/LinkedIn not implemented — required for inbound monitor and LinkedIn outreach
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
+
+### Workflow System — Next Steps (Session Continuation)
+
+The workflow infrastructure is **partially functional**. Here's what's working vs. what needs implementation:
+
+**✅ Working:**
+- Workflow templates load from JSON files
+- Workflow instances created in database
+- Tasks created for each step
+- Agent execution via `/api/agent-execute.js`
+- Worker job queue via `job_queue` table
+- Basic progress tracking
+
+**❌ NOT Implemented (Choose next session):**
+
+**Option B: File Creation in Projects**
+- **Problem:** Agent outputs (research, scripts, storyboards) don't get saved to `project_files` table
+- **Location:** `api/agent-execute.js` needs to write outputs to database
+- **Expected files:** `YT_RESEARCH_*.md`, `YT_SCRIPT_*.md`, `YT_STORYBOARD_*.json`, etc.
+- **REL Integration:** Should also create `rel_entities` nodes for provenance tracking
+
+**Option C: Desktop Worker Setup**
+- **Problem:** Video rendering requires a local worker that isn't running
+- **Setup:** `cd packages/spine-worker && npm install && npm start`
+- **Capabilities:** Worker needs `video.render` capability with Remotion installed
+- **Outputs:** Videos upload to R2 storage (not project files)
+
+**Option D: Trust Gates (Approval System)**
+- **Problem:** Workflows with `trust_gate: true` steps don't properly pause for human approval
+- **Location:** `src/workflows.js` `executeStep()` and `src/components/TrustApprovalPanel.jsx`
+- **Expected:** Workflow pauses at gate, shows in Trust Approval Panel, resumes after approval
+- **Current:** Gates may be bypassed or not trigger UI correctly
 
 ### Roadmap: Linear Pipelines First, Then Iterative Coding Workflows
 1. **Now:** Validate linear pipelines end-to-end (YouTube, Competition, B2B) — these are step-by-step workflows that test the core infrastructure: workflow engine, agent dispatch, trust gates, worker jobs, REL entity tracking, cost guard
@@ -243,7 +277,7 @@ Cost Guard enforces £15/month. Provider fallback: Haiku first, Sonnet for compl
 1. `brain-status.md` — single source of truth (this document)
 2. `agent-brief.md` — operating rules for agents working on the repo
 3. `WORKFLOWS-AND-AGENTS.md` — practical guide for using agents/workflows
-4. `PROJECT-PIPELINES-GUIDE.md` — YouTube, Competition, B2B pipeline docs
+4. `PROJECT-PIPELINES-GUIDE.md` — Pipeline user guide
 5. Per-feature chats — one chat per feature, disposable
 
 **Session handoff:** Update this document at end of each session. Append edit annotation at bottom.
@@ -327,3 +361,24 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 **Edit 2026-03-30 (PR template + roadmap):**
 - Added note to PR template: relation checklist items (1-3) are N/A for code-only PRs
 - Added roadmap to §5: linear pipelines first, then iterative coding workflows, then Brain self-development
+
+**Edit 2026-03-30 (workflow selection bug fix):**
+- Fixed: Workflow selection modal silently failed when no project was selected
+- Added validation in `handleStart` to check `projectId` before starting
+- Auto-select first project when modal opens if none currently selected
+- Added error handling with toast feedback for failed workflow starts
+- Updated §5 Known Issues to mark this as fixed in v2.2
+
+**Edit 2026-03-30 (workflow 500 error fix):**
+- Root cause: `workflow_instances` table missing `trust_tier` and `pending_gate` columns (from v2.2 migration)
+- Fixed: Added migrations 26-30 to `scripts/migrate.js` for REL foundation tables
+- Fixed: Updated `schema.sql` to include new columns in `workflow_instances` table
+- Fixed: Added 'waiting_for_worker' to status ENUM in both schema and migration 21
+- Migration 30 adds columns to existing databases; fresh installs get all columns from migration 21
+
+**Edit 2026-03-30 (workflow system documentation):**
+- Added detailed "Workflow System — Next Steps" section to §5
+- Documented Option B (File Creation), Option C (Desktop Worker), Option D (Trust Gates)
+- Clarified what's working vs. what's not implemented
+- Added expected file outputs for YouTube pipeline
+- Documented worker capability requirements for video rendering

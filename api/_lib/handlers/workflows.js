@@ -105,7 +105,7 @@ export default async function handleWorkflows(req, res, { db, userId, ok, err, s
         params.push(req.query.status);
       }
       
-      query += ' ORDER BY wi.created_at DESC';
+      query += ' ORDER BY wi.started_at DESC';
       
       const [instances] = await db.execute(query, params);
       
@@ -141,8 +141,8 @@ export default async function handleWorkflows(req, res, { db, userId, ok, err, s
       await db.execute(
         `INSERT INTO workflow_instances
          (id, user_id, project_id, workflow_template_id, status, current_step_index, 
-          step_results, execution_log, created_at)
-         VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, NOW())`,
+          step_results, execution_log, trust_tier, pending_gate, started_at)
+         VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, 1, NULL, NOW())`,
         [
           instanceId,
           userId,
