@@ -624,6 +624,13 @@ const migrations = [
         sql: `ALTER TABLE workflow_instances
           ADD COLUMN IF NOT EXISTS trust_tier INT DEFAULT 1,
           ADD COLUMN IF NOT EXISTS pending_gate TEXT DEFAULT NULL;`
+    },
+    {
+        version: 31,
+        name: 'add_ai_settings_columns_to_users',
+        sql: `ALTER TABLE users
+          ADD COLUMN IF NOT EXISTS ai_provider VARCHAR(32) DEFAULT NULL,
+          ADD COLUMN IF NOT EXISTS ai_settings JSON DEFAULT NULL;`
     }
 ];
 
