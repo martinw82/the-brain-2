@@ -40,8 +40,11 @@ function getDb() {
 function ok(res, data, status = 200) {
   return res.status(status).json(data);
 }
-function err(res, msg, status = 400) {
-  return res.status(status).json({ error: msg });
+function err(res, msg, status = 400, details) {
+  const body = { error: msg };
+  if (details) body.details = details;
+  body.timestamp = new Date().toISOString();
+  return res.status(status).json(body);
 }
 function getAuth(req) {
   const h = req.headers['authorization'] || '';
@@ -609,144 +612,156 @@ function getAvailableProviders() {
 }
 
 async function handleAISettingsInline(req, res, context) {
-  const { db, userId, ok, err } = context;
-  const { providers: listProviders } = req.query;
+  try {
+    console.log('[AI-Settings] Request:', req.method, req.query);
+    const { db, userId, ok, err } = context;
+    const { providers: listProviders } = req.query;
 
-  // GET: return current settings + provider list
-  if (req.method === 'GET') {
-    const providersWithStatus = getAvailableProviders();
+    // GET: return current settings + provider list
+    if (req.method === 'GET') {
+      console.log('[AI-Settings] GET handler, listProviders:', listProviders);
+      const providersWithStatus = getAvailableProviders();
+      console.log('[AI-Settings] Providers count:', providersWithStatus.length);
 
-    if (listProviders === 'true') {
-      const configuredCount = providersWithStatus.filter(
-        (p) => p.available
-      ).length;
-      const unconfiguredPaid = providersWithStatus
-        .filter((p) => !p.available && !p.freeTier)
-        .map((p) => p.name);
+      if (listProviders === 'true') {
+        const configuredCount = providersWithStatus.filter(
+          (p) => p.available
+        ).length;
+        const unconfiguredPaid = providersWithStatus
+          .filter((p) => !p.available && !p.freeTier)
+          .map((p) => p.name);
 
-      return ok(res, {
-        providers: providersWithStatus,
-        freeTierProviders: providersWithStatus.filter((p) => p.freeTier),
-        configuredCount,
-        unconfiguredPaid,
-        hasAnthropic:
-          providersWithStatus.find((p) => p.key === 'anthropic')?.available ||
-          false,
-        hasOpenAI:
-          providersWithStatus.find((p) => p.key === 'openai')?.available ||
-          false,
-        recommended: {
-          free: 'openrouter',
-          cheap: 'deepseek',
-          tools: 'anthropic',
-        },
-      });
-    }
-
-    // Return user's saved settings
-    try {
-      const [rows] = await db.execute(
-        'SELECT provider, model FROM user_ai_settings WHERE user_id = ?',
-        [userId]
-      );
-      const settings = rows[0] || {
-        provider: 'openrouter',
-        model: 'meta-llama/llama-3.2-3b-instruct:free',
-      };
-      return ok(res, { settings, providers: providersWithStatus });
-    } catch (e) {
-      console.error('[AI Settings] GET error:', e.message);
-      return ok(res, {
-        settings: {
-          provider: 'openrouter',
-          model: 'meta-llama/llama-3.2-3b-instruct:free',
-        },
-        providers: providersWithStatus,
-      });
-    }
-  }
-
-  // PUT: save settings
-  if (req.method === 'PUT') {
-    if (!userId) return err(res, 'Unauthorised', 401);
-    const { provider, model, max_tokens, temperature, api_key } =
-      req.body || {};
-
-    try {
-      const [existing] = await db.execute(
-        'SELECT id FROM user_ai_settings WHERE user_id = ?',
-        [userId]
-      );
-
-      const encryptedKey = api_key ? encryptApiKey(api_key) : undefined;
-
-      if (existing.length > 0) {
-        const fields = [];
-        const values = [];
-        if (provider) {
-          fields.push('provider = ?');
-          values.push(provider);
-        }
-        if (model) {
-          fields.push('model = ?');
-          values.push(model);
-        }
-        if (encryptedKey) {
-          fields.push('api_key_encrypted = ?');
-          values.push(encryptedKey);
-        }
-        if (fields.length > 0) {
-          fields.push('updated_at = NOW()');
-          values.push(userId);
-          await db.execute(
-            `UPDATE user_ai_settings SET ${fields.join(', ')} WHERE user_id = ?`,
-            values
-          );
-        }
-      } else {
-        await db.execute(
-          'INSERT INTO user_ai_settings (user_id, provider, model, api_key_encrypted) VALUES (?, ?, ?, ?)',
-          [
-            userId,
-            provider || 'openrouter',
-            model || 'meta-llama/llama-3.2-3b-instruct:free',
-            encryptedKey || null,
-          ]
-        );
+        return ok(res, {
+          providers: providersWithStatus,
+          freeTierProviders: providersWithStatus.filter((p) => p.freeTier),
+          configuredCount,
+          unconfiguredPaid,
+          hasAnthropic:
+            providersWithStatus.find((p) => p.key === 'anthropic')?.available ||
+            false,
+          hasOpenAI:
+            providersWithStatus.find((p) => p.key === 'openai')?.available ||
+            false,
+          recommended: {
+            free: 'openrouter',
+            cheap: 'deepseek',
+            tools: 'anthropic',
+          },
+        });
       }
 
-      return ok(res, {
-        success: true,
-        settings: { provider, model, max_tokens, temperature },
-      });
-    } catch (e) {
-      console.error('[AI Settings] PUT error:', e.message);
-      return err(res, 'Failed to save settings', 500);
+      // Return user's saved settings
+      try {
+        const [rows] = await db.execute(
+          'SELECT provider, model FROM user_ai_settings WHERE user_id = ?',
+          [userId]
+        );
+        const settings = rows[0] || {
+          provider: 'openrouter',
+          model: 'meta-llama/llama-3.2-3b-instruct:free',
+        };
+        return ok(res, { settings, providers: providersWithStatus });
+      } catch (e) {
+        console.error('[AI Settings] GET error:', e.message);
+        return ok(res, {
+          settings: {
+            provider: 'openrouter',
+            model: 'meta-llama/llama-3.2-3b-instruct:free',
+          },
+          providers: providersWithStatus,
+        });
+      }
     }
-  }
 
-  // DELETE: remove API key
-  if (req.method === 'DELETE') {
-    if (!userId) return err(res, 'Unauthorised', 401);
-    try {
-      await db.execute(
-        'UPDATE user_ai_settings SET api_key_encrypted = NULL WHERE user_id = ?',
-        [userId]
-      );
-      return ok(res, { success: true });
-    } catch (e) {
-      console.error('[AI Settings] DELETE error:', e.message);
-      return err(res, 'Failed to delete key', 500);
+    // PUT: save settings
+    if (req.method === 'PUT') {
+      if (!userId) return err(res, 'Unauthorised', 401);
+      const { provider, model, max_tokens, temperature, api_key } =
+        req.body || {};
+
+      try {
+        const [existing] = await db.execute(
+          'SELECT id FROM user_ai_settings WHERE user_id = ?',
+          [userId]
+        );
+
+        const encryptedKey = api_key ? encryptApiKey(api_key) : undefined;
+
+        if (existing.length > 0) {
+          const fields = [];
+          const values = [];
+          if (provider) {
+            fields.push('provider = ?');
+            values.push(provider);
+          }
+          if (model) {
+            fields.push('model = ?');
+            values.push(model);
+          }
+          if (encryptedKey) {
+            fields.push('api_key_encrypted = ?');
+            values.push(encryptedKey);
+          }
+          if (fields.length > 0) {
+            fields.push('updated_at = NOW()');
+            values.push(userId);
+            await db.execute(
+              `UPDATE user_ai_settings SET ${fields.join(', ')} WHERE user_id = ?`,
+              values
+            );
+          }
+        } else {
+          await db.execute(
+            'INSERT INTO user_ai_settings (user_id, provider, model, api_key_encrypted) VALUES (?, ?, ?, ?)',
+            [
+              userId,
+              provider || 'openrouter',
+              model || 'meta-llama/llama-3.2-3b-instruct:free',
+              encryptedKey || null,
+            ]
+          );
+        }
+
+        return ok(res, {
+          success: true,
+          settings: { provider, model, max_tokens, temperature },
+        });
+      } catch (e) {
+        console.error('[AI Settings] PUT error:', e.message);
+        return err(res, 'Failed to save settings', 500);
+      }
     }
-  }
 
-  return err(res, 'Method not allowed', 405);
+    // DELETE: remove API key
+    if (req.method === 'DELETE') {
+      if (!userId) return err(res, 'Unauthorised', 401);
+      try {
+        await db.execute(
+          'UPDATE user_ai_settings SET api_key_encrypted = NULL WHERE user_id = ?',
+          [userId]
+        );
+        return ok(res, { success: true });
+      } catch (e) {
+        console.error('[AI Settings] DELETE error:', e.message);
+        return err(res, 'Failed to delete key', 500);
+      }
+    }
+
+    return err(res, 'Method not allowed', 405);
+  } catch (e) {
+    console.error('[AI-Settings] FATAL ERROR:', e.message);
+    console.error(e.stack);
+    return err(res, `AI Settings error: ${e.message}`, 500, {
+      stack: e.stack?.split('\n').slice(0, 5).join('\n'),
+    });
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
 // MAIN HANDLER
 // ═══════════════════════════════════════════════════════════════
 export default async function handler(req, res) {
+  console.log('[DATA-API]', req.method, req.url, req.query);
   const CORS = getCorsHeaders(req);
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -790,6 +805,7 @@ export default async function handler(req, res) {
     };
     // Handle user-ai-settings entirely inline (GET, PUT, DELETE)
     if (resource === 'user-ai-settings') {
+      console.log('[DATA-API] Routing to inline handler for user-ai-settings');
       return handleAISettingsInline(req, res, context);
     }
     const result = await handlerFn(req, res, context);
@@ -798,9 +814,12 @@ export default async function handler(req, res) {
       return err(res, 'Resource handler returned no result', 500);
     }
   } catch (e) {
-    console.error(`Data API error [${resource}]:`, e.code, e.message);
+    console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
     console.error(e.stack);
-    return err(res, `Server error: ${e.message}`, 500);
+    return err(res, `Server error: ${e.message}`, 500, {
+      code: e.code,
+      stack: e.stack?.split('\n').slice(0, 5).join('\n'),
+    });
   } finally {
     if (db) await db.end();
   }
