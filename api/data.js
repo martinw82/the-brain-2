@@ -228,6 +228,8 @@ export default async function handler(req, res) {
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(204).end();
 
+  const { resource } = req.query;
+  
   // Handle user-ai-settings inline before registry check
   if (resource === 'user-ai-settings' && req.method === 'GET') {
     return handleAISettingsInline(req, res, ok);
