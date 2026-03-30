@@ -1,6 +1,8 @@
 // Handler for staging and ideas resources
 // Extracted from api/data.js
 
+import crypto from 'crypto';
+
 export default async function handleStaging(req, res, { db, userId, ok, err, safeJson }) {
   const { resource, id: resourceId, project_id } = req.query;
 

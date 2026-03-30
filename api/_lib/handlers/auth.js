@@ -2,6 +2,7 @@
 // Merged from api/auth.js into data.js handler pattern
 // NOTE: This handler is AUTH_EXEMPT — register/login don't require JWT
 
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 

@@ -1,6 +1,8 @@
 // Handler for task-related resources: tasks, auto-tasks, create-from-proposed
 // Extracted from api/data.js
 
+import crypto from 'crypto';
+
 export default async function handleTasks(req, res, { db, userId, ok, err, safeJson }) {
   const { resource, id: resourceId, action } = req.query;
 

@@ -1,6 +1,7 @@
 // Handler for settings-related resources: settings, user-ai-settings, outreach-log, ai-metadata-suggestions
 // Extracted from api/data.js
 
+import crypto from 'crypto';
 import { getAllProviders, getFreeTierProviders } from '../providers.js';
 
 export default async function handleSettings(req, res, { db, userId, ok, err, safeJson }) {
