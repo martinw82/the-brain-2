@@ -62,22 +62,20 @@ function estimateTokens(text) {
 // ── USER AI SETTINGS ──────────────────────────────────────────
 async function getUserAISettings(db, userId) {
   try {
-    const [rows] = await db.execute(
-      'SELECT ai_provider, ai_settings FROM users WHERE id = ?',
-      [userId]
-    );
-    if (rows.length > 0) {
-      const u = rows[0];
-      const saved =
-        typeof u.ai_settings === 'string'
-          ? JSON.parse(u.ai_settings || '{}')
-          : u.ai_settings || {};
+    const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [
+      userId,
+    ]);
+    if (rows.length > 0 && rows[0].settings) {
+      const allSettings =
+        typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings;
+      const ai = allSettings.ai_provider_settings || {};
       return {
-        provider: u.ai_provider || 'openrouter',
-        model: saved.model || 'meta-llama/llama-3.2-3b-instruct:free',
-        max_tokens: saved.max_tokens || 1000,
-        temperature: saved.temperature ?? 0.7,
-        api_key_encrypted: saved.api_key_encrypted || null,
+        provider: ai.provider || 'openrouter',
+        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        max_tokens: ai.max_tokens || 1000,
+        temperature: ai.temperature ?? 0.7,
       };
     }
     return {

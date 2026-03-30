@@ -650,30 +650,35 @@ async function handleAISettingsInline(req, res, context) {
         });
       }
 
-      // Return user's saved settings from users.ai_settings JSON column
+      // Return user's saved settings from users.settings JSON column
       try {
         const [rows] = await db.execute(
-          'SELECT ai_provider, ai_settings FROM users WHERE id = ?',
+          'SELECT settings FROM users WHERE id = ?',
           [userId]
         );
-        let settings = {
+        let aiProviderSettings = {
           provider: 'openrouter',
           model: 'meta-llama/llama-3.2-3b-instruct:free',
+          max_tokens: 1000,
+          temperature: 0.7,
         };
-        if (rows[0]) {
-          const saved =
-            typeof rows[0].ai_settings === 'string'
-              ? JSON.parse(rows[0].ai_settings || '{}')
-              : rows[0].ai_settings || {};
-          settings = {
-            provider: rows[0].ai_provider || 'openrouter',
-            model: saved.model || 'meta-llama/llama-3.2-3b-instruct:free',
-            max_tokens: saved.max_tokens || 1000,
-            temperature: saved.temperature ?? 0.7,
-          };
+        if (rows[0]?.settings) {
+          const allSettings =
+            typeof rows[0].settings === 'string'
+              ? JSON.parse(rows[0].settings)
+              : rows[0].settings;
+          if (allSettings.ai_provider_settings) {
+            aiProviderSettings = {
+              ...aiProviderSettings,
+              ...allSettings.ai_provider_settings,
+            };
+          }
         }
-        console.log('[AI-Settings] Returning settings:', settings);
-        return ok(res, { settings, providers: providersWithStatus });
+        console.log('[AI-Settings] Returning settings:', aiProviderSettings);
+        return ok(res, {
+          settings: aiProviderSettings,
+          providers: providersWithStatus,
+        });
       } catch (e) {
         console.error('[AI-Settings] GET DB error:', e.message);
         return ok(res, {
@@ -686,7 +691,7 @@ async function handleAISettingsInline(req, res, context) {
       }
     }
 
-    // PUT: save settings to users.ai_settings JSON column
+    // PUT: save settings to users.settings JSON column (ai_provider_settings key)
     if (req.method === 'PUT') {
       if (!userId) return err(res, 'Unauthorised', 401);
       const { provider, model, max_tokens, temperature, api_key } =
@@ -700,15 +705,33 @@ async function handleAISettingsInline(req, res, context) {
       });
 
       try {
-        const settingsJson = JSON.stringify({ model, max_tokens, temperature });
-        await db.execute(
-          'UPDATE users SET ai_provider = ?, ai_settings = ? WHERE id = ?',
-          [provider || 'openrouter', settingsJson, userId]
+        // Read current settings
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
+          [userId]
         );
+        let allSettings = {};
+        if (rows[0]?.settings) {
+          allSettings =
+            typeof rows[0].settings === 'string'
+              ? JSON.parse(rows[0].settings)
+              : rows[0].settings;
+        }
+        // Merge AI provider settings
+        allSettings.ai_provider_settings = {
+          provider: provider || 'openrouter',
+          model: model || 'meta-llama/llama-3.2-3b-instruct:free',
+          max_tokens: max_tokens || 1000,
+          temperature: temperature ?? 0.7,
+        };
+        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+          JSON.stringify(allSettings),
+          userId,
+        ]);
         console.log('[AI-Settings] PUT success');
         return ok(res, {
           success: true,
-          settings: { provider, model, max_tokens, temperature },
+          settings: allSettings.ai_provider_settings,
         });
       } catch (e) {
         console.error('[AI-Settings] PUT error:', e.message);
@@ -716,14 +739,26 @@ async function handleAISettingsInline(req, res, context) {
       }
     }
 
-    // DELETE: reset settings
+    // DELETE: reset AI settings
     if (req.method === 'DELETE') {
       if (!userId) return err(res, 'Unauthorised', 401);
       try {
-        await db.execute(
-          'UPDATE users SET ai_provider = NULL, ai_settings = NULL WHERE id = ?',
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
           [userId]
         );
+        let allSettings = {};
+        if (rows[0]?.settings) {
+          allSettings =
+            typeof rows[0].settings === 'string'
+              ? JSON.parse(rows[0].settings)
+              : rows[0].settings;
+        }
+        delete allSettings.ai_provider_settings;
+        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+          JSON.stringify(allSettings),
+          userId,
+        ]);
         return ok(res, { success: true });
       } catch (e) {
         console.error('[AI-Settings] DELETE error:', e.message);
