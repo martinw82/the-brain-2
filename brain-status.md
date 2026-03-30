@@ -421,3 +421,14 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Free-tier providers (Moonshot 8K/32K, Mistral Tiny, OpenRouter free models, Groq, Gemini Flash) work without API keys
 - Provider settings: `GET /api/data?resource=user-ai-settings&providers=true` returns all providers with availability status
 - Updated README.md: provider list, API function count (8→7), function file listing
+
+**Edit 2026-03-30 (AI Settings Save Fix):**
+
+- Fixed handleSettings handler to support PUT/DELETE (was GET-only, returned null)
+- Moved user-ai-settings handling entirely inline in data.js to avoid module loading issues on Vercel
+- Fixed "Unknown resource" 400: removed from HANDLERS without adding placeholder for registry check
+- Fixed missing table: user_ai_settings table never created (migration 18 not run). ai_provider/ai_settings columns also missing (migration 31 not run).
+- Final solution: store AI provider settings in existing users.settings JSON column under ai_provider_settings key
+- Fixed "closed connection" error: inline handler creates own localDb connection instead of sharing main handler's connection
+- Updated api/ai.js getUserAISettings() to read from users.settings.ai_provider_settings
+- Known: notifications and tasks tables also missing from live DB (migrations not run) - causes 500 errors on load but non-blocking
