@@ -628,9 +628,7 @@ const migrations = [
     {
         version: 31,
         name: 'add_ai_settings_columns_to_users',
-        sql: `ALTER TABLE users
-          ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL,
-          ADD COLUMN ai_settings JSON DEFAULT NULL;`
+        sql: `ALTER TABLE users ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL, ADD COLUMN ai_settings JSON DEFAULT NULL;`
     }
 ];
 
