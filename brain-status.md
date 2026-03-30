@@ -4,7 +4,7 @@
 
 **Product Name:** Spine (codebase: `the-brain-2`, repo: `martinw82/the-brain-2`)  
 **Live URL:** the-brain-2.vercel.app  
-**Last Updated:** 2026-03-29  
+**Last Updated:** 2026-03-30  
 **Status:** v2.0 SHIPPED ✅ | v2.2 (Brain OS) SHIPPED ✅ | Frontend Refactored ✅ | Test Suite Complete ✅
 
 ---
@@ -23,58 +23,62 @@ Spine is a **personal AI orchestration OS** — a solo-operator's command centre
 
 ### Evolution Path
 
-| Version | Date | Milestone |
-|---------|------|-----------|
-| v0.1 | Pre-2026 | Original concept (Next.js/Firebase/Genkit) |
-| v1.0 | 2026-03-12 | React/Vite + TiDB + serverless, Phases 0-4 |
-| v2.0 | 2026-03-15 | Agent orchestration, modes, workflows, memory |
-| v2.1 | 2026-03-17 | Frontend refactor (14k → 4k lines), test suite |
+| Version  | Date           | Milestone                                               |
+| -------- | -------------- | ------------------------------------------------------- |
+| v0.1     | Pre-2026       | Original concept (Next.js/Firebase/Genkit)              |
+| v1.0     | 2026-03-12     | React/Vite + TiDB + serverless, Phases 0-4              |
+| v2.0     | 2026-03-15     | Agent orchestration, modes, workflows, memory           |
+| v2.1     | 2026-03-17     | Frontend refactor (14k → 4k lines), test suite          |
 | **v2.2** | **2026-03-25** | **Brain OS: REL graph, Trust Ladder, UAB, 3 pipelines** |
 
 ---
 
 ## 2. Tech Stack
 
-| Layer | Technology | Notes |
-|-------|-----------|-------|
-| Frontend | React 18 + Vite 6 | Modular: orchestrator + 11 hooks + 2 panels + 20+ components |
-| Styling | Inline dark monospace | JetBrains Mono / Fira Code |
-| API | Vercel serverless | **7/12 functions used** — see constraints §6 |
-| Database | TiDB Cloud Serverless (MySQL) | Free tier, EU-central-1, **39 tables** |
-| Auth | JWT + bcrypt | Register/login/sessions |
-| AI | Multi-provider proxy | Anthropic, Moonshot, DeepSeek, Mistral, OpenAI |
-| Migrations | `scripts/migrate.js` | Versioned; v1–v28 applied |
-| Deployment | Vercel (primary) | `vercel.json` present |
-| Testing | Jest + React Testing Library | 175+ unit tests + 31 entity graph tests |
-| CI | GitHub Actions | `phase0-gate.yml` runs entityGraph tests on every PR |
+| Layer      | Technology                          | Notes                                                                                           |
+| ---------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Frontend   | React 18 + Vite 6                   | Modular: orchestrator + 11 hooks + 2 panels + 20+ components                                    |
+| Styling    | Inline dark monospace               | JetBrains Mono / Fira Code                                                                      |
+| API        | Vercel serverless                   | **7/12 functions used** — see constraints §6                                                    |
+| Database   | TiDB Cloud Serverless (MySQL)       | Free tier, EU-central-1, **39 tables**                                                          |
+| Auth       | JWT + bcrypt                        | Register/login/sessions                                                                         |
+| AI         | Multi-provider proxy (10 providers) | Anthropic, OpenAI, DeepSeek, Moonshot, Mistral, OpenRouter, Google, Kilocode, Groq, Together AI |
+| Migrations | `scripts/migrate.js`                | Versioned; v1–v28 applied                                                                       |
+| Deployment | Vercel (primary)                    | `vercel.json` present                                                                           |
+| Testing    | Jest + React Testing Library        | 175+ unit tests + 31 entity graph tests                                                         |
+| CI         | GitHub Actions                      | `phase0-gate.yml` runs entityGraph tests on every PR                                            |
 
 ---
 
 ## 3. Database Schema (39 tables)
 
 ### Core (v1.0)
+
 `users`, `projects`, `project_files`, `project_custom_folders`, `staging`, `ideas`, `sessions`, `comments`, `refresh_tokens`
 
 ### Phase 1 Foundations
+
 `schema_migrations`, `life_areas`, `goals`, `goal_contributions`, `tags`, `entity_tags`, `entity_links`, `templates`
 
 ### Phase 2-4 Features
+
 `file_metadata`, `sync_state`, `sync_file_state`, `daily_checkins`, `training_logs`, `outreach_log`, `weekly_reviews`, `notifications`, `project_integrations`
 
 ### v2.0 Infrastructure
+
 `ai_usage`, `user_ai_settings`, `tasks`, `file_summaries`, `workflow_templates`, `workflow_instances`, `memories`, `community_workflows`, `user_integrations`, `integration_sync_log`
 
 ### v2.2 Brain OS (7 new tables — migration `0002_rel_foundation.sql`)
 
-| Table | Purpose |
-|-------|---------|
-| `rel_entities` | URI-keyed entity graph nodes. Every file, task, asset, workflow output must be registered here before execution |
-| `rel_entity_links` | Directed edges: `depends_on`, `generated_by`, `part_of`, `succeeded_by`, `version_of`, `input_to`, `output_from`, `blocks`, `relates_to`, `awaits_reply_by`, `responds_to` |
-| `rel_entity_tags` | Tags on entities; supports inheritance via `propagateTags()` |
-| `worker_capabilities` | Worker registry for UAB routing (ClaudeCode, OpenClaw, MCP) |
-| `execution_log` | Every worker execution: provider, cost_usd, tokens, duration, quality |
-| `workflow_trust` | Trust Ladder state per workflow (current_tier, run_count, approval rates) |
-| `trust_events` | Audit log for every trust gate decision |
+| Table                 | Purpose                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rel_entities`        | URI-keyed entity graph nodes. Every file, task, asset, workflow output must be registered here before execution                                                            |
+| `rel_entity_links`    | Directed edges: `depends_on`, `generated_by`, `part_of`, `succeeded_by`, `version_of`, `input_to`, `output_from`, `blocks`, `relates_to`, `awaits_reply_by`, `responds_to` |
+| `rel_entity_tags`     | Tags on entities; supports inheritance via `propagateTags()`                                                                                                               |
+| `worker_capabilities` | Worker registry for UAB routing (ClaudeCode, OpenClaw, MCP)                                                                                                                |
+| `execution_log`       | Every worker execution: provider, cost_usd, tokens, duration, quality                                                                                                      |
+| `workflow_trust`      | Trust Ladder state per workflow (current_tier, run_count, approval rates)                                                                                                  |
+| `trust_events`        | Audit log for every trust gate decision                                                                                                                                    |
 
 **Note:** `workflow_instances` also gained two new columns: `trust_tier INT DEFAULT 1` and `pending_gate TEXT`.
 
@@ -85,12 +89,15 @@ Spine is a **personal AI orchestration OS** — a solo-operator's command centre
 ## 4. What's Built
 
 ### v1.0 Brain-Level (11 tabs)
+
 Command Centre, Projects, Bootstrap, Staging, Skills, Workflows, Integrations, Ideas, AI Coach, Export, Notifications
 
 ### v1.0 Hub-Level (8 tabs per project)
+
 Editor, Overview, Folders, Review, Dev Log, Timeline, Comments, Meta
 
 ### v2.0 Orchestration Features
+
 - `brain://` URI scheme (`src/uri.js`, 12 functions)
 - L0/L1/L2 hierarchical file summaries (`src/summaries.js`)
 - File-based agent registry: 7 system agents in `public/agents/system-*.md`
@@ -118,6 +125,7 @@ Adapters: `ClaudeCodeAdapter.js` (CLI subprocess), `OpenClawAdapter.js` (HTTP/qu
 
 **Worker Dispatch — HTTP Bridge + Capability Routing (Phase 2)**
 The OpenClaw adapter was upgraded from a WebSocket stub to a working HTTP bridge with two dispatch paths:
+
 - **Direct HTTP push**: POST JSON-RPC to a reachable worker's `http_url` endpoint
 - **Queue fallback**: INSERT into `job_queue` table, worker picks up via SSE/polling (`api/worker.js`)
 
@@ -128,6 +136,9 @@ Speaks Model Context Protocol (JSON-RPC) over HTTP. Supports `tools/call` for ex
 
 **Cost Guard (`api/_lib/costGuard.js`)**  
 Budget cap: £15/mo. Five functions: `getMonthlySpend`, `checkBudget`, `suggestProvider`, `recordCost`, `getProviderStats`. Provider fallback order: Haiku → Sonnet → Opus.
+
+**AI Provider System (`api/_lib/providers.js`, `api/data.js`)**  
+10 providers with full registry: Anthropic, OpenAI, DeepSeek, Moonshot (Kimi), Mistral, OpenRouter, Google (Gemini), Kilocode, Groq, Together AI. Each provider defines models, pricing, tool support, streaming, and free tier availability. `getAvailableProviders()` checks env vars (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.) and flags which providers are configured. Provider settings accessible via `GET /api/data?resource=user-ai-settings&providers=true`. Settings UI in `AIProviderSettings.jsx` shows availability status and warnings for unconfigured paid providers. Free-tier providers (Moonshot 8K/32K, Mistral Tiny, OpenRouter free models, Groq, Gemini Flash) work without API keys.
 
 **Trust Approval Panel (`src/components/TrustApprovalPanel.jsx`)**  
 Unified approval inbox with project filter. Shows pending gates, approve/reject/modify with notes.
@@ -140,11 +151,11 @@ Daily audit: orphan detection/flagging, circular dependency detection, graph hea
 
 **Project Pipelines (3 production pipelines)**
 
-| Pipeline | Agents | Trust Gates | Output |
-|----------|--------|-------------|--------|
-| YouTube Factory | research, script, storyboard, keywords, retention, assessment | 3 (script, storyboard, pre-upload) | Upload-ready video package |
-| Competition Hunter | competition-research, 6 style writers, competition-submitter | 2 (review, submit) | Submitted competition entries |
-| B2B Outreach | outreach-trade, inbound-monitor, social-content | 2 (review, send) | Sent emails + CRM updates |
+| Pipeline           | Agents                                                        | Trust Gates                        | Output                        |
+| ------------------ | ------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
+| YouTube Factory    | research, script, storyboard, keywords, retention, assessment | 3 (script, storyboard, pre-upload) | Upload-ready video package    |
+| Competition Hunter | competition-research, 6 style writers, competition-submitter  | 2 (review, submit)                 | Submitted competition entries |
+| B2B Outreach       | outreach-trade, inbound-monitor, social-content               | 2 (review, send)                   | Sent emails + CRM updates     |
 
 **Agent Count:** 7 original + 14 new = 21 agents total in `public/agents/`
 
@@ -159,12 +170,14 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 ## 5. Known Issues & Remaining Work
 
 ### Fixed in v2.1 (pre-user-testing review)
+
 - `agentExecution.status()` non-existent → replaced with `tasksApi.myTasks()` re-fetch
 - `endSession` created zero-duration DB records → guarded with `dur > 0 && focusId`
 - `saveTraining` checkin sync was fire-and-forget → now awaited
 - `buildCtx` JSON.stringify had no error handling → wrapped in try/catch
 
 ### Remaining Known Issues (not blocking)
+
 - `beforeunload` prompt always shows when session active (intentional)
 - Optimistic CRUD not rolled back on API failure (medium priority)
 - `useMetadata` rapid file-switch race condition (no AbortController)
@@ -172,6 +185,7 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 - Remotion PoC not yet executed — renders unvalidated
 
 ### v2.2 Specific
+
 - ~~`OpenClawAdapter.js` is Phase 1 stub~~ → **Fixed**: replaced with HTTP/queue dual-path bridge + capability-based job routing
 - ~~Workflow selection in modal does nothing~~ → **Fixed**: `handleStart` now validates `projectId` is set, auto-selects first project when modal opens, and shows error toast on failure (was silently failing when no project selected)
 - ~~Workflow 500 error on start~~ → **Fixed**: Added missing `trust_tier` and `pending_gate` columns to `workflow_instances` INSERT statement
@@ -184,6 +198,7 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 The workflow infrastructure is **partially functional**. Here's what's working vs. what needs implementation:
 
 **✅ Working:**
+
 - Workflow templates load from JSON files
 - Workflow instances created in database
 - Tasks created for each step
@@ -194,24 +209,28 @@ The workflow infrastructure is **partially functional**. Here's what's working v
 **❌ NOT Implemented (Choose next session):**
 
 **Option B: File Creation in Projects**
+
 - **Problem:** Agent outputs (research, scripts, storyboards) don't get saved to `project_files` table
 - **Location:** `api/agent-execute.js` needs to write outputs to database
 - **Expected files:** `YT_RESEARCH_*.md`, `YT_SCRIPT_*.md`, `YT_STORYBOARD_*.json`, etc.
 - **REL Integration:** Should also create `rel_entities` nodes for provenance tracking
 
 **Option C: Desktop Worker Setup**
+
 - **Problem:** Video rendering requires a local worker that isn't running
 - **Setup:** `cd packages/spine-worker && npm install && npm start`
 - **Capabilities:** Worker needs `video.render` capability with Remotion installed
 - **Outputs:** Videos upload to R2 storage (not project files)
 
 **Option D: Trust Gates (Approval System)**
+
 - **Problem:** Workflows with `trust_gate: true` steps don't properly pause for human approval
 - **Location:** `src/workflows.js` `executeStep()` and `src/components/TrustApprovalPanel.jsx`
 - **Expected:** Workflow pauses at gate, shows in Trust Approval Panel, resumes after approval
 - **Current:** Gates may be bypassed or not trigger UI correctly
 
 ### Roadmap: Linear Pipelines First, Then Iterative Coding Workflows
+
 1. **Now:** Validate linear pipelines end-to-end (YouTube, Competition, B2B) — these are step-by-step workflows that test the core infrastructure: workflow engine, agent dispatch, trust gates, worker jobs, REL entity tracking, cost guard
 2. **After linear pipelines are stable:** Add iterative/codebase workflow support — conditional branching, test-fix loops, Claude Code CLI as a worker type. This requires: workflow engine enhancements (loop/conditional constructs), enhanced ClaudeCodeAdapter for interactive dev cycles, structured code context passing to agents
 3. **Then:** Register "Brain/Spine development" as a project inside the Brain itself — dogfooding the system with its own codebase as a managed project
@@ -224,15 +243,15 @@ The workflow infrastructure is **partially functional**. Here's what's working v
 
 Every `.js` file in `api/` (except `api/_lib/`) counts as a function. **5 slots remain.**
 
-| Function | Purpose |
-|----------|---------|
-| `api/agent-execute.js` | Agent execution with function calling |
-| `api/agents.js` | Agent task execution (mode-aware) |
-| `api/ai.js` | Multi-provider AI proxy (streaming) |
-| `api/data.js` | Router hub — CRUD, auth, trust, upload, integrations, workflows (14+ resource types) |
-| `api/projects.js` | Project CRUD + file/folder operations |
-| `api/worker.js` | Desktop worker management (SSE, polling, job results) |
-| `api/workflow-job.js` | Queue workflow steps for worker execution |
+| Function               | Purpose                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `api/agent-execute.js` | Agent execution with function calling                                                |
+| `api/agents.js`        | Agent task execution (mode-aware)                                                    |
+| `api/ai.js`            | Multi-provider AI proxy (streaming)                                                  |
+| `api/data.js`          | Router hub — CRUD, auth, trust, upload, integrations, workflows (14+ resource types) |
+| `api/projects.js`      | Project CRUD + file/folder operations                                                |
+| `api/worker.js`        | Desktop worker management (SSE, polling, job results)                                |
+| `api/workflow-job.js`  | Queue workflow steps for worker execution                                            |
 
 **Consolidated (2026-03-29):** `auth.js`, `trust.js`, `upload.js`, `integrations.js` merged into `data.js` handlers. `quick-test.js` (dev-only) deleted.
 
@@ -259,12 +278,14 @@ Cost Guard enforces £15/month. Provider fallback: Haiku first, Sonnet for compl
 **Original 7 (v2.0):** system-dev, system-content, system-strategy, system-design, system-research, system-outreach, system-finance
 
 **v2.2 Additions (14):**
+
 - Pipelines: system-competition-research, system-competition-submitter, system-inbound-monitor, system-outreach-trade, system-social-content
 - Content styles: system-content-humorous, system-content-professional, system-content-fiction, system-content-sad, system-content-narrative, system-content-persuasive
 - YouTube: system-youtube-research, system-youtube-script, system-youtube-storyboard, system-youtube-keywords, system-youtube-retention, system-assessment-v1
 - Maintenance: system-relation-maintainer
 
 ### Agent Architecture
+
 - Definitions: `public/agents/system-*.md` (YAML frontmatter + system prompt body)
 - Ephemeral: agents spin up, execute, die — no persistent state
 - Immutable: change prompt → new file with new version ID
@@ -286,34 +307,37 @@ Cost Guard enforces £15/month. Provider fallback: Haiku first, Sonnet for compl
 
 ## 9. Documentation Map
 
-| File | Keep? | Purpose |
-|------|-------|---------|
-| `brain-status.md` | ✅ | Master status (this file) |
-| `agent-brief.md` | ✅ | Agent operating rules |
-| `WORKFLOWS-AND-AGENTS.md` | ✅ | Practical orchestration guide |
-| `PROJECT-PIPELINES-GUIDE.md` | ✅ | Pipeline user guide |
-| `TESTING-PLAN.md` | ✅ | Manual test checklist |
-| `schema-reference.md` | ✅ | DB schema design reference |
-| `README.md` | ✅ | Repo overview (trimmed) |
-| `CHANGELOG.md` | ✅ | Condensed version history |
-| `docs/archive/` | 📦 | Completed roadmaps, refactor tasks, old test summaries |
+| File                         | Keep? | Purpose                                                |
+| ---------------------------- | ----- | ------------------------------------------------------ |
+| `brain-status.md`            | ✅    | Master status (this file)                              |
+| `agent-brief.md`             | ✅    | Agent operating rules                                  |
+| `WORKFLOWS-AND-AGENTS.md`    | ✅    | Practical orchestration guide                          |
+| `PROJECT-PIPELINES-GUIDE.md` | ✅    | Pipeline user guide                                    |
+| `TESTING-PLAN.md`            | ✅    | Manual test checklist                                  |
+| `schema-reference.md`        | ✅    | DB schema design reference                             |
+| `README.md`                  | ✅    | Repo overview (trimmed)                                |
+| `CHANGELOG.md`               | ✅    | Condensed version history                              |
+| `docs/archive/`              | 📦    | Completed roadmaps, refactor tasks, old test summaries |
 
 ---
 
 ## 10. Architecture Principles
 
 **Proven (v1.0+)**
+
 - Modular orchestrator: TheBrain.jsx is state + wiring, business logic in hooks, UI in panels
 - Optimistic updates: UI first, DB background, revert on error
 - Soft deletes: never hard-delete user content
 - File-based agents: immutable, version-controlled, no DB migration for updates
 
 **Added (v2.0)**
+
 - Mode is config, not code: same features, different behaviour
 - Explainable AI: retrieval traces, assignment reasons
 - Human override always: AI suggests, human decides
 
 **Added (v2.2)**
+
 - Provenance before execution: every entity registered in REL graph with `createNode()` before work begins
 - Trust is earned, not granted: all pipelines start T1, earn autonomy through track record
 - £15/month budget ceiling: Cost Guard enforces it, provider fallback is automatic
@@ -340,6 +364,7 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 ---
 
 **Edit 2026-03-28 (v2.2 docs consolidation):**
+
 - Renamed product to **Spine** throughout; repo and URL unchanged
 - Updated table count: 32 → 39 (7 new REL foundation tables)
 - Added v2.2 features: REL Entity Graph, Trust Ladder, UAB, Cost Guard, Trust Approval Panel, 3 project pipelines, 14 new agents, CI gate, PR template
@@ -350,6 +375,7 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Dev log gap noted: Sessions 033-056 logged, Session 057 (v2.2) missing from dev-log.md — see CHANGELOG.md
 
 **Edit 2026-03-30 (OpenClaw HTTP bridge + capability routing):**
+
 - UAB section updated: OpenClawAdapter now HTTP/queue dual-path (was WebSocket stub). MCPAdapter implemented (was empty stub)
 - Added Worker Dispatch section documenting HTTP bridge, queue fallback, and capability-based job routing
 - Removed OpenClawAdapter known issue (fixed)
@@ -359,10 +385,12 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Adapter registry: `cli_subprocess`, `http`, `websocket` (compat), `queue`, `mcp`
 
 **Edit 2026-03-30 (PR template + roadmap):**
+
 - Added note to PR template: relation checklist items (1-3) are N/A for code-only PRs
 - Added roadmap to §5: linear pipelines first, then iterative coding workflows, then Brain self-development
 
 **Edit 2026-03-30 (workflow selection bug fix):**
+
 - Fixed: Workflow selection modal silently failed when no project was selected
 - Added validation in `handleStart` to check `projectId` before starting
 - Auto-select first project when modal opens if none currently selected
@@ -370,6 +398,7 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Updated §5 Known Issues to mark this as fixed in v2.2
 
 **Edit 2026-03-30 (workflow 500 error fix):**
+
 - Root cause: `workflow_instances` table missing `trust_tier` and `pending_gate` columns (from v2.2 migration)
 - Fixed: Added migrations 26-30 to `scripts/migrate.js` for REL foundation tables
 - Fixed: Updated `schema.sql` to include new columns in `workflow_instances` table
@@ -377,8 +406,18 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Migration 30 adds columns to existing databases; fresh installs get all columns from migration 21
 
 **Edit 2026-03-30 (workflow system documentation):**
+
 - Added detailed "Workflow System — Next Steps" section to §5
 - Documented Option B (File Creation), Option C (Desktop Worker), Option D (Trust Gates)
 - Clarified what's working vs. what's not implemented
 - Added expected file outputs for YouTube pipeline
 - Documented worker capability requirements for video rendering
+
+**Edit 2026-03-30 (AI Provider System):**
+
+- Updated §2 Tech Stack: AI providers expanded from 5 to 10 (added OpenRouter, Google/Gemini, Kilocode, Groq, Together AI)
+- Added AI Provider System section to §4: full provider registry in `api/_lib/providers.js`, availability checks via env vars, provider settings API endpoint, settings UI
+- `api/data.js` includes inline `AI_PROVIDERS_FULL` list (10 providers, each with models, pricing, tool support, free tier flags) and `getAvailableProviders()` function
+- Free-tier providers (Moonshot 8K/32K, Mistral Tiny, OpenRouter free models, Groq, Gemini Flash) work without API keys
+- Provider settings: `GET /api/data?resource=user-ai-settings&providers=true` returns all providers with availability status
+- Updated README.md: provider list, API function count (8→7), function file listing

@@ -15,15 +15,15 @@ Three assistance modes: **Coach** (mandatory check-ins, interruptive drift alert
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 18 + Vite 6, modular (orchestrator + 11 hooks + 2 panels + 20+ components) |
-| API | Vercel serverless — **8/12 functions used** |
-| Database | TiDB Cloud Serverless — **39 tables** |
-| Auth | JWT + bcrypt |
-| AI | Multi-provider: Anthropic, Moonshot, DeepSeek, Mistral, OpenAI |
-| Testing | Jest (175+ unit) + 31 entity graph tests |
-| CI | GitHub Actions — phase0 gate on every PR |
+| Layer    | Technology                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend | React 18 + Vite 6, modular (orchestrator + 11 hooks + 2 panels + 20+ components)                                                     |
+| API      | Vercel serverless — **7/12 functions used**                                                                                          |
+| Database | TiDB Cloud Serverless — **39 tables**                                                                                                |
+| Auth     | JWT + bcrypt                                                                                                                         |
+| AI       | Multi-provider (10): Anthropic, OpenAI, DeepSeek, Moonshot (Kimi), Mistral, OpenRouter, Google (Gemini), Kilocode, Groq, Together AI |
+| Testing  | Jest (175+ unit) + 31 entity graph tests                                                                                             |
+| CI       | GitHub Actions — phase0 gate on every PR                                                                                             |
 
 ---
 
@@ -58,8 +58,8 @@ src/
 └── memory.js                 # Memory management
 
 api/
-├── agent-execute.js  agents.js  ai.js  auth.js
-├── data.js           integrations.js  projects.js  trust.js   # ← 8/12 functions
+├── agent-execute.js  agents.js  ai.js  data.js
+├── projects.js  worker.js  workflow-job.js        # ← 7/12 functions
 └── _lib/
     ├── trustLadder.js   costGuard.js   cors.js   crypto.js
     └── executors/
@@ -77,24 +77,24 @@ src/migrations/              # 0001_add_updated_at.sql  0002_rel_foundation.sql
 
 ### Finding code
 
-| To find... | Look in... |
-|-----------|-----------|
-| State declarations | `src/TheBrain.jsx` lines 1-320 |
-| Hook wiring | `src/TheBrain.jsx` lines 320-1100 |
-| Top bar / nav JSX | `src/TheBrain.jsx` lines 1100+ |
-| Project CRUD, file ops | `src/hooks/useProjectCrud.js` |
-| Task management + agent polling | `src/hooks/useTaskOps.js` |
-| AI / search / context builder | `src/hooks/useAI.js` |
-| Hub tab content | `src/components/panels/HubEditorPanel.jsx` |
-| Brain tab content | `src/components/panels/BrainTabsPanel.jsx` |
-| Colors, styles, constants | `src/utils/constants.js` |
-| REL entity graph | `src/entityGraph.js` |
-| Trust Ladder logic | `api/_lib/trustLadder.js` |
-| Universal Agent Bridge | `api/_lib/executors/UniversalAgentBridge.js` |
-| Cost Guard | `api/_lib/costGuard.js` |
-| Agent definitions | `public/agents/system-*.md` |
-| Pipeline definitions | `public/agents/*.json` |
-| DB schema / migrations | `scripts/migrate.js` |
+| To find...                      | Look in...                                   |
+| ------------------------------- | -------------------------------------------- |
+| State declarations              | `src/TheBrain.jsx` lines 1-320               |
+| Hook wiring                     | `src/TheBrain.jsx` lines 320-1100            |
+| Top bar / nav JSX               | `src/TheBrain.jsx` lines 1100+               |
+| Project CRUD, file ops          | `src/hooks/useProjectCrud.js`                |
+| Task management + agent polling | `src/hooks/useTaskOps.js`                    |
+| AI / search / context builder   | `src/hooks/useAI.js`                         |
+| Hub tab content                 | `src/components/panels/HubEditorPanel.jsx`   |
+| Brain tab content               | `src/components/panels/BrainTabsPanel.jsx`   |
+| Colors, styles, constants       | `src/utils/constants.js`                     |
+| REL entity graph                | `src/entityGraph.js`                         |
+| Trust Ladder logic              | `api/_lib/trustLadder.js`                    |
+| Universal Agent Bridge          | `api/_lib/executors/UniversalAgentBridge.js` |
+| Cost Guard                      | `api/_lib/costGuard.js`                      |
+| Agent definitions               | `public/agents/system-*.md`                  |
+| Pipeline definitions            | `public/agents/*.json`                       |
+| DB schema / migrations          | `scripts/migrate.js`                         |
 
 ### Key patterns
 
@@ -123,6 +123,7 @@ node scripts/run-tests.js # full suite
 **Trust Ladder** — T1 (every gate reviewed) → T2 (batch) → T3 (autopilot) earned through track record  
 **Universal Agent Bridge** — routes execution packages to ClaudeCode / OpenClaw / MCP workers  
 **Cost Guard** — £15/month cap, automatic provider fallback  
+**AI Provider System** — 10 providers with availability checks, per-model pricing, free tiers (Moonshot, Mistral, OpenRouter, Groq), provider settings UI  
 **3 Production Pipelines** — YouTube Factory (12 steps, 3 trust gates), Competition Hunter (6 steps, 2 gates), B2B Outreach (6 steps, 2 gates)  
 **21 agents** (was 7), **39 DB tables** (was 32), **CI phase0 gate** on every PR
 
@@ -130,16 +131,16 @@ node scripts/run-tests.js # full suite
 
 ## Documentation
 
-| File | Purpose |
-|------|---------|
-| `brain-status.md` | **Master status** — what's built, constraints, schema, known issues |
-| `agent-brief.md` | **Agent operating rules** — read at every session start |
-| `WORKFLOWS-AND-AGENTS.md` | Practical guide to using agents and workflows |
-| `PROJECT-PIPELINES-GUIDE.md` | YouTube, Competition Hunter, B2B Outreach pipeline docs |
-| `TESTING-PLAN.md` | Manual test checklist (200+ checks) |
-| `CHANGELOG.md` | Condensed version history |
-| `schema-reference.md` | DB schema design reference |
-| `docs/archive/` | Completed roadmaps, old test summaries, refactor logs |
+| File                         | Purpose                                                             |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `brain-status.md`            | **Master status** — what's built, constraints, schema, known issues |
+| `agent-brief.md`             | **Agent operating rules** — read at every session start             |
+| `WORKFLOWS-AND-AGENTS.md`    | Practical guide to using agents and workflows                       |
+| `PROJECT-PIPELINES-GUIDE.md` | YouTube, Competition Hunter, B2B Outreach pipeline docs             |
+| `TESTING-PLAN.md`            | Manual test checklist (200+ checks)                                 |
+| `CHANGELOG.md`               | Condensed version history                                           |
+| `schema-reference.md`        | DB schema design reference                                          |
+| `docs/archive/`              | Completed roadmaps, old test summaries, refactor logs               |
 
 ---
 
@@ -158,7 +159,7 @@ Trust gate endpoints: `GET /api/data?resource=trust` (pending gates) · `POST /a
 
 ## Critical Constraints
 
-- **Vercel:** 8/12 serverless functions used. New code → `api/_lib/` or merge into existing files
+- **Vercel:** 7/12 serverless functions used. New code → `api/_lib/` or merge into existing files
 - **MySQL:** Never use `DEFAULT` on `JSON`/`TEXT`/`BLOB` columns in migrations
 - **Pre-commit:** Prettier runs on ALL `src/` — run `npm run format` before committing
 - **Budget:** £15/month cap enforced by Cost Guard. Use Haiku for high-frequency tasks

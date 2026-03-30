@@ -22,7 +22,8 @@ import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
+if (!JWT_SECRET)
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
 function getDb() {
   return mysql.createConnection({
@@ -106,7 +107,10 @@ function checkRateLimit(userId) {
 function sanitizeInput(str) {
   if (typeof str !== 'string') return str;
   return str
-    .replace(/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|CREATE|TRUNCATE)\b)/gi, '')
+    .replace(
+      /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|CREATE|TRUNCATE)\b)/gi,
+      ''
+    )
     .replace(/(--|#|\/\*|\*\/)/g, '')
     .trim();
 }
@@ -118,7 +122,9 @@ function sanitizeObject(obj) {
     if (typeof value === 'string') {
       sanitized[key] = sanitizeInput(value);
     } else if (Array.isArray(value)) {
-      sanitized[key] = value.map((v) => (typeof v === 'string' ? sanitizeInput(v) : v));
+      sanitized[key] = value.map((v) =>
+        typeof v === 'string' ? sanitizeInput(v) : v
+      );
     } else {
       sanitized[key] = value;
     }
@@ -135,7 +141,7 @@ const HANDLERS = {
   // staging & ideas
   staging: handleStaging,
   ideas: handleStaging,
-  
+
   // entities
   areas: handleEntities,
   goals: handleEntities,
@@ -145,44 +151,44 @@ const HANDLERS = {
   'entity-tags': handleEntities,
   links: handleEntities,
   search: handleEntities,
-  
+
   // sessions group
   sessions: handleSessions,
   comments: handleSessions,
   'daily-checkins': handleSessions,
   'training-logs': handleSessions,
   'weekly-review': handleSessions,
-  
+
   // tasks
   tasks: handleTasks,
   'auto-tasks': handleTasks,
   'create-from-proposed': handleTasks,
-  
+
   // files
-  'file_metadata': handleFiles,
+  file_metadata: handleFiles,
   'file-summaries': handleFiles,
   scripts: handleFiles,
-  
+
   // settings
   settings: handleSettings,
   'user-ai-settings': handleSettings,
   'outreach-log': handleSettings,
   'ai-metadata-suggestions': handleSettings,
-  
+
   // sync
   'sync-state': handleSync,
   'drift-check': handleSync,
-  
+
   // admin
   'export-all': handleAdmin,
   'import-all': handleAdmin,
   'agent-stats': handleAdmin,
   'wipe-user': handleAdmin,
-  
+
   // workflows
   workflows: handleWorkflows,
   'workflow-instances': handleWorkflows,
-  
+
   // notifications
   notifications: handleNotifications,
   'notification-check': handleNotifications,
@@ -203,63 +209,396 @@ const HANDLERS = {
 // Inline handler for user-ai-settings to avoid cached build issues
 // Full provider list with all available options
 const AI_PROVIDERS_FULL = [
-  { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3, output: 15 }, supportsTools: true, supportsStreaming: true, envKey: 'ANTHROPIC_API_KEY', models: [
-    { id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000, pricing: { input: 3, output: 15 } },
-    { id: 'claude-3-5-haiku-20241022', name: 'Claude 3.5 Haiku', context: 200000, pricing: { input: 0.8, output: 4 } },
-    { id: 'claude-3-opus-20240229', name: 'Claude 3 Opus', context: 200000, pricing: { input: 15, output: 75 } },
-  ]},
-  { key: 'openai', name: 'OpenAI (GPT)', freeTier: false, pricing: { input: 2.5, output: 10 }, supportsTools: true, supportsStreaming: true, envKey: 'OPENAI_API_KEY', models: [
-    { id: 'gpt-4o', name: 'GPT-4o', context: 128000, pricing: { input: 2.5, output: 10 } },
-    { id: 'gpt-4o-mini', name: 'GPT-4o Mini', context: 128000, pricing: { input: 0.15, output: 0.6 } },
-    { id: 'o3-mini', name: 'o3 Mini', context: 200000, pricing: { input: 1.1, output: 4.4 } },
-  ]},
-  { key: 'deepseek', name: 'DeepSeek', freeTier: false, pricing: { input: 0.14, output: 0.28 }, supportsTools: false, supportsStreaming: true, envKey: 'DEEPSEEK_API_KEY', models: [
-    { id: 'deepseek-chat', name: 'DeepSeek V3', context: 64000, pricing: { input: 0.14, output: 0.28 } },
-    { id: 'deepseek-reasoner', name: 'DeepSeek R1', context: 64000, pricing: { input: 0.55, output: 2.19 } },
-  ]},
-  { key: 'moonshot', name: 'Moonshot AI (Kimi)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, envKey: 'MOONSHOT_API_KEY', models: [
-    { id: 'moonshot-v1-8k', name: 'Kimi 8K', context: 8192, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'moonshot-v1-32k', name: 'Kimi 32K', context: 32768, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'moonshot-v1-128k', name: 'Kimi 128K', context: 128000, pricing: { input: 0.6, output: 0.6 } },
-  ]},
-  { key: 'mistral', name: 'Mistral AI', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'MISTRAL_API_KEY', models: [
-    { id: 'mistral-tiny', name: 'Mistral Tiny', context: 32000, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'mistral-small-latest', name: 'Mistral Small', context: 32000, pricing: { input: 0.2, output: 0.6 } },
-    { id: 'mistral-medium-latest', name: 'Mistral Medium', context: 32000, pricing: { input: 0.6, output: 1.8 } },
-    { id: 'mistral-large-latest', name: 'Mistral Large', context: 32000, pricing: { input: 2, output: 6 } },
-  ]},
-  { key: 'openrouter', name: 'OpenRouter', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'OPENROUTER_API_KEY', models: [
-    { id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'Llama 3.2 3B (Free)', context: 128000, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'nvidia/llama-3.1-nemotron-70b-instruct:free', name: 'Nemotron 70B (Free)', context: 128000, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash (Free)', context: 1000000, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet (OR)', context: 200000, pricing: { input: 3, output: 15 } },
-    { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini (OR)', context: 128000, pricing: { input: 0.15, output: 0.6 } },
-  ]},
-  { key: 'kilocode', name: 'Kilocode', freeTier: false, pricing: { input: 0.5, output: 2 }, supportsTools: true, supportsStreaming: true, envKey: 'KILOCODE_API_KEY', models: [
-    { id: 'kilocode-mini', name: 'Kilocode Mini', context: 128000, pricing: { input: 0.1, output: 0.4 } },
-    { id: 'kilocode-standard', name: 'Kilocode Standard', context: 128000, pricing: { input: 0.5, output: 2 } },
-    { id: 'kilocode-premium', name: 'Kilocode Premium', context: 128000, pricing: { input: 2, output: 8 } },
-  ]},
-  { key: 'google', name: 'Google (Gemini)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'GOOGLE_API_KEY', models: [
-    { id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash', context: 1000000, pricing: { input: 0, output: 0 }, free: true },
-    { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash', context: 1000000, pricing: { input: 0.075, output: 0.3 } },
-    { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', context: 2000000, pricing: { input: 1.25, output: 5 } },
-  ]},
-  { key: 'groq', name: 'Groq', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, envKey: 'GROQ_API_KEY', models: [
-    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Instant)', context: 128000, pricing: { input: 0.05, output: 0.08 } },
-    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B', context: 128000, pricing: { input: 0.59, output: 0.79 } },
-    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B', context: 32768, pricing: { input: 0.24, output: 0.24 } },
-  ]},
-  { key: 'together', name: 'Together AI', freeTier: false, pricing: { input: 0.18, output: 0.18 }, supportsTools: false, supportsStreaming: true, envKey: 'TOGETHER_API_KEY', models: [
-    { id: 'meta-llama/Llama-3.2-3B-Instruct-Turbo', name: 'Llama 3.2 3B', context: 128000, pricing: { input: 0.06, output: 0.06 } },
-    { id: 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo', name: 'Llama 3.1 70B', context: 128000, pricing: { input: 0.54, output: 0.54 } },
-    { id: 'Qwen/Qwen2.5-72B-Instruct-Turbo', name: 'Qwen 2.5 72B', context: 128000, pricing: { input: 0.58, output: 0.78 } },
-  ]},
+  {
+    key: 'anthropic',
+    name: 'Anthropic (Claude)',
+    freeTier: false,
+    pricing: { input: 3, output: 15 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'ANTHROPIC_API_KEY',
+    models: [
+      {
+        id: 'claude-3-5-sonnet-20241022',
+        name: 'Claude 3.5 Sonnet',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+      },
+      {
+        id: 'claude-3-5-haiku-20241022',
+        name: 'Claude 3.5 Haiku',
+        context: 200000,
+        pricing: { input: 0.8, output: 4 },
+      },
+      {
+        id: 'claude-3-opus-20240229',
+        name: 'Claude 3 Opus',
+        context: 200000,
+        pricing: { input: 15, output: 75 },
+      },
+    ],
+  },
+  {
+    key: 'openai',
+    name: 'OpenAI (GPT)',
+    freeTier: false,
+    pricing: { input: 2.5, output: 10 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'OPENAI_API_KEY',
+    models: [
+      {
+        id: 'gpt-4o',
+        name: 'GPT-4o',
+        context: 128000,
+        pricing: { input: 2.5, output: 10 },
+      },
+      {
+        id: 'gpt-4o-mini',
+        name: 'GPT-4o Mini',
+        context: 128000,
+        pricing: { input: 0.15, output: 0.6 },
+      },
+      {
+        id: 'o3-mini',
+        name: 'o3 Mini',
+        context: 200000,
+        pricing: { input: 1.1, output: 4.4 },
+      },
+    ],
+  },
+  {
+    key: 'deepseek',
+    name: 'DeepSeek',
+    freeTier: false,
+    pricing: { input: 0.14, output: 0.28 },
+    supportsTools: false,
+    supportsStreaming: true,
+    envKey: 'DEEPSEEK_API_KEY',
+    models: [
+      {
+        id: 'deepseek-chat',
+        name: 'DeepSeek V3',
+        context: 64000,
+        pricing: { input: 0.14, output: 0.28 },
+      },
+      {
+        id: 'deepseek-reasoner',
+        name: 'DeepSeek R1',
+        context: 64000,
+        pricing: { input: 0.55, output: 2.19 },
+      },
+    ],
+  },
+  {
+    key: 'moonshot',
+    name: 'Moonshot AI (Kimi)',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'MOONSHOT_API_KEY',
+    models: [
+      {
+        id: 'kimi-k2.5',
+        name: 'Kimi K2.5 (Latest)',
+        context: 128000,
+        pricing: { input: 0.5, output: 2 },
+      },
+      {
+        id: 'kimi-k2',
+        name: 'Kimi K2',
+        context: 128000,
+        pricing: { input: 0.3, output: 1.2 },
+      },
+      {
+        id: 'moonshot-v1-8k',
+        name: 'Kimi 8K (Legacy)',
+        context: 8192,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'moonshot-v1-32k',
+        name: 'Kimi 32K (Legacy)',
+        context: 32768,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'moonshot-v1-128k',
+        name: 'Kimi 128K (Legacy)',
+        context: 128000,
+        pricing: { input: 0.6, output: 0.6 },
+      },
+    ],
+  },
+  {
+    key: 'mistral',
+    name: 'Mistral AI',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'MISTRAL_API_KEY',
+    models: [
+      {
+        id: 'mistral-tiny',
+        name: 'Mistral Tiny',
+        context: 32000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'mistral-small-latest',
+        name: 'Mistral Small',
+        context: 32000,
+        pricing: { input: 0.2, output: 0.6 },
+      },
+      {
+        id: 'mistral-medium-latest',
+        name: 'Mistral Medium',
+        context: 32000,
+        pricing: { input: 0.6, output: 1.8 },
+      },
+      {
+        id: 'mistral-large-latest',
+        name: 'Mistral Large',
+        context: 32000,
+        pricing: { input: 2, output: 6 },
+      },
+    ],
+  },
+  {
+    key: 'openrouter',
+    name: 'OpenRouter',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'OPENROUTER_API_KEY',
+    models: [
+      {
+        id: 'meta-llama/llama-3.2-3b-instruct:free',
+        name: 'Llama 3.2 3B (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'nvidia/llama-3.1-nemotron-70b-instruct:free',
+        name: 'Nemotron 70B (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'google/gemini-2.0-flash-exp:free',
+        name: 'Gemini 2.0 Flash (Free)',
+        context: 1000000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'anthropic/claude-3.5-sonnet',
+        name: 'Claude 3.5 Sonnet (OR)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+      },
+      {
+        id: 'openai/gpt-4o-mini',
+        name: 'GPT-4o Mini (OR)',
+        context: 128000,
+        pricing: { input: 0.15, output: 0.6 },
+      },
+    ],
+  },
+  {
+    key: 'kilocode',
+    name: 'Kilo AI Gateway',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'KILOCODE_API_KEY',
+    models: [
+      {
+        id: 'kilo-auto/frontier',
+        name: 'Kilo Auto (Frontier)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+      },
+      {
+        id: 'kilo-auto/balanced',
+        name: 'Kilo Auto (Balanced)',
+        context: 128000,
+        pricing: { input: 0.5, output: 2 },
+      },
+      {
+        id: 'kilo-auto/free',
+        name: 'Kilo Auto (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'anthropic/claude-opus-4.6',
+        name: 'Claude Opus 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 15, output: 75 },
+      },
+      {
+        id: 'anthropic/claude-sonnet-4.6',
+        name: 'Claude Sonnet 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+      },
+      {
+        id: 'anthropic/claude-haiku-4.5',
+        name: 'Claude Haiku 4.5 (via Kilo)',
+        context: 200000,
+        pricing: { input: 0.8, output: 4 },
+      },
+      {
+        id: 'openai/gpt-5.2',
+        name: 'GPT-5.2 (via Kilo)',
+        context: 128000,
+        pricing: { input: 2.5, output: 10 },
+      },
+      {
+        id: 'google/gemini-3-pro-preview',
+        name: 'Gemini 3 Pro (via Kilo)',
+        context: 1000000,
+        pricing: { input: 1.25, output: 5 },
+      },
+      {
+        id: 'moonshotai/kimi-k2.5',
+        name: 'Kimi K2.5 (via Kilo)',
+        context: 128000,
+        pricing: { input: 0.5, output: 2 },
+      },
+      {
+        id: 'minimax/minimax-m2.1:free',
+        name: 'MiniMax M2.1 (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'z-ai/glm-5:free',
+        name: 'GLM-5 (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+    ],
+  },
+  {
+    key: 'google',
+    name: 'Google (Gemini)',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'GOOGLE_API_KEY',
+    models: [
+      {
+        id: 'gemini-2.0-flash-exp',
+        name: 'Gemini 2.0 Flash',
+        context: 1000000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'gemini-2.0-flash-thinking-exp',
+        name: 'Gemini 2.0 Flash Thinking',
+        context: 1000000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'gemini-1.5-flash',
+        name: 'Gemini 1.5 Flash',
+        context: 1000000,
+        pricing: { input: 0.075, output: 0.3 },
+      },
+      {
+        id: 'gemini-1.5-pro',
+        name: 'Gemini 1.5 Pro',
+        context: 2000000,
+        pricing: { input: 1.25, output: 5 },
+      },
+    ],
+  },
+  {
+    key: 'groq',
+    name: 'Groq',
+    freeTier: true,
+    pricing: { input: 0, output: 0 },
+    supportsTools: true,
+    supportsStreaming: true,
+    envKey: 'GROQ_API_KEY',
+    models: [
+      {
+        id: 'llama-3.1-8b-instant',
+        name: 'Llama 3.1 8B (Instant)',
+        context: 128000,
+        pricing: { input: 0.05, output: 0.08 },
+      },
+      {
+        id: 'llama-3.3-70b-versatile',
+        name: 'Llama 3.3 70B',
+        context: 128000,
+        pricing: { input: 0.59, output: 0.79 },
+      },
+      {
+        id: 'llama-3.2-3b-preview',
+        name: 'Llama 3.2 3B',
+        context: 128000,
+        pricing: { input: 0.04, output: 0.04 },
+      },
+      {
+        id: 'mixtral-8x7b-32768',
+        name: 'Mixtral 8x7B',
+        context: 32768,
+        pricing: { input: 0.24, output: 0.24 },
+      },
+    ],
+  },
+  {
+    key: 'together',
+    name: 'Together AI',
+    freeTier: false,
+    pricing: { input: 0.18, output: 0.18 },
+    supportsTools: false,
+    supportsStreaming: true,
+    envKey: 'TOGETHER_API_KEY',
+    models: [
+      {
+        id: 'meta-llama/Llama-3.2-3B-Instruct-Turbo',
+        name: 'Llama 3.2 3B',
+        context: 128000,
+        pricing: { input: 0.06, output: 0.06 },
+      },
+      {
+        id: 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo',
+        name: 'Llama 3.1 70B',
+        context: 128000,
+        pricing: { input: 0.54, output: 0.54 },
+      },
+      {
+        id: 'Qwen/Qwen2.5-72B-Instruct-Turbo',
+        name: 'Qwen 2.5 72B',
+        context: 128000,
+        pricing: { input: 0.58, output: 0.78 },
+      },
+    ],
+  },
 ];
 
 // Check which providers have API keys configured
 function getAvailableProviders() {
-  return AI_PROVIDERS_FULL.map(p => {
+  return AI_PROVIDERS_FULL.map((p) => {
     const hasKey = !!process.env[p.envKey];
     return {
       ...p,
@@ -272,22 +611,37 @@ function getAvailableProviders() {
 function handleAISettingsInline(req, res, ok) {
   const { providers: listProviders } = req.query;
   const providersWithStatus = getAvailableProviders();
-  
+
   if (listProviders === 'true') {
-    const configuredCount = providersWithStatus.filter(p => p.available).length;
-    const unconfiguredPaid = providersWithStatus.filter(p => !p.available && !p.freeTier).map(p => p.name);
-    
+    const configuredCount = providersWithStatus.filter(
+      (p) => p.available
+    ).length;
+    const unconfiguredPaid = providersWithStatus
+      .filter((p) => !p.available && !p.freeTier)
+      .map((p) => p.name);
+
     return ok(res, {
       providers: providersWithStatus,
-      freeTierProviders: providersWithStatus.filter(p => p.freeTier),
+      freeTierProviders: providersWithStatus.filter((p) => p.freeTier),
       configuredCount,
       unconfiguredPaid,
-      hasAnthropic: providersWithStatus.find(p => p.key === 'anthropic')?.available || false,
-      hasOpenAI: providersWithStatus.find(p => p.key === 'openai')?.available || false,
-      recommended: { free: 'openrouter', cheap: 'deepseek', tools: 'anthropic' }
+      hasAnthropic:
+        providersWithStatus.find((p) => p.key === 'anthropic')?.available ||
+        false,
+      hasOpenAI:
+        providersWithStatus.find((p) => p.key === 'openai')?.available || false,
+      recommended: {
+        free: 'openrouter',
+        cheap: 'deepseek',
+        tools: 'anthropic',
+      },
     });
   }
-  return ok(res, { provider: null, settings: {}, providers: providersWithStatus });
+  return ok(res, {
+    provider: null,
+    settings: {},
+    providers: providersWithStatus,
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -299,7 +653,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   const { resource } = req.query;
-  
+
   // Handle user-ai-settings inline before registry check
   if (resource === 'user-ai-settings' && req.method === 'GET') {
     return handleAISettingsInline(req, res, ok);
@@ -328,7 +682,15 @@ export default async function handler(req, res) {
   let db;
   try {
     db = await getDb();
-    const context = { db, userId: auth?.userId || null, ok, err, safeJson, addPagination, formatPaginatedResponse };
+    const context = {
+      db,
+      userId: auth?.userId || null,
+      ok,
+      err,
+      safeJson,
+      addPagination,
+      formatPaginatedResponse,
+    };
     const result = await handlerFn(req, res, context);
     // If handler returns null, it didn't handle the request (shouldn't happen with proper routing)
     if (result === null) {
