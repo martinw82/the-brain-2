@@ -201,23 +201,93 @@ const HANDLERS = {
 };
 
 // Inline handler for user-ai-settings to avoid cached build issues
-const AI_PROVIDERS = [
-  { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3, output: 15 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000 }] },
-  { key: 'openrouter', name: 'OpenRouter', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'Llama 3.2 3B (Free)', context: 128000, free: true }] },
-  { key: 'google', name: 'Google (Gemini)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash', context: 1000000, free: true }] },
-  { key: 'deepseek', name: 'DeepSeek', freeTier: false, pricing: { input: 0.14, output: 0.28 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'deepseek-chat', name: 'DeepSeek V3', context: 64000 }] },
+// Full provider list with all available options
+const AI_PROVIDERS_FULL = [
+  { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3, output: 15 }, supportsTools: true, supportsStreaming: true, envKey: 'ANTHROPIC_API_KEY', models: [
+    { id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000, pricing: { input: 3, output: 15 } },
+    { id: 'claude-3-5-haiku-20241022', name: 'Claude 3.5 Haiku', context: 200000, pricing: { input: 0.8, output: 4 } },
+    { id: 'claude-3-opus-20240229', name: 'Claude 3 Opus', context: 200000, pricing: { input: 15, output: 75 } },
+  ]},
+  { key: 'openai', name: 'OpenAI (GPT)', freeTier: false, pricing: { input: 2.5, output: 10 }, supportsTools: true, supportsStreaming: true, envKey: 'OPENAI_API_KEY', models: [
+    { id: 'gpt-4o', name: 'GPT-4o', context: 128000, pricing: { input: 2.5, output: 10 } },
+    { id: 'gpt-4o-mini', name: 'GPT-4o Mini', context: 128000, pricing: { input: 0.15, output: 0.6 } },
+    { id: 'o3-mini', name: 'o3 Mini', context: 200000, pricing: { input: 1.1, output: 4.4 } },
+  ]},
+  { key: 'deepseek', name: 'DeepSeek', freeTier: false, pricing: { input: 0.14, output: 0.28 }, supportsTools: false, supportsStreaming: true, envKey: 'DEEPSEEK_API_KEY', models: [
+    { id: 'deepseek-chat', name: 'DeepSeek V3', context: 64000, pricing: { input: 0.14, output: 0.28 } },
+    { id: 'deepseek-reasoner', name: 'DeepSeek R1', context: 64000, pricing: { input: 0.55, output: 2.19 } },
+  ]},
+  { key: 'moonshot', name: 'Moonshot AI (Kimi)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, envKey: 'MOONSHOT_API_KEY', models: [
+    { id: 'moonshot-v1-8k', name: 'Kimi 8K', context: 8192, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'moonshot-v1-32k', name: 'Kimi 32K', context: 32768, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'moonshot-v1-128k', name: 'Kimi 128K', context: 128000, pricing: { input: 0.6, output: 0.6 } },
+  ]},
+  { key: 'mistral', name: 'Mistral AI', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'MISTRAL_API_KEY', models: [
+    { id: 'mistral-tiny', name: 'Mistral Tiny', context: 32000, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'mistral-small-latest', name: 'Mistral Small', context: 32000, pricing: { input: 0.2, output: 0.6 } },
+    { id: 'mistral-medium-latest', name: 'Mistral Medium', context: 32000, pricing: { input: 0.6, output: 1.8 } },
+    { id: 'mistral-large-latest', name: 'Mistral Large', context: 32000, pricing: { input: 2, output: 6 } },
+  ]},
+  { key: 'openrouter', name: 'OpenRouter', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'OPENROUTER_API_KEY', models: [
+    { id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'Llama 3.2 3B (Free)', context: 128000, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'nvidia/llama-3.1-nemotron-70b-instruct:free', name: 'Nemotron 70B (Free)', context: 128000, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'google/gemini-2.0-flash-exp:free', name: 'Gemini 2.0 Flash (Free)', context: 1000000, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet (OR)', context: 200000, pricing: { input: 3, output: 15 } },
+    { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini (OR)', context: 128000, pricing: { input: 0.15, output: 0.6 } },
+  ]},
+  { key: 'kilocode', name: 'Kilocode', freeTier: false, pricing: { input: 0.5, output: 2 }, supportsTools: true, supportsStreaming: true, envKey: 'KILOCODE_API_KEY', models: [
+    { id: 'kilocode-mini', name: 'Kilocode Mini', context: 128000, pricing: { input: 0.1, output: 0.4 } },
+    { id: 'kilocode-standard', name: 'Kilocode Standard', context: 128000, pricing: { input: 0.5, output: 2 } },
+    { id: 'kilocode-premium', name: 'Kilocode Premium', context: 128000, pricing: { input: 2, output: 8 } },
+  ]},
+  { key: 'google', name: 'Google (Gemini)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, envKey: 'GOOGLE_API_KEY', models: [
+    { id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash', context: 1000000, pricing: { input: 0, output: 0 }, free: true },
+    { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash', context: 1000000, pricing: { input: 0.075, output: 0.3 } },
+    { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', context: 2000000, pricing: { input: 1.25, output: 5 } },
+  ]},
+  { key: 'groq', name: 'Groq', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, envKey: 'GROQ_API_KEY', models: [
+    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Instant)', context: 128000, pricing: { input: 0.05, output: 0.08 } },
+    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B', context: 128000, pricing: { input: 0.59, output: 0.79 } },
+    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B', context: 32768, pricing: { input: 0.24, output: 0.24 } },
+  ]},
+  { key: 'together', name: 'Together AI', freeTier: false, pricing: { input: 0.18, output: 0.18 }, supportsTools: false, supportsStreaming: true, envKey: 'TOGETHER_API_KEY', models: [
+    { id: 'meta-llama/Llama-3.2-3B-Instruct-Turbo', name: 'Llama 3.2 3B', context: 128000, pricing: { input: 0.06, output: 0.06 } },
+    { id: 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo', name: 'Llama 3.1 70B', context: 128000, pricing: { input: 0.54, output: 0.54 } },
+    { id: 'Qwen/Qwen2.5-72B-Instruct-Turbo', name: 'Qwen 2.5 72B', context: 128000, pricing: { input: 0.58, output: 0.78 } },
+  ]},
 ];
+
+// Check which providers have API keys configured
+function getAvailableProviders() {
+  return AI_PROVIDERS_FULL.map(p => {
+    const hasKey = !!process.env[p.envKey];
+    return {
+      ...p,
+      available: hasKey,
+      disabled: !hasKey && !p.freeTier, // Only disable paid providers without keys
+    };
+  });
+}
 
 function handleAISettingsInline(req, res, ok) {
   const { providers: listProviders } = req.query;
+  const providersWithStatus = getAvailableProviders();
+  
   if (listProviders === 'true') {
+    const configuredCount = providersWithStatus.filter(p => p.available).length;
+    const unconfiguredPaid = providersWithStatus.filter(p => !p.available && !p.freeTier).map(p => p.name);
+    
     return ok(res, {
-      providers: AI_PROVIDERS,
-      freeTierProviders: AI_PROVIDERS.filter(p => p.freeTier),
+      providers: providersWithStatus,
+      freeTierProviders: providersWithStatus.filter(p => p.freeTier),
+      configuredCount,
+      unconfiguredPaid,
+      hasAnthropic: providersWithStatus.find(p => p.key === 'anthropic')?.available || false,
+      hasOpenAI: providersWithStatus.find(p => p.key === 'openai')?.available || false,
       recommended: { free: 'openrouter', cheap: 'deepseek', tools: 'anthropic' }
     });
   }
-  return ok(res, { provider: null, settings: {}, providers: AI_PROVIDERS });
+  return ok(res, { provider: null, settings: {}, providers: providersWithStatus });
 }
 
 // ═══════════════════════════════════════════════════════════════
