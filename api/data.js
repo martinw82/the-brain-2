@@ -755,7 +755,9 @@ export default async function handler(req, res) {
 
   if (!resource) return err(res, 'resource parameter required');
 
-  const handlerFn = HANDLERS[resource];
+  const handlerFn =
+    HANDLERS[resource] ||
+    (resource === 'user-ai-settings' ? () => null : undefined);
   if (!handlerFn) return err(res, 'Unknown resource', 400);
 
   // Auth-exempt resources (e.g. login/register) skip JWT check
