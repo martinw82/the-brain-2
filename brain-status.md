@@ -112,9 +112,19 @@ Three tiers: T1 = full approval every gate, T2 = batch digest, T3 = autopilot.
 T1→T2: 20 runs + 90% approval + 5 consecutive. T2→T3: 40 runs + 95% + 10 consecutive.  
 Regression: T3→T2 if ≥15% errors in last 10 runs, 24h cooldown.
 
-**Universal Agent Bridge (`api/_lib/executors/UniversalAgentBridge.js`)**  
-Routes execution packages to capable workers. Creates REL nodes before execution (pending), realizes them with output + `generated_by` edge on completion.  
-Adapters: `ClaudeCodeAdapter.js` (CLI subprocess), `OpenClawAdapter.js` (WebSocket/JSON-RPC).
+**Universal Agent Bridge (`api/_lib/executors/UniversalAgentBridge.js`)**
+Routes execution packages to capable workers. Creates REL nodes before execution (pending), realizes them with output + `generated_by` edge on completion. Selects workers from both `worker_capabilities` (persistent registry) and `worker_connections` (active sessions), preferring active connections.
+Adapters: `ClaudeCodeAdapter.js` (CLI subprocess), `OpenClawAdapter.js` (HTTP/queue dual-path), `MCPAdapter.js` (MCP JSON-RPC over HTTP).
+
+**Worker Dispatch — HTTP Bridge + Capability Routing (Phase 2)**
+The OpenClaw adapter was upgraded from a WebSocket stub to a working HTTP bridge with two dispatch paths:
+- **Direct HTTP push**: POST JSON-RPC to a reachable worker's `http_url` endpoint
+- **Queue fallback**: INSERT into `job_queue` table, worker picks up via SSE/polling (`api/worker.js`)
+
+Jobs are filtered by worker capability before assignment. Workers declare capabilities on registration (auto-detected + config-declared). A `video.render` job won't be assigned to a worker without that capability — it stays pending until a capable worker connects.
+
+**MCP Adapter (`api/_lib/executors/MCPAdapter.js`)**
+Speaks Model Context Protocol (JSON-RPC) over HTTP. Supports `tools/call` for execution and `tools/list` for capability discovery. Workers exposing MCP servers self-describe their available tools.
 
 **Cost Guard (`api/_lib/costGuard.js`)**  
 Budget cap: £15/mo. Five functions: `getMonthlySpend`, `checkBudget`, `suggestProvider`, `recordCost`, `getProviderStats`. Provider fallback order: Haiku → Sonnet → Opus.
@@ -162,7 +172,7 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 - Remotion PoC not yet executed — renders unvalidated
 
 ### v2.2 Specific
-- `OpenClawAdapter.js` is Phase 1 stub — logs intent, returns mock. Real WebSocket in Phase 2 when Playwright worker is ready
+- ~~`OpenClawAdapter.js` is Phase 1 stub~~ → **Fixed**: replaced with HTTP/queue dual-path bridge + capability-based job routing
 - OAuth flows for Gmail/LinkedIn not implemented — required for inbound monitor and LinkedIn outreach
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
@@ -298,3 +308,12 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Updated documentation map (archive pattern)
 - Removed verbose repetition from sections 5-8 (content now in dedicated docs)
 - Dev log gap noted: Sessions 033-056 logged, Session 057 (v2.2) missing from dev-log.md — see CHANGELOG.md
+
+**Edit 2026-03-30 (OpenClaw HTTP bridge + capability routing):**
+- UAB section updated: OpenClawAdapter now HTTP/queue dual-path (was WebSocket stub). MCPAdapter implemented (was empty stub)
+- Added Worker Dispatch section documenting HTTP bridge, queue fallback, and capability-based job routing
+- Removed OpenClawAdapter known issue (fixed)
+- Worker selection now merges `worker_capabilities` + `worker_connections` tables
+- Job assignment filters by worker capability — light workers skip heavy jobs (video.render), heavy workers skip light jobs they don't support
+- Capability detector expanded: browser (Playwright/Puppeteer/Chrome), GPU (nvidia-smi) detection added
+- Adapter registry: `cli_subprocess`, `http`, `websocket` (compat), `queue`, `mcp`

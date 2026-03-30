@@ -234,14 +234,99 @@ source scripts/migrations/0003_worker_system.sql;
 
 ---
 
-## Next Steps (Phase 2)
+## Capability-Based Routing (Phase 2)
 
-Once Phase 1B tests pass:
-1. Integrate with YouTube Factory pipeline
+As of Phase 2, jobs are filtered by worker capability before assignment. This enables mixed worker setups:
+
+### Multi-Worker Setup Example
+
+**Worker A** — Low-spec cloud (OpenClaw/Claude Code):
+```json
+{
+  "worker_id": "cloud-worker-01",
+  "capabilities": {
+    "shell": true,
+    "web_search": true,
+    "web_fetch": true,
+    "browser": true,
+    "llm": true
+  }
+}
+```
+
+**Worker B** — Desktop (Remotion rendering):
+```json
+{
+  "worker_id": "desktop-render-01",
+  "capabilities": {
+    "video.render": true,
+    "ffmpeg": true,
+    "shell": true
+  }
+}
+```
+
+With both workers online:
+- `shell.execute` jobs → either worker can grab them
+- `video.render` jobs → only Worker B grabs them (Worker A skips)
+- Jobs stay pending if no capable worker is connected
+
+### Auto-Detected Capabilities
+
+The spine-worker auto-detects these capabilities on startup:
+
+| Capability | Detection Method |
+|------------|-----------------|
+| `video.render` | `npx remotion --version` |
+| `ffmpeg` | `ffmpeg -version` |
+| `git` | `git --version` |
+| `docker` | `docker --version` |
+| `python` | `python --version` or `python3 --version` |
+| `shell` | Always true |
+| `browser` | Playwright, Puppeteer, or Chrome/Chromium binary |
+| `gpu` | `nvidia-smi` (NVIDIA GPUs) |
+| `cpus` | `os.cpus().length` |
+| `memory_gb` | `os.totalmem()` |
+
+### Config-Declared Capabilities
+
+Non-detectable capabilities (API integrations, LLM access) go in `~/.spine/worker.json`:
+
+```json
+{
+  "capabilities": {
+    "web_search": true,
+    "image.generate": true,
+    "llm": true
+  }
+}
+```
+
+These merge with auto-detected capabilities at registration.
+
+### Adapter Types
+
+The Universal Agent Bridge routes to workers via adapters:
+
+| Worker Type | Adapter | Transport |
+|-------------|---------|-----------|
+| `cli_subprocess` | ClaudeCodeAdapter | Local shell spawn |
+| `http` | OpenClawAdapter | Direct HTTP POST to worker |
+| `queue` | OpenClawAdapter | job_queue table (SSE/polling) |
+| `mcp` | MCPAdapter | MCP JSON-RPC over HTTP |
+
+---
+
+## Next Steps (Phase 3)
+
+Once Phase 2 tests pass:
+1. Integrate with YouTube Factory pipeline end-to-end
 2. Add trust gates for render approval
 3. Build video preview in Spine UI
 4. Add retry logic for failed renders
+5. Test MCP adapter with external MCP servers
 
 ---
 
 *Guide created: 2026-03-28*
+*Updated: 2026-03-30 — Added capability-based routing, multi-worker setup, adapter types*
