@@ -154,7 +154,7 @@ const AIProviderSettings = () => {
         </div>
       )}
 
-      {/* Provider Filter Tabs -->
+      {/* Provider Filter Tabs */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 10 }}>
         {['all', 'free', 'cheap'].map((tab) => (
           <button
