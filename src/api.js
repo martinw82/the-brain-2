@@ -624,6 +624,9 @@ export const communityWorkflows = {
 
 // ── TASKS (Phase 5.4) ────────────────────────────────────────
 export const tasks = {
+  // Get single task by ID
+  get: (id) => get(`${BASE}/api/data?resource=tasks&id=${id}`),
+
   // List tasks with optional filters
   list: (filters = {}) => {
     const params = new URLSearchParams({ resource: 'tasks' });
