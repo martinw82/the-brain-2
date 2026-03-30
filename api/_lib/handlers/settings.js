@@ -1,3 +1,4 @@
+// AI Provider Settings Handler - v2
 export default async function handleSettings(req, res, context) {
   try {
     const { db, userId, ok } = context;
