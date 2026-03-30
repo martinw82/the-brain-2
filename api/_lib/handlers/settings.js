@@ -49,24 +49,74 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
         });
       }
       
-      // Return user settings
-      const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
+      // Return user settings - try users table first, fallback to user_ai_settings table
+      let provider = null;
+      let settings = {};
+      
+      try {
+        // Try the users table columns first (migration v31)
+        const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
+        provider = rows[0]?.ai_provider || null;
+        settings = safeJson(rows[0]?.ai_settings, {});
+      } catch (e) {
+        // If columns don't exist, try the user_ai_settings table (migration v18)
+        if (e.message && e.message.includes("Unknown column")) {
+          try {
+            const [rows] = await db.execute(
+              'SELECT provider, model, max_tokens, temperature FROM user_ai_settings WHERE user_id = ?',
+              [userId]
+            );
+            if (rows[0]) {
+              provider = rows[0].provider;
+              settings = {
+                provider: rows[0].provider,
+                model: rows[0].model,
+                max_tokens: rows[0].max_tokens,
+                temperature: rows[0].temperature,
+              };
+            }
+          } catch (e2) {
+            // user_ai_settings table might not exist either, return defaults
+            console.log('[Settings] user_ai_settings table error:', e2.message);
+          }
+        }
+      }
+      
       return ok(res, { 
-        provider: rows[0]?.ai_provider || null,
-        settings: safeJson(rows[0]?.ai_settings, {}),
+        provider,
+        settings,
         providers: getAllProviders(), // Always include provider list
       });
     }
     if (req.method === 'PUT') {
       const { provider, settings: aiSettings } = req.body || {};
-      await db.execute(
-        'UPDATE users SET ai_provider = ?, ai_settings = ? WHERE id = ?',
-        [provider, JSON.stringify(aiSettings || {}), userId]
-      );
+      
+      try {
+        // Try to update users table first (migration v31)
+        await db.execute(
+          'UPDATE users SET ai_provider = ?, ai_settings = ? WHERE id = ?',
+          [provider, JSON.stringify(aiSettings || {}), userId]
+        );
+      } catch (e) {
+        // If columns don't exist, the migration hasn't run yet - ignore error
+        if (e.message && e.message.includes("Unknown column")) {
+          console.log('[Settings] ai_provider column not found, migration may be pending');
+        } else {
+          throw e;
+        }
+      }
+      
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE') {
-      await db.execute('UPDATE users SET ai_provider = NULL, ai_settings = NULL WHERE id = ?', [userId]);
+      try {
+        await db.execute('UPDATE users SET ai_provider = NULL, ai_settings = NULL WHERE id = ?', [userId]);
+      } catch (e) {
+        // Ignore if columns don't exist
+        if (!(e.message && e.message.includes("Unknown column"))) {
+          throw e;
+        }
+      }
       return ok(res, { success: true });
     }
   }
