@@ -612,10 +612,14 @@ function getAvailableProviders() {
 }
 
 async function handleAISettingsInline(req, res, context) {
+  let localDb;
   try {
     console.log('[AI-Settings] Request:', req.method, req.query);
-    const { db, userId, ok, err } = context;
+    const { userId, ok, err } = context;
     const { providers: listProviders } = req.query;
+
+    // Get fresh DB connection for this handler
+    localDb = await getDb();
 
     // GET: return current settings + provider list
     if (req.method === 'GET') {
@@ -652,7 +656,7 @@ async function handleAISettingsInline(req, res, context) {
 
       // Return user's saved settings from users.settings JSON column
       try {
-        const [rows] = await db.execute(
+        const [rows] = await localDb.execute(
           'SELECT settings FROM users WHERE id = ?',
           [userId]
         );
@@ -706,7 +710,7 @@ async function handleAISettingsInline(req, res, context) {
 
       try {
         // Read current settings
-        const [rows] = await db.execute(
+        const [rows] = await localDb.execute(
           'SELECT settings FROM users WHERE id = ?',
           [userId]
         );
@@ -724,7 +728,7 @@ async function handleAISettingsInline(req, res, context) {
           max_tokens: max_tokens || 1000,
           temperature: temperature ?? 0.7,
         };
-        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+        await localDb.execute('UPDATE users SET settings = ? WHERE id = ?', [
           JSON.stringify(allSettings),
           userId,
         ]);
@@ -743,7 +747,7 @@ async function handleAISettingsInline(req, res, context) {
     if (req.method === 'DELETE') {
       if (!userId) return err(res, 'Unauthorised', 401);
       try {
-        const [rows] = await db.execute(
+        const [rows] = await localDb.execute(
           'SELECT settings FROM users WHERE id = ?',
           [userId]
         );
@@ -755,7 +759,7 @@ async function handleAISettingsInline(req, res, context) {
               : rows[0].settings;
         }
         delete allSettings.ai_provider_settings;
-        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+        await localDb.execute('UPDATE users SET settings = ? WHERE id = ?', [
           JSON.stringify(allSettings),
           userId,
         ]);
@@ -773,6 +777,12 @@ async function handleAISettingsInline(req, res, context) {
     return err(res, `AI Settings error: ${e.message}`, 500, {
       stack: e.stack?.split('\n').slice(0, 5).join('\n'),
     });
+  } finally {
+    if (localDb) {
+      try {
+        await localDb.end();
+      } catch (_) {}
+    }
   }
 }
 
@@ -840,6 +850,10 @@ export default async function handler(req, res) {
       stack: e.stack?.split('\n').slice(0, 5).join('\n'),
     });
   } finally {
-    if (db) await db.end();
+    if (db) {
+      try {
+        await db.end();
+      } catch (_) {}
+    }
   }
 }
