@@ -6,7 +6,8 @@ import { getCorsHeaders } from './_lib/cors.js';
 import { AI_PROVIDERS, getProvider } from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
+if (!JWT_SECRET)
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
 // CORS headers are set per-request via getCorsHeaders(req)
 
@@ -196,7 +197,7 @@ const FUNCTION_DEFINITIONS = [
 const PROVIDERS = AI_PROVIDERS;
 
 // Add getApiKey helper to each provider
-Object.keys(PROVIDERS).forEach(key => {
+Object.keys(PROVIDERS).forEach((key) => {
   PROVIDERS[key].getApiKey = (userSettings, envKeys) =>
     userSettings?.api_key || envKeys[key] || envKeys.anthropic;
 });
@@ -274,7 +275,8 @@ async function executeFunction(fn, args, db, userId) {
         'SELECT id FROM projects WHERE id = ? AND user_id = ?',
         [projectId, userId]
       );
-      if (projCheck.length === 0) return { success: false, error: 'Project not found or access denied' };
+      if (projCheck.length === 0)
+        return { success: false, error: 'Project not found or access denied' };
 
       // Check if file exists
       const [existing] = await db.execute(
@@ -309,7 +311,11 @@ async function executeFunction(fn, args, db, userId) {
           'SELECT id FROM projects WHERE id = ? AND user_id = ?',
           [args.project_id, userId]
         );
-        if (projCheck.length === 0) return { success: false, error: 'Project not found or access denied' };
+        if (projCheck.length === 0)
+          return {
+            success: false,
+            error: 'Project not found or access denied',
+          };
       }
       const [result] = await db.execute(
         `INSERT INTO tasks (user_id, project_id, title, description, priority, assignee_type, assignee_id, status, assigned_by, assignment_reason, created_at)
@@ -370,8 +376,14 @@ async function executeFunction(fn, args, db, userId) {
 
     case 'mark_complete': {
       await db.execute(
-        'UPDATE tasks SET status = ?, completed_at = NOW(), result_summary = ? WHERE id = ? AND user_id = ?',
-        ['complete', args.summary, args.task_id, userId]
+        'UPDATE tasks SET status = ?, completed_at = NOW(), result_summary = ?, output_uris = ? WHERE id = ? AND user_id = ?',
+        [
+          'complete',
+          args.summary,
+          JSON.stringify(args.outputs || []),
+          args.task_id,
+          userId,
+        ]
       );
       return { success: true, task_id: args.task_id, status: 'complete' };
     }
@@ -479,6 +491,21 @@ async function buildAgentPrompt(db, userId, agentId, context = {}) {
     contextBlock += `PRIORITY: ${context.task.priority}\n`;
   }
 
+  // Add workflow context if present
+  if (context.workflow) {
+    const wf = context.workflow;
+    contextBlock += `\n## WORKFLOW CONTEXT\n`;
+    contextBlock += `Step: ${wf.step_label} (${wf.step_id})\n`;
+    if (wf.sop) {
+      contextBlock += `\nInstructions:\n${wf.sop}\n`;
+    }
+    if (wf.expected_outputs && wf.expected_outputs.length > 0) {
+      contextBlock += `\nExpected output files: ${wf.expected_outputs.join(', ')}\n`;
+      contextBlock += `\nCRITICAL: You MUST use write_file to create these output files with your results.\n`;
+      contextBlock += `Use brain://project/<project_id>/file/<filename> URIs.\n`;
+    }
+  }
+
   // Build function instructions
   const fnDefs = FUNCTION_DEFINITIONS.map((f) => {
     const params = Object.entries(f.parameters.properties)
@@ -496,8 +523,9 @@ ${fnDefs}
 1. Use functions to DO work, not just describe it
 2. Use read_file before write_file
 3. Use create_task to break down large tasks
-4. Use mark_complete when done
+4. Use mark_complete when done (include output URIs)
 5. If a function fails, explain the error
+6. ${context.workflow?.expected_outputs?.length > 0 ? 'YOU MUST CREATE THE EXPECTED OUTPUT FILES using write_file before marking complete' : 'Write files to document your work'}
 
 ## Mode
 
@@ -557,7 +585,19 @@ export default async function handler(req, res) {
       return err(res, `No API key for ${provider}`);
     }
 
-    // Build agent prompt
+    // Resolve agent_id from task if not provided
+    let resolvedAgentId = agent_id;
+    if (task_id && !resolvedAgentId) {
+      const [taskAgentRows] = await db.execute(
+        'SELECT assignee_id FROM tasks WHERE id = ?',
+        [task_id]
+      );
+      if (taskAgentRows[0]?.assignee_id) {
+        resolvedAgentId = taskAgentRows[0].assignee_id;
+      }
+    }
+
+    // Build agent prompt with context
     let agentContext = context || {};
     if (project_id) {
       const [projRows] = await db.execute(
@@ -570,19 +610,31 @@ export default async function handler(req, res) {
     }
     if (task_id) {
       const [taskRows] = await db.execute(
-        'SELECT id, title, description, priority FROM tasks WHERE id = ? AND (assignee_type = ? OR assignee_id = ?)',
-        [task_id, 'agent', agent_id]
+        'SELECT id, title, description, priority, project_id FROM tasks WHERE id = ? AND user_id = ?',
+        [task_id, user.id]
       );
       if (taskRows[0]) {
         agentContext.task = taskRows[0];
+        // Use task's project_id if none provided
+        if (!project_id && taskRows[0].project_id) {
+          agentContext.project_id = taskRows[0].project_id;
+          const [projRows2] = await db.execute(
+            'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
+            [taskRows[0].project_id, user.id]
+          );
+          if (projRows2[0]) agentContext.project = projRows2[0];
+        }
       }
     }
+
+    const effectiveProjectId =
+      project_id || agentContext.project_id || agentContext.project?.id;
 
     const {
       prompt: systemPrompt,
       autoMode,
       ignorePatterns,
-    } = await buildAgentPrompt(db, user.id, agent_id, agentContext);
+    } = await buildAgentPrompt(db, user.id, resolvedAgentId, agentContext);
 
     // Build messages
     let messages = [];
@@ -598,6 +650,7 @@ export default async function handler(req, res) {
     let iterations = 0;
     let finalContent = '';
     const functionResults = [];
+    const createdFileUris = []; // Track files created by this agent
 
     while (iterations < max_iterations) {
       iterations++;
@@ -660,6 +713,18 @@ export default async function handler(req, res) {
           const result = await executeFunction(fnName, fnArgs, db, user.id);
           functionResults.push({ function: fnName, args: fnArgs, result });
 
+          // Track successfully created/updated files
+          if (fnName === 'write_file' && result.success && fnArgs.uri) {
+            createdFileUris.push({
+              uri: fnArgs.uri,
+              action: result.action || 'created',
+              path:
+                fnArgs.uri.match(
+                  /^brain:\/\/project\/[^/]+\/file\/(.+)$/
+                )?.[1] || fnArgs.uri,
+            });
+          }
+
           // Add tool result message
           if (provider === 'openai') {
             messages.push({
@@ -706,6 +771,81 @@ export default async function handler(req, res) {
       console.error('[AgentExecute] Failed to log usage:', e);
     }
 
+    // ── REL Provenance: Register created files in entity graph ──
+    const outputUris = [];
+    if (createdFileUris.length > 0 && effectiveProjectId) {
+      for (const file of createdFileUris) {
+        try {
+          // Create REL node (INSERT IGNORE in case it already exists from a previous run)
+          await db.execute(
+            `INSERT INTO rel_entities (uri, type, status, scope, metadata)
+             VALUES (?, 'file', 'complete', 'project', ?)
+             ON DUPLICATE KEY UPDATE status = 'complete', metadata = VALUES(metadata), updated_at = NOW()`,
+            [
+              file.uri,
+              JSON.stringify({
+                action: file.action,
+                created_by_agent: resolvedAgentId,
+                task_id,
+              }),
+            ]
+          );
+
+          // Link file to the task that generated it
+          if (task_id) {
+            await db.execute(
+              `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+               VALUES (?, ?, 'generated_by', 1.0)
+               ON DUPLICATE KEY UPDATE confidence = 1.0`,
+              [file.uri, `brain://task/${task_id}`]
+            );
+          }
+
+          // Link file to the project it belongs to
+          await db.execute(
+            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+             VALUES (?, ?, 'part_of', 1.0)
+             ON DUPLICATE KEY UPDATE confidence = 1.0`,
+            [file.uri, `brain://project/${effectiveProjectId}`]
+          );
+
+          outputUris.push(file.uri);
+          console.log(
+            `[AgentExecute] REL: ${file.uri} → ${file.action} (provenance tracked)`
+          );
+        } catch (relErr) {
+          console.error(
+            `[AgentExecute] REL registration failed for ${file.uri}:`,
+            relErr.message
+          );
+          outputUris.push(file.uri); // Still track the URI even if REL fails
+        }
+      }
+    }
+
+    // ── Write output URIs to task record ──
+    if (task_id && outputUris.length > 0) {
+      try {
+        await db.execute(
+          'UPDATE tasks SET output_uris = ?, result_summary = ? WHERE id = ? AND user_id = ?',
+          [
+            JSON.stringify(outputUris),
+            `Created ${outputUris.length} file(s): ${outputUris.map((u) => u.split('/file/')[1] || u).join(', ')}`,
+            task_id,
+            user.id,
+          ]
+        );
+        console.log(
+          `[AgentExecute] Task ${task_id}: saved ${outputUris.length} output URI(s)`
+        );
+      } catch (uriErr) {
+        console.error(
+          '[AgentExecute] Failed to save output URIs:',
+          uriErr.message
+        );
+      }
+    }
+
     Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
     return res.status(200).json({
       success: true,
@@ -713,6 +853,8 @@ export default async function handler(req, res) {
       iterations,
       functionResults,
       autoMode,
+      output_uris: outputUris,
+      files_created: createdFileUris.length,
     });
   } catch (e) {
     console.error('[AgentExecute] Error:', e);

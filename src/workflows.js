@@ -236,7 +236,27 @@ export async function executeStep(instanceId, stepIndex) {
       // If assigned to agent and auto_assign, trigger execution (Phase 5.6)
       if (assigneeType === 'agent' && step.auto_assign) {
         try {
-          const execResult = await agentExecution.executeTask(taskResult.id);
+          // Build workflow context so the agent knows what to do and what files to create
+          const stepMessage = step.sop
+            ? `Workflow Step: ${step.label}\n\nInstructions:\n${step.sop}${step.outputs ? `\n\nExpected output files: ${step.outputs.join(', ')}` : ''}`
+            : `Complete workflow step: ${step.label}`;
+
+          const execResult = await agentExecution.execute({
+            task_id: taskResult.id,
+            project_id: instance.project_id,
+            agent_id: assigneeId,
+            message: stepMessage,
+            context: {
+              workflow: {
+                step_id: step.id,
+                step_label: step.label,
+                sop: step.sop || '',
+                expected_outputs: step.outputs || [],
+                agent: step.agent || assigneeId,
+              },
+            },
+          });
+
           if (execResult.status === 'complete') {
             await onTaskComplete(taskResult.id);
           }
@@ -289,12 +309,25 @@ export async function onTaskComplete(taskId) {
     // Complete current step
     const currentStepIndex = instance.current_step_index || 0;
 
+    // Capture output URIs from task record
+    let outputUris = [];
+    try {
+      outputUris = task.output_uris
+        ? typeof task.output_uris === 'string'
+          ? JSON.parse(task.output_uris)
+          : task.output_uris
+        : [];
+    } catch {
+      /* ignore parse errors */
+    }
+
     await workflowInstances.completeStep(instanceId, {
       steps,
       step_id: task.workflow_step_id,
       task_id: taskId,
       status: 'complete',
       completed_at: new Date().toISOString(),
+      output_uris: outputUris,
     });
 
     // Advance to next step (via helper for future branching/conditions)

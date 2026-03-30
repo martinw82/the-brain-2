@@ -208,12 +208,14 @@ The workflow infrastructure is **partially functional**. Here's what's working v
 
 **❌ NOT Implemented (Choose next session):**
 
-**Option B: File Creation in Projects**
+**Option B: File Creation in Projects** ✅ **Implemented 2026-03-30**
 
-- **Problem:** Agent outputs (research, scripts, storyboards) don't get saved to `project_files` table
-- **Location:** `api/agent-execute.js` needs to write outputs to database
-- **Expected files:** `YT_RESEARCH_*.md`, `YT_SCRIPT_*.md`, `YT_STORYBOARD_*.json`, etc.
-- **REL Integration:** Should also create `rel_entities` nodes for provenance tracking
+- Agent outputs (research, scripts, storyboards) are now saved to `project_files` table via `write_file` function
+- Workflow steps pass SOP + expected output filenames to agent execution context
+- All file writes tracked and returned as `output_uris` on the task record
+- REL entity nodes created for each output file with `generated_by` (file → task) and `part_of` (file → project) links
+- `onTaskComplete` captures output URIs and stores in workflow step results
+- **Awaiting verification:** End-to-end test on live deployment to confirm files appear in project
 
 **Option C: Desktop Worker Setup**
 
@@ -432,3 +434,19 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Fixed "closed connection" error: inline handler creates own localDb connection instead of sharing main handler's connection
 - Updated api/ai.js getUserAISettings() to read from users.settings.ai_provider_settings
 - Known: notifications and tasks tables also missing from live DB (migrations not run) - causes 500 errors on load but non-blocking
+
+**Edit 2026-03-30 (Option B: Agent file creation + REL provenance):**
+
+- Fixed: Workflow agent steps now receive SOP instructions and expected output filenames as context
+- Fixed: `agent-execute.js` resolves `agent_id` from task record when not provided (was using undefined, causing query issues)
+- Fixed: Task lookup in `agent-execute.js` now uses `user_id` instead of broken `assignee_type/assignee_id` check
+- Added: Workflow context (SOP, expected_outputs, step_label) injected into agent system prompt
+- Added: Agent told "YOU MUST CREATE THE EXPECTED OUTPUT FILES" when pipeline specifies outputs
+- Added: All `write_file` calls tracked during agent execution; URIs collected as output_uris
+- Added: REL entity nodes created inline in `agent-execute.js` for each created file (rel_entities + rel_entity_links)
+- Added: `generated_by` link from file → task, `part_of` link from file → project
+- Added: Output URIs written to task record (`output_uris` column) on completion
+- Added: `mark_complete` function now saves `args.outputs` to task record
+- Added: `onTaskComplete` in `workflows.js` captures `output_uris` from task and stores in step results
+- Modified: `src/workflows.js` executeStep passes full step context to `agentExecution.execute()` instead of bare `executeTask(taskId)`
+- Build: `npx vite build` passes. Formatter passes. Pre-existing test failures unchanged.
