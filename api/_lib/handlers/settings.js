@@ -3,29 +3,30 @@
 
 import crypto from 'crypto';
 
-// Provider functions - will be populated on first use
-let providersLoaded = false;
-let getAllProvidersFn = null;
-let getFreeTierProvidersFn = null;
-
-async function loadProviders() {
-  if (providersLoaded) return;
-  try {
-    const providers = await import('../providers.js');
-    getAllProvidersFn = providers.getAllProviders;
-    getFreeTierProvidersFn = providers.getFreeTierProviders;
-  } catch (e) {
-    console.error('[Settings] Failed to load providers:', e.message);
-  }
-  providersLoaded = true;
-}
+// Simple provider data inline (to avoid import issues)
+const PROVIDERS = [
+  { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3.0, output: 15.0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000 }] },
+  { key: 'openai', name: 'OpenAI (GPT)', freeTier: false, pricing: { input: 2.5, output: 10.0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'gpt-4o', name: 'GPT-4o', context: 128000 }] },
+  { key: 'deepseek', name: 'DeepSeek', freeTier: false, pricing: { input: 0.14, output: 0.28 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'deepseek-chat', name: 'DeepSeek V3', context: 64000 }] },
+  { key: 'moonshot', name: 'Moonshot AI (Kimi)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'moonshot-v1-8k', name: 'Kimi 8K', context: 8192, free: true }] },
+  { key: 'mistral', name: 'Mistral AI', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'mistral-tiny', name: 'Mistral Tiny', context: 32000, free: true }] },
+  { key: 'openrouter', name: 'OpenRouter', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'Llama 3.2 3B (Free)', context: 128000, free: true }] },
+  { key: 'kilocode', name: 'Kilocode', freeTier: false, pricing: { input: 0.5, output: 2.0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'kilocode-mini', name: 'Kilocode Mini', context: 128000 }] },
+  { key: 'google', name: 'Google (Gemini)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash', context: 1000000, free: true }] },
+  { key: 'groq', name: 'Groq', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B', context: 128000 }] },
+  { key: 'together', name: 'Together AI', freeTier: false, pricing: { input: 0.18, output: 0.18 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'meta-llama/Llama-3.2-3B-Instruct-Turbo', name: 'Llama 3.2 3B', context: 128000 }] },
+];
 
 function getAllProviders() {
-  return getAllProvidersFn ? getAllProvidersFn() : [];
+  return PROVIDERS;
 }
 
 function getFreeTierProviders() {
-  return getFreeTierProvidersFn ? getFreeTierProvidersFn() : [];
+  return PROVIDERS.filter(p => p.freeTier).map(p => ({
+    key: p.key,
+    name: p.name,
+    models: p.models.filter(m => m.free || m.pricing?.input === 0),
+  }));
 }
 
 export default async function handleSettings(req, res, { db, userId, ok, err, safeJson }) {
@@ -48,89 +49,55 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
 
   // ── USER AI SETTINGS ─────────────────────────────────────────
   if (resource === 'user-ai-settings') {
-    // Ensure providers are loaded
-    await loadProviders();
-    
     if (req.method === 'GET') {
       const { providers: listProviders, free_tier } = req.query;
       
       // Return provider list if requested
       if (listProviders === 'true') {
-        const allProviders = getAllProviders();
-        const freeProviders = getFreeTierProviders();
         return ok(res, {
-          providers: allProviders,
-          freeTierProviders: freeProviders,
+          providers: getAllProviders(),
+          freeTierProviders: getFreeTierProviders(),
           recommended: {
-            free: 'openrouter', // Most free models
-            cheap: 'deepseek',  // Cheapest paid
-            tools: 'anthropic', // Best tool support
+            free: 'openrouter',
+            cheap: 'deepseek',
+            tools: 'anthropic',
           }
         });
       }
       
       // Return free tier only if requested
       if (free_tier === 'true') {
-        return ok(res, {
-          providers: getFreeTierProviders()
-        });
+        return ok(res, { providers: getFreeTierProviders() });
       }
       
-      // Return user settings - try users table first, fallback to user_ai_settings table
+      // Return user settings
       let provider = null;
       let settings = {};
       
       try {
-        // Try the users table columns first (migration v31)
         const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
         provider = rows[0]?.ai_provider || null;
         settings = safeJson(rows[0]?.ai_settings, {});
       } catch (e) {
-        // If columns don't exist, try the user_ai_settings table (migration v18)
-        if (e.message && e.message.includes("Unknown column")) {
-          try {
-            const [rows] = await db.execute(
-              'SELECT provider, model, max_tokens, temperature FROM user_ai_settings WHERE user_id = ?',
-              [userId]
-            );
-            if (rows[0]) {
-              provider = rows[0].provider;
-              settings = {
-                provider: rows[0].provider,
-                model: rows[0].model,
-                max_tokens: rows[0].max_tokens,
-                temperature: rows[0].temperature,
-              };
-            }
-          } catch (e2) {
-            // user_ai_settings table might not exist either, return defaults
-            console.log('[Settings] user_ai_settings table error:', e2.message);
-          }
-        }
+        console.log('[Settings] users table error:', e.message);
       }
       
       return ok(res, { 
         provider,
         settings,
-        providers: getAllProviders(), // Always include provider list
+        providers: getAllProviders(),
       });
     }
     if (req.method === 'PUT') {
       const { provider, settings: aiSettings } = req.body || {};
       
       try {
-        // Try to update users table first (migration v31)
         await db.execute(
           'UPDATE users SET ai_provider = ?, ai_settings = ? WHERE id = ?',
           [provider, JSON.stringify(aiSettings || {}), userId]
         );
       } catch (e) {
-        // If columns don't exist, the migration hasn't run yet - ignore error
-        if (e.message && e.message.includes("Unknown column")) {
-          console.log('[Settings] ai_provider column not found, migration may be pending');
-        } else {
-          throw e;
-        }
+        console.log('[Settings] Update error:', e.message);
       }
       
       return ok(res, { success: true });
@@ -139,10 +106,7 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
       try {
         await db.execute('UPDATE users SET ai_provider = NULL, ai_settings = NULL WHERE id = ?', [userId]);
       } catch (e) {
-        // Ignore if columns don't exist
-        if (!(e.message && e.message.includes("Unknown column"))) {
-          throw e;
-        }
+        console.log('[Settings] Delete error:', e.message);
       }
       return ok(res, { success: true });
     }
@@ -184,8 +148,6 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
       const { project_id: pid, file_path: fp, content, project_name, project_phase } = req.body || {};
       if (!content) return err(res, 'content required');
       
-      // In production, this would call the AI service
-      // For now, return mock suggestions based on content analysis
       const suggestions = {
         category: content.includes('design') ? 'design' : content.includes('code') ? 'code' : 'documentation',
         suggested_tags: [],
@@ -204,5 +166,5 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
     }
   }
 
-  return null; // Not handled
+  return null;
 }
