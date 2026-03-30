@@ -629,8 +629,8 @@ const migrations = [
         version: 31,
         name: 'add_ai_settings_columns_to_users',
         sql: `ALTER TABLE users
-          ADD COLUMN IF NOT EXISTS ai_provider VARCHAR(32) DEFAULT NULL,
-          ADD COLUMN IF NOT EXISTS ai_settings JSON DEFAULT NULL;`
+          ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL,
+          ADD COLUMN ai_settings JSON DEFAULT NULL;`
     }
 ];
 
@@ -658,8 +658,14 @@ async function runMigrations() {
                     await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
                     console.log('✅ Success');
                 } catch (error) {
-                    console.error(`❌ Migration v${m.version} failed:`, error.message);
-                    throw error;
+                    // If error is about duplicate column, treat as success (column already exists)
+                    if (error.message && error.message.includes('Duplicate column name')) {
+                        console.log(`⚠️ Column already exists, marking migration v${m.version} as applied.`);
+                        await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
+                    } else {
+                        console.error(`❌ Migration v${m.version} failed:`, error.message);
+                        throw error;
+                    }
                 }
             } else {
                 console.log(`Migration v${m.version} already applied.`);
