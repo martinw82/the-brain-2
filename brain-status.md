@@ -177,6 +177,11 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
 
+### Roadmap: Linear Pipelines First, Then Iterative Coding Workflows
+1. **Now:** Validate linear pipelines end-to-end (YouTube, Competition, B2B) — these are step-by-step workflows that test the core infrastructure: workflow engine, agent dispatch, trust gates, worker jobs, REL entity tracking, cost guard
+2. **After linear pipelines are stable:** Add iterative/codebase workflow support — conditional branching, test-fix loops, Claude Code CLI as a worker type. This requires: workflow engine enhancements (loop/conditional constructs), enhanced ClaudeCodeAdapter for interactive dev cycles, structured code context passing to agents
+3. **Then:** Register "Brain/Spine development" as a project inside the Brain itself — dogfooding the system with its own codebase as a managed project
+
 ---
 
 ## 6. Critical Constraints (read before adding anything)
@@ -318,3 +323,7 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Job assignment filters by worker capability — light workers skip heavy jobs (video.render), heavy workers skip light jobs they don't support
 - Capability detector expanded: browser (Playwright/Puppeteer/Chrome), GPU (nvidia-smi) detection added
 - Adapter registry: `cli_subprocess`, `http`, `websocket` (compat), `queue`, `mcp`
+
+**Edit 2026-03-30 (PR template + roadmap):**
+- Added note to PR template: relation checklist items (1-3) are N/A for code-only PRs
+- Added roadmap to §5: linear pipelines first, then iterative coding workflows, then Brain self-development
