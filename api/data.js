@@ -200,6 +200,26 @@ const HANDLERS = {
   integrations: handleIntegrations,
 };
 
+// Inline handler for user-ai-settings to avoid cached build issues
+const AI_PROVIDERS = [
+  { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3, output: 15 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000 }] },
+  { key: 'openrouter', name: 'OpenRouter', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'Llama 3.2 3B (Free)', context: 128000, free: true }] },
+  { key: 'google', name: 'Google (Gemini)', freeTier: true, pricing: { input: 0, output: 0 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash', context: 1000000, free: true }] },
+  { key: 'deepseek', name: 'DeepSeek', freeTier: false, pricing: { input: 0.14, output: 0.28 }, supportsTools: false, supportsStreaming: true, models: [{ id: 'deepseek-chat', name: 'DeepSeek V3', context: 64000 }] },
+];
+
+function handleAISettingsInline(req, res, ok) {
+  const { providers: listProviders } = req.query;
+  if (listProviders === 'true') {
+    return ok(res, {
+      providers: AI_PROVIDERS,
+      freeTierProviders: AI_PROVIDERS.filter(p => p.freeTier),
+      recommended: { free: 'openrouter', cheap: 'deepseek', tools: 'anthropic' }
+    });
+  }
+  return ok(res, { provider: null, settings: {}, providers: AI_PROVIDERS });
+}
+
 // ═══════════════════════════════════════════════════════════════
 // MAIN HANDLER
 // ═══════════════════════════════════════════════════════════════
@@ -208,7 +228,10 @@ export default async function handler(req, res) {
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(204).end();
 
-  const { resource } = req.query;
+  // Handle user-ai-settings inline before registry check
+  if (resource === 'user-ai-settings' && req.method === 'GET') {
+    return handleAISettingsInline(req, res, ok);
+  }
   if (!resource) return err(res, 'resource parameter required');
 
   const handlerFn = HANDLERS[resource];
