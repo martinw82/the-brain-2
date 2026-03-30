@@ -1,12 +1,8 @@
 export default async function handleSettings(req, res, context) {
   try {
     const { db, userId, ok } = context;
+
     const { resource } = req.query;
-
-    if (!db) throw new Error('db not provided in context');
-    if (!userId) throw new Error('userId not provided in context');
-    if (!ok) throw new Error('ok not provided in context');
-
     if (resource === 'user-ai-settings' && req.method === 'GET') {
       const PROVIDERS = [
         { key: 'anthropic', name: 'Anthropic (Claude)', freeTier: false, pricing: { input: 3, output: 15 }, supportsTools: true, supportsStreaming: true, models: [{ id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet', context: 200000 }] },
@@ -25,23 +21,13 @@ export default async function handleSettings(req, res, context) {
         });
       }
       
-      let provider = null;
-      let settings = {};
-      
-      try {
-        const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
-        provider = rows[0]?.ai_provider || null;
-        settings = rows[0]?.ai_settings ? JSON.parse(rows[0].ai_settings) : {};
-      } catch (e) {
-        // Columns may not exist yet - ignore
-      }
-      
-      return ok(res, { provider, settings, providers: PROVIDERS });
+      // Columns may not exist yet, just return defaults
+      return ok(res, { provider: null, settings: {}, providers: PROVIDERS });
     }
 
     return null;
   } catch (innerError) {
-    console.error('[Settings] Handler error:', innerError.message, innerError.stack);
+    console.error('[Settings] Handler error:', innerError.message);
     throw innerError;
   }
 }
