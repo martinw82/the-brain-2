@@ -235,8 +235,8 @@ export default async function handler(req, res) {
       return err(res, 'Resource handler returned no result', 500);
     }
   } catch (e) {
-    console.error('Data API error:', e);
-    return err(res, 'Server error', 500);
+    console.error(`Data API error [${resource}]:`, e.message, e.stack);
+    return err(res, `Server error: ${e.message}`, 500);
   } finally {
     if (db) await db.end();
   }

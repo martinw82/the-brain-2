@@ -2,7 +2,31 @@
 // Extracted from api/data.js
 
 import crypto from 'crypto';
-import { getAllProviders, getFreeTierProviders } from '../providers.js';
+
+// Provider functions - will be populated on first use
+let providersLoaded = false;
+let getAllProvidersFn = null;
+let getFreeTierProvidersFn = null;
+
+async function loadProviders() {
+  if (providersLoaded) return;
+  try {
+    const providers = await import('../providers.js');
+    getAllProvidersFn = providers.getAllProviders;
+    getFreeTierProvidersFn = providers.getFreeTierProviders;
+  } catch (e) {
+    console.error('[Settings] Failed to load providers:', e.message);
+  }
+  providersLoaded = true;
+}
+
+function getAllProviders() {
+  return getAllProvidersFn ? getAllProvidersFn() : [];
+}
+
+function getFreeTierProviders() {
+  return getFreeTierProvidersFn ? getFreeTierProvidersFn() : [];
+}
 
 export default async function handleSettings(req, res, { db, userId, ok, err, safeJson }) {
   const { resource, id: resourceId, date, days } = req.query;
@@ -24,6 +48,9 @@ export default async function handleSettings(req, res, { db, userId, ok, err, sa
 
   // ── USER AI SETTINGS ─────────────────────────────────────────
   if (resource === 'user-ai-settings') {
+    // Ensure providers are loaded
+    await loadProviders();
+    
     if (req.method === 'GET') {
       const { providers: listProviders, free_tier } = req.query;
       
