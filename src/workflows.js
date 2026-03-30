@@ -365,20 +365,35 @@ export function getProgress(instance) {
  * This would be called during app initialization
  */
 export async function seedSystemWorkflows() {
+  const WORKFLOW_FILES = [
+    '/agents/workflows/system-workflows.json',
+    '/agents/workflows/video-auto-pipeline.json',
+    '/agents/workflows/b2b-outreach-system.json',
+    '/agents/workflows/competition-batch-submit.json',
+    '/agents/workflows/inbound-management.json',
+    '/agents/workflows/quick-video.json',
+  ];
+
   try {
     // Get existing workflow IDs so we only seed missing ones
     const result = await workflowsApi.list();
     const existingIds = new Set((result?.templates || []).map((t) => t.id));
 
-    // Load system workflows from JSON
-    const response = await fetch('/agents/system-workflows.json');
-    const data = await response.json();
-
     let added = 0;
-    for (const wf of data.workflows) {
-      if (!existingIds.has(wf.id)) {
-        await workflowsApi.create({ ...wf, is_system: true });
-        added++;
+    for (const file of WORKFLOW_FILES) {
+      try {
+        const response = await fetch(file);
+        if (!response.ok) continue;
+        const data = await response.json();
+        for (const wf of data.workflows || []) {
+          if (!existingIds.has(wf.id)) {
+            await workflowsApi.create({ ...wf, is_system: true });
+            existingIds.add(wf.id);
+            added++;
+          }
+        }
+      } catch (e) {
+        console.warn('[Workflow] Failed to load', file, e.message);
       }
     }
 
