@@ -40,19 +40,6 @@ export default async function handleNotifications(
       );
       return ok(res, { success: true });
     }
-    
-    if (req.method === 'DELETE' && resourceId) {
-      await db.execute('DELETE FROM notifications WHERE id = ? AND user_id = ?', [resourceId, userId]);
-      return ok(res, { success: true });
-    }
-  }
-  
-  if (resource === 'notification-check' && req.method === 'GET') {
-    return ok(res, { has_notifications: false, count: 0 });
-  }
-
-  return null;
-}
 
     if (req.method === 'DELETE' && resourceId) {
       await db.execute(
@@ -64,7 +51,6 @@ export default async function handleNotifications(
   }
 
   if (resource === 'notification-check' && req.method === 'GET') {
-    // Return notification triggers/checks
     return ok(res, { has_notifications: false, count: 0 });
   }
 
