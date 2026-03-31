@@ -283,9 +283,54 @@ export default function WorkflowRunner({ projectId, project, agents }) {
             background: C.amber + '08',
           }}
         >
-          <span style={S.label(C.amber)}>
-            Pending Approvals ({pendingGates.length})
-          </span>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 8,
+            }}
+          >
+            <span style={S.label(C.amber)}>
+              Pending Approvals ({pendingGates.length})
+            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                style={{ ...S.btn('ghost'), fontSize: 8, padding: '2px 8px' }}
+                onClick={loadGates}
+              >
+                Refresh
+              </button>
+              <button
+                style={{
+                  ...S.btn('ghost'),
+                  fontSize: 8,
+                  padding: '2px 8px',
+                  color: C.red,
+                }}
+                onClick={async () => {
+                  try {
+                    await fetch(
+                      '/api/data?resource=tasks&action=cleanup-orphans',
+                      {
+                        method: 'DELETE',
+                        headers: {
+                          Authorization:
+                            'Bearer ' + localStorage.getItem('brain_token'),
+                        },
+                      }
+                    );
+                    showToast('Orphan tasks cleaned up');
+                    await loadGates();
+                  } catch (e) {
+                    showToast(`Error: ${e.message}`);
+                  }
+                }}
+              >
+                Clean Orphans
+              </button>
+            </div>
+          </div>
           {pendingGates.map((gate) => (
             <div
               key={gate.id}
@@ -937,9 +982,18 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
             <div style={{ fontSize: 8, color: C.dim }}>{instance.id}</div>
           </div>
         </div>
-        <button style={S.btn('ghost')} onClick={onClose}>
-          ✕
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            style={{ ...S.btn('ghost'), fontSize: 9 }}
+            onClick={() => window.location.reload()}
+            title="Refresh"
+          >
+            Refresh
+          </button>
+          <button style={S.btn('ghost')} onClick={onClose}>
+            ✕
+          </button>
+        </div>
       </div>
 
       {/* Progress */}
@@ -1222,7 +1276,7 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
             border: `1px solid ${C.border}`,
             borderRadius: 5,
             padding: 10,
-            maxHeight: 200,
+            maxHeight: 250,
             overflow: 'auto',
             fontSize: 9,
             fontFamily: 'monospace',
@@ -1236,6 +1290,10 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
               borderBottom: `1px solid ${C.border}`,
             }}
           >
+            <div style={{ color: C.dim, marginBottom: 4 }}>
+              Instance: {instance.id} | Status: {instance.status} | Step:{' '}
+              {(instance.current_step_index || 0) + 1}/{steps.length}
+            </div>
             {steps.map((step, idx) => {
               const result = stepResults[`step_${step.id}`];
               const done = result?.status === 'complete';
@@ -1244,44 +1302,79 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                 current &&
                 (step.trust_gate || step.assignee === 'human') &&
                 !done;
+              const isActive = current && !done && !isHuman;
               return (
                 <div
                   key={step.id}
                   style={{
-                    marginBottom: 2,
+                    marginBottom: 3,
                     color: done
                       ? C.green
                       : isHuman
                         ? C.amber
-                        : current
+                        : isActive
                           ? C.blue
                           : C.dim,
                   }}
                 >
-                  {done ? '✓' : isHuman ? '⏸' : current ? '→' : '○'}{' '}
+                  {done ? '✓' : isHuman ? '⏸' : isActive ? '⟳' : '○'}{' '}
                   {step.label}
                   {result?.output_uris?.length > 0 &&
-                    ` (${result.output_uris.length} files)`}
+                    ` → ${result.output_uris.length} file(s)`}
+                  {result?.completed_at &&
+                    ` (${new Date(result.completed_at).toLocaleTimeString()})`}
                 </div>
               );
             })}
           </div>
 
-          {logEntries.length === 0 ? (
-            <span style={{ color: C.dim }}>
-              Instance: {instance.id} | Status: {instance.status} | Step:{' '}
-              {(instance.current_step_index || 0) + 1}/{steps.length}
-            </span>
-          ) : (
-            logEntries.map((entry, i) => (
-              <div key={i} style={{ marginBottom: 3, color: C.muted }}>
+          {/* Generated log from step results */}
+          {(() => {
+            const generatedLog = [];
+            for (const step of steps) {
+              const result = stepResults[`step_${step.id}`];
+              if (result) {
+                const time = result.completed_at
+                  ? new Date(result.completed_at).toLocaleTimeString()
+                  : '';
+                generatedLog.push({
+                  time,
+                  message: `Step "${step.label}" ${result.status}${result.output_uris?.length ? ` — ${result.output_uris.length} files created` : ''}`,
+                  color: result.status === 'complete' ? C.green : C.amber,
+                });
+              }
+            }
+
+            // Show current executing step
+            if (
+              instance.status === 'running' &&
+              steps[instance.current_step_index]
+            ) {
+              const curStep = steps[instance.current_step_index];
+              generatedLog.push({
+                time: new Date().toLocaleTimeString(),
+                message: `Executing: "${curStep.label}" (${curStep.agent || 'human'})...`,
+                color: C.blue,
+              });
+            }
+
+            if (generatedLog.length === 0) {
+              return (
+                <span style={{ color: C.dim }}>
+                  No execution data yet. Start a workflow to see progress.
+                </span>
+              );
+            }
+
+            return generatedLog.map((entry, i) => (
+              <div key={i} style={{ marginBottom: 3, color: entry.color }}>
                 {entry.time && (
                   <span style={{ color: C.dim }}>[{entry.time}] </span>
                 )}
                 {entry.message}
               </div>
-            ))
-          )}
+            ));
+          })()}
         </div>
       </div>
     </div>

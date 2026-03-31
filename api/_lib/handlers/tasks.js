@@ -162,6 +162,17 @@ export default async function handleTasks(
       ]);
       return ok(res, { success: true });
     }
+
+    // Cleanup orphan tasks (tasks whose workflow instance no longer exists)
+    if (req.method === 'DELETE' && action === 'cleanup-orphans') {
+      const [result] = await db.execute(
+        `DELETE t FROM tasks t
+         LEFT JOIN workflow_instances wi ON t.workflow_instance_id = wi.id
+         WHERE t.workflow_instance_id IS NOT NULL AND wi.id IS NULL AND t.user_id = ?`,
+        [userId]
+      );
+      return ok(res, { success: true, deleted: result.affectedRows });
+    }
   }
 
   // ── AUTO TASKS (Phase 7.3) ───────────────────────────────────
