@@ -151,6 +151,7 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             description TEXT,
             category VARCHAR(64) DEFAULT 'custom',
             steps JSON NOT NULL,
+            inputs JSON DEFAULT NULL,
             version INT DEFAULT 1,
             is_system BOOLEAN DEFAULT FALSE,
             triggers JSON DEFAULT NULL,

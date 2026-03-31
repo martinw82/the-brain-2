@@ -90,7 +90,8 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   const [showStartModal, setShowStartModal] = useState(false);
   const [allProjects, setAllProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(projectId);
-  const [workflowBrief, setWorkflowBrief] = useState('');
+  const [modalStep, setModalStep] = useState(1); // 1=pick workflow, 2=fill inputs
+  const [inputValues, setInputValues] = useState({});
 
   useEffect(() => {
     loadData();
@@ -99,10 +100,12 @@ export default function WorkflowRunner({ projectId, project, agents }) {
 
   useEffect(() => {
     if (showStartModal) {
+      setModalStep(1);
+      setSelectedTemplate(null);
+      setInputValues({});
       projectsApi.list().then((res) => {
         const projects = res?.projects || [];
         setAllProjects(projects);
-        // Auto-select first project if none selected
         if (!selectedProjectId && projects.length > 0) {
           setSelectedProjectId(projects[0].id);
         }
@@ -129,7 +132,28 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
   };
 
-  const handleStart = async (templateId) => {
+  const handleSelectTemplate = (template) => {
+    setSelectedTemplate(template);
+    // Parse inputs from template
+    const inputs = (() => {
+      try {
+        return typeof template.inputs === 'string'
+          ? JSON.parse(template.inputs)
+          : template.inputs || [];
+      } catch {
+        return [];
+      }
+    })();
+    if (inputs.length === 0) {
+      // No inputs needed — start immediately
+      handleStart(template.id, {});
+    } else {
+      // Show input form
+      setModalStep(2);
+    }
+  };
+
+  const handleStart = async (templateId, inputs) => {
     const targetProjectId = selectedProjectId || projectId;
 
     if (!targetProjectId) {
@@ -138,17 +162,21 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
 
     try {
-      const result = await startWorkflow(
-        templateId,
-        targetProjectId,
-        workflowBrief
-      );
+      // Build brief string from inputs for the agent
+      const briefParts = Object.entries(inputs)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`);
+      const brief = briefParts.join('\n');
+
+      const result = await startWorkflow(templateId, targetProjectId, brief);
       if (result.success) {
         showToast(
           `✓ Workflow started: ${result.instance.template_name || result.instance.id}`
         );
         setShowStartModal(false);
-        setWorkflowBrief('');
+        setModalStep(1);
+        setSelectedTemplate(null);
+        setInputValues({});
         await loadData();
         setActiveInstance(result.instance);
       } else {
@@ -475,6 +503,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               padding: 20,
             }}
           >
+            {/* Header */}
             <div
               style={{
                 display: 'flex',
@@ -484,7 +513,9 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               }}
             >
               <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
-                Start Workflow
+                {modalStep === 1
+                  ? 'Start Workflow'
+                  : `Configure: ${selectedTemplate?.name || 'Workflow'}`}
               </span>
               <button
                 style={S.btn('ghost')}
@@ -494,145 +525,237 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               </button>
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <label
-                style={{
-                  fontSize: 10,
-                  color: C.dim,
-                  display: 'block',
-                  marginBottom: 4,
-                }}
+            {/* Step 1: Select workflow */}
+            {modalStep === 1 && (
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
               >
-                Project
-              </label>
-              <select
-                value={selectedProjectId || ''}
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '6px 8px',
-                  fontSize: 12,
-                  background: C.bg,
-                  color: C.text,
-                  border: `1px solid ${C.border}`,
-                  borderRadius: 6,
-                  outline: 'none',
-                }}
-              >
-                {allProjects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.emoji} {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+                {templates.map((template) => {
+                  let steps = [];
+                  try {
+                    steps =
+                      typeof template.steps === 'string'
+                        ? JSON.parse(template.steps)
+                        : template.steps || [];
+                  } catch (e) {}
 
-            <div style={{ marginBottom: 16 }}>
-              <label
-                style={{
-                  fontSize: 10,
-                  color: C.dim,
-                  display: 'block',
-                  marginBottom: 4,
-                }}
-              >
-                Topic / Brief
-              </label>
-              <input
-                type="text"
-                value={workflowBrief}
-                onChange={(e) => setWorkflowBrief(e.target.value)}
-                placeholder="e.g., How AI is changing education in 2026"
-                style={{
-                  width: '100%',
-                  padding: '6px 8px',
-                  fontSize: 12,
-                  background: C.bg,
-                  color: C.text,
-                  border: `1px solid ${C.border}`,
-                  borderRadius: 6,
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-              <div style={{ fontSize: 8, color: C.dim, marginTop: 4 }}>
-                The first agent step will use this as its starting point
+                  let inputs = [];
+                  try {
+                    inputs =
+                      typeof template.inputs === 'string'
+                        ? JSON.parse(template.inputs)
+                        : template.inputs || [];
+                  } catch (e) {}
+
+                  return (
+                    <div
+                      key={template.id}
+                      onClick={() => handleSelectTemplate(template)}
+                      style={{
+                        border: `1px solid ${C.border}`,
+                        borderRadius: 6,
+                        padding: 12,
+                        cursor: 'pointer',
+                        background: 'transparent',
+                        transition: 'all 0.2s',
+                      }}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.borderColor = C.blue)
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.borderColor = C.border)
+                      }
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                        }}
+                      >
+                        <span style={{ fontSize: 24 }}>{template.icon}</span>
+                        <div style={{ flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              color: C.text,
+                              fontWeight: 600,
+                            }}
+                          >
+                            {template.name}
+                            {template.is_system && (
+                              <span
+                                style={{
+                                  ...S.badge(C.purple),
+                                  marginLeft: 8,
+                                  fontSize: 8,
+                                }}
+                              >
+                                SYSTEM
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 9,
+                              color: C.muted,
+                              marginTop: 2,
+                            }}
+                          >
+                            {template.description}
+                          </div>
+                          <div
+                            style={{ fontSize: 8, color: C.dim, marginTop: 4 }}
+                          >
+                            {steps.length} steps •{' '}
+                            {steps.filter((s) => s.auto_assign).length}{' '}
+                            auto-assigned
+                            {inputs.length > 0 &&
+                              ` • ${inputs.length} input(s) needed`}
+                          </div>
+                        </div>
+                        <span style={{ fontSize: 16, color: C.blue }}>→</span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {templates.map((template) => {
-                let steps = [];
-                try {
-                  steps =
-                    typeof template.steps === 'string'
-                      ? JSON.parse(template.steps)
-                      : template.steps || [];
-                } catch (e) {}
+            {/* Step 2: Fill in workflow inputs */}
+            {modalStep === 2 && selectedTemplate && (
+              <div>
+                {/* Back button */}
+                <button
+                  style={{ ...S.btn('ghost'), marginBottom: 12, fontSize: 9 }}
+                  onClick={() => setModalStep(1)}
+                >
+                  ← Back to workflows
+                </button>
 
-                return (
-                  <div
-                    key={template.id}
-                    onClick={() => handleStart(template.id)}
+                {/* Project selector */}
+                <div style={{ marginBottom: 12 }}>
+                  <label
                     style={{
+                      fontSize: 10,
+                      color: C.dim,
+                      display: 'block',
+                      marginBottom: 4,
+                    }}
+                  >
+                    Project
+                  </label>
+                  <select
+                    value={selectedProjectId || ''}
+                    onChange={(e) => setSelectedProjectId(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '6px 8px',
+                      fontSize: 12,
+                      background: C.bg,
+                      color: C.text,
                       border: `1px solid ${C.border}`,
                       borderRadius: 6,
-                      padding: 12,
-                      cursor: 'pointer',
-                      background: 'transparent',
-                      transition: 'all 0.2s',
+                      outline: 'none',
                     }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.borderColor = C.blue)
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.borderColor = C.border)
-                    }
                   >
-                    <div
-                      style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+                    {allProjects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.emoji} {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Dynamic input fields */}
+                {(() => {
+                  let inputs = [];
+                  try {
+                    inputs =
+                      typeof selectedTemplate.inputs === 'string'
+                        ? JSON.parse(selectedTemplate.inputs)
+                        : selectedTemplate.inputs || [];
+                  } catch (e) {}
+                  return inputs;
+                })().map((input) => (
+                  <div key={input.key} style={{ marginBottom: 12 }}>
+                    <label
+                      style={{
+                        fontSize: 10,
+                        color: input.required ? C.amber : C.dim,
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
                     >
-                      <span style={{ fontSize: 24 }}>{template.icon}</span>
-                      <div style={{ flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: 12,
-                            color: C.text,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {template.name}
-                          {template.is_system && (
-                            <span
-                              style={{
-                                ...S.badge(C.purple),
-                                marginLeft: 8,
-                                fontSize: 8,
-                              }}
-                            >
-                              SYSTEM
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          style={{ fontSize: 9, color: C.muted, marginTop: 2 }}
-                        >
-                          {template.description}
-                        </div>
-                        <div
-                          style={{ fontSize: 8, color: C.dim, marginTop: 4 }}
-                        >
-                          {steps.length} steps •{' '}
-                          {steps.filter((s) => s.auto_assign).length}{' '}
-                          auto-assigned
-                        </div>
-                      </div>
-                      <span style={{ fontSize: 16, color: C.blue }}>→</span>
-                    </div>
+                      {input.label}
+                      {input.required && ' *'}
+                    </label>
+                    {input.type === 'textarea' ? (
+                      <textarea
+                        value={inputValues[input.key] || ''}
+                        onChange={(e) =>
+                          setInputValues((prev) => ({
+                            ...prev,
+                            [input.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={input.placeholder || ''}
+                        rows={3}
+                        style={{
+                          width: '100%',
+                          padding: '6px 8px',
+                          fontSize: 12,
+                          background: C.bg,
+                          color: C.text,
+                          border: `1px solid ${C.border}`,
+                          borderRadius: 6,
+                          outline: 'none',
+                          boxSizing: 'border-box',
+                          resize: 'vertical',
+                          fontFamily: 'inherit',
+                        }}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={inputValues[input.key] || ''}
+                        onChange={(e) =>
+                          setInputValues((prev) => ({
+                            ...prev,
+                            [input.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={input.placeholder || ''}
+                        style={{
+                          width: '100%',
+                          padding: '6px 8px',
+                          fontSize: 12,
+                          background: C.bg,
+                          color: C.text,
+                          border: `1px solid ${C.border}`,
+                          borderRadius: 6,
+                          outline: 'none',
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                    )}
                   </div>
-                );
-              })}
-            </div>
+                ))}
+
+                {/* Start button */}
+                <button
+                  style={{
+                    ...S.btn('primary'),
+                    width: '100%',
+                    padding: '10px',
+                    marginTop: 8,
+                  }}
+                  onClick={() => handleStart(selectedTemplate.id, inputValues)}
+                >
+                  Start {selectedTemplate.name}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

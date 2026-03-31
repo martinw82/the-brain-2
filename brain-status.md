@@ -450,3 +450,20 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Added: `onTaskComplete` in `workflows.js` captures `output_uris` from task and stores in step results
 - Modified: `src/workflows.js` executeStep passes full step context to `agentExecution.execute()` instead of bare `executeTask(taskId)`
 - Build: `npx vite build` passes. Formatter passes. Pre-existing test failures unchanged.
+
+**Edit 2026-03-31 (Provider fallback + Dynamic workflow inputs):**
+
+- Fixed: `getUserAISettings` in `agent-execute.js` now reads from `users.settings` JSON column (was querying non-existent `user_ai_settings` table → defaulted to Anthropic → no key → error)
+- Fixed: Default provider is now `openrouter` instead of `anthropic` (matches `ai.js` behavior)
+- Added: Provider fallback chain — tries user's configured provider first, then falls back to `openrouter` → `groq` → `google` → `moonshot`
+- Added: `buildUrl` support for Google Gemini API (different URL structure than OpenAI/Anthropic)
+- Added: Google tool call handling in agent execution loop
+- Added: Provider name and fallback warnings included in API response for debugging
+- Added: `inputs` JSON column to `workflow_templates` table schema
+- Added: `inputs` field to workflow template SELECT and POST handlers
+- Added: YouTube pipeline template declares 3 inputs: topic (required), niche (optional), audience (optional)
+- Added: Quick video template declares 0 inputs (starts immediately)
+- Changed: Start modal is now 2-step: Step 1 = select workflow, Step 2 = fill workflow-specific inputs
+- Changed: Workflows with 0 inputs start immediately on click (no input form step)
+- Changed: Input values are stringified into agent brief as "key: value" pairs
+- Removed: Generic "Topic / Brief" field from start modal (replaced by per-workflow inputs)

@@ -5,6 +5,7 @@
       "name": "⚡ Quick Video Render",
       "description": "Render a test video immediately using a sample storyboard. No research or scripting - just test the worker rendering.",
       "icon": "⚡",
+      "inputs": [],
       "steps": [
         {
           "id": "render_test",

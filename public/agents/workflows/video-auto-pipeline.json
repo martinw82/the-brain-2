@@ -5,6 +5,29 @@
       "name": "YouTube Video Production Pipeline",
       "description": "Full automated pipeline from topic research to upload-ready video package. Includes trust gates for human review at critical checkpoints.",
       "icon": "🎥",
+      "inputs": [
+        {
+          "key": "topic",
+          "label": "Video Topic",
+          "type": "text",
+          "required": true,
+          "placeholder": "e.g., How AI is changing education in 2026"
+        },
+        {
+          "key": "niche",
+          "label": "Target Niche",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g., EdTech, SaaS, productivity"
+        },
+        {
+          "key": "audience",
+          "label": "Target Audience",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g., Software developers, 25-40"
+        }
+      ],
       "steps": [
         {
           "id": "research",
@@ -148,7 +171,12 @@
         }
       },
       "provider_routing": {
-        "claude-sonnet": ["research", "script", "retention_review", "assessment"],
+        "claude-sonnet": [
+          "research",
+          "script",
+          "retention_review",
+          "assessment"
+        ],
         "claude-haiku": ["storyboard", "keywords"]
       },
       "triggers": ["manual"]

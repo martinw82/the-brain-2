@@ -413,23 +413,40 @@ async function executeFunction(fn, args, db, userId) {
   }
 }
 
-// Get user AI settings
+// Get user AI settings — reads from users.settings JSON column
 async function getUserAISettings(db, userId) {
   try {
-    const [rows] = await db.execute(
-      'SELECT * FROM user_ai_settings WHERE user_id = ?',
-      [userId]
-    );
-    if (rows.length > 0) return rows[0];
+    const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [
+      userId,
+    ]);
+    if (rows.length > 0 && rows[0].settings) {
+      const allSettings =
+        typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings;
+      const ai = allSettings.ai_provider_settings || {};
+      return {
+        provider: ai.provider || 'openrouter',
+        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        max_tokens: ai.max_tokens || 1000,
+        temperature: ai.temperature ?? 0.7,
+        api_key: ai.api_key || null,
+      };
+    }
     return {
-      provider: 'anthropic',
-      model: 'claude-sonnet-4-6',
-      max_tokens: 4096,
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      max_tokens: 1000,
       temperature: 0.7,
-      enabled: 1,
     };
   } catch (e) {
-    return null;
+    console.error('[AgentExecute] Failed to get user AI settings:', e.message);
+    return {
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      max_tokens: 1000,
+      temperature: 0.7,
+    };
   }
 }
 
@@ -572,18 +589,16 @@ export default async function handler(req, res) {
   try {
     // Get user AI settings
     const userSettings = await getUserAISettings(db, user.id);
-    const provider = userSettings?.provider || 'anthropic';
-    const providerConfig = PROVIDERS[provider];
+    const primaryProvider = userSettings?.provider || 'openrouter';
 
-    if (!providerConfig) {
-      return err(res, `Unknown provider: ${provider}`);
-    }
-
-    // Get API key
-    const apiKey = providerConfig.getApiKey(userSettings, ENV_API_KEYS);
-    if (!apiKey) {
-      return err(res, `No API key for ${provider}`);
-    }
+    // Build provider fallback chain: primary first, then free providers
+    const fallbackOrder = [
+      primaryProvider,
+      'openrouter',
+      'groq',
+      'google',
+      'moonshot',
+    ].filter((p, i, arr) => arr.indexOf(p) === i); // dedupe
 
     // Resolve agent_id from task if not provided
     let resolvedAgentId = agent_id;
@@ -642,9 +657,46 @@ export default async function handler(req, res) {
       messages.push({ role: 'user', content: message });
     }
 
+    // Try providers in fallback order until one works
+    let activeProvider = null;
+    let activeConfig = null;
+    let activeApiKey = null;
+    let providerErrors = [];
+
+    for (const provKey of fallbackOrder) {
+      const config = PROVIDERS[provKey];
+      if (!config) {
+        providerErrors.push(`${provKey}: unknown provider`);
+        continue;
+      }
+      const key = config.getApiKey(userSettings, ENV_API_KEYS);
+      if (!key) {
+        providerErrors.push(`${provKey}: no API key`);
+        continue;
+      }
+      activeProvider = provKey;
+      activeConfig = config;
+      activeApiKey = key;
+      console.log(
+        `[AgentExecute] Using provider: ${provKey} (model: ${userSettings?.model || 'default'})`
+      );
+      break;
+    }
+
+    if (!activeConfig) {
+      console.error(
+        `[AgentExecute] No working provider found. Tried: ${providerErrors.join(', ')}`
+      );
+      return res.status(503).json({
+        error: 'No AI provider available',
+        detail: `Tried: ${providerErrors.join(', ')}. Check your AI Settings and API keys.`,
+        tried: providerErrors,
+      });
+    }
+
     // Check if provider supports tools
     const supportsTools =
-      providerConfig.supportsTools && !userSettings?.disable_functions;
+      activeConfig.supportsTools && !userSettings?.disable_functions;
     const tools = supportsTools ? FUNCTION_DEFINITIONS : null;
 
     let iterations = 0;
@@ -656,26 +708,104 @@ export default async function handler(req, res) {
       iterations++;
 
       // Make API call
-      const requestBody = providerConfig.formatRequest(
+      const requestBody = activeConfig.formatRequest(
         systemPrompt,
         messages,
         userSettings,
         tools
       );
 
-      const response = await fetch(providerConfig.baseUrl, {
-        method: 'POST',
-        headers: providerConfig.headers(apiKey),
-        body: JSON.stringify(requestBody),
-      });
+      // Build URL — Google needs model in URL path
+      const requestUrl = activeConfig.buildUrl
+        ? activeConfig.buildUrl(
+            activeConfig.baseUrl,
+            userSettings?.model || 'gemini-2.0-flash-exp',
+            activeApiKey
+          )
+        : activeConfig.baseUrl;
+
+      let response;
+      try {
+        response = await fetch(requestUrl, {
+          method: 'POST',
+          headers: activeConfig.headers(activeApiKey),
+          body: JSON.stringify(requestBody),
+        });
+      } catch (fetchErr) {
+        console.error(
+          `[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`
+        );
+        providerErrors.push(`${activeProvider}: ${fetchErr.message}`);
+        // Try next provider in fallback
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            tried: providerErrors,
+          });
+        }
+        continue; // retry loop with new provider
+      }
 
       if (!response.ok) {
         const errorText = await response.text();
-        return err(res, `AI API error: ${response.status} - ${errorText}`);
+        console.error(
+          `[AgentExecute] ${activeProvider} API error ${response.status}: ${errorText.substring(0, 200)}`
+        );
+        providerErrors.push(
+          `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`
+        );
+
+        // On auth errors, try next provider
+        if (response.status === 401 || response.status === 403) {
+          activeProvider = null;
+          for (const provKey of fallbackOrder) {
+            if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+            const config = PROVIDERS[provKey];
+            if (!config) continue;
+            const key = config.getApiKey(userSettings, ENV_API_KEYS);
+            if (!key) {
+              providerErrors.push(`${provKey}: no API key`);
+              continue;
+            }
+            activeProvider = provKey;
+            activeConfig = config;
+            activeApiKey = key;
+            console.log(`[AgentExecute] Falling back to: ${provKey}`);
+            break;
+          }
+          if (!activeProvider) {
+            return res.status(503).json({
+              error: 'All AI providers failed',
+              tried: providerErrors,
+            });
+          }
+          continue;
+        }
+
+        return res.status(response.status).json({
+          error: `AI API error: ${response.status} - ${errorText.substring(0, 200)}`,
+          provider: activeProvider,
+        });
       }
 
       const data = await response.json();
-      const parsed = providerConfig.parseResponse(data);
+      const parsed = activeConfig.parseResponse(data);
 
       // Add assistant message
       let assistantMessage = parsed.content;
@@ -685,7 +815,7 @@ export default async function handler(req, res) {
 
       if (toolCalls.length > 0) {
         // Add the assistant's message with tool calls
-        if (provider === 'openai') {
+        if (activeProvider === 'openai') {
           messages.push({
             role: 'assistant',
             content: assistantMessage,
@@ -698,7 +828,16 @@ export default async function handler(req, res) {
               },
             })),
           });
-        } else if (provider === 'anthropic') {
+        } else if (activeProvider === 'anthropic') {
+          messages.push({ role: 'assistant', content: assistantMessage });
+        } else if (activeProvider === 'google') {
+          // Google: tool calls are part of the model response
+          messages.push({
+            role: 'assistant',
+            content: assistantMessage || '',
+          });
+        } else {
+          // Default: treat like Anthropic
           messages.push({ role: 'assistant', content: assistantMessage });
         }
 
@@ -726,13 +865,24 @@ export default async function handler(req, res) {
           }
 
           // Add tool result message
-          if (provider === 'openai') {
+          if (activeProvider === 'openai') {
             messages.push({
               role: 'tool',
               tool_call_id: toolCall.id,
               content: JSON.stringify(result),
             });
-          } else if (provider === 'anthropic') {
+          } else if (activeProvider === 'anthropic') {
+            messages.push({
+              role: 'user',
+              content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
+            });
+          } else if (activeProvider === 'google') {
+            // Google expects functionResponse in user message
+            messages.push({
+              role: 'user',
+              content: `Function ${fnName} returned: ${JSON.stringify(result, null, 2)}`,
+            });
+          } else {
             messages.push({
               role: 'user',
               content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
@@ -760,7 +910,7 @@ export default async function handler(req, res) {
         [
           user.id,
           today,
-          provider,
+          activeProvider,
           userSettings?.model || 'unknown',
           parsed.usage?.input_tokens || 0,
           parsed.usage?.output_tokens || 0,
@@ -855,6 +1005,8 @@ export default async function handler(req, res) {
       autoMode,
       output_uris: outputUris,
       files_created: createdFileUris.length,
+      provider: activeProvider,
+      provider_warnings: providerErrors.length > 0 ? providerErrors : undefined,
     });
   } catch (e) {
     console.error('[AgentExecute] Error:', e);

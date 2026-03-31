@@ -129,6 +129,138 @@ node scripts/run-tests.js # full suite
 
 ---
 
+## AI Provider System
+
+The Brain uses a multi-provider AI system with automatic fallback.
+
+### How It Works
+
+1. **User configures** their preferred provider and model in **AI Settings** (stored in `users.settings.ai_provider_settings` JSON column)
+2. **Agent execution** reads this setting and tries the configured provider first
+3. **If it fails** (no API key, auth error, network error), automatically falls back to free providers in order: `openrouter` → `groq` → `google` → `moonshot`
+4. **Response includes** `provider` field and `provider_warnings` array for debugging
+
+### Provider Priority Chain
+
+```
+User's configured provider (e.g., google/gemini-2.0-flash-exp)
+  ↓ fails
+openrouter (free models available)
+  ↓ fails
+groq (free tier)
+  ↓ fails
+google (Gemini free tier)
+  ↓ fails
+moonshot (free tier)
+  ↓ all fail
+503 error with detailed diagnostics
+```
+
+### Key Files
+
+| File                    | Role                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| `api/agent-execute.js`  | Agent execution with provider fallback                        |
+| `api/ai.js`             | Direct AI proxy (same provider logic)                         |
+| `api/_lib/providers.js` | Centralized provider registry (10 providers, models, pricing) |
+
+---
+
+## Workflow System
+
+### Dynamic Inputs
+
+Workflows can declare **inputs** they need from the user before starting. Each workflow template has an optional `inputs` array:
+
+```json
+{
+  "id": "video-auto-pipeline",
+  "inputs": [
+    {
+      "key": "topic",
+      "label": "Video Topic",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g., How AI is changing education"
+    },
+    {
+      "key": "niche",
+      "label": "Target Niche",
+      "type": "text",
+      "required": false
+    }
+  ]
+}
+```
+
+### How Inputs Work
+
+1. User clicks **"+ Start Workflow"** in the Workflows tab
+2. **Step 1:** Select workflow template from list (shows inputs count)
+3. **Step 2:** Fill in workflow-specific fields (project selector + declared inputs)
+4. Click **Start** → inputs are stringified as `"topic: X\nniche: Y"` and passed to the first agent step as context
+5. Workflows with **0 inputs** start immediately on click (no form step)
+
+### Adding Inputs to a Workflow
+
+Edit the JSON template in `public/agents/workflows/`:
+
+```json
+{
+  "inputs": [
+    {
+      "key": "field_name", // Unique key, used as context key
+      "label": "Display Label", // Shown in the UI
+      "type": "text", // "text" or "textarea"
+      "required": true, // Show asterisk in UI
+      "placeholder": "Hint text" // Shown in empty field
+    }
+  ]
+}
+```
+
+The `inputs` field is stored in the `workflow_templates` database table as a JSON column. System templates are seeded automatically via `seedSystemWorkflows()` in `src/workflows.js`.
+
+### Agent Execution Flow
+
+```
+Workflow Start
+  → Create instance (status: running)
+  → Execute first step
+    → Create task (assignee: agent)
+    → Build step message: "Topic/Brief from user: {brief}\n\nInstructions: {sop}"
+    → Call agent-execute API with task_id, project_id, context
+    → Agent reads files, writes outputs, calls mark_complete
+    → Track created files as output_uris
+    → Register files in REL entity graph (generated_by, part_of)
+    → Save output_uris to task record
+    → Advance to next step
+  → Repeat until all steps complete or trust gate hit
+```
+
+---
+
+## Database Setup (One-Time)
+
+If tables are missing on the live DB, run the setup endpoint:
+
+```javascript
+// Browser console (must be logged in)
+fetch('/api/data?resource=setup-db', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer ' + localStorage.getItem('brain_token'),
+  },
+})
+  .then((r) => r.json())
+  .then(console.log);
+```
+
+Creates: `workflow_templates` (with `inputs` column), `workflow_instances`, `tasks`, `rel_entities`, `rel_entity_links`, `rel_entity_tags`, `worker_connections`, `job_queue`.
+
+---
+
 ## Documentation
 
 | File                         | Purpose                                                             |
