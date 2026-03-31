@@ -8,6 +8,54 @@ export default async function handleSettings(
 ) {
   const { resource, providers: listProviders } = req.query;
 
+  // ── GENERAL SETTINGS (users.settings JSON column) ─────────
+  if (resource === 'settings') {
+    if (req.method === 'GET') {
+      const [rows] = await db.execute(
+        'SELECT settings FROM users WHERE id = ?',
+        [userId]
+      );
+      const settings = rows[0]?.settings
+        ? typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings
+        : {};
+      return ok(res, { settings });
+    }
+    if (req.method === 'PUT') {
+      const [rows] = await db.execute(
+        'SELECT settings FROM users WHERE id = ?',
+        [userId]
+      );
+      let existing = rows[0]?.settings
+        ? typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings
+        : {};
+      const merged = { ...existing, ...req.body };
+      await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+        JSON.stringify(merged),
+        userId,
+      ]);
+      return ok(res, { success: true, settings: merged });
+    }
+    return err(res, 'Method not allowed', 405);
+  }
+
+  // ── OUTREACH LOG (stub — returns empty) ───────────────────
+  if (resource === 'outreach-log') {
+    if (req.method === 'GET') {
+      return ok(res, { logs: [] });
+    }
+    return ok(res, { success: true });
+  }
+
+  // ── AI METADATA SUGGESTIONS (stub — returns empty) ────────
+  if (resource === 'ai-metadata-suggestions') {
+    return ok(res, { suggestions: [] });
+  }
+
+  // ── USER AI SETTINGS (provider configuration) ────────────
   if (resource !== 'user-ai-settings') return null;
 
   // GET: return current settings + provider list

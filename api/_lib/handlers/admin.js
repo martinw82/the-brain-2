@@ -177,6 +177,7 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             estimated_completion DATETIME DEFAULT NULL,
             trust_tier INT DEFAULT 1,
             pending_gate TEXT DEFAULT NULL,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
           )`,
         },
@@ -334,6 +335,11 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
           table: 'tasks',
           column: 'workflow_step_id',
           sql: 'ALTER TABLE tasks ADD COLUMN workflow_step_id VARCHAR(64) DEFAULT NULL',
+        },
+        {
+          table: 'workflow_instances',
+          column: 'updated_at',
+          sql: 'ALTER TABLE workflow_instances ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         },
       ];
 

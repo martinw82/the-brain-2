@@ -508,19 +508,32 @@ export async function seedSystemWorkflows() {
   try {
     // Get existing workflow IDs so we only seed missing ones
     const result = await workflowsApi.list();
-    const existingIds = new Set((result?.templates || []).map((t) => t.id));
+    const existingTemplates = result?.templates || [];
+
+    // Build a lookup: template ID → has inputs?
+    const existingById = {};
+    for (const t of existingTemplates) {
+      existingById[t.id] = t;
+    }
 
     let added = 0;
+    let updated = 0;
     for (const file of WORKFLOW_FILES) {
       try {
         const response = await fetch(file);
         if (!response.ok) continue;
         const data = await response.json();
         for (const wf of data.workflows || []) {
-          if (!existingIds.has(wf.id)) {
+          const existing = existingById[wf.id];
+          const needsSeed = !existing || !existing.inputs;
+          if (needsSeed) {
             await workflowsApi.create({ ...wf, is_system: true });
-            existingIds.add(wf.id);
-            added++;
+            existingById[wf.id] = wf;
+            if (existing) {
+              updated++;
+            } else {
+              added++;
+            }
           }
         }
       } catch (e) {
@@ -528,8 +541,10 @@ export async function seedSystemWorkflows() {
       }
     }
 
-    if (added > 0) {
-      console.log('[Workflow] Seeded', added, 'new system workflow(s)');
+    if (added > 0 || updated > 0) {
+      console.log(
+        `[Workflow] Seeded ${added} new, ${updated} updated system workflow(s)`
+      );
     } else {
       console.log('[Workflow] System workflows up to date');
     }

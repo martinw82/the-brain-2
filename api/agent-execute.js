@@ -588,7 +588,7 @@ export default async function handler(req, res) {
 
   try {
     // Get user AI settings
-    const userSettings = await getUserAISettings(db, user.id);
+    const userSettings = await getUserAISettings(db, user.userId);
     const primaryProvider = userSettings?.provider || 'openrouter';
 
     // Build provider fallback chain: primary first, then free providers
@@ -617,7 +617,7 @@ export default async function handler(req, res) {
     if (project_id) {
       const [projRows] = await db.execute(
         'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
-        [project_id, user.id]
+        [project_id, user.userId]
       );
       if (projRows[0]) {
         agentContext.project = projRows[0];
@@ -626,7 +626,7 @@ export default async function handler(req, res) {
     if (task_id) {
       const [taskRows] = await db.execute(
         'SELECT id, title, description, priority, project_id FROM tasks WHERE id = ? AND user_id = ?',
-        [task_id, user.id]
+        [task_id, user.userId]
       );
       if (taskRows[0]) {
         agentContext.task = taskRows[0];
@@ -635,7 +635,7 @@ export default async function handler(req, res) {
           agentContext.project_id = taskRows[0].project_id;
           const [projRows2] = await db.execute(
             'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
-            [taskRows[0].project_id, user.id]
+            [taskRows[0].project_id, user.userId]
           );
           if (projRows2[0]) agentContext.project = projRows2[0];
         }
@@ -649,7 +649,7 @@ export default async function handler(req, res) {
       prompt: systemPrompt,
       autoMode,
       ignorePatterns,
-    } = await buildAgentPrompt(db, user.id, resolvedAgentId, agentContext);
+    } = await buildAgentPrompt(db, user.userId, resolvedAgentId, agentContext);
 
     // Build messages
     let messages = [];
@@ -849,7 +849,7 @@ export default async function handler(req, res) {
               ? JSON.parse(toolCall.function.arguments)
               : toolCall.function?.arguments || toolCall.input || {};
 
-          const result = await executeFunction(fnName, fnArgs, db, user.id);
+          const result = await executeFunction(fnName, fnArgs, db, user.userId);
           functionResults.push({ function: fnName, args: fnArgs, result });
 
           // Track successfully created/updated files
@@ -908,7 +908,7 @@ export default async function handler(req, res) {
          ON DUPLICATE KEY UPDATE input_tokens = input_tokens + VALUES(input_tokens),
          output_tokens = output_tokens + VALUES(output_tokens), cost_usd = cost_usd + VALUES(cost_usd)`,
         [
-          user.id,
+          user.userId,
           today,
           activeProvider,
           userSettings?.model || 'unknown',
@@ -982,7 +982,7 @@ export default async function handler(req, res) {
             JSON.stringify(outputUris),
             `Created ${outputUris.length} file(s): ${outputUris.map((u) => u.split('/file/')[1] || u).join(', ')}`,
             task_id,
-            user.id,
+            user.userId,
           ]
         );
         console.log(
