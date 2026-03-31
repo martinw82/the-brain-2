@@ -7,10 +7,12 @@ import { useState, useEffect } from 'react';
 import {
   workflows,
   workflowInstances,
+  tasks,
   projects as projectsApi,
 } from '../api.js';
 import {
   startWorkflow,
+  onTaskComplete,
   getProgress,
   formatExecutionLog,
 } from '../workflows.js';
@@ -924,6 +926,129 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                       {step.worker_required && ' • Worker required'}
                     </div>
                   )}
+
+                  {/* Output files for completed steps */}
+                  {isComplete && result?.output_uris?.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: 8,
+                        padding: '6px 8px',
+                        background: C.green + '10',
+                        borderRadius: 4,
+                        border: `1px solid ${C.green}20`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 8,
+                          color: C.green,
+                          fontWeight: 600,
+                          marginBottom: 4,
+                        }}
+                      >
+                        Files Created ({result.output_uris.length})
+                      </div>
+                      {result.output_uris.map((uri, i) => (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: 9,
+                            color: C.text,
+                            fontFamily: 'monospace',
+                          }}
+                        >
+                          {uri.split('/file/')[1] || uri}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Human approval buttons for trust gates */}
+                  {isCurrent &&
+                    !isComplete &&
+                    (step.trust_gate || step.assignee === 'human') && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: '10px 12px',
+                          background: C.amber + '10',
+                          border: `1px solid ${C.amber}40`,
+                          borderRadius: 6,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 10,
+                            color: C.amber,
+                            fontWeight: 600,
+                            marginBottom: 8,
+                          }}
+                        >
+                          Review Required
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            style={{
+                              ...S.btn('primary'),
+                              background: C.green,
+                              padding: '6px 16px',
+                            }}
+                            onClick={async () => {
+                              try {
+                                // Find the task for this step
+                                const taskRes = await tasks.list({
+                                  workflow_instance_id: instance.id,
+                                  workflow_step_id: step.id,
+                                });
+                                const stepTask = taskRes?.tasks?.[0];
+                                if (stepTask) {
+                                  await tasks.update(stepTask.id, {
+                                    status: 'complete',
+                                    result_summary: 'Approved by user',
+                                  });
+                                  await onTaskComplete(stepTask.id);
+                                  showToast('✓ Step approved, advancing...');
+                                  window.location.reload();
+                                }
+                              } catch (e) {
+                                showToast(`✗ Error: ${e.message}`);
+                              }
+                            }}
+                          >
+                            ✓ Approve
+                          </button>
+                          <button
+                            style={{
+                              ...S.btn('ghost'),
+                              color: C.red,
+                              border: `1px solid ${C.red}40`,
+                              padding: '6px 16px',
+                            }}
+                            onClick={async () => {
+                              try {
+                                const taskRes = await tasks.list({
+                                  workflow_instance_id: instance.id,
+                                  workflow_step_id: step.id,
+                                });
+                                const stepTask = taskRes?.tasks?.[0];
+                                if (stepTask) {
+                                  await tasks.update(stepTask.id, {
+                                    status: 'blocked',
+                                    result_summary: 'Rejected by user',
+                                  });
+                                  showToast('Step rejected');
+                                  window.location.reload();
+                                }
+                              } catch (e) {
+                                showToast(`✗ Error: ${e.message}`);
+                              }
+                            }}
+                          >
+                            ✕ Reject
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </div>
               </div>
             );
@@ -940,14 +1065,56 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
             border: `1px solid ${C.border}`,
             borderRadius: 5,
             padding: 10,
-            maxHeight: 150,
+            maxHeight: 200,
             overflow: 'auto',
             fontSize: 9,
             fontFamily: 'monospace',
           }}
         >
+          {/* Step summary at top */}
+          <div
+            style={{
+              marginBottom: 8,
+              paddingBottom: 8,
+              borderBottom: `1px solid ${C.border}`,
+            }}
+          >
+            {steps.map((step, idx) => {
+              const result = stepResults[`step_${step.id}`];
+              const done = result?.status === 'complete';
+              const current = idx === instance.current_step_index;
+              const isHuman =
+                current &&
+                (step.trust_gate || step.assignee === 'human') &&
+                !done;
+              return (
+                <div
+                  key={step.id}
+                  style={{
+                    marginBottom: 2,
+                    color: done
+                      ? C.green
+                      : isHuman
+                        ? C.amber
+                        : current
+                          ? C.blue
+                          : C.dim,
+                  }}
+                >
+                  {done ? '✓' : isHuman ? '⏸' : current ? '→' : '○'}{' '}
+                  {step.label}
+                  {result?.output_uris?.length > 0 &&
+                    ` (${result.output_uris.length} files)`}
+                </div>
+              );
+            })}
+          </div>
+
           {logEntries.length === 0 ? (
-            <span style={{ color: C.dim }}>No log entries yet...</span>
+            <span style={{ color: C.dim }}>
+              Instance: {instance.id} | Status: {instance.status} | Step:{' '}
+              {(instance.current_step_index || 0) + 1}/{steps.length}
+            </span>
           ) : (
             logEntries.map((entry, i) => (
               <div key={i} style={{ marginBottom: 3, color: C.muted }}>

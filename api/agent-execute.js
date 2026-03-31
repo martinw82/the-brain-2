@@ -542,7 +542,7 @@ ${fnDefs}
 3. Use create_task to break down large tasks
 4. Use mark_complete when done (include output URIs)
 5. If a function fails, explain the error
-6. ${context.workflow?.expected_outputs?.length > 0 ? 'YOU MUST CREATE THE EXPECTED OUTPUT FILES using write_file before marking complete' : 'Write files to document your work'}
+6. YOU MUST use write_file to create at least one output file before calling mark_complete. This is mandatory. Do not finish without creating files.
 
 ## Mode
 
@@ -674,12 +674,36 @@ export default async function handler(req, res) {
         providerErrors.push(`${provKey}: no API key`);
         continue;
       }
+
+      // Check model quality for tool calling
+      const modelId = (userSettings?.model || '').toLowerCase();
+      const weakPatterns = ['3b', '1b', 'tiny', ':free'];
+      const isWeakModel =
+        config.supportsTools && weakPatterns.some((w) => modelId.includes(w));
+
+      if (isWeakModel && provKey !== fallbackOrder[fallbackOrder.length - 1]) {
+        // Skip weak models unless it's the last option
+        console.warn(
+          `[AgentExecute] Skipping ${provKey}/${modelId} — too small for tool calling`
+        );
+        providerErrors.push(
+          `${provKey}: model ${modelId} too small for agent execution`
+        );
+        continue;
+      }
+
       activeProvider = provKey;
       activeConfig = config;
       activeApiKey = key;
-      console.log(
-        `[AgentExecute] Using provider: ${provKey} (model: ${userSettings?.model || 'default'})`
-      );
+      if (isWeakModel) {
+        console.warn(
+          `[AgentExecute] Using weak model as last resort: ${provKey}/${modelId}`
+        );
+      } else {
+        console.log(
+          `[AgentExecute] Using provider: ${provKey} (model: ${userSettings?.model || 'default'})`
+        );
+      }
       break;
     }
 
@@ -899,7 +923,33 @@ export default async function handler(req, res) {
         continue;
       }
 
-      // No more tool calls - we're done
+      // No more tool calls — check if we still need to create files
+      const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
+      const needsFiles =
+        expectedOutputs.length > 0 && createdFileUris.length === 0;
+
+      if (needsFiles && iterations < max_iterations) {
+        // Force the agent to use write_file
+        const fileHint =
+          expectedOutputs.length > 0
+            ? expectedOutputs[0]
+                .replace(
+                  '{topic}',
+                  agentContext?.workflow?.step_label || 'output'
+                )
+                .replace('{date}', new Date().toISOString().split('T')[0])
+            : `output-${Date.now()}.md`;
+
+        messages.push({
+          role: 'user',
+          content: `You have NOT created any files yet. You MUST use the write_file function NOW to create your output.\n\nCreate a file at: brain://project/${effectiveProjectId}/file/${fileHint}\n\nWrite your research/content as the file content. This is mandatory — do not finish without creating files.`,
+        });
+        console.log(
+          `[AgentExecute] No files created, forcing write_file (iteration ${iterations}/${max_iterations})`
+        );
+        continue;
+      }
+
       finalContent = assistantMessage;
       break;
     }

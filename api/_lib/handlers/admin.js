@@ -79,21 +79,27 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
     if (req.method === 'GET') {
       const { agent_id } = req.query;
 
-      if (agent_id) {
-        // Stats for specific agent
-        const [runs] = await db.execute(
-          'SELECT COUNT(*) as run_count, AVG(duration_ms) as avg_duration FROM execution_log WHERE workflow_id = ? AND user_id = ?',
-          [agent_id, userId]
-        );
-        return ok(res, { agent_id, stats: runs[0] });
-      } else {
-        // Stats for all agents
-        const [rows] = await db.execute(
-          `SELECT workflow_id, COUNT(*) as run_count, AVG(duration_ms) as avg_duration, AVG(quality_score) as avg_quality
-           FROM execution_log WHERE user_id = ? GROUP BY workflow_id`,
-          [userId]
-        );
-        return ok(res, { stats: rows });
+      try {
+        if (agent_id) {
+          // Stats for specific agent
+          const [runs] = await db.execute(
+            'SELECT COUNT(*) as run_count, AVG(duration_ms) as avg_duration FROM execution_log WHERE workflow_id = ?',
+            [agent_id]
+          );
+          return ok(res, { agent_id, stats: runs[0] });
+        } else {
+          // Stats for all agents
+          const [rows] = await db.execute(
+            `SELECT workflow_id, COUNT(*) as run_count, AVG(duration_ms) as avg_duration, AVG(quality_score) as avg_quality
+             FROM execution_log GROUP BY workflow_id`
+          );
+          return ok(res, { stats: rows });
+        }
+      } catch (e) {
+        // Table might not exist yet
+        return ok(res, {
+          stats: agent_id ? { run_count: 0, avg_duration: 0 } : [],
+        });
       }
     }
   }
@@ -307,6 +313,24 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE KEY unique_file_metadata (project_id, file_path)
+          )`,
+        },
+        {
+          name: 'execution_log',
+          sql: `CREATE TABLE IF NOT EXISTS execution_log (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            run_id VARCHAR(36) DEFAULT NULL,
+            parent_run_id VARCHAR(36) DEFAULT NULL,
+            workflow_id VARCHAR(255) DEFAULT NULL,
+            worker_id VARCHAR(255) DEFAULT NULL,
+            provider VARCHAR(100) DEFAULT NULL,
+            cost_usd DECIMAL(10,6) DEFAULT NULL,
+            tokens_used INT DEFAULT NULL,
+            duration_ms INT DEFAULT NULL,
+            quality_score FLOAT DEFAULT NULL,
+            status VARCHAR(20) DEFAULT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_run (run_id)
           )`,
         },
       ];
