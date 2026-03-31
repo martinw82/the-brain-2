@@ -4,35 +4,36 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const config = {
-    host:     process.env.DB_HOST,
-    port:     parseInt(process.env.DB_PORT || '3306'),
-    user:     process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME || 'the_brain',
-    ssl:      { rejectUnauthorized: true },
-    multipleStatements: true,
+  host: process.env.DB_HOST,
+  port: parseInt(process.env.DB_PORT || '3306'),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME || 'the_brain',
+  ssl: { rejectUnauthorized: true },
+  multipleStatements: true,
+  connectTimeout: 10000,
 };
 
 const migrations = [
-    {
-        version: 1,
-        name: 'add_deleted_at_to_project_files',
-        sql: 'ALTER TABLE project_files ADD COLUMN deleted_at DATETIME DEFAULT NULL AFTER content;'
-    },
-    {
-        version: 2,
-        name: 'create_schema_migrations_table',
-        sql: `CREATE TABLE IF NOT EXISTS schema_migrations (
+  {
+    version: 1,
+    name: 'add_deleted_at_to_project_files',
+    sql: 'ALTER TABLE project_files ADD COLUMN deleted_at DATETIME DEFAULT NULL AFTER content;',
+  },
+  {
+    version: 2,
+    name: 'create_schema_migrations_table',
+    sql: `CREATE TABLE IF NOT EXISTS schema_migrations (
           id INT AUTO_INCREMENT PRIMARY KEY,
           version INT NOT NULL UNIQUE,
           name VARCHAR(255) NOT NULL,
           applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );`
-    },
-    {
-        version: 3,
-        name: 'create_life_areas_table',
-        sql: `CREATE TABLE IF NOT EXISTS life_areas (
+        );`,
+  },
+  {
+    version: 3,
+    name: 'create_life_areas_table',
+    sql: `CREATE TABLE IF NOT EXISTS life_areas (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           name VARCHAR(255) NOT NULL,
@@ -44,12 +45,12 @@ const migrations = [
           sort_order INT DEFAULT 0,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        );`
-    },
-    {
-        version: 4,
-        name: 'create_goals_table',
-        sql: `CREATE TABLE IF NOT EXISTS goals (
+        );`,
+  },
+  {
+    version: 4,
+    name: 'create_goals_table',
+    sql: `CREATE TABLE IF NOT EXISTS goals (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           name VARCHAR(255) NOT NULL,
@@ -60,24 +61,24 @@ const migrations = [
           status ENUM('active', 'completed', 'cancelled') DEFAULT 'active',
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        );`
-    },
-    {
-        version: 5,
-        name: 'create_goal_contributions_table',
-        sql: `CREATE TABLE IF NOT EXISTS goal_contributions (
+        );`,
+  },
+  {
+    version: 5,
+    name: 'create_goal_contributions_table',
+    sql: `CREATE TABLE IF NOT EXISTS goal_contributions (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           goal_id VARCHAR(36) NOT NULL,
           amount DECIMAL(15,2) NOT NULL,
           source VARCHAR(128),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (goal_id) REFERENCES goals(id) ON DELETE CASCADE
-        );`
-    },
-    {
-        version: 6,
-        name: 'create_tags_tables',
-        sql: `CREATE TABLE IF NOT EXISTS tags (
+        );`,
+  },
+  {
+    version: 6,
+    name: 'create_tags_tables',
+    sql: `CREATE TABLE IF NOT EXISTS tags (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           name VARCHAR(128) NOT NULL,
@@ -105,12 +106,12 @@ const migrations = [
           link_type VARCHAR(64) DEFAULT 'related',
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY unique_link (source_type, source_id, target_type, target_id)
-        );`
-    },
-    {
-        version: 7,
-        name: 'create_templates_table',
-        sql: `CREATE TABLE IF NOT EXISTS templates (
+        );`,
+  },
+  {
+    version: 7,
+    name: 'create_templates_table',
+    sql: `CREATE TABLE IF NOT EXISTS templates (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36),
           name VARCHAR(128) NOT NULL,
@@ -121,12 +122,12 @@ const migrations = [
           is_system BOOLEAN DEFAULT FALSE,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        );`
-    },
-    {
-        version: 8,
-        name: 'create_file_metadata_table',
-        sql: `CREATE TABLE IF NOT EXISTS file_metadata (
+        );`,
+  },
+  {
+    version: 8,
+    name: 'create_file_metadata_table',
+    sql: `CREATE TABLE IF NOT EXISTS file_metadata (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           project_id VARCHAR(64) NOT NULL,
           file_path VARCHAR(512) NOT NULL,
@@ -136,12 +137,12 @@ const migrations = [
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           UNIQUE KEY unique_project_file (project_id, file_path)
-        );`
-    },
-    {
-        version: 9,
-        name: 'create_sync_tables',
-        sql: `CREATE TABLE IF NOT EXISTS sync_state (
+        );`,
+  },
+  {
+    version: 9,
+    name: 'create_sync_tables',
+    sql: `CREATE TABLE IF NOT EXISTS sync_state (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           project_id VARCHAR(64) NOT NULL,
           folder_handle JSON,
@@ -161,12 +162,12 @@ const migrations = [
           last_synced_at DATETIME,
           FOREIGN KEY (sync_state_id) REFERENCES sync_state(id) ON DELETE CASCADE,
           UNIQUE KEY unique_sync_file (sync_state_id, file_path)
-        );`
-    },
-    {
-        version: 10,
-        name: 'create_daily_checkins_table',
-        sql: `CREATE TABLE IF NOT EXISTS daily_checkins (
+        );`,
+  },
+  {
+    version: 10,
+    name: 'create_daily_checkins_table',
+    sql: `CREATE TABLE IF NOT EXISTS daily_checkins (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           checkin_date DATE NOT NULL,
@@ -177,12 +178,12 @@ const migrations = [
           notes TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY unique_user_date (user_id, checkin_date)
-        );`
-    },
-    {
-        version: 11,
-        name: 'create_training_logs_table',
-        sql: `CREATE TABLE IF NOT EXISTS training_logs (
+        );`,
+  },
+  {
+    version: 11,
+    name: 'create_training_logs_table',
+    sql: `CREATE TABLE IF NOT EXISTS training_logs (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           training_date DATE NOT NULL,
@@ -192,12 +193,12 @@ const migrations = [
           notes TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY unique_user_training (user_id, training_date, training_type)
-        );`
-    },
-    {
-        version: 12,
-        name: 'create_outreach_log_table',
-        sql: `CREATE TABLE IF NOT EXISTS outreach_log (
+        );`,
+  },
+  {
+    version: 12,
+    name: 'create_outreach_log_table',
+    sql: `CREATE TABLE IF NOT EXISTS outreach_log (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           outreach_date DATE NOT NULL,
@@ -207,12 +208,12 @@ const migrations = [
           response_received BOOLEAN DEFAULT FALSE,
           notes TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );`
-    },
-    {
-        version: 13,
-        name: 'create_weekly_reviews_table',
-        sql: `CREATE TABLE IF NOT EXISTS weekly_reviews (
+        );`,
+  },
+  {
+    version: 13,
+    name: 'create_weekly_reviews_table',
+    sql: `CREATE TABLE IF NOT EXISTS weekly_reviews (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           week_start DATE NOT NULL,
@@ -224,12 +225,12 @@ const migrations = [
           improvements TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY unique_user_week (user_id, week_start)
-        );`
-    },
-    {
-        version: 14,
-        name: 'create_notifications_table',
-        sql: `CREATE TABLE IF NOT EXISTS notifications (
+        );`,
+  },
+  {
+    version: 14,
+    name: 'create_notifications_table',
+    sql: `CREATE TABLE IF NOT EXISTS notifications (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           type VARCHAR(64) NOT NULL,
@@ -240,12 +241,12 @@ const migrations = [
           expires_at DATETIME,
           INDEX idx_notifications_user_read (user_id, read),
           INDEX idx_notifications_created (created_at)
-        );`
-    },
-    {
-        version: 15,
-        name: 'create_project_integrations_table',
-        sql: `CREATE TABLE IF NOT EXISTS project_integrations (
+        );`,
+  },
+  {
+    version: 15,
+    name: 'create_project_integrations_table',
+    sql: `CREATE TABLE IF NOT EXISTS project_integrations (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           project_id VARCHAR(64) NOT NULL,
           provider VARCHAR(32) NOT NULL,
@@ -258,17 +259,17 @@ const migrations = [
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           UNIQUE KEY unique_project_provider (project_id, provider)
-        );`
-    },
-    {
-        version: 16,
-        name: 'add_onboarding_completed_to_users',
-        sql: `ALTER TABLE users ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE;`
-    },
-    {
-        version: 17,
-        name: 'create_ai_usage_table',
-        sql: `CREATE TABLE IF NOT EXISTS ai_usage (
+        );`,
+  },
+  {
+    version: 16,
+    name: 'add_onboarding_completed_to_users',
+    sql: `ALTER TABLE users ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE;`,
+  },
+  {
+    version: 17,
+    name: 'create_ai_usage_table',
+    sql: `CREATE TABLE IF NOT EXISTS ai_usage (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           usage_date DATE NOT NULL,
@@ -278,12 +279,12 @@ const migrations = [
           model VARCHAR(64),
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           INDEX idx_ai_usage_user_date (user_id, usage_date)
-        );`
-    },
-    {
-        version: 18,
-        name: 'create_user_ai_settings_table',
-        sql: `CREATE TABLE IF NOT EXISTS user_ai_settings (
+        );`,
+  },
+  {
+    version: 18,
+    name: 'create_user_ai_settings_table',
+    sql: `CREATE TABLE IF NOT EXISTS user_ai_settings (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL UNIQUE,
           provider VARCHAR(32) DEFAULT 'anthropic',
@@ -292,12 +293,12 @@ const migrations = [
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-        );`
-    },
-    {
-        version: 19,
-        name: 'create_tasks_table',
-        sql: `CREATE TABLE IF NOT EXISTS tasks (
+        );`,
+  },
+  {
+    version: 19,
+    name: 'create_tasks_table',
+    sql: `CREATE TABLE IF NOT EXISTS tasks (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           project_id VARCHAR(64),
           user_id VARCHAR(36) NOT NULL,
@@ -325,12 +326,12 @@ const migrations = [
           INDEX idx_tasks_project (project_id),
           INDEX idx_tasks_due_date (due_date),
           INDEX idx_tasks_priority (priority)
-        );`
-    },
-    {
-        version: 20,
-        name: 'create_file_summaries_table',
-        sql: `CREATE TABLE IF NOT EXISTS file_summaries (
+        );`,
+  },
+  {
+    version: 20,
+    name: 'create_file_summaries_table',
+    sql: `CREATE TABLE IF NOT EXISTS file_summaries (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           project_id VARCHAR(64) NOT NULL,
           file_path VARCHAR(512) NOT NULL,
@@ -342,12 +343,12 @@ const migrations = [
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           generated_by VARCHAR(64),
           UNIQUE KEY unique_project_file_summary (project_id, file_path)
-        );`
-    },
-    {
-        version: 21,
-        name: 'create_workflow_tables',
-        sql: `CREATE TABLE IF NOT EXISTS workflow_templates (
+        );`,
+  },
+  {
+    version: 21,
+    name: 'create_workflow_tables',
+    sql: `CREATE TABLE IF NOT EXISTS workflow_templates (
           id VARCHAR(64) PRIMARY KEY,
           user_id VARCHAR(36) DEFAULT NULL,
           name VARCHAR(64) NOT NULL,
@@ -385,12 +386,12 @@ const migrations = [
           INDEX idx_workflow_instances_status (status),
           INDEX idx_workflow_instances_project (project_id),
           INDEX idx_workflow_instances_user (user_id)
-        );`
-    },
-    {
-        version: 22,
-        name: 'create_memories_table',
-        sql: `CREATE TABLE IF NOT EXISTS memories (
+        );`,
+  },
+  {
+    version: 22,
+    name: 'create_memories_table',
+    sql: `CREATE TABLE IF NOT EXISTS memories (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           category ENUM('profile', 'preferences', 'entities', 'events', 'cases', 'patterns') NOT NULL,
@@ -406,12 +407,12 @@ const migrations = [
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           INDEX idx_memories_user_category (user_id, category),
           INDEX idx_memories_source (source_type, source_id)
-        );`
-    },
-    {
-        version: 23,
-        name: 'create_community_workflows_table',
-        sql: `CREATE TABLE IF NOT EXISTS community_workflows (
+        );`,
+  },
+  {
+    version: 23,
+    name: 'create_community_workflows_table',
+    sql: `CREATE TABLE IF NOT EXISTS community_workflows (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           original_workflow_id VARCHAR(64),
           original_user_id VARCHAR(36),
@@ -431,12 +432,12 @@ const migrations = [
           INDEX idx_community_workflows_category (category),
           INDEX idx_community_workflows_stars (stars DESC),
           INDEX idx_community_workflows_usage (usage_count DESC)
-        );`
-    },
-    {
-        version: 24,
-        name: 'create_integrations_tables',
-        sql: `CREATE TABLE IF NOT EXISTS user_integrations (
+        );`,
+  },
+  {
+    version: 24,
+    name: 'create_integrations_tables',
+    sql: `CREATE TABLE IF NOT EXISTS user_integrations (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           user_id VARCHAR(36) NOT NULL,
           provider ENUM('github', 'google', 'slack', 'discord', 'email') NOT NULL,
@@ -469,12 +470,12 @@ const migrations = [
           FOREIGN KEY (integration_id) REFERENCES user_integrations(id) ON DELETE CASCADE,
           INDEX idx_sync_log_user (user_id),
           INDEX idx_sync_log_status (status)
-        );`
-    },
-    {
-        version: 25,
-        name: 'create_worker_tables',
-        sql: `CREATE TABLE IF NOT EXISTS worker_connections (
+        );`,
+  },
+  {
+    version: 25,
+    name: 'create_worker_tables',
+    sql: `CREATE TABLE IF NOT EXISTS worker_connections (
           id INT AUTO_INCREMENT PRIMARY KEY,
           worker_id VARCHAR(64) NOT NULL UNIQUE,
           user_id VARCHAR(36) NOT NULL,
@@ -512,12 +513,12 @@ const migrations = [
           INDEX idx_job_type (job_type),
           INDEX idx_worker_id (worker_id),
           INDEX idx_created_at (created_at)
-        );`
-    },
-    {
-        version: 26,
-        name: 'add_rel_entity_graph_tables',
-        sql: `CREATE TABLE IF NOT EXISTS rel_entities (
+        );`,
+  },
+  {
+    version: 26,
+    name: 'add_rel_entity_graph_tables',
+    sql: `CREATE TABLE IF NOT EXISTS rel_entities (
           uri VARCHAR(255) PRIMARY KEY,
           type VARCHAR(50) NOT NULL,
           status VARCHAR(20) DEFAULT 'pending',
@@ -551,24 +552,24 @@ const migrations = [
           inherited BOOLEAN DEFAULT FALSE,
           PRIMARY KEY (uri, tag),
           FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
-        );`
-    },
-    {
-        version: 27,
-        name: 'add_worker_capabilities_table',
-        sql: `CREATE TABLE IF NOT EXISTS worker_capabilities (
+        );`,
+  },
+  {
+    version: 27,
+    name: 'add_worker_capabilities_table',
+    sql: `CREATE TABLE IF NOT EXISTS worker_capabilities (
           worker_id VARCHAR(255) PRIMARY KEY,
           type VARCHAR(20) NOT NULL,
           capabilities JSON,
           status VARCHAR(20) DEFAULT 'offline',
           last_seen DATETIME DEFAULT NULL,
           INDEX idx_worker_status (status)
-        );`
-    },
-    {
-        version: 28,
-        name: 'add_execution_log_table',
-        sql: `CREATE TABLE IF NOT EXISTS execution_log (
+        );`,
+  },
+  {
+    version: 28,
+    name: 'add_execution_log_table',
+    sql: `CREATE TABLE IF NOT EXISTS execution_log (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           run_id VARCHAR(36) DEFAULT NULL,
           parent_run_id VARCHAR(36) DEFAULT NULL,
@@ -584,12 +585,12 @@ const migrations = [
           UNIQUE KEY unique_run (run_id),
           INDEX idx_exec_workflow (workflow_id),
           INDEX idx_exec_run (run_id)
-        );`
-    },
-    {
-        version: 29,
-        name: 'add_workflow_trust_tables',
-        sql: `CREATE TABLE IF NOT EXISTS workflow_trust (
+        );`,
+  },
+  {
+    version: 29,
+    name: 'add_workflow_trust_tables',
+    sql: `CREATE TABLE IF NOT EXISTS workflow_trust (
           id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
           workflow_id VARCHAR(255) NOT NULL,
           project_id VARCHAR(255) DEFAULT NULL,
@@ -616,65 +617,78 @@ const migrations = [
           decided_by VARCHAR(255) DEFAULT NULL,
           decided_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           INDEX idx_trust_workflow (workflow_id)
-        );`
-    },
-    {
-        version: 30,
-        name: 'add_trust_columns_to_workflow_instances',
-        sql: `ALTER TABLE workflow_instances
+        );`,
+  },
+  {
+    version: 30,
+    name: 'add_trust_columns_to_workflow_instances',
+    sql: `ALTER TABLE workflow_instances
           ADD COLUMN IF NOT EXISTS trust_tier INT DEFAULT 1,
-          ADD COLUMN IF NOT EXISTS pending_gate TEXT DEFAULT NULL;`
-    },
-    {
-        version: 31,
-        name: 'add_ai_settings_columns_to_users',
-        sql: `ALTER TABLE users ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL, ADD COLUMN ai_settings JSON DEFAULT NULL;`
-    }
+          ADD COLUMN IF NOT EXISTS pending_gate TEXT DEFAULT NULL;`,
+  },
+  {
+    version: 31,
+    name: 'add_ai_settings_columns_to_users',
+    sql: `ALTER TABLE users ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL, ADD COLUMN ai_settings JSON DEFAULT NULL;`,
+  },
 ];
 
 async function runMigrations() {
-    let connection;
-    try {
-        connection = await mysql.createConnection(config);
-        console.log('Connected to database for migrations.');
+  let connection;
+  try {
+    connection = await mysql.createConnection(config);
+    console.log('Connected to database for migrations.');
 
-        await connection.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
+    await connection.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
           id INT AUTO_INCREMENT PRIMARY KEY,
           version INT NOT NULL UNIQUE,
           name VARCHAR(255) NOT NULL,
           applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );`);
 
-        const [applied] = await connection.query('SELECT version FROM schema_migrations');
-        const appliedVersions = new Set(applied.map(r => r.version));
+    const [applied] = await connection.query(
+      'SELECT version FROM schema_migrations'
+    );
+    const appliedVersions = new Set(applied.map((r) => r.version));
 
-        for (const m of migrations) {
-            if (!appliedVersions.has(m.version)) {
-                console.log(`Applying migration v${m.version}: ${m.name}...`);
-                try {
-                    await connection.query(m.sql);
-                    await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
-                    console.log('✅ Success');
-                } catch (error) {
-                    // If error is about duplicate column, treat as success (column already exists)
-                    if (error.message && error.message.includes('Duplicate column name')) {
-                        console.log(`⚠️ Column already exists, marking migration v${m.version} as applied.`);
-                        await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
-                    } else {
-                        console.error(`❌ Migration v${m.version} failed:`, error.message);
-                        throw error;
-                    }
-                }
-            } else {
-                console.log(`Migration v${m.version} already applied.`);
-            }
+    for (const m of migrations) {
+      if (!appliedVersions.has(m.version)) {
+        console.log(`Applying migration v${m.version}: ${m.name}...`);
+        try {
+          await connection.query(m.sql);
+          await connection.query(
+            'INSERT INTO schema_migrations (version, name) VALUES (?, ?)',
+            [m.version, m.name]
+          );
+          console.log('✅ Success');
+        } catch (error) {
+          // If error is about duplicate column, treat as success (column already exists)
+          if (
+            error.message &&
+            error.message.includes('Duplicate column name')
+          ) {
+            console.log(
+              `⚠️ Column already exists, marking migration v${m.version} as applied.`
+            );
+            await connection.query(
+              'INSERT INTO schema_migrations (version, name) VALUES (?, ?)',
+              [m.version, m.name]
+            );
+          } else {
+            console.error(`❌ Migration v${m.version} failed:`, error.message);
+            throw error;
+          }
         }
-        console.log('All migrations complete.');
-    } catch (e) {
-        console.error('❌ Migration failed:', e.message);
-    } finally {
-        if (connection) await connection.end();
+      } else {
+        console.log(`Migration v${m.version} already applied.`);
+      }
     }
+    console.log('All migrations complete.');
+  } catch (e) {
+    console.error('❌ Migration failed:', e.message);
+  } finally {
+    if (connection) await connection.end();
+  }
 }
 
 runMigrations();
