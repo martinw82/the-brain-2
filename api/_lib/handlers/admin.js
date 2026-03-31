@@ -136,7 +136,7 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
   }
 
   // ── SETUP DATABASE ───────────────────────────────────────────
-  // One-time endpoint to create missing tables on live DB
+  // One-time endpoint to create missing tables and add missing columns
   if (resource === 'setup-db') {
     if (req.method === 'POST') {
       const results = [];
@@ -279,8 +279,22 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
           )`,
         },
+        {
+          name: 'notifications',
+          sql: `CREATE TABLE IF NOT EXISTS notifications (
+            id VARCHAR(36) PRIMARY KEY,
+            user_id VARCHAR(36) NOT NULL,
+            type VARCHAR(50) DEFAULT 'info',
+            message TEXT,
+            action_url VARCHAR(512) DEFAULT NULL,
+            \`read\` BOOLEAN DEFAULT FALSE,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_notifications_user (user_id, \`read\`)
+          )`,
+        },
       ];
 
+      // Create tables
       for (const table of tables) {
         try {
           await db.execute(table.sql);
@@ -291,6 +305,62 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             status: 'error',
             error: e.message,
           });
+        }
+      }
+
+      // Add missing columns to existing tables (ALTER TABLE IF NOT EXISTS equivalent)
+      const alterStatements = [
+        {
+          table: 'workflow_templates',
+          column: 'inputs',
+          sql: 'ALTER TABLE workflow_templates ADD COLUMN inputs JSON DEFAULT NULL AFTER steps',
+        },
+        {
+          table: 'workflow_templates',
+          column: 'triggers',
+          sql: 'ALTER TABLE workflow_templates ADD COLUMN triggers JSON DEFAULT NULL',
+        },
+        {
+          table: 'tasks',
+          column: 'output_uris',
+          sql: 'ALTER TABLE tasks ADD COLUMN output_uris JSON DEFAULT NULL',
+        },
+        {
+          table: 'tasks',
+          column: 'workflow_instance_id',
+          sql: 'ALTER TABLE tasks ADD COLUMN workflow_instance_id VARCHAR(36) DEFAULT NULL',
+        },
+        {
+          table: 'tasks',
+          column: 'workflow_step_id',
+          sql: 'ALTER TABLE tasks ADD COLUMN workflow_step_id VARCHAR(64) DEFAULT NULL',
+        },
+      ];
+
+      for (const alter of alterStatements) {
+        try {
+          await db.execute(alter.sql);
+          results.push({
+            table: alter.table,
+            column: alter.column,
+            status: 'column_added',
+          });
+        } catch (e) {
+          // Column already exists = OK (1060 = Duplicate column name in MySQL/TiDB)
+          if (e.code === 'ER_DUP_FIELDNAME' || e.errno === 1060) {
+            results.push({
+              table: alter.table,
+              column: alter.column,
+              status: 'already_exists',
+            });
+          } else {
+            results.push({
+              table: alter.table,
+              column: alter.column,
+              status: 'error',
+              error: e.message,
+            });
+          }
         }
       }
 
