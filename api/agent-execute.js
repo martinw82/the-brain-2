@@ -276,7 +276,10 @@ async function executeFunction(fn, args, db, userId) {
         }
 
         if (!projectId || !filePath) {
-          return { success: false, error: 'Invalid URI format. Use: brain://project/<id>/file/<path>' };
+          return {
+            success: false,
+            error: 'Invalid URI format. Use: brain://project/<id>/file/<path>',
+          };
         }
 
         // Check if file exists
@@ -291,14 +294,18 @@ async function executeFunction(fn, args, db, userId) {
             'INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())',
             [projectId, userId, filePath, args.content || '']
           );
-          console.log(`[AgentExecute] write_file CREATED: ${filePath} (${(args.content || '').length} chars)`);
+          console.log(
+            `[AgentExecute] write_file CREATED: ${filePath} (${(args.content || '').length} chars)`
+          );
         } else {
           // Update existing
           await db.execute(
             'UPDATE project_files SET content = ?, updated_at = NOW() WHERE id = ?',
             [args.content || '', existing[0].id]
           );
-          console.log(`[AgentExecute] write_file UPDATED: ${filePath} (${(args.content || '').length} chars)`);
+          console.log(
+            `[AgentExecute] write_file UPDATED: ${filePath} (${(args.content || '').length} chars)`
+          );
         }
 
         return {
@@ -313,41 +320,6 @@ async function executeFunction(fn, args, db, userId) {
         });
         return { success: false, error: writeErr.message };
       }
-    }
-
-      // Verify project ownership
-      const [projCheck] = await db.execute(
-        'SELECT id FROM projects WHERE id = ? AND user_id = ?',
-        [projectId, userId]
-      );
-      if (projCheck.length === 0)
-        return { success: false, error: 'Project not found or access denied' };
-
-      // Check if file exists
-      const [existing] = await db.execute(
-        'SELECT id FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL',
-        [projectId, filePath]
-      );
-
-      if (existing.length === 0) {
-        // Create new file
-        const [result] = await db.execute(
-          'INSERT INTO project_files (project_id, path, content, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())',
-          [projectId, filePath, args.content]
-        );
-      } else {
-        // Update existing
-        await db.execute(
-          'UPDATE project_files SET content = ?, updated_at = NOW() WHERE id = ?',
-          [args.content, existing[0].id]
-        );
-      }
-
-      return {
-        success: true,
-        uri: args.uri,
-        action: existing.length > 0 ? 'updated' : 'created',
-      };
     }
 
     case 'create_task': {
@@ -634,7 +606,9 @@ export default async function handler(req, res) {
     db = await getDb();
   } catch (dbErr) {
     console.error('[AgentExecute] DB connection failed:', dbErr.message);
-    return res.status(500).json({ error: `DB connection failed: ${dbErr.message}` });
+    return res
+      .status(500)
+      .json({ error: `DB connection failed: ${dbErr.message}` });
   }
 
   try {
@@ -1063,7 +1037,11 @@ export default async function handler(req, res) {
         } catch (fileErr) {
           console.error(
             `[AgentExecute] Fallback file creation failed: ${fileErr.message}`,
-            { filename, contentLength: finalContent.length, projectId: effectiveProjectId }
+            {
+              filename,
+              contentLength: finalContent.length,
+              projectId: effectiveProjectId,
+            }
           );
         }
       }
@@ -1157,7 +1135,11 @@ export default async function handler(req, res) {
       provider_warnings: providerErrors.length > 0 ? providerErrors : undefined,
     });
   } catch (e) {
-    console.error('[AgentExecute] Error:', e.message, e.stack?.split('\n').slice(0, 3).join(' | '));
+    console.error(
+      '[AgentExecute] Error:',
+      e.message,
+      e.stack?.split('\n').slice(0, 3).join(' | ')
+    );
     return res.status(500).json({
       error: e.message,
       detail: e.code || e.errno || 'unknown',
