@@ -249,11 +249,17 @@ export default async function handleWorkflows(
 
     // DELETE /api/data?resource=workflow-instances&id=xxx
     if (req.method === 'DELETE' && id) {
+      // Cascade delete: remove tasks associated with this instance first
+      await db.execute(
+        'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
+        [id, userId]
+      );
+      // Then delete the instance
       await db.execute(
         'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
         [id, userId]
       );
-      return ok(res, { success: true });
+      return ok(res, { success: true, deleted: id });
     }
   }
 

@@ -976,6 +976,47 @@ export default async function handler(req, res) {
       console.error('[AgentExecute] Failed to log usage:', e);
     }
 
+    // ── FALLBACK: Create file directly if agent produced content but no tool calls ──
+    // This handles models that return text without using write_file tool
+    if (createdFileUris.length === 0 && finalContent && effectiveProjectId) {
+      const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
+      if (expectedOutputs.length > 0 || finalContent.length > 50) {
+        const today = new Date().toISOString().split('T')[0];
+        const stepLabel = agentContext?.workflow?.step_label || 'output';
+        const filename =
+          expectedOutputs.length > 0
+            ? expectedOutputs[0]
+                .replace('{topic}', stepLabel.replace(/\s+/g, '-'))
+                .replace('{date}', today)
+            : `${stepLabel.replace(/\s+/g, '-').toLowerCase()}-${today}.md`;
+
+        const fileUri = `brain://project/${effectiveProjectId}/file/${filename}`;
+
+        try {
+          // Create the file in project_files
+          await db.execute(
+            `INSERT INTO project_files (project_id, user_id, path, content, type)
+             VALUES (?, ?, ?, ?, 'file')
+             ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = NOW()`,
+            [effectiveProjectId, user.userId, filename, finalContent]
+          );
+
+          createdFileUris.push({
+            uri: fileUri,
+            action: 'created_fallback',
+            path: filename,
+          });
+          console.log(
+            `[AgentExecute] FALLBACK: Created file directly: ${filename} (${finalContent.length} chars)`
+          );
+        } catch (fileErr) {
+          console.error(
+            `[AgentExecute] Fallback file creation failed: ${fileErr.message}`
+          );
+        }
+      }
+    }
+
     // ── REL Provenance: Register created files in entity graph ──
     const outputUris = [];
     if (createdFileUris.length > 0 && effectiveProjectId) {

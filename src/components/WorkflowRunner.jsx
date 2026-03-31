@@ -984,7 +984,7 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                             marginBottom: 8,
                           }}
                         >
-                          Review Required
+                          Review Required — approve to continue workflow
                         </div>
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button
@@ -1001,15 +1001,29 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                                   workflow_step_id: step.id,
                                 });
                                 const stepTask = taskRes?.tasks?.[0];
-                                if (stepTask) {
-                                  await tasks.update(stepTask.id, {
-                                    status: 'complete',
-                                    result_summary: 'Approved by user',
-                                  });
-                                  await onTaskComplete(stepTask.id);
-                                  showToast('✓ Step approved, advancing...');
-                                  window.location.reload();
+                                if (!stepTask) {
+                                  showToast('No task found for this step');
+                                  return;
                                 }
+                                // Mark task as complete via action endpoint
+                                await fetch(
+                                  `/api/data?resource=tasks&id=${stepTask.id}&action=complete`,
+                                  {
+                                    method: 'PUT',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization:
+                                        'Bearer ' +
+                                        localStorage.getItem('brain_token'),
+                                    },
+                                    body: JSON.stringify({
+                                      result_summary: 'Approved by user',
+                                    }),
+                                  }
+                                );
+                                await onTaskComplete(stepTask.id);
+                                showToast('✓ Step approved, advancing...');
+                                window.location.reload();
                               } catch (e) {
                                 showToast(`✗ Error: ${e.message}`);
                               }
@@ -1031,14 +1045,27 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                                   workflow_step_id: step.id,
                                 });
                                 const stepTask = taskRes?.tasks?.[0];
-                                if (stepTask) {
-                                  await tasks.update(stepTask.id, {
-                                    status: 'blocked',
-                                    result_summary: 'Rejected by user',
-                                  });
-                                  showToast('Step rejected');
-                                  window.location.reload();
+                                if (!stepTask) {
+                                  showToast('No task found for this step');
+                                  return;
                                 }
+                                await fetch(
+                                  `/api/data?resource=tasks&id=${stepTask.id}&action=block`,
+                                  {
+                                    method: 'PUT',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization:
+                                        'Bearer ' +
+                                        localStorage.getItem('brain_token'),
+                                    },
+                                    body: JSON.stringify({
+                                      reason: 'Rejected by user',
+                                    }),
+                                  }
+                                );
+                                showToast('Step rejected');
+                                window.location.reload();
                               } catch (e) {
                                 showToast(`✗ Error: ${e.message}`);
                               }
