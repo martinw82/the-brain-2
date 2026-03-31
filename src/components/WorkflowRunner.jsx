@@ -94,6 +94,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   const [selectedProjectId, setSelectedProjectId] = useState(projectId);
   const [modalStep, setModalStep] = useState(1); // 1=pick workflow, 2=fill inputs
   const [inputValues, setInputValues] = useState({});
+  const [pendingGates, setPendingGates] = useState([]);
 
   useEffect(() => {
     loadData();
@@ -126,6 +127,25 @@ export default function WorkflowRunner({ projectId, project, agents }) {
       if (projectId) {
         const instRes = await workflowInstances.list({ project_id: projectId });
         setInstances(instRes?.instances || []);
+
+        // Load pending trust gate tasks (human approval needed)
+        try {
+          const taskRes = await tasks.list({
+            assignee_type: 'human',
+          });
+          const allTasks = taskRes?.tasks || [];
+          // Filter to only tasks that are part of a workflow and not complete
+          setPendingGates(
+            allTasks.filter(
+              (t) =>
+                t.workflow_instance_id &&
+                t.status !== 'complete' &&
+                t.status !== 'cancelled'
+            )
+          );
+        } catch (e) {
+          console.warn('Failed to load pending gates:', e);
+        }
       }
     } catch (e) {
       console.error('Failed to load workflows:', e);
@@ -251,6 +271,112 @@ export default function WorkflowRunner({ projectId, project, agents }) {
           </button>
         </div>
       </div>
+
+      {/* Trust Gates — Pending Approvals (always visible) */}
+      {pendingGates.length > 0 && (
+        <div
+          style={{
+            ...S.card(false),
+            borderColor: C.amber,
+            background: C.amber + '08',
+          }}
+        >
+          <span style={S.label(C.amber)}>
+            Pending Approvals ({pendingGates.length})
+          </span>
+          {pendingGates.map((gate) => (
+            <div
+              key={gate.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '8px 10px',
+                borderBottom: `1px solid ${C.border}`,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: C.text, fontWeight: 600 }}>
+                  {gate.title}
+                </div>
+                <div style={{ fontSize: 8, color: C.muted, marginTop: 2 }}>
+                  {gate.description?.substring(0, 80)}...
+                </div>
+                <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
+                  Instance: {gate.workflow_instance_id}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  style={{
+                    ...S.btn('primary'),
+                    background: C.green,
+                    fontSize: 9,
+                    padding: '4px 12px',
+                  }}
+                  onClick={async () => {
+                    try {
+                      await fetch(
+                        `/api/data?resource=tasks&id=${gate.id}&action=complete`,
+                        {
+                          method: 'PUT',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization:
+                              'Bearer ' + localStorage.getItem('brain_token'),
+                          },
+                          body: JSON.stringify({
+                            result_summary: 'Approved by user',
+                          }),
+                        }
+                      );
+                      await onTaskComplete(gate.id);
+                      showToast('✓ Approved');
+                      await loadData();
+                    } catch (e) {
+                      showToast(`✗ Error: ${e.message}`);
+                    }
+                  }}
+                >
+                  ✓ Approve
+                </button>
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    color: C.red,
+                    fontSize: 9,
+                    padding: '4px 12px',
+                  }}
+                  onClick={async () => {
+                    try {
+                      await fetch(
+                        `/api/data?resource=tasks&id=${gate.id}&action=block`,
+                        {
+                          method: 'PUT',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization:
+                              'Bearer ' + localStorage.getItem('brain_token'),
+                          },
+                          body: JSON.stringify({
+                            reason: 'Rejected by user',
+                          }),
+                        }
+                      );
+                      showToast('Rejected');
+                      await loadData();
+                    } catch (e) {
+                      showToast(`✗ Error: ${e.message}`);
+                    }
+                  }}
+                >
+                  ✕ Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Running Instances */}
       {runningInstances.length > 0 && (

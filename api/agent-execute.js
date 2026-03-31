@@ -257,18 +257,63 @@ async function executeFunction(fn, args, db, userId) {
     }
 
     case 'write_file': {
-      const match = args.uri?.match(/^brain:\/\/project\/([^/]+)\/file\/(.+)$/);
-      if (!match) return { success: false, error: 'Invalid file URI' };
-      const [, projectId, filePath] = match;
+      try {
+        const rawUri = args.uri || '';
+        // Extract projectId and filePath from brain:// URI
+        let projectId = null;
+        let filePath = null;
 
-      if (args.mode === 'preview') {
+        const projectMatch = rawUri.match(
+          /^brain:\/\/project\/([^/]+)\/file\/(.+)$/
+        );
+        if (projectMatch) {
+          projectId = projectMatch[1];
+          filePath = projectMatch[2];
+        } else {
+          // Fallback: try to extract from path if given directly
+          projectId = context?.project_id || null;
+          filePath = rawUri;
+        }
+
+        if (!projectId || !filePath) {
+          return { success: false, error: 'Invalid URI format. Use: brain://project/<id>/file/<path>' };
+        }
+
+        // Check if file exists
+        const [existing] = await db.execute(
+          'SELECT id FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL',
+          [projectId, filePath]
+        );
+
+        if (existing.length === 0) {
+          // Create new file — include user_id (required by schema)
+          await db.execute(
+            'INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())',
+            [projectId, userId, filePath, args.content || '']
+          );
+          console.log(`[AgentExecute] write_file CREATED: ${filePath} (${(args.content || '').length} chars)`);
+        } else {
+          // Update existing
+          await db.execute(
+            'UPDATE project_files SET content = ?, updated_at = NOW() WHERE id = ?',
+            [args.content || '', existing[0].id]
+          );
+          console.log(`[AgentExecute] write_file UPDATED: ${filePath} (${(args.content || '').length} chars)`);
+        }
+
         return {
           success: true,
-          preview: true,
           uri: args.uri,
-          proposedSize: args.content?.length || 0,
+          action: existing.length > 0 ? 'updated' : 'created',
         };
+      } catch (writeErr) {
+        console.error(`[AgentExecute] write_file FAILED: ${writeErr.message}`, {
+          uri: args.uri,
+          contentLength: (args.content || '').length,
+        });
+        return { success: false, error: writeErr.message };
       }
+    }
 
       // Verify project ownership
       const [projCheck] = await db.execute(
@@ -995,8 +1040,8 @@ export default async function handler(req, res) {
         try {
           // Create the file in project_files
           await db.execute(
-            `INSERT INTO project_files (project_id, user_id, path, content, type)
-             VALUES (?, ?, ?, ?, 'file')
+            `INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at)
+             VALUES (?, ?, ?, ?, NOW(), NOW())
              ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = NOW()`,
             [effectiveProjectId, user.userId, filename, finalContent]
           );
@@ -1011,7 +1056,8 @@ export default async function handler(req, res) {
           );
         } catch (fileErr) {
           console.error(
-            `[AgentExecute] Fallback file creation failed: ${fileErr.message}`
+            `[AgentExecute] Fallback file creation failed: ${fileErr.message}`,
+            { filename, contentLength: finalContent.length, projectId: effectiveProjectId }
           );
         }
       }
