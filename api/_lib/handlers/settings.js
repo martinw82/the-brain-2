@@ -11,43 +11,52 @@ export default async function handleSettings(
   // ── GENERAL SETTINGS (users.settings JSON column) ─────────
   if (resource === 'settings') {
     if (req.method === 'GET') {
-      const [rows] = await db.execute(
-        'SELECT settings FROM users WHERE id = ?',
-        [userId]
-      );
-      const settings = rows[0]?.settings
-        ? typeof rows[0].settings === 'string'
-          ? JSON.parse(rows[0].settings)
-          : rows[0].settings
-        : {};
-      return ok(res, { settings });
+      if (!userId) return ok(res, { settings: {} });
+      try {
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
+          [userId]
+        );
+        const settings = rows[0]?.settings
+          ? typeof rows[0].settings === 'string'
+            ? JSON.parse(rows[0].settings)
+            : rows[0].settings
+          : {};
+        return ok(res, { settings });
+      } catch (e) {
+        console.error('[Settings] GET error:', e.message);
+        return ok(res, { settings: {} });
+      }
     }
     if (req.method === 'PUT') {
-      const [rows] = await db.execute(
-        'SELECT settings FROM users WHERE id = ?',
-        [userId]
-      );
-      let existing = rows[0]?.settings
-        ? typeof rows[0].settings === 'string'
-          ? JSON.parse(rows[0].settings)
-          : rows[0].settings
-        : {};
-      const merged = { ...existing, ...req.body };
-      await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
-        JSON.stringify(merged),
-        userId,
-      ]);
-      return ok(res, { success: true, settings: merged });
+      if (!userId) return err(res, 'Unauthorised', 401);
+      try {
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
+          [userId]
+        );
+        let existing = rows[0]?.settings
+          ? typeof rows[0].settings === 'string'
+            ? JSON.parse(rows[0].settings)
+            : rows[0].settings
+          : {};
+        const merged = { ...existing, ...req.body };
+        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+          JSON.stringify(merged),
+          userId,
+        ]);
+        return ok(res, { success: true, settings: merged });
+      } catch (e) {
+        console.error('[Settings] PUT error:', e.message);
+        return err(res, 'Failed to save settings', 500);
+      }
     }
     return err(res, 'Method not allowed', 405);
   }
 
   // ── OUTREACH LOG (stub — returns empty) ───────────────────
   if (resource === 'outreach-log') {
-    if (req.method === 'GET') {
-      return ok(res, { logs: [] });
-    }
-    return ok(res, { success: true });
+    return ok(res, { logs: [] });
   }
 
   // ── AI METADATA SUGGESTIONS (stub — returns empty) ────────
