@@ -187,6 +187,7 @@ const HANDLERS = {
   'import-all': handleAdmin,
   'agent-stats': handleAdmin,
   'wipe-user': handleAdmin,
+  'setup-db': handleAdmin,
 
   // workflows
   workflows: handleWorkflows,

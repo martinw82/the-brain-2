@@ -90,6 +90,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   const [showStartModal, setShowStartModal] = useState(false);
   const [allProjects, setAllProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(projectId);
+  const [workflowBrief, setWorkflowBrief] = useState('');
 
   useEffect(() => {
     loadData();
@@ -137,12 +138,17 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
 
     try {
-      const result = await startWorkflow(templateId, targetProjectId);
+      const result = await startWorkflow(
+        templateId,
+        targetProjectId,
+        workflowBrief
+      );
       if (result.success) {
         showToast(
           `✓ Workflow started: ${result.instance.template_name || result.instance.id}`
         );
         setShowStartModal(false);
+        setWorkflowBrief('');
         await loadData();
         setActiveInstance(result.instance);
       } else {
@@ -167,9 +173,17 @@ export default function WorkflowRunner({ projectId, project, agents }) {
         case 'abort':
           result = await workflowInstances.abort(instanceId);
           break;
+        case 'delete':
+          if (!confirm('Delete this workflow instance? This cannot be undone.'))
+            return;
+          result = await workflowInstances.delete(instanceId);
+          break;
       }
       if (result?.success) {
         await loadData();
+        if (action === 'delete' && activeInstance?.id === instanceId) {
+          setActiveInstance(null);
+        }
       }
     } catch (e) {
       console.error('Workflow control error:', e);
@@ -308,6 +322,21 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                     >
                       ✕
                     </button>
+                    <button
+                      style={{
+                        ...S.btn('ghost'),
+                        fontSize: 8,
+                        padding: '2px 6px',
+                        color: C.red,
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleControl(instance.id, 'delete');
+                      }}
+                      title="Delete instance"
+                    >
+                      🗑
+                    </button>
                   </div>
                 </div>
 
@@ -381,18 +410,40 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{instance.template_icon}</span>
-                  <span style={{ fontSize: 10, color: C.text }}>
-                    {instance.template_name}
-                  </span>
+                  <div>
+                    <span style={{ fontSize: 10, color: C.text }}>
+                      {instance.template_name}
+                    </span>
+                    <div style={{ fontSize: 7, color: C.dim }}>
+                      {instance.id}
+                    </div>
+                  </div>
                 </div>
-                <span
-                  style={{
-                    ...S.badge(STATUS_COLORS[instance.status] || C.dim),
-                    fontSize: 8,
-                  }}
-                >
-                  {instance.status}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      ...S.badge(STATUS_COLORS[instance.status] || C.dim),
+                      fontSize: 8,
+                    }}
+                  >
+                    {instance.status}
+                  </span>
+                  <button
+                    style={{
+                      ...S.btn('ghost'),
+                      fontSize: 8,
+                      padding: '2px 6px',
+                      color: C.red,
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleControl(instance.id, 'delete');
+                    }}
+                    title="Delete instance"
+                  >
+                    🗑
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -474,6 +525,39 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label
+                style={{
+                  fontSize: 10,
+                  color: C.dim,
+                  display: 'block',
+                  marginBottom: 4,
+                }}
+              >
+                Topic / Brief
+              </label>
+              <input
+                type="text"
+                value={workflowBrief}
+                onChange={(e) => setWorkflowBrief(e.target.value)}
+                placeholder="e.g., How AI is changing education in 2026"
+                style={{
+                  width: '100%',
+                  padding: '6px 8px',
+                  fontSize: 12,
+                  background: C.bg,
+                  color: C.text,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 6,
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+              <div style={{ fontSize: 8, color: C.dim, marginTop: 4 }}>
+                The first agent step will use this as its starting point
+              </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

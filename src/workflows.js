@@ -146,9 +146,9 @@ async function pollWorkerJob(instanceId, stepId, jobId) {
  * @param {string} projectId - Project ID
  * @returns {Promise<object>} - Created instance
  */
-export async function startWorkflow(templateId, projectId) {
+export async function startWorkflow(templateId, projectId, brief = '') {
   console.log(
-    `[Workflow] Starting workflow: template=${templateId}, project=${projectId}`
+    `[Workflow] Starting workflow: template=${templateId}, project=${projectId}, brief=${brief?.substring(0, 80)}`
   );
 
   // Create instance
@@ -165,8 +165,8 @@ export async function startWorkflow(templateId, projectId) {
       console.warn('[Workflow] Failed to set instance to running:', e);
     }
 
-    // Execute first step
-    await executeStep(result.instance.id, 0);
+    // Execute first step (pass brief as context)
+    await executeStep(result.instance.id, 0, { brief });
   } else {
     console.error('[Workflow] Failed to create instance:', result);
   }
@@ -179,7 +179,7 @@ export async function startWorkflow(templateId, projectId) {
  * @param {string} instanceId - Workflow instance ID
  * @param {number} stepIndex - Step index to execute
  */
-export async function executeStep(instanceId, stepIndex) {
+export async function executeStep(instanceId, stepIndex, stepContext = {}) {
   console.log(
     `[Workflow] executeStep: instance=${instanceId}, stepIndex=${stepIndex}`
   );
@@ -283,9 +283,12 @@ export async function executeStep(instanceId, stepIndex) {
       if (assigneeType === 'agent' && step.auto_assign) {
         try {
           // Build workflow context so the agent knows what to do and what files to create
+          const briefPrefix = stepContext.brief
+            ? `Topic/Brief from user: ${stepContext.brief}\n\n`
+            : '';
           const stepMessage = step.sop
-            ? `Workflow Step: ${step.label}\n\nInstructions:\n${step.sop}${step.outputs ? `\n\nExpected output files: ${step.outputs.join(', ')}` : ''}`
-            : `Complete workflow step: ${step.label}`;
+            ? `${briefPrefix}Workflow Step: ${step.label}\n\nInstructions:\n${step.sop}${step.outputs ? `\n\nExpected output files: ${step.outputs.join(', ')}` : ''}`
+            : `${briefPrefix}Complete workflow step: ${step.label}`;
 
           console.log(
             `[Workflow] Executing agent step: ${step.label} (agent: ${assigneeId})`
