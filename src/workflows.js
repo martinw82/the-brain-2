@@ -3,6 +3,14 @@
  * Orchestrates multi-step workflows by creating tasks
  */
 
+// Simple toast notification (uses TheBrain's global or console fallback)
+function toast(message, type = 'error') {
+  if (window.showToast) {
+    window.showToast(message);
+  }
+  console[type === 'error' ? 'error' : 'warn'](`[Workflow] ${message}`);
+}
+
 import {
   workflowInstances,
   tasks,
@@ -320,8 +328,16 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
 
           if (execResult.success) {
             // Agent finished — complete the step regardless of whether it called mark_complete
+            if (execResult.provider_warnings?.length > 0) {
+              toast(
+                `⚠ Provider warnings: ${execResult.provider_warnings.join('; ')}`,
+                'warn'
+              );
+            }
             await onTaskComplete(taskResult.id);
           } else {
+            const errMsg = execResult.error || 'Unknown error';
+            toast(`✗ Agent failed: ${step.label} — ${errMsg}`);
             console.warn(
               `[Workflow] Agent execution did not return success:`,
               execResult
@@ -332,6 +348,9 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
           console.error(
             `[Workflow] Agent execution failed for step ${stepIndex + 1}:`,
             execErr
+          );
+          toast(
+            `✗ Agent error on "${step.label}": ${execErr.message || 'Unknown error'}`
           );
         }
       } else if (assigneeType === 'human') {
@@ -506,47 +525,27 @@ export async function seedSystemWorkflows() {
   ];
 
   try {
-    // Get existing workflow IDs so we only seed missing ones
-    const result = await workflowsApi.list();
-    const existingTemplates = result?.templates || [];
-
-    // Build a lookup: template ID → has inputs?
-    const existingById = {};
-    for (const t of existingTemplates) {
-      existingById[t.id] = t;
-    }
-
-    let added = 0;
-    let updated = 0;
+    // Always re-seed system workflows (upsert handles duplicates)
+    // This ensures templates are updated when new fields (like inputs) are added
+    let seeded = 0;
     for (const file of WORKFLOW_FILES) {
       try {
         const response = await fetch(file);
         if (!response.ok) continue;
         const data = await response.json();
         for (const wf of data.workflows || []) {
-          const existing = existingById[wf.id];
-          const needsSeed = !existing || !existing.inputs;
-          if (needsSeed) {
-            await workflowsApi.create({ ...wf, is_system: true });
-            existingById[wf.id] = wf;
-            if (existing) {
-              updated++;
-            } else {
-              added++;
-            }
-          }
+          await workflowsApi.create({ ...wf, is_system: true });
+          seeded++;
         }
       } catch (e) {
         console.warn('[Workflow] Failed to load', file, e.message);
       }
     }
 
-    if (added > 0 || updated > 0) {
-      console.log(
-        `[Workflow] Seeded ${added} new, ${updated} updated system workflow(s)`
-      );
+    if (seeded > 0) {
+      console.log(`[Workflow] Seeded/updated ${seeded} system workflow(s)`);
     } else {
-      console.log('[Workflow] System workflows up to date');
+      console.log('[Workflow] No system workflows found');
     }
   } catch (e) {
     console.error('[Workflow] Failed to seed workflows:', e);

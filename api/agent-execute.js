@@ -771,8 +771,13 @@ export default async function handler(req, res) {
           `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`
         );
 
-        // On auth errors, try next provider
-        if (response.status === 401 || response.status === 403) {
+        // On auth errors, model-not-found, or rate limits, try next provider
+        if (
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status === 404 ||
+          response.status === 429
+        ) {
           activeProvider = null;
           for (const provKey of fallbackOrder) {
             if (providerErrors.some((e) => e.startsWith(provKey))) continue;

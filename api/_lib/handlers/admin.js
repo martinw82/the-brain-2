@@ -293,6 +293,22 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             INDEX idx_notifications_user (user_id, \`read\`)
           )`,
         },
+        {
+          name: 'file_metadata',
+          sql: `CREATE TABLE IF NOT EXISTS file_metadata (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            file_id INT DEFAULT NULL,
+            project_id VARCHAR(64) NOT NULL,
+            user_id VARCHAR(36) NOT NULL,
+            file_path VARCHAR(512) NOT NULL,
+            category VARCHAR(64) DEFAULT NULL,
+            status VARCHAR(32) DEFAULT 'draft',
+            metadata_json JSON DEFAULT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_file_metadata (project_id, file_path)
+          )`,
+        },
       ];
 
       // Create tables
