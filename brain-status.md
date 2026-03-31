@@ -467,3 +467,24 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 - Changed: Workflows with 0 inputs start immediately on click (no input form step)
 - Changed: Input values are stringified into agent brief as "key: value" pairs
 - Removed: Generic "Topic / Brief" field from start modal (replaced by per-workflow inputs)
+
+**Edit 2026-03-31 (File creation fixes, trust gates, deployment fixes):**
+
+- Fixed: `write_file` INSERT missing `user_id` column (required NOT NULL) — silently failed on TiDB strict mode
+- Fixed: Fallback file creation used non-existent `type` column — always failed
+- Fixed: Orphaned `write_file` code caused SyntaxError on Vercel (dead code between switch cases)
+- Fixed: `SyntaxError: Unexpected token 'case'` — removed leftover old write_file code after refactor
+- Added: `node --check` syntax validation in build script (catches errors before deploy)
+- Added: `migrate.js` connectTimeout to prevent build hangs on Vercel
+- Added: Dedicated Trust Gates section in Workflows tab (amber panel, always visible)
+- Added: Cleanup-orphans endpoint for tasks whose workflow instances were deleted
+- Added: Refresh + Clean Orphans buttons in Trust Gates panel
+- Added: Refresh button in workflow instance detail view
+- Added: Richer execution log — generates entries from step_results with timestamps, file counts, agent names
+- Added: Better error logging in agent-execute (error code, errno, stack trace in 500 response)
+- Known: Free-tier models (OpenRouter 3B, etc.) don't reliably use tool calling → fallback file creation handles this
+- Known: File creation via fallback INSERT should work after syntax fix — needs verification on next deploy
+- Architecture question: Desktop Worker agent execution vs Brain serverless agent execution
+
+- Full analysis and next steps: see WORKFLOW-to-WORKER-debug.md
+- Session summary: see SESSION-SUMMARY-2026-03-31.md
