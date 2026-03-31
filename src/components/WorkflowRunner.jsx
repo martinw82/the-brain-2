@@ -116,6 +116,27 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
   }, [showStartModal, selectedProjectId]);
 
+  // Load pending trust gates on mount only (separate from loadData to avoid rate limits)
+  const loadGates = async () => {
+    try {
+      const taskRes = await tasks.list({ assignee_type: 'human' });
+      const allTasks = taskRes?.tasks || [];
+      setPendingGates(
+        allTasks.filter(
+          (t) =>
+            t.workflow_instance_id &&
+            t.status !== 'complete' &&
+            t.status !== 'cancelled'
+        )
+      );
+    } catch (e) {
+      console.warn('Failed to load pending gates:', e);
+    }
+  };
+  useEffect(() => {
+    loadGates();
+  }, []);
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -127,25 +148,6 @@ export default function WorkflowRunner({ projectId, project, agents }) {
       if (projectId) {
         const instRes = await workflowInstances.list({ project_id: projectId });
         setInstances(instRes?.instances || []);
-
-        // Load pending trust gate tasks (human approval needed)
-        try {
-          const taskRes = await tasks.list({
-            assignee_type: 'human',
-          });
-          const allTasks = taskRes?.tasks || [];
-          // Filter to only tasks that are part of a workflow and not complete
-          setPendingGates(
-            allTasks.filter(
-              (t) =>
-                t.workflow_instance_id &&
-                t.status !== 'complete' &&
-                t.status !== 'cancelled'
-            )
-          );
-        } catch (e) {
-          console.warn('Failed to load pending gates:', e);
-        }
       }
     } catch (e) {
       console.error('Failed to load workflows:', e);
@@ -332,6 +334,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                       );
                       await onTaskComplete(gate.id);
                       showToast('✓ Approved');
+                      await loadGates();
                       await loadData();
                     } catch (e) {
                       showToast(`✗ Error: ${e.message}`);
@@ -364,6 +367,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                         }
                       );
                       showToast('Rejected');
+                      await loadGates();
                       await loadData();
                     } catch (e) {
                       showToast(`✗ Error: ${e.message}`);

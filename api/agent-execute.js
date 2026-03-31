@@ -621,15 +621,21 @@ export default async function handler(req, res) {
     task_id,
     project_id,
     message,
-    context,
+    context: workflowContext,
     max_iterations = 5,
-  } = req.body;
+  } = req.body || {};
 
   if (!message && !task_id) {
     return err(res, 'Either message or task_id required');
   }
 
-  const db = await getDb();
+  let db;
+  try {
+    db = await getDb();
+  } catch (dbErr) {
+    console.error('[AgentExecute] DB connection failed:', dbErr.message);
+    return res.status(500).json({ error: `DB connection failed: ${dbErr.message}` });
+  }
 
   try {
     // Get user AI settings
@@ -658,7 +664,7 @@ export default async function handler(req, res) {
     }
 
     // Build agent prompt with context
-    let agentContext = context || {};
+    let agentContext = workflowContext || {};
     if (project_id) {
       const [projRows] = await db.execute(
         'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
@@ -1151,8 +1157,12 @@ export default async function handler(req, res) {
       provider_warnings: providerErrors.length > 0 ? providerErrors : undefined,
     });
   } catch (e) {
-    console.error('[AgentExecute] Error:', e);
-    return err(res, e.message);
+    console.error('[AgentExecute] Error:', e.message, e.stack?.split('\n').slice(0, 3).join(' | '));
+    return res.status(500).json({
+      error: e.message,
+      detail: e.code || e.errno || 'unknown',
+      stack: process.env.NODE_ENV === 'development' ? e.stack : undefined,
+    });
   } finally {
     await db.end();
   }
