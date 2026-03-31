@@ -502,9 +502,11 @@ export const userAISettings = {
     put(`${BASE}/api/data?resource=user-ai-settings`, settings),
   deleteKey: () => del(`${BASE}/api/data?resource=user-ai-settings`),
   // Get all available providers with pricing info
-  getProviders: () => get(`${BASE}/api/data?resource=user-ai-settings&providers=true`),
+  getProviders: () =>
+    get(`${BASE}/api/data?resource=user-ai-settings&providers=true`),
   // Get only free tier providers
-  getFreeTierProviders: () => get(`${BASE}/api/data?resource=user-ai-settings&free_tier=true`),
+  getFreeTierProviders: () =>
+    get(`${BASE}/api/data?resource=user-ai-settings&free_tier=true`),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
@@ -622,6 +624,9 @@ export const communityWorkflows = {
 
 // ── TASKS (Phase 5.4) ────────────────────────────────────────
 export const tasks = {
+  // Get single task by ID
+  get: (id) => get(`${BASE}/api/data?resource=tasks&id=${id}`),
+
   // List tasks with optional filters
   list: (filters = {}) => {
     const params = new URLSearchParams({ resource: 'tasks' });

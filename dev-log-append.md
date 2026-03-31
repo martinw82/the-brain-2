@@ -11,6 +11,7 @@ Implemented the full v2.2 PRD in one session: REL Entity Graph (Phase 0), Trust 
 ### Phase 0 — REL Entity Graph
 
 **New files:**
+
 - `src/entityGraph.js` — 8 core functions: createNode, realizeNode, linkNodes, getDependencies, getDependents, propagateTags, getLineage, pruneOrphans, queryGraph
 - `src/migrations/0002_rel_foundation.sql` — 7 new tables (rel_entities, rel_entity_links, rel_entity_tags, worker_capabilities, execution_log, workflow_trust, trust_events)
 - `src/__tests__/entityGraph.test.js` — 31 unit tests with 5-node fixture graph
@@ -25,6 +26,7 @@ Implemented the full v2.2 PRD in one session: REL Entity Graph (Phase 0), Trust 
 ### Phase 1 — Trust Ladder + Universal Agent Bridge
 
 **New files:**
+
 - `api/_lib/trustLadder.js` — initWorkflowTrust, checkGate, recordGateDecision
 - `api/_lib/costGuard.js` — £15/mo budget, 5 functions, provider fallback chain
 - `api/_lib/executors/UniversalAgentBridge.js` — routes execution packages, creates REL nodes
@@ -90,17 +92,77 @@ Renamed `babel.config.js` → `babel.config.cjs` and `jest.config.js` → `jest.
 Consolidated all documentation, removed redundancy, archived completed files, updated `brain-status.md` and `agent-brief.md` for v2.2.
 
 ### Files Updated
+
 - `brain-status.md` — Updated for v2.2: Spine product name, 39 tables, v2.2 features, §6 Critical Constraints, documentation map
 - `agent-brief.md` — Updated for v2.2: 5 new rules (REL graph, Vercel slots, JSON columns, Prettier, budget), updated codebase map, PR checklist
 - `README.md` — Trimmed ~50%, updated for v2.2, added constraints section
 
 ### Files Created
+
 - `CHANGELOG.md` — Condensed version history replacing redundant roadmap files
 
 ### Files Archived to `docs/archive/`
+
 ROADMAP-v2.md, brain-roadmap.md, REFACTOR_TASKS.md, TEST-SUITE-FINAL.md, TEST-SUITE-SUMMARY.md, SESSION-PROMPT.md, the-brain-v2-2-userguide.md, agent-architecture-decision.md, agent-workflow-architecture.md, ARCHITECTURE-v2.md, BRAIN-OS-V2.2-UPDATE.md
 
 ### Notes
+
 - dev-log.md was missing Session 057 (v2.2 work from 2026-03-25) — added above
 - Product name Spine reflected in brain-status.md and agent-brief.md; README.md and URL unchanged
 - Next priority: execute Remotion PoC, implement OAuth for Gmail (required for inbound monitor pipeline)
+
+---
+
+## Session 059 — 2026-03-30
+
+**Branch:** `kimi-debug-round1`
+**Task:** Complete AI Provider System + Fix Settings Save
+**Status:** Complete
+
+### Summary
+
+Completed the full 10-provider AI system with correct API endpoints (Kilo Gateway, Kimi K2.5), then spent significant debugging time fixing the AI settings save functionality. Root cause: the `user_ai_settings` table was never created (migration not run) and the `ai_provider`/`ai_settings` columns don't exist on the live DB either. Solved by storing settings inside the existing `users.settings` JSON column.
+
+### Provider System
+
+**Files modified:**
+
+- `api/_lib/providers.js` — Full registry with 10 providers, correct endpoints, model lists
+- `api/ai.js` — Added 5 missing providers (openrouter, kilocode, google, groq, together), updated Kimi URL (.cn to .ai), added buildUrl for Google Gemini, updated ENV_API_KEYS
+- `api/data.js` — Inline provider list synced with providers.js
+
+**Endpoints fixed:**
+
+- **Kilo Gateway:** `https://api.kilo.ai/api/gateway/chat/completions` (was fake kilocode.com)
+- **Kimi/Moonshot:** `https://api.moonshot.ai/v1/chat/completions` (was .cn)
+- **Google Gemini:** query-param API key via buildUrl pattern
+- **Groq:** tool support enabled
+
+**Model updates:**
+
+- Kilo: kilo-auto/frontier, kilo-auto/balanced, kilo-auto/free + 8 popular models via gateway
+- Kimi: kimi-k2.5, kimi-k2 + legacy moonshot-v1-\*
+- Google: added gemini-2.0-flash-thinking-exp
+- Groq: added llama-3.2-3b-preview, enabled tool support
+
+### Settings Save Debugging (4 iterations)
+
+1. handleSettings external handler only handled GET, returned null for PUT -> 500
+2. Moved handler inline, removed from HANDLERS registry -> 400 "Unknown resource" (registry check killed request before inline handler)
+3. Added placeholder to pass registry check -> user_ai_settings table doesn't exist
+4. Switched to users.ai_settings column -> column doesn't exist either (migration 31 never run)
+5. Final fix: store in users.settings JSON column under ai_provider_settings key
+6. Connection handling: inline handler creates own localDb connection to avoid "closed state" error
+
+**DB issue:** Live database has not run migrations 18 (user_ai_settings table) or 31 (ai_provider/ai_settings columns). The settings column exists from an older migration. All AI settings now stored as users.settings.ai_provider_settings JSON.
+
+### Documentation Updated
+
+- README.md - Provider list 5 to 10, API count 8 to 7, function listing corrected
+- brain-status.md - Provider list, AI Provider System section, edit annotation
+
+### Next Steps
+
+- **Task B: File Creation** — Agent outputs (research, script, storyboard) must save to project_files table so workflow results persist
+- Consider running pending migrations (18, 31) against production DB when credentials available
+- Notifications table also missing — will cause 500 on load (non-blocking but noisy)

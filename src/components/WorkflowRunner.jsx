@@ -7,10 +7,12 @@ import { useState, useEffect } from 'react';
 import {
   workflows,
   workflowInstances,
+  tasks,
   projects as projectsApi,
 } from '../api.js';
 import {
   startWorkflow,
+  onTaskComplete,
   getProgress,
   formatExecutionLog,
 } from '../workflows.js';
@@ -90,6 +92,9 @@ export default function WorkflowRunner({ projectId, project, agents }) {
   const [showStartModal, setShowStartModal] = useState(false);
   const [allProjects, setAllProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(projectId);
+  const [modalStep, setModalStep] = useState(1); // 1=pick workflow, 2=fill inputs
+  const [inputValues, setInputValues] = useState({});
+  const [pendingGates, setPendingGates] = useState([]);
 
   useEffect(() => {
     loadData();
@@ -98,16 +103,39 @@ export default function WorkflowRunner({ projectId, project, agents }) {
 
   useEffect(() => {
     if (showStartModal) {
+      setModalStep(1);
+      setSelectedTemplate(null);
+      setInputValues({});
       projectsApi.list().then((res) => {
         const projects = res?.projects || [];
         setAllProjects(projects);
-        // Auto-select first project if none selected
         if (!selectedProjectId && projects.length > 0) {
           setSelectedProjectId(projects[0].id);
         }
       });
     }
   }, [showStartModal, selectedProjectId]);
+
+  // Load pending trust gates on mount only (separate from loadData to avoid rate limits)
+  const loadGates = async () => {
+    try {
+      const taskRes = await tasks.list({ assignee_type: 'human' });
+      const allTasks = taskRes?.tasks || [];
+      setPendingGates(
+        allTasks.filter(
+          (t) =>
+            t.workflow_instance_id &&
+            t.status !== 'complete' &&
+            t.status !== 'cancelled'
+        )
+      );
+    } catch (e) {
+      console.warn('Failed to load pending gates:', e);
+    }
+  };
+  useEffect(() => {
+    loadGates();
+  }, []);
 
   const loadData = async () => {
     setLoading(true);
@@ -128,7 +156,28 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
   };
 
-  const handleStart = async (templateId) => {
+  const handleSelectTemplate = (template) => {
+    setSelectedTemplate(template);
+    // Parse inputs from template
+    const inputs = (() => {
+      try {
+        return typeof template.inputs === 'string'
+          ? JSON.parse(template.inputs)
+          : template.inputs || [];
+      } catch {
+        return [];
+      }
+    })();
+    if (inputs.length === 0) {
+      // No inputs needed — start immediately
+      handleStart(template.id, {});
+    } else {
+      // Show input form
+      setModalStep(2);
+    }
+  };
+
+  const handleStart = async (templateId, inputs) => {
     const targetProjectId = selectedProjectId || projectId;
 
     if (!targetProjectId) {
@@ -137,12 +186,21 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     }
 
     try {
-      const result = await startWorkflow(templateId, targetProjectId);
+      // Build brief string from inputs for the agent
+      const briefParts = Object.entries(inputs)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`);
+      const brief = briefParts.join('\n');
+
+      const result = await startWorkflow(templateId, targetProjectId, brief);
       if (result.success) {
         showToast(
           `✓ Workflow started: ${result.instance.template_name || result.instance.id}`
         );
         setShowStartModal(false);
+        setModalStep(1);
+        setSelectedTemplate(null);
+        setInputValues({});
         await loadData();
         setActiveInstance(result.instance);
       } else {
@@ -167,9 +225,17 @@ export default function WorkflowRunner({ projectId, project, agents }) {
         case 'abort':
           result = await workflowInstances.abort(instanceId);
           break;
+        case 'delete':
+          if (!confirm('Delete this workflow instance? This cannot be undone.'))
+            return;
+          result = await workflowInstances.delete(instanceId);
+          break;
       }
       if (result?.success) {
         await loadData();
+        if (action === 'delete' && activeInstance?.id === instanceId) {
+          setActiveInstance(null);
+        }
       }
     } catch (e) {
       console.error('Workflow control error:', e);
@@ -207,6 +273,114 @@ export default function WorkflowRunner({ projectId, project, agents }) {
           </button>
         </div>
       </div>
+
+      {/* Trust Gates — Pending Approvals (always visible) */}
+      {pendingGates.length > 0 && (
+        <div
+          style={{
+            ...S.card(false),
+            borderColor: C.amber,
+            background: C.amber + '08',
+          }}
+        >
+          <span style={S.label(C.amber)}>
+            Pending Approvals ({pendingGates.length})
+          </span>
+          {pendingGates.map((gate) => (
+            <div
+              key={gate.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '8px 10px',
+                borderBottom: `1px solid ${C.border}`,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: C.text, fontWeight: 600 }}>
+                  {gate.title}
+                </div>
+                <div style={{ fontSize: 8, color: C.muted, marginTop: 2 }}>
+                  {gate.description?.substring(0, 80)}...
+                </div>
+                <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
+                  Instance: {gate.workflow_instance_id}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  style={{
+                    ...S.btn('primary'),
+                    background: C.green,
+                    fontSize: 9,
+                    padding: '4px 12px',
+                  }}
+                  onClick={async () => {
+                    try {
+                      await fetch(
+                        `/api/data?resource=tasks&id=${gate.id}&action=complete`,
+                        {
+                          method: 'PUT',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization:
+                              'Bearer ' + localStorage.getItem('brain_token'),
+                          },
+                          body: JSON.stringify({
+                            result_summary: 'Approved by user',
+                          }),
+                        }
+                      );
+                      await onTaskComplete(gate.id);
+                      showToast('✓ Approved');
+                      await loadGates();
+                      await loadData();
+                    } catch (e) {
+                      showToast(`✗ Error: ${e.message}`);
+                    }
+                  }}
+                >
+                  ✓ Approve
+                </button>
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    color: C.red,
+                    fontSize: 9,
+                    padding: '4px 12px',
+                  }}
+                  onClick={async () => {
+                    try {
+                      await fetch(
+                        `/api/data?resource=tasks&id=${gate.id}&action=block`,
+                        {
+                          method: 'PUT',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization:
+                              'Bearer ' + localStorage.getItem('brain_token'),
+                          },
+                          body: JSON.stringify({
+                            reason: 'Rejected by user',
+                          }),
+                        }
+                      );
+                      showToast('Rejected');
+                      await loadGates();
+                      await loadData();
+                    } catch (e) {
+                      showToast(`✗ Error: ${e.message}`);
+                    }
+                  }}
+                >
+                  ✕ Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Running Instances */}
       {runningInstances.length > 0 && (
@@ -308,6 +482,21 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                     >
                       ✕
                     </button>
+                    <button
+                      style={{
+                        ...S.btn('ghost'),
+                        fontSize: 8,
+                        padding: '2px 6px',
+                        color: C.red,
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleControl(instance.id, 'delete');
+                      }}
+                      title="Delete instance"
+                    >
+                      🗑
+                    </button>
                   </div>
                 </div>
 
@@ -381,18 +570,40 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{instance.template_icon}</span>
-                  <span style={{ fontSize: 10, color: C.text }}>
-                    {instance.template_name}
-                  </span>
+                  <div>
+                    <span style={{ fontSize: 10, color: C.text }}>
+                      {instance.template_name}
+                    </span>
+                    <div style={{ fontSize: 7, color: C.dim }}>
+                      {instance.id}
+                    </div>
+                  </div>
                 </div>
-                <span
-                  style={{
-                    ...S.badge(STATUS_COLORS[instance.status] || C.dim),
-                    fontSize: 8,
-                  }}
-                >
-                  {instance.status}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      ...S.badge(STATUS_COLORS[instance.status] || C.dim),
+                      fontSize: 8,
+                    }}
+                  >
+                    {instance.status}
+                  </span>
+                  <button
+                    style={{
+                      ...S.btn('ghost'),
+                      fontSize: 8,
+                      padding: '2px 6px',
+                      color: C.red,
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleControl(instance.id, 'delete');
+                    }}
+                    title="Delete instance"
+                  >
+                    🗑
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -424,6 +635,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               padding: 20,
             }}
           >
+            {/* Header */}
             <div
               style={{
                 display: 'flex',
@@ -433,7 +645,9 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               }}
             >
               <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
-                Start Workflow
+                {modalStep === 1
+                  ? 'Start Workflow'
+                  : `Configure: ${selectedTemplate?.name || 'Workflow'}`}
               </span>
               <button
                 style={S.btn('ghost')}
@@ -443,112 +657,237 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               </button>
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <label
-                style={{
-                  fontSize: 10,
-                  color: C.dim,
-                  display: 'block',
-                  marginBottom: 4,
-                }}
+            {/* Step 1: Select workflow */}
+            {modalStep === 1 && (
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
               >
-                Project
-              </label>
-              <select
-                value={selectedProjectId || ''}
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '6px 8px',
-                  fontSize: 12,
-                  background: C.bg,
-                  color: C.text,
-                  border: `1px solid ${C.border}`,
-                  borderRadius: 6,
-                  outline: 'none',
-                }}
-              >
-                {allProjects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.emoji} {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+                {templates.map((template) => {
+                  let steps = [];
+                  try {
+                    steps =
+                      typeof template.steps === 'string'
+                        ? JSON.parse(template.steps)
+                        : template.steps || [];
+                  } catch (e) {}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {templates.map((template) => {
-                let steps = [];
-                try {
-                  steps =
-                    typeof template.steps === 'string'
-                      ? JSON.parse(template.steps)
-                      : template.steps || [];
-                } catch (e) {}
+                  let inputs = [];
+                  try {
+                    inputs =
+                      typeof template.inputs === 'string'
+                        ? JSON.parse(template.inputs)
+                        : template.inputs || [];
+                  } catch (e) {}
 
-                return (
-                  <div
-                    key={template.id}
-                    onClick={() => handleStart(template.id)}
+                  return (
+                    <div
+                      key={template.id}
+                      onClick={() => handleSelectTemplate(template)}
+                      style={{
+                        border: `1px solid ${C.border}`,
+                        borderRadius: 6,
+                        padding: 12,
+                        cursor: 'pointer',
+                        background: 'transparent',
+                        transition: 'all 0.2s',
+                      }}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.borderColor = C.blue)
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.borderColor = C.border)
+                      }
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                        }}
+                      >
+                        <span style={{ fontSize: 24 }}>{template.icon}</span>
+                        <div style={{ flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              color: C.text,
+                              fontWeight: 600,
+                            }}
+                          >
+                            {template.name}
+                            {template.is_system && (
+                              <span
+                                style={{
+                                  ...S.badge(C.purple),
+                                  marginLeft: 8,
+                                  fontSize: 8,
+                                }}
+                              >
+                                SYSTEM
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 9,
+                              color: C.muted,
+                              marginTop: 2,
+                            }}
+                          >
+                            {template.description}
+                          </div>
+                          <div
+                            style={{ fontSize: 8, color: C.dim, marginTop: 4 }}
+                          >
+                            {steps.length} steps •{' '}
+                            {steps.filter((s) => s.auto_assign).length}{' '}
+                            auto-assigned
+                            {inputs.length > 0 &&
+                              ` • ${inputs.length} input(s) needed`}
+                          </div>
+                        </div>
+                        <span style={{ fontSize: 16, color: C.blue }}>→</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Step 2: Fill in workflow inputs */}
+            {modalStep === 2 && selectedTemplate && (
+              <div>
+                {/* Back button */}
+                <button
+                  style={{ ...S.btn('ghost'), marginBottom: 12, fontSize: 9 }}
+                  onClick={() => setModalStep(1)}
+                >
+                  ← Back to workflows
+                </button>
+
+                {/* Project selector */}
+                <div style={{ marginBottom: 12 }}>
+                  <label
                     style={{
+                      fontSize: 10,
+                      color: C.dim,
+                      display: 'block',
+                      marginBottom: 4,
+                    }}
+                  >
+                    Project
+                  </label>
+                  <select
+                    value={selectedProjectId || ''}
+                    onChange={(e) => setSelectedProjectId(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '6px 8px',
+                      fontSize: 12,
+                      background: C.bg,
+                      color: C.text,
                       border: `1px solid ${C.border}`,
                       borderRadius: 6,
-                      padding: 12,
-                      cursor: 'pointer',
-                      background: 'transparent',
-                      transition: 'all 0.2s',
+                      outline: 'none',
                     }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.borderColor = C.blue)
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.borderColor = C.border)
-                    }
                   >
-                    <div
-                      style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+                    {allProjects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.emoji} {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Dynamic input fields */}
+                {(() => {
+                  let inputs = [];
+                  try {
+                    inputs =
+                      typeof selectedTemplate.inputs === 'string'
+                        ? JSON.parse(selectedTemplate.inputs)
+                        : selectedTemplate.inputs || [];
+                  } catch (e) {}
+                  return inputs;
+                })().map((input) => (
+                  <div key={input.key} style={{ marginBottom: 12 }}>
+                    <label
+                      style={{
+                        fontSize: 10,
+                        color: input.required ? C.amber : C.dim,
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
                     >
-                      <span style={{ fontSize: 24 }}>{template.icon}</span>
-                      <div style={{ flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: 12,
-                            color: C.text,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {template.name}
-                          {template.is_system && (
-                            <span
-                              style={{
-                                ...S.badge(C.purple),
-                                marginLeft: 8,
-                                fontSize: 8,
-                              }}
-                            >
-                              SYSTEM
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          style={{ fontSize: 9, color: C.muted, marginTop: 2 }}
-                        >
-                          {template.description}
-                        </div>
-                        <div
-                          style={{ fontSize: 8, color: C.dim, marginTop: 4 }}
-                        >
-                          {steps.length} steps •{' '}
-                          {steps.filter((s) => s.auto_assign).length}{' '}
-                          auto-assigned
-                        </div>
-                      </div>
-                      <span style={{ fontSize: 16, color: C.blue }}>→</span>
-                    </div>
+                      {input.label}
+                      {input.required && ' *'}
+                    </label>
+                    {input.type === 'textarea' ? (
+                      <textarea
+                        value={inputValues[input.key] || ''}
+                        onChange={(e) =>
+                          setInputValues((prev) => ({
+                            ...prev,
+                            [input.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={input.placeholder || ''}
+                        rows={3}
+                        style={{
+                          width: '100%',
+                          padding: '6px 8px',
+                          fontSize: 12,
+                          background: C.bg,
+                          color: C.text,
+                          border: `1px solid ${C.border}`,
+                          borderRadius: 6,
+                          outline: 'none',
+                          boxSizing: 'border-box',
+                          resize: 'vertical',
+                          fontFamily: 'inherit',
+                        }}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={inputValues[input.key] || ''}
+                        onChange={(e) =>
+                          setInputValues((prev) => ({
+                            ...prev,
+                            [input.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={input.placeholder || ''}
+                        style={{
+                          width: '100%',
+                          padding: '6px 8px',
+                          fontSize: 12,
+                          background: C.bg,
+                          color: C.text,
+                          border: `1px solid ${C.border}`,
+                          borderRadius: 6,
+                          outline: 'none',
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                    )}
                   </div>
-                );
-              })}
-            </div>
+                ))}
+
+                {/* Start button */}
+                <button
+                  style={{
+                    ...S.btn('primary'),
+                    width: '100%',
+                    padding: '10px',
+                    marginTop: 8,
+                  }}
+                  onClick={() => handleStart(selectedTemplate.id, inputValues)}
+                >
+                  Start {selectedTemplate.name}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -717,6 +1056,156 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
                       {step.worker_required && ' • Worker required'}
                     </div>
                   )}
+
+                  {/* Output files for completed steps */}
+                  {isComplete && result?.output_uris?.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: 8,
+                        padding: '6px 8px',
+                        background: C.green + '10',
+                        borderRadius: 4,
+                        border: `1px solid ${C.green}20`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 8,
+                          color: C.green,
+                          fontWeight: 600,
+                          marginBottom: 4,
+                        }}
+                      >
+                        Files Created ({result.output_uris.length})
+                      </div>
+                      {result.output_uris.map((uri, i) => (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: 9,
+                            color: C.text,
+                            fontFamily: 'monospace',
+                          }}
+                        >
+                          {uri.split('/file/')[1] || uri}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Human approval buttons for trust gates */}
+                  {isCurrent &&
+                    !isComplete &&
+                    (step.trust_gate || step.assignee === 'human') && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: '10px 12px',
+                          background: C.amber + '10',
+                          border: `1px solid ${C.amber}40`,
+                          borderRadius: 6,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 10,
+                            color: C.amber,
+                            fontWeight: 600,
+                            marginBottom: 8,
+                          }}
+                        >
+                          Review Required — approve to continue workflow
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            style={{
+                              ...S.btn('primary'),
+                              background: C.green,
+                              padding: '6px 16px',
+                            }}
+                            onClick={async () => {
+                              try {
+                                // Find the task for this step
+                                const taskRes = await tasks.list({
+                                  workflow_instance_id: instance.id,
+                                  workflow_step_id: step.id,
+                                });
+                                const stepTask = taskRes?.tasks?.[0];
+                                if (!stepTask) {
+                                  showToast('No task found for this step');
+                                  return;
+                                }
+                                // Mark task as complete via action endpoint
+                                await fetch(
+                                  `/api/data?resource=tasks&id=${stepTask.id}&action=complete`,
+                                  {
+                                    method: 'PUT',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization:
+                                        'Bearer ' +
+                                        localStorage.getItem('brain_token'),
+                                    },
+                                    body: JSON.stringify({
+                                      result_summary: 'Approved by user',
+                                    }),
+                                  }
+                                );
+                                await onTaskComplete(stepTask.id);
+                                showToast('✓ Step approved, advancing...');
+                                window.location.reload();
+                              } catch (e) {
+                                showToast(`✗ Error: ${e.message}`);
+                              }
+                            }}
+                          >
+                            ✓ Approve
+                          </button>
+                          <button
+                            style={{
+                              ...S.btn('ghost'),
+                              color: C.red,
+                              border: `1px solid ${C.red}40`,
+                              padding: '6px 16px',
+                            }}
+                            onClick={async () => {
+                              try {
+                                const taskRes = await tasks.list({
+                                  workflow_instance_id: instance.id,
+                                  workflow_step_id: step.id,
+                                });
+                                const stepTask = taskRes?.tasks?.[0];
+                                if (!stepTask) {
+                                  showToast('No task found for this step');
+                                  return;
+                                }
+                                await fetch(
+                                  `/api/data?resource=tasks&id=${stepTask.id}&action=block`,
+                                  {
+                                    method: 'PUT',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization:
+                                        'Bearer ' +
+                                        localStorage.getItem('brain_token'),
+                                    },
+                                    body: JSON.stringify({
+                                      reason: 'Rejected by user',
+                                    }),
+                                  }
+                                );
+                                showToast('Step rejected');
+                                window.location.reload();
+                              } catch (e) {
+                                showToast(`✗ Error: ${e.message}`);
+                              }
+                            }}
+                          >
+                            ✕ Reject
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </div>
               </div>
             );
@@ -733,14 +1222,56 @@ function WorkflowInstanceDetail({ instance, agents, onClose }) {
             border: `1px solid ${C.border}`,
             borderRadius: 5,
             padding: 10,
-            maxHeight: 150,
+            maxHeight: 200,
             overflow: 'auto',
             fontSize: 9,
             fontFamily: 'monospace',
           }}
         >
+          {/* Step summary at top */}
+          <div
+            style={{
+              marginBottom: 8,
+              paddingBottom: 8,
+              borderBottom: `1px solid ${C.border}`,
+            }}
+          >
+            {steps.map((step, idx) => {
+              const result = stepResults[`step_${step.id}`];
+              const done = result?.status === 'complete';
+              const current = idx === instance.current_step_index;
+              const isHuman =
+                current &&
+                (step.trust_gate || step.assignee === 'human') &&
+                !done;
+              return (
+                <div
+                  key={step.id}
+                  style={{
+                    marginBottom: 2,
+                    color: done
+                      ? C.green
+                      : isHuman
+                        ? C.amber
+                        : current
+                          ? C.blue
+                          : C.dim,
+                  }}
+                >
+                  {done ? '✓' : isHuman ? '⏸' : current ? '→' : '○'}{' '}
+                  {step.label}
+                  {result?.output_uris?.length > 0 &&
+                    ` (${result.output_uris.length} files)`}
+                </div>
+              );
+            })}
+          </div>
+
           {logEntries.length === 0 ? (
-            <span style={{ color: C.dim }}>No log entries yet...</span>
+            <span style={{ color: C.dim }}>
+              Instance: {instance.id} | Status: {instance.status} | Step:{' '}
+              {(instance.current_step_index || 0) + 1}/{steps.length}
+            </span>
           ) : (
             logEntries.map((entry, i) => (
               <div key={i} style={{ marginBottom: 3, color: C.muted }}>

@@ -1,130 +1,172 @@
-// Handler for settings-related resources: settings, user-ai-settings, outreach-log, ai-metadata-suggestions
-// Extracted from api/data.js
+// AI Provider Settings Handler
+import { encryptApiKey } from '../crypto.js';
 
-import { getAllProviders, getFreeTierProviders } from '../providers.js';
+export default async function handleSettings(
+  req,
+  res,
+  { db, userId, ok, err }
+) {
+  const { resource, providers: listProviders } = req.query;
 
-export default async function handleSettings(req, res, { db, userId, ok, err, safeJson }) {
-  const { resource, id: resourceId, date, days } = req.query;
-
-  // ── SETTINGS ──────────────────────────────────────────────
+  // ── GENERAL SETTINGS (users.settings JSON column) ─────────
   if (resource === 'settings') {
     if (req.method === 'GET') {
-      const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [userId]);
-      let parsed = {};
-      try { parsed = JSON.parse(rows[0]?.settings || '{}'); } catch (_) {}
-      return ok(res, { settings: parsed });
+      if (!userId) return ok(res, { settings: {} });
+      try {
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
+          [userId]
+        );
+        const settings = rows[0]?.settings
+          ? typeof rows[0].settings === 'string'
+            ? JSON.parse(rows[0].settings)
+            : rows[0].settings
+          : {};
+        return ok(res, { settings });
+      } catch (e) {
+        console.error('[Settings] GET error:', e.message);
+        return ok(res, { settings: {} });
+      }
     }
     if (req.method === 'PUT') {
-      const settingsJson = JSON.stringify(req.body || {});
-      await db.execute('UPDATE users SET settings = ? WHERE id = ?', [settingsJson, userId]);
-      return ok(res, { success: true });
+      if (!userId) return err(res, 'Unauthorised', 401);
+      try {
+        const [rows] = await db.execute(
+          'SELECT settings FROM users WHERE id = ?',
+          [userId]
+        );
+        let existing = rows[0]?.settings
+          ? typeof rows[0].settings === 'string'
+            ? JSON.parse(rows[0].settings)
+            : rows[0].settings
+          : {};
+        const merged = { ...existing, ...req.body };
+        await db.execute('UPDATE users SET settings = ? WHERE id = ?', [
+          JSON.stringify(merged),
+          userId,
+        ]);
+        return ok(res, { success: true, settings: merged });
+      } catch (e) {
+        console.error('[Settings] PUT error:', e.message);
+        return err(res, 'Failed to save settings', 500);
+      }
     }
+    return err(res, 'Method not allowed', 405);
   }
 
-  // ── USER AI SETTINGS ─────────────────────────────────────────
-  if (resource === 'user-ai-settings') {
-    if (req.method === 'GET') {
-      const { providers: listProviders, free_tier } = req.query;
-      
-      // Return provider list if requested
-      if (listProviders === 'true') {
-        const allProviders = getAllProviders();
-        const freeProviders = getFreeTierProviders();
-        return ok(res, {
-          providers: allProviders,
-          freeTierProviders: freeProviders,
-          recommended: {
-            free: 'openrouter', // Most free models
-            cheap: 'deepseek',  // Cheapest paid
-            tools: 'anthropic', // Best tool support
-          }
-        });
-      }
-      
-      // Return free tier only if requested
-      if (free_tier === 'true') {
-        return ok(res, {
-          providers: getFreeTierProviders()
-        });
-      }
-      
-      // Return user settings
-      const [rows] = await db.execute('SELECT ai_provider, ai_settings FROM users WHERE id = ?', [userId]);
-      return ok(res, { 
-        provider: rows[0]?.ai_provider || null,
-        settings: safeJson(rows[0]?.ai_settings, {}),
-        providers: getAllProviders(), // Always include provider list
+  // ── OUTREACH LOG (stub — returns empty) ───────────────────
+  if (resource === 'outreach-log') {
+    return ok(res, { logs: [] });
+  }
+
+  // ── AI METADATA SUGGESTIONS (stub — returns empty) ────────
+  if (resource === 'ai-metadata-suggestions') {
+    return ok(res, { suggestions: [] });
+  }
+
+  // ── USER AI SETTINGS (provider configuration) ────────────
+  if (resource !== 'user-ai-settings') return null;
+
+  // GET: return current settings + provider list
+  if (req.method === 'GET') {
+    try {
+      const [rows] = await db.execute(
+        'SELECT provider, model, api_key_encrypted FROM user_ai_settings WHERE user_id = ?',
+        [userId]
+      );
+      const settings = rows[0] || {
+        provider: 'openrouter',
+        model: 'meta-llama/llama-3.2-3b-instruct:free',
+      };
+      return ok(res, { settings });
+    } catch (e) {
+      console.error('[Settings] GET error:', e.message);
+      return ok(res, {
+        settings: {
+          provider: 'openrouter',
+          model: 'meta-llama/llama-3.2-3b-instruct:free',
+        },
       });
     }
-    if (req.method === 'PUT') {
-      const { provider, settings: aiSettings } = req.body || {};
-      await db.execute(
-        'UPDATE users SET ai_provider = ?, ai_settings = ? WHERE id = ?',
-        [provider, JSON.stringify(aiSettings || {}), userId]
-      );
-      return ok(res, { success: true });
-    }
-    if (req.method === 'DELETE') {
-      await db.execute('UPDATE users SET ai_provider = NULL, ai_settings = NULL WHERE id = ?', [userId]);
-      return ok(res, { success: true });
-    }
   }
 
-  // ── OUTREACH LOG (Phase 2.7) ─────────────────────────────────
-  if (resource === 'outreach-log') {
-    if (req.method === 'GET') {
-      if (date) {
-        const [rows] = await db.execute('SELECT * FROM outreach_log WHERE user_id = ? AND date = ?', [userId, date]);
-        return ok(res, { entries: rows });
+  // PUT: save settings
+  if (req.method === 'PUT') {
+    if (!userId) return err(res, 'Unauthorised', 401);
+    const { provider, model, max_tokens, temperature, api_key } =
+      req.body || {};
+
+    try {
+      // Check if row exists
+      const [existing] = await db.execute(
+        'SELECT id FROM user_ai_settings WHERE user_id = ?',
+        [userId]
+      );
+
+      const encryptedKey = api_key ? encryptApiKey(api_key) : undefined;
+
+      if (existing.length > 0) {
+        // Update
+        const fields = [];
+        const values = [];
+        if (provider) {
+          fields.push('provider = ?');
+          values.push(provider);
+        }
+        if (model) {
+          fields.push('model = ?');
+          values.push(model);
+        }
+        if (encryptedKey) {
+          fields.push('api_key_encrypted = ?');
+          values.push(encryptedKey);
+        }
+        fields.push('updated_at = NOW()');
+        values.push(userId);
+
+        if (fields.length > 1) {
+          await db.execute(
+            `UPDATE user_ai_settings SET ${fields.join(', ')} WHERE user_id = ?`,
+            values
+          );
+        }
       } else {
-        const lookbackDays = parseInt(days || '7');
-        const [rows] = await db.execute(
-          'SELECT * FROM outreach_log WHERE user_id = ? AND date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) ORDER BY date DESC',
-          [userId, lookbackDays]
+        // Insert
+        await db.execute(
+          'INSERT INTO user_ai_settings (user_id, provider, model, api_key_encrypted) VALUES (?, ?, ?, ?)',
+          [
+            userId,
+            provider || 'openrouter',
+            model || 'meta-llama/llama-3.2-3b-instruct:free',
+            encryptedKey || null,
+          ]
         );
-        return ok(res, { entries: rows });
       }
+
+      return ok(res, {
+        success: true,
+        settings: { provider, model, max_tokens, temperature },
+      });
+    } catch (e) {
+      console.error('[Settings] PUT error:', e.message);
+      return err(res, 'Failed to save settings', 500);
     }
-    if (req.method === 'POST') {
-      const { date: entryDate, type, target, project_id: pid, notes } = req.body || {};
-      const id = crypto.randomUUID();
+  }
+
+  // DELETE: remove API key
+  if (req.method === 'DELETE') {
+    if (!userId) return err(res, 'Unauthorised', 401);
+    try {
       await db.execute(
-        'INSERT INTO outreach_log (id, user_id, date, type, target, project_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [id, userId, entryDate || new Date().toISOString().split('T')[0], type || 'message', target || null, pid || null, notes || '']
+        'UPDATE user_ai_settings SET api_key_encrypted = NULL WHERE user_id = ?',
+        [userId]
       );
-      return ok(res, { success: true, id }, 201);
-    }
-    if (req.method === 'DELETE' && resourceId) {
-      await db.execute('DELETE FROM outreach_log WHERE id = ? AND user_id = ?', [resourceId, userId]);
       return ok(res, { success: true });
+    } catch (e) {
+      console.error('[Settings] DELETE error:', e.message);
+      return err(res, 'Failed to delete key', 500);
     }
   }
 
-  // ── AI METADATA SUGGESTIONS (Phase 3.1) ───────────────────────
-  if (resource === 'ai-metadata-suggestions') {
-    if (req.method === 'POST') {
-      const { project_id: pid, file_path: fp, content, project_name, project_phase } = req.body || {};
-      if (!content) return err(res, 'content required');
-      
-      // In production, this would call the AI service
-      // For now, return mock suggestions based on content analysis
-      const suggestions = {
-        category: content.includes('design') ? 'design' : content.includes('code') ? 'code' : 'documentation',
-        suggested_tags: [],
-        confidence: 0.75,
-      };
-      
-      if (content.match(/\b(function|class|import|export|const|let|var)\b/)) {
-        suggestions.category = 'code';
-        suggestions.suggested_tags.push('javascript', 'development');
-      } else if (content.match(/\b(mockup|wireframe|design|ui|ux|figma)\b/i)) {
-        suggestions.category = 'design';
-        suggestions.suggested_tags.push('design', 'ui');
-      }
-      
-      return ok(res, { suggestions });
-    }
-  }
-
-  return null; // Not handled
+  return err(res, 'Method not allowed', 405);
 }

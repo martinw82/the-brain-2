@@ -6,7 +6,8 @@ import { getCorsHeaders } from './_lib/cors.js';
 import { AI_PROVIDERS, getProvider } from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
+if (!JWT_SECRET)
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
 // CORS headers are set per-request via getCorsHeaders(req)
 
@@ -196,7 +197,7 @@ const FUNCTION_DEFINITIONS = [
 const PROVIDERS = AI_PROVIDERS;
 
 // Add getApiKey helper to each provider
-Object.keys(PROVIDERS).forEach(key => {
+Object.keys(PROVIDERS).forEach((key) => {
   PROVIDERS[key].getApiKey = (userSettings, envKeys) =>
     userSettings?.api_key || envKeys[key] || envKeys.anthropic;
 });
@@ -256,25 +257,71 @@ async function executeFunction(fn, args, db, userId) {
     }
 
     case 'write_file': {
-      const match = args.uri?.match(/^brain:\/\/project\/([^/]+)\/file\/(.+)$/);
-      if (!match) return { success: false, error: 'Invalid file URI' };
-      const [, projectId, filePath] = match;
+      try {
+        const rawUri = args.uri || '';
+        // Extract projectId and filePath from brain:// URI
+        let projectId = null;
+        let filePath = null;
 
-      if (args.mode === 'preview') {
+        const projectMatch = rawUri.match(
+          /^brain:\/\/project\/([^/]+)\/file\/(.+)$/
+        );
+        if (projectMatch) {
+          projectId = projectMatch[1];
+          filePath = projectMatch[2];
+        } else {
+          // Fallback: try to extract from path if given directly
+          projectId = context?.project_id || null;
+          filePath = rawUri;
+        }
+
+        if (!projectId || !filePath) {
+          return { success: false, error: 'Invalid URI format. Use: brain://project/<id>/file/<path>' };
+        }
+
+        // Check if file exists
+        const [existing] = await db.execute(
+          'SELECT id FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL',
+          [projectId, filePath]
+        );
+
+        if (existing.length === 0) {
+          // Create new file — include user_id (required by schema)
+          await db.execute(
+            'INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())',
+            [projectId, userId, filePath, args.content || '']
+          );
+          console.log(`[AgentExecute] write_file CREATED: ${filePath} (${(args.content || '').length} chars)`);
+        } else {
+          // Update existing
+          await db.execute(
+            'UPDATE project_files SET content = ?, updated_at = NOW() WHERE id = ?',
+            [args.content || '', existing[0].id]
+          );
+          console.log(`[AgentExecute] write_file UPDATED: ${filePath} (${(args.content || '').length} chars)`);
+        }
+
         return {
           success: true,
-          preview: true,
           uri: args.uri,
-          proposedSize: args.content?.length || 0,
+          action: existing.length > 0 ? 'updated' : 'created',
         };
+      } catch (writeErr) {
+        console.error(`[AgentExecute] write_file FAILED: ${writeErr.message}`, {
+          uri: args.uri,
+          contentLength: (args.content || '').length,
+        });
+        return { success: false, error: writeErr.message };
       }
+    }
 
       // Verify project ownership
       const [projCheck] = await db.execute(
         'SELECT id FROM projects WHERE id = ? AND user_id = ?',
         [projectId, userId]
       );
-      if (projCheck.length === 0) return { success: false, error: 'Project not found or access denied' };
+      if (projCheck.length === 0)
+        return { success: false, error: 'Project not found or access denied' };
 
       // Check if file exists
       const [existing] = await db.execute(
@@ -309,7 +356,11 @@ async function executeFunction(fn, args, db, userId) {
           'SELECT id FROM projects WHERE id = ? AND user_id = ?',
           [args.project_id, userId]
         );
-        if (projCheck.length === 0) return { success: false, error: 'Project not found or access denied' };
+        if (projCheck.length === 0)
+          return {
+            success: false,
+            error: 'Project not found or access denied',
+          };
       }
       const [result] = await db.execute(
         `INSERT INTO tasks (user_id, project_id, title, description, priority, assignee_type, assignee_id, status, assigned_by, assignment_reason, created_at)
@@ -370,8 +421,14 @@ async function executeFunction(fn, args, db, userId) {
 
     case 'mark_complete': {
       await db.execute(
-        'UPDATE tasks SET status = ?, completed_at = NOW(), result_summary = ? WHERE id = ? AND user_id = ?',
-        ['complete', args.summary, args.task_id, userId]
+        'UPDATE tasks SET status = ?, completed_at = NOW(), result_summary = ?, output_uris = ? WHERE id = ? AND user_id = ?',
+        [
+          'complete',
+          args.summary,
+          JSON.stringify(args.outputs || []),
+          args.task_id,
+          userId,
+        ]
       );
       return { success: true, task_id: args.task_id, status: 'complete' };
     }
@@ -401,23 +458,40 @@ async function executeFunction(fn, args, db, userId) {
   }
 }
 
-// Get user AI settings
+// Get user AI settings — reads from users.settings JSON column
 async function getUserAISettings(db, userId) {
   try {
-    const [rows] = await db.execute(
-      'SELECT * FROM user_ai_settings WHERE user_id = ?',
-      [userId]
-    );
-    if (rows.length > 0) return rows[0];
+    const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [
+      userId,
+    ]);
+    if (rows.length > 0 && rows[0].settings) {
+      const allSettings =
+        typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings;
+      const ai = allSettings.ai_provider_settings || {};
+      return {
+        provider: ai.provider || 'openrouter',
+        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        max_tokens: ai.max_tokens || 1000,
+        temperature: ai.temperature ?? 0.7,
+        api_key: ai.api_key || null,
+      };
+    }
     return {
-      provider: 'anthropic',
-      model: 'claude-sonnet-4-6',
-      max_tokens: 4096,
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      max_tokens: 1000,
       temperature: 0.7,
-      enabled: 1,
     };
   } catch (e) {
-    return null;
+    console.error('[AgentExecute] Failed to get user AI settings:', e.message);
+    return {
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      max_tokens: 1000,
+      temperature: 0.7,
+    };
   }
 }
 
@@ -479,6 +553,21 @@ async function buildAgentPrompt(db, userId, agentId, context = {}) {
     contextBlock += `PRIORITY: ${context.task.priority}\n`;
   }
 
+  // Add workflow context if present
+  if (context.workflow) {
+    const wf = context.workflow;
+    contextBlock += `\n## WORKFLOW CONTEXT\n`;
+    contextBlock += `Step: ${wf.step_label} (${wf.step_id})\n`;
+    if (wf.sop) {
+      contextBlock += `\nInstructions:\n${wf.sop}\n`;
+    }
+    if (wf.expected_outputs && wf.expected_outputs.length > 0) {
+      contextBlock += `\nExpected output files: ${wf.expected_outputs.join(', ')}\n`;
+      contextBlock += `\nCRITICAL: You MUST use write_file to create these output files with your results.\n`;
+      contextBlock += `Use brain://project/<project_id>/file/<filename> URIs.\n`;
+    }
+  }
+
   // Build function instructions
   const fnDefs = FUNCTION_DEFINITIONS.map((f) => {
     const params = Object.entries(f.parameters.properties)
@@ -496,8 +585,9 @@ ${fnDefs}
 1. Use functions to DO work, not just describe it
 2. Use read_file before write_file
 3. Use create_task to break down large tasks
-4. Use mark_complete when done
+4. Use mark_complete when done (include output URIs)
 5. If a function fails, explain the error
+6. YOU MUST use write_file to create at least one output file before calling mark_complete. This is mandatory. Do not finish without creating files.
 
 ## Mode
 
@@ -531,38 +621,54 @@ export default async function handler(req, res) {
     task_id,
     project_id,
     message,
-    context,
+    context: workflowContext,
     max_iterations = 5,
-  } = req.body;
+  } = req.body || {};
 
   if (!message && !task_id) {
     return err(res, 'Either message or task_id required');
   }
 
-  const db = await getDb();
+  let db;
+  try {
+    db = await getDb();
+  } catch (dbErr) {
+    console.error('[AgentExecute] DB connection failed:', dbErr.message);
+    return res.status(500).json({ error: `DB connection failed: ${dbErr.message}` });
+  }
 
   try {
     // Get user AI settings
-    const userSettings = await getUserAISettings(db, user.id);
-    const provider = userSettings?.provider || 'anthropic';
-    const providerConfig = PROVIDERS[provider];
+    const userSettings = await getUserAISettings(db, user.userId);
+    const primaryProvider = userSettings?.provider || 'openrouter';
 
-    if (!providerConfig) {
-      return err(res, `Unknown provider: ${provider}`);
+    // Build provider fallback chain: primary first, then free providers
+    const fallbackOrder = [
+      primaryProvider,
+      'openrouter',
+      'groq',
+      'google',
+      'moonshot',
+    ].filter((p, i, arr) => arr.indexOf(p) === i); // dedupe
+
+    // Resolve agent_id from task if not provided
+    let resolvedAgentId = agent_id;
+    if (task_id && !resolvedAgentId) {
+      const [taskAgentRows] = await db.execute(
+        'SELECT assignee_id FROM tasks WHERE id = ?',
+        [task_id]
+      );
+      if (taskAgentRows[0]?.assignee_id) {
+        resolvedAgentId = taskAgentRows[0].assignee_id;
+      }
     }
 
-    // Get API key
-    const apiKey = providerConfig.getApiKey(userSettings, ENV_API_KEYS);
-    if (!apiKey) {
-      return err(res, `No API key for ${provider}`);
-    }
-
-    // Build agent prompt
-    let agentContext = context || {};
+    // Build agent prompt with context
+    let agentContext = workflowContext || {};
     if (project_id) {
       const [projRows] = await db.execute(
         'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
-        [project_id, user.id]
+        [project_id, user.userId]
       );
       if (projRows[0]) {
         agentContext.project = projRows[0];
@@ -570,19 +676,31 @@ export default async function handler(req, res) {
     }
     if (task_id) {
       const [taskRows] = await db.execute(
-        'SELECT id, title, description, priority FROM tasks WHERE id = ? AND (assignee_type = ? OR assignee_id = ?)',
-        [task_id, 'agent', agent_id]
+        'SELECT id, title, description, priority, project_id FROM tasks WHERE id = ? AND user_id = ?',
+        [task_id, user.userId]
       );
       if (taskRows[0]) {
         agentContext.task = taskRows[0];
+        // Use task's project_id if none provided
+        if (!project_id && taskRows[0].project_id) {
+          agentContext.project_id = taskRows[0].project_id;
+          const [projRows2] = await db.execute(
+            'SELECT id, name, phase, priority, health, next_action FROM projects WHERE id = ? AND user_id = ?',
+            [taskRows[0].project_id, user.userId]
+          );
+          if (projRows2[0]) agentContext.project = projRows2[0];
+        }
       }
     }
+
+    const effectiveProjectId =
+      project_id || agentContext.project_id || agentContext.project?.id;
 
     const {
       prompt: systemPrompt,
       autoMode,
       ignorePatterns,
-    } = await buildAgentPrompt(db, user.id, agent_id, agentContext);
+    } = await buildAgentPrompt(db, user.userId, resolvedAgentId, agentContext);
 
     // Build messages
     let messages = [];
@@ -590,39 +708,184 @@ export default async function handler(req, res) {
       messages.push({ role: 'user', content: message });
     }
 
+    // Try providers in fallback order until one works
+    let activeProvider = null;
+    let activeConfig = null;
+    let activeApiKey = null;
+    let providerErrors = [];
+
+    for (const provKey of fallbackOrder) {
+      const config = PROVIDERS[provKey];
+      if (!config) {
+        providerErrors.push(`${provKey}: unknown provider`);
+        continue;
+      }
+      const key = config.getApiKey(userSettings, ENV_API_KEYS);
+      if (!key) {
+        providerErrors.push(`${provKey}: no API key`);
+        continue;
+      }
+
+      // Check model quality for tool calling
+      const modelId = (userSettings?.model || '').toLowerCase();
+      const weakPatterns = ['3b', '1b', 'tiny', ':free'];
+      const isWeakModel =
+        config.supportsTools && weakPatterns.some((w) => modelId.includes(w));
+
+      if (isWeakModel && provKey !== fallbackOrder[fallbackOrder.length - 1]) {
+        // Skip weak models unless it's the last option
+        console.warn(
+          `[AgentExecute] Skipping ${provKey}/${modelId} — too small for tool calling`
+        );
+        providerErrors.push(
+          `${provKey}: model ${modelId} too small for agent execution`
+        );
+        continue;
+      }
+
+      activeProvider = provKey;
+      activeConfig = config;
+      activeApiKey = key;
+      if (isWeakModel) {
+        console.warn(
+          `[AgentExecute] Using weak model as last resort: ${provKey}/${modelId}`
+        );
+      } else {
+        console.log(
+          `[AgentExecute] Using provider: ${provKey} (model: ${userSettings?.model || 'default'})`
+        );
+      }
+      break;
+    }
+
+    if (!activeConfig) {
+      console.error(
+        `[AgentExecute] No working provider found. Tried: ${providerErrors.join(', ')}`
+      );
+      return res.status(503).json({
+        error: 'No AI provider available',
+        detail: `Tried: ${providerErrors.join(', ')}. Check your AI Settings and API keys.`,
+        tried: providerErrors,
+      });
+    }
+
     // Check if provider supports tools
     const supportsTools =
-      providerConfig.supportsTools && !userSettings?.disable_functions;
+      activeConfig.supportsTools && !userSettings?.disable_functions;
     const tools = supportsTools ? FUNCTION_DEFINITIONS : null;
 
     let iterations = 0;
     let finalContent = '';
     const functionResults = [];
+    const createdFileUris = []; // Track files created by this agent
 
     while (iterations < max_iterations) {
       iterations++;
 
       // Make API call
-      const requestBody = providerConfig.formatRequest(
+      const requestBody = activeConfig.formatRequest(
         systemPrompt,
         messages,
         userSettings,
         tools
       );
 
-      const response = await fetch(providerConfig.baseUrl, {
-        method: 'POST',
-        headers: providerConfig.headers(apiKey),
-        body: JSON.stringify(requestBody),
-      });
+      // Build URL — Google needs model in URL path
+      const requestUrl = activeConfig.buildUrl
+        ? activeConfig.buildUrl(
+            activeConfig.baseUrl,
+            userSettings?.model || 'gemini-2.0-flash-exp',
+            activeApiKey
+          )
+        : activeConfig.baseUrl;
+
+      let response;
+      try {
+        response = await fetch(requestUrl, {
+          method: 'POST',
+          headers: activeConfig.headers(activeApiKey),
+          body: JSON.stringify(requestBody),
+        });
+      } catch (fetchErr) {
+        console.error(
+          `[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`
+        );
+        providerErrors.push(`${activeProvider}: ${fetchErr.message}`);
+        // Try next provider in fallback
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            tried: providerErrors,
+          });
+        }
+        continue; // retry loop with new provider
+      }
 
       if (!response.ok) {
         const errorText = await response.text();
-        return err(res, `AI API error: ${response.status} - ${errorText}`);
+        console.error(
+          `[AgentExecute] ${activeProvider} API error ${response.status}: ${errorText.substring(0, 200)}`
+        );
+        providerErrors.push(
+          `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`
+        );
+
+        // On auth errors, model-not-found, or rate limits, try next provider
+        if (
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status === 404 ||
+          response.status === 429
+        ) {
+          activeProvider = null;
+          for (const provKey of fallbackOrder) {
+            if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+            const config = PROVIDERS[provKey];
+            if (!config) continue;
+            const key = config.getApiKey(userSettings, ENV_API_KEYS);
+            if (!key) {
+              providerErrors.push(`${provKey}: no API key`);
+              continue;
+            }
+            activeProvider = provKey;
+            activeConfig = config;
+            activeApiKey = key;
+            console.log(`[AgentExecute] Falling back to: ${provKey}`);
+            break;
+          }
+          if (!activeProvider) {
+            return res.status(503).json({
+              error: 'All AI providers failed',
+              tried: providerErrors,
+            });
+          }
+          continue;
+        }
+
+        return res.status(response.status).json({
+          error: `AI API error: ${response.status} - ${errorText.substring(0, 200)}`,
+          provider: activeProvider,
+        });
       }
 
       const data = await response.json();
-      const parsed = providerConfig.parseResponse(data);
+      const parsed = activeConfig.parseResponse(data);
 
       // Add assistant message
       let assistantMessage = parsed.content;
@@ -632,7 +895,7 @@ export default async function handler(req, res) {
 
       if (toolCalls.length > 0) {
         // Add the assistant's message with tool calls
-        if (provider === 'openai') {
+        if (activeProvider === 'openai') {
           messages.push({
             role: 'assistant',
             content: assistantMessage,
@@ -645,7 +908,16 @@ export default async function handler(req, res) {
               },
             })),
           });
-        } else if (provider === 'anthropic') {
+        } else if (activeProvider === 'anthropic') {
+          messages.push({ role: 'assistant', content: assistantMessage });
+        } else if (activeProvider === 'google') {
+          // Google: tool calls are part of the model response
+          messages.push({
+            role: 'assistant',
+            content: assistantMessage || '',
+          });
+        } else {
+          // Default: treat like Anthropic
           messages.push({ role: 'assistant', content: assistantMessage });
         }
 
@@ -657,17 +929,40 @@ export default async function handler(req, res) {
               ? JSON.parse(toolCall.function.arguments)
               : toolCall.function?.arguments || toolCall.input || {};
 
-          const result = await executeFunction(fnName, fnArgs, db, user.id);
+          const result = await executeFunction(fnName, fnArgs, db, user.userId);
           functionResults.push({ function: fnName, args: fnArgs, result });
 
+          // Track successfully created/updated files
+          if (fnName === 'write_file' && result.success && fnArgs.uri) {
+            createdFileUris.push({
+              uri: fnArgs.uri,
+              action: result.action || 'created',
+              path:
+                fnArgs.uri.match(
+                  /^brain:\/\/project\/[^/]+\/file\/(.+)$/
+                )?.[1] || fnArgs.uri,
+            });
+          }
+
           // Add tool result message
-          if (provider === 'openai') {
+          if (activeProvider === 'openai') {
             messages.push({
               role: 'tool',
               tool_call_id: toolCall.id,
               content: JSON.stringify(result),
             });
-          } else if (provider === 'anthropic') {
+          } else if (activeProvider === 'anthropic') {
+            messages.push({
+              role: 'user',
+              content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
+            });
+          } else if (activeProvider === 'google') {
+            // Google expects functionResponse in user message
+            messages.push({
+              role: 'user',
+              content: `Function ${fnName} returned: ${JSON.stringify(result, null, 2)}`,
+            });
+          } else {
             messages.push({
               role: 'user',
               content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
@@ -679,7 +974,33 @@ export default async function handler(req, res) {
         continue;
       }
 
-      // No more tool calls - we're done
+      // No more tool calls — check if we still need to create files
+      const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
+      const needsFiles =
+        expectedOutputs.length > 0 && createdFileUris.length === 0;
+
+      if (needsFiles && iterations < max_iterations) {
+        // Force the agent to use write_file
+        const fileHint =
+          expectedOutputs.length > 0
+            ? expectedOutputs[0]
+                .replace(
+                  '{topic}',
+                  agentContext?.workflow?.step_label || 'output'
+                )
+                .replace('{date}', new Date().toISOString().split('T')[0])
+            : `output-${Date.now()}.md`;
+
+        messages.push({
+          role: 'user',
+          content: `You have NOT created any files yet. You MUST use the write_file function NOW to create your output.\n\nCreate a file at: brain://project/${effectiveProjectId}/file/${fileHint}\n\nWrite your research/content as the file content. This is mandatory — do not finish without creating files.`,
+        });
+        console.log(
+          `[AgentExecute] No files created, forcing write_file (iteration ${iterations}/${max_iterations})`
+        );
+        continue;
+      }
+
       finalContent = assistantMessage;
       break;
     }
@@ -693,9 +1014,9 @@ export default async function handler(req, res) {
          ON DUPLICATE KEY UPDATE input_tokens = input_tokens + VALUES(input_tokens),
          output_tokens = output_tokens + VALUES(output_tokens), cost_usd = cost_usd + VALUES(cost_usd)`,
         [
-          user.id,
+          user.userId,
           today,
-          provider,
+          activeProvider,
           userSettings?.model || 'unknown',
           parsed.usage?.input_tokens || 0,
           parsed.usage?.output_tokens || 0,
@@ -706,6 +1027,123 @@ export default async function handler(req, res) {
       console.error('[AgentExecute] Failed to log usage:', e);
     }
 
+    // ── FALLBACK: Create file directly if agent produced content but no tool calls ──
+    // This handles models that return text without using write_file tool
+    if (createdFileUris.length === 0 && finalContent && effectiveProjectId) {
+      const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
+      if (expectedOutputs.length > 0 || finalContent.length > 50) {
+        const today = new Date().toISOString().split('T')[0];
+        const stepLabel = agentContext?.workflow?.step_label || 'output';
+        const filename =
+          expectedOutputs.length > 0
+            ? expectedOutputs[0]
+                .replace('{topic}', stepLabel.replace(/\s+/g, '-'))
+                .replace('{date}', today)
+            : `${stepLabel.replace(/\s+/g, '-').toLowerCase()}-${today}.md`;
+
+        const fileUri = `brain://project/${effectiveProjectId}/file/${filename}`;
+
+        try {
+          // Create the file in project_files
+          await db.execute(
+            `INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at)
+             VALUES (?, ?, ?, ?, NOW(), NOW())
+             ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = NOW()`,
+            [effectiveProjectId, user.userId, filename, finalContent]
+          );
+
+          createdFileUris.push({
+            uri: fileUri,
+            action: 'created_fallback',
+            path: filename,
+          });
+          console.log(
+            `[AgentExecute] FALLBACK: Created file directly: ${filename} (${finalContent.length} chars)`
+          );
+        } catch (fileErr) {
+          console.error(
+            `[AgentExecute] Fallback file creation failed: ${fileErr.message}`,
+            { filename, contentLength: finalContent.length, projectId: effectiveProjectId }
+          );
+        }
+      }
+    }
+
+    // ── REL Provenance: Register created files in entity graph ──
+    const outputUris = [];
+    if (createdFileUris.length > 0 && effectiveProjectId) {
+      for (const file of createdFileUris) {
+        try {
+          // Create REL node (INSERT IGNORE in case it already exists from a previous run)
+          await db.execute(
+            `INSERT INTO rel_entities (uri, type, status, scope, metadata)
+             VALUES (?, 'file', 'complete', 'project', ?)
+             ON DUPLICATE KEY UPDATE status = 'complete', metadata = VALUES(metadata), updated_at = NOW()`,
+            [
+              file.uri,
+              JSON.stringify({
+                action: file.action,
+                created_by_agent: resolvedAgentId,
+                task_id,
+              }),
+            ]
+          );
+
+          // Link file to the task that generated it
+          if (task_id) {
+            await db.execute(
+              `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+               VALUES (?, ?, 'generated_by', 1.0)
+               ON DUPLICATE KEY UPDATE confidence = 1.0`,
+              [file.uri, `brain://task/${task_id}`]
+            );
+          }
+
+          // Link file to the project it belongs to
+          await db.execute(
+            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+             VALUES (?, ?, 'part_of', 1.0)
+             ON DUPLICATE KEY UPDATE confidence = 1.0`,
+            [file.uri, `brain://project/${effectiveProjectId}`]
+          );
+
+          outputUris.push(file.uri);
+          console.log(
+            `[AgentExecute] REL: ${file.uri} → ${file.action} (provenance tracked)`
+          );
+        } catch (relErr) {
+          console.error(
+            `[AgentExecute] REL registration failed for ${file.uri}:`,
+            relErr.message
+          );
+          outputUris.push(file.uri); // Still track the URI even if REL fails
+        }
+      }
+    }
+
+    // ── Write output URIs to task record ──
+    if (task_id && outputUris.length > 0) {
+      try {
+        await db.execute(
+          'UPDATE tasks SET output_uris = ?, result_summary = ? WHERE id = ? AND user_id = ?',
+          [
+            JSON.stringify(outputUris),
+            `Created ${outputUris.length} file(s): ${outputUris.map((u) => u.split('/file/')[1] || u).join(', ')}`,
+            task_id,
+            user.userId,
+          ]
+        );
+        console.log(
+          `[AgentExecute] Task ${task_id}: saved ${outputUris.length} output URI(s)`
+        );
+      } catch (uriErr) {
+        console.error(
+          '[AgentExecute] Failed to save output URIs:',
+          uriErr.message
+        );
+      }
+    }
+
     Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
     return res.status(200).json({
       success: true,
@@ -713,10 +1151,18 @@ export default async function handler(req, res) {
       iterations,
       functionResults,
       autoMode,
+      output_uris: outputUris,
+      files_created: createdFileUris.length,
+      provider: activeProvider,
+      provider_warnings: providerErrors.length > 0 ? providerErrors : undefined,
     });
   } catch (e) {
-    console.error('[AgentExecute] Error:', e);
-    return err(res, e.message);
+    console.error('[AgentExecute] Error:', e.message, e.stack?.split('\n').slice(0, 3).join(' | '));
+    return res.status(500).json({
+      error: e.message,
+      detail: e.code || e.errno || 'unknown',
+      stack: process.env.NODE_ENV === 'development' ? e.stack : undefined,
+    });
   } finally {
     await db.end();
   }

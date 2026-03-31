@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS users (
   monthly_target INT          DEFAULT 3000,
   currency      VARCHAR(8)   DEFAULT 'GBP',
   timezone      VARCHAR(64)  DEFAULT 'Europe/London',
+  ai_provider   VARCHAR(32)   DEFAULT NULL,
+  ai_settings   JSON          DEFAULT NULL,
   created_at    DATETIME     DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

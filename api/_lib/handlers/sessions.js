@@ -1,6 +1,8 @@
 // Handler for session-related resources: sessions, comments, daily-checkins, training-logs, weekly-reviews
 // Extracted from api/data.js
 
+import crypto from 'crypto';
+
 export default async function handleSessions(req, res, { db, userId, ok, err, limit }) {
   const { resource, id: resourceId, project_id, file_path, date, days, weeks } = req.query;
 

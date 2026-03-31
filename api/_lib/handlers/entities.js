@@ -1,6 +1,8 @@
 // Handler for entity resources: areas, goals, templates, contributions, tags, entity-tags, links, search
 // Extracted from api/data.js
 
+import crypto from 'crypto';
+
 export default async function handleEntities(req, res, { db, userId, ok, err, safeJson, addPagination, formatPaginatedResponse }) {
   const { resource, id: resourceId, q, project_id, goal_id } = req.query;
 

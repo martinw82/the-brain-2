@@ -1,5 +1,5 @@
 // api/ai.js — Multi-Provider AI Proxy with User Configuration
-// Supports: Anthropic (Claude), Moonshot AI (Kimi), DeepSeek, Mistral, OpenAI
+// Supports 10 providers: Anthropic, Moonshot (Kimi), DeepSeek, Mistral, OpenAI, OpenRouter, Kilo Gateway, Google (Gemini), Groq, Together AI
 
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
@@ -11,7 +11,8 @@ const require = createRequire(import.meta.url);
 const agentConfig = require('../agent-config.json');
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
+if (!JWT_SECRET)
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
 // Environment fallbacks for server-side defaults (user keys take precedence)
 const ENV_API_KEYS = {
@@ -20,6 +21,11 @@ const ENV_API_KEYS = {
   deepseek: process.env.DEEPSEEK_API_KEY,
   mistral: process.env.MISTRAL_API_KEY,
   openai: process.env.OPENAI_API_KEY,
+  openrouter: process.env.OPENROUTER_API_KEY,
+  kilocode: process.env.KILOCODE_API_KEY,
+  google: process.env.GOOGLE_API_KEY,
+  groq: process.env.GROQ_API_KEY,
+  together: process.env.TOGETHER_API_KEY,
 };
 
 // CORS headers are set per-request via getCorsHeaders(req)
@@ -56,17 +62,27 @@ function estimateTokens(text) {
 // ── USER AI SETTINGS ──────────────────────────────────────────
 async function getUserAISettings(db, userId) {
   try {
-    const [rows] = await db.execute(
-      'SELECT * FROM user_ai_settings WHERE user_id = ?',
-      [userId]
-    );
-    if (rows.length > 0) return rows[0];
+    const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [
+      userId,
+    ]);
+    if (rows.length > 0 && rows[0].settings) {
+      const allSettings =
+        typeof rows[0].settings === 'string'
+          ? JSON.parse(rows[0].settings)
+          : rows[0].settings;
+      const ai = allSettings.ai_provider_settings || {};
+      return {
+        provider: ai.provider || 'openrouter',
+        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        max_tokens: ai.max_tokens || 1000,
+        temperature: ai.temperature ?? 0.7,
+      };
+    }
     return {
-      provider: 'anthropic',
-      model: 'claude-sonnet-4-6',
+      provider: 'openrouter',
+      model: 'meta-llama/llama-3.2-3b-instruct:free',
       max_tokens: 1000,
       temperature: 0.7,
-      enabled: 1,
     };
   } catch (e) {
     console.error('[AI] Failed to get user AI settings:', e.message);
@@ -117,13 +133,13 @@ const PROVIDERS = {
 
   moonshot: {
     name: 'Moonshot AI (Kimi)',
-    baseUrl: 'https://api.moonshot.cn/v1/chat/completions',
+    baseUrl: 'https://api.moonshot.ai/v1/chat/completions',
     headers: (apiKey) => ({
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     }),
     formatRequest: (systemPrompt, userPrompt, settings) => ({
-      model: settings.model || 'moonshot-v1-8k',
+      model: settings.model || 'kimi-k2.5',
       max_tokens: settings.max_tokens || 1000,
       temperature: settings.temperature || 0.7,
       messages: [
@@ -142,7 +158,7 @@ const PROVIDERS = {
       model: data.model,
     }),
     parseError: (data) => data.error?.message || 'Moonshot API Error',
-    pricing: { input: 1.0, output: 2.0, cacheWrite: 0, cacheRead: 0 },
+    pricing: { input: 0.5, output: 2.0, cacheWrite: 0, cacheRead: 0 },
   },
 
   deepseek: {
@@ -233,6 +249,163 @@ const PROVIDERS = {
     }),
     parseError: (data) => data.error?.message || 'OpenAI API Error',
     pricing: { input: 2.5, output: 10.0, cacheWrite: 0, cacheRead: 0 },
+  },
+
+  openrouter: {
+    name: 'OpenRouter',
+    baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+      'HTTP-Referer': 'https://the-brain-2.vercel.app',
+      'X-Title': 'Spine AI',
+    }),
+    formatRequest: (systemPrompt, userPrompt, settings) => ({
+      model: settings.model || 'meta-llama/llama-3.2-3b-instruct:free',
+      max_tokens: settings.max_tokens || 1000,
+      temperature: settings.temperature || 0.7,
+      messages: [
+        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    parseResponse: (data) => ({
+      content: data.choices?.[0]?.message?.content || '',
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+      model: data.model,
+    }),
+    parseError: (data) => data.error?.message || 'OpenRouter API Error',
+    pricing: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+  },
+
+  kilocode: {
+    name: 'Kilo AI Gateway',
+    baseUrl: 'https://api.kilo.ai/api/gateway/chat/completions',
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    }),
+    formatRequest: (systemPrompt, userPrompt, settings) => ({
+      model: settings.model || 'kilo-auto/free',
+      max_tokens: settings.max_tokens || 1000,
+      temperature: settings.temperature || 0.7,
+      messages: [
+        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    parseResponse: (data) => ({
+      content: data.choices?.[0]?.message?.content || '',
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+      model: data.model,
+    }),
+    parseError: (data) => data.error?.message || 'Kilo Gateway Error',
+    pricing: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+  },
+
+  google: {
+    name: 'Google (Gemini)',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
+    headers: () => ({
+      'Content-Type': 'application/json',
+    }),
+    buildUrl: (baseUrl, model, apiKey) =>
+      `${baseUrl}/${model}:generateContent?key=${apiKey}`,
+    formatRequest: (systemPrompt, userPrompt, settings) => {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          maxOutputTokens: settings.max_tokens || 1000,
+          temperature: settings.temperature || 0.7,
+        },
+      };
+      if (systemPrompt) {
+        body.systemInstruction = { parts: [{ text: systemPrompt }] };
+      }
+      return body;
+    },
+    parseResponse: (data) => ({
+      content: data.candidates?.[0]?.content?.parts?.[0]?.text || '',
+      usage: {
+        input_tokens: data.usageMetadata?.promptTokenCount || 0,
+        output_tokens: data.usageMetadata?.candidatesTokenCount || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+      model: data.modelVersion || '',
+    }),
+    parseError: (data) => data.error?.message || 'Google Gemini API Error',
+    pricing: { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 },
+  },
+
+  groq: {
+    name: 'Groq',
+    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    }),
+    formatRequest: (systemPrompt, userPrompt, settings) => ({
+      model: settings.model || 'llama-3.1-8b-instant',
+      max_tokens: settings.max_tokens || 1000,
+      temperature: settings.temperature || 0.7,
+      messages: [
+        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    parseResponse: (data) => ({
+      content: data.choices?.[0]?.message?.content || '',
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+      model: data.model,
+    }),
+    parseError: (data) => data.error?.message || 'Groq API Error',
+    pricing: { input: 0.05, output: 0.08, cacheWrite: 0, cacheRead: 0 },
+  },
+
+  together: {
+    name: 'Together AI',
+    baseUrl: 'https://api.together.xyz/v1/chat/completions',
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    }),
+    formatRequest: (systemPrompt, userPrompt, settings) => ({
+      model: settings.model || 'meta-llama/Llama-3.2-3B-Instruct-Turbo',
+      max_tokens: settings.max_tokens || 1000,
+      temperature: settings.temperature || 0.7,
+      messages: [
+        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    parseResponse: (data) => ({
+      content: data.choices?.[0]?.message?.content || '',
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+      model: data.model,
+    }),
+    parseError: (data) => data.error?.message || 'Together AI Error',
+    pricing: { input: 0.18, output: 0.18, cacheWrite: 0, cacheRead: 0 },
   },
 };
 
@@ -647,7 +820,16 @@ export default async function handler(req, res) {
       userSettings
     );
 
-    const response = await fetch(provider.baseUrl, {
+    // Support providers with custom URL builders (e.g., Google Gemini)
+    const requestUrl = provider.buildUrl
+      ? provider.buildUrl(
+          provider.baseUrl,
+          requestBody.model || userSettings?.model || '',
+          apiKey
+        )
+      : provider.baseUrl;
+
+    const response = await fetch(requestUrl, {
       method: 'POST',
       headers: provider.headers(apiKey),
       body: JSON.stringify(requestBody),

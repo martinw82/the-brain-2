@@ -3,6 +3,14 @@
  * Orchestrates multi-step workflows by creating tasks
  */
 
+// Simple toast notification (uses TheBrain's global or console fallback)
+function toast(message, type = 'error') {
+  if (window.showToast) {
+    window.showToast(message);
+  }
+  console[type === 'error' ? 'error' : 'warn'](`[Workflow] ${message}`);
+}
+
 import {
   workflowInstances,
   tasks,
@@ -146,13 +154,29 @@ async function pollWorkerJob(instanceId, stepId, jobId) {
  * @param {string} projectId - Project ID
  * @returns {Promise<object>} - Created instance
  */
-export async function startWorkflow(templateId, projectId) {
+export async function startWorkflow(templateId, projectId, brief = '') {
+  console.log(
+    `[Workflow] Starting workflow: template=${templateId}, project=${projectId}, brief=${brief?.substring(0, 80)}`
+  );
+
   // Create instance
   const result = await workflowInstances.start(templateId, projectId);
 
   if (result.success && result.instance) {
-    // Execute first step
-    await executeStep(result.instance.id, 0);
+    console.log(`[Workflow] Instance created: ${result.instance.id}`);
+
+    // Set instance status to running
+    try {
+      await workflowInstances.resume(result.instance.id);
+      console.log(`[Workflow] Instance ${result.instance.id} set to running`);
+    } catch (e) {
+      console.warn('[Workflow] Failed to set instance to running:', e);
+    }
+
+    // Execute first step (pass brief as context)
+    await executeStep(result.instance.id, 0, { brief });
+  } else {
+    console.error('[Workflow] Failed to create instance:', result);
   }
 
   return result;
@@ -163,7 +187,10 @@ export async function startWorkflow(templateId, projectId) {
  * @param {string} instanceId - Workflow instance ID
  * @param {number} stepIndex - Step index to execute
  */
-export async function executeStep(instanceId, stepIndex) {
+export async function executeStep(instanceId, stepIndex, stepContext = {}) {
+  console.log(
+    `[Workflow] executeStep: instance=${instanceId}, stepIndex=${stepIndex}`
+  );
   try {
     // Get instance details
     const instanceResult = await workflowInstances.get(instanceId);
@@ -173,6 +200,9 @@ export async function executeStep(instanceId, stepIndex) {
     }
 
     const instance = instanceResult.instance;
+    console.log(
+      `[Workflow] Instance loaded: status=${instance.status}, project=${instance.project_id}`
+    );
 
     // Parse steps from template
     let steps = [];
@@ -186,6 +216,10 @@ export async function executeStep(instanceId, stepIndex) {
       return;
     }
 
+    console.log(
+      `[Workflow] Parsed ${steps.length} steps, executing step ${stepIndex + 1}`
+    );
+
     if (stepIndex >= steps.length) {
       // Workflow complete
       await workflowInstances.completeStep(instanceId, { steps });
@@ -198,14 +232,31 @@ export async function executeStep(instanceId, stepIndex) {
     let assigneeType = 'human';
     let assigneeId = 'user';
 
-    if (step.capability && step.auto_assign) {
+    if (step.agent) {
+      // Pipeline defines a specific agent ID — use it directly
+      assigneeType = 'agent';
+      assigneeId = step.agent;
+      console.log(
+        `[Workflow] Step ${stepIndex + 1}: Using specified agent ${assigneeId}`
+      );
+    } else if (step.capability && step.auto_assign) {
       // Find agent by capability
+      console.log(
+        `[Workflow] Step ${stepIndex + 1}: Searching for agent with capability ${step.capability}`
+      );
       const agent = await selectAgent(step.capability, {
         projectId: instance.project_id,
       });
       if (agent) {
         assigneeType = 'agent';
         assigneeId = agent.id;
+        console.log(
+          `[Workflow] Step ${stepIndex + 1}: Found agent ${assigneeId} for ${step.capability}`
+        );
+      } else {
+        console.warn(
+          `[Workflow] Step ${stepIndex + 1}: No agent found for capability ${step.capability} — falling back to human`
+        );
       }
     }
 
@@ -217,6 +268,9 @@ export async function executeStep(instanceId, stepIndex) {
     }
 
     // Create task for this step
+    console.log(
+      `[Workflow] Creating task: title="${step.label}", assignee=${assigneeType}:${assigneeId}`
+    );
     const taskResult = await tasks.create({
       project_id: instance.project_id,
       title: step.label,
@@ -236,9 +290,58 @@ export async function executeStep(instanceId, stepIndex) {
       // If assigned to agent and auto_assign, trigger execution (Phase 5.6)
       if (assigneeType === 'agent' && step.auto_assign) {
         try {
-          const execResult = await agentExecution.executeTask(taskResult.id);
-          if (execResult.status === 'complete') {
+          // Build workflow context so the agent knows what to do and what files to create
+          const briefPrefix = stepContext.brief
+            ? `Topic/Brief from user: ${stepContext.brief}\n\n`
+            : '';
+          const stepMessage = step.sop
+            ? `${briefPrefix}Workflow Step: ${step.label}\n\nInstructions:\n${step.sop}${step.outputs ? `\n\nExpected output files: ${step.outputs.join(', ')}` : ''}`
+            : `${briefPrefix}Complete workflow step: ${step.label}`;
+
+          console.log(
+            `[Workflow] Executing agent step: ${step.label} (agent: ${assigneeId})`
+          );
+          console.log(`[Workflow] Step SOP: ${step.sop?.substring(0, 100)}...`);
+          console.log(
+            `[Workflow] Expected outputs: ${step.outputs?.join(', ') || 'none'}`
+          );
+
+          const execResult = await agentExecution.execute({
+            task_id: taskResult.id,
+            project_id: instance.project_id,
+            agent_id: assigneeId,
+            message: stepMessage,
+            context: {
+              workflow: {
+                step_id: step.id,
+                step_label: step.label,
+                sop: step.sop || '',
+                expected_outputs: step.outputs || [],
+                agent: step.agent || assigneeId,
+              },
+            },
+          });
+
+          console.log(
+            `[Workflow] Agent response: success=${execResult.success}, iterations=${execResult.iterations}, files=${execResult.files_created || 0}`
+          );
+
+          if (execResult.success) {
+            // Agent finished — complete the step regardless of whether it called mark_complete
+            if (execResult.provider_warnings?.length > 0) {
+              toast(
+                `⚠ Provider warnings: ${execResult.provider_warnings.join('; ')}`,
+                'warn'
+              );
+            }
             await onTaskComplete(taskResult.id);
+          } else {
+            const errMsg = execResult.error || 'Unknown error';
+            toast(`✗ Agent failed: ${step.label} — ${errMsg}`);
+            console.warn(
+              `[Workflow] Agent execution did not return success:`,
+              execResult
+            );
           }
           // 'preview' (assistant mode) or 'blocked' → UI handles via polling
         } catch (execErr) {
@@ -246,8 +349,17 @@ export async function executeStep(instanceId, stepIndex) {
             `[Workflow] Agent execution failed for step ${stepIndex + 1}:`,
             execErr
           );
+          toast(
+            `✗ Agent error on "${step.label}": ${execErr.message || 'Unknown error'}`
+          );
         }
+      } else if (assigneeType === 'human') {
+        console.log(
+          `[Workflow] Step ${stepIndex + 1}: Human task created, waiting for manual completion`
+        );
       }
+    } else {
+      console.error('[Workflow] Failed to create task:', taskResult);
     }
   } catch (e) {
     console.error('[Workflow] Execute step error:', e);
@@ -259,19 +371,31 @@ export async function executeStep(instanceId, stepIndex) {
  * @param {string} taskId - Completed task ID
  */
 export async function onTaskComplete(taskId) {
+  console.log(`[Workflow] onTaskComplete called for task: ${taskId}`);
   try {
     // Get task details
     const taskResult = await tasks.get(taskId);
+    console.log(
+      `[Workflow] Task result:`,
+      JSON.stringify(taskResult).substring(0, 200)
+    );
     if (!taskResult?.task?.workflow_instance_id) {
+      console.log(`[Workflow] Task ${taskId} not part of a workflow, skipping`);
       return; // Not part of a workflow
     }
 
     const task = taskResult.task;
     const instanceId = task.workflow_instance_id;
+    console.log(
+      `[Workflow] Completing step for instance ${instanceId}, task status: ${task.status}`
+    );
 
     // Get instance
     const instanceResult = await workflowInstances.get(instanceId);
-    if (!instanceResult?.instance) return;
+    if (!instanceResult?.instance) {
+      console.error(`[Workflow] Instance ${instanceId} not found`);
+      return;
+    }
 
     const instance = instanceResult.instance;
 
@@ -283,11 +407,31 @@ export async function onTaskComplete(taskId) {
           ? JSON.parse(instance.template_steps)
           : instance.template_steps || [];
     } catch (e) {
+      console.error('[Workflow] Failed to parse template steps:', e);
       return;
     }
 
     // Complete current step
     const currentStepIndex = instance.current_step_index || 0;
+    console.log(
+      `[Workflow] Current step index: ${currentStepIndex}, total steps: ${steps.length}`
+    );
+
+    // Capture output URIs from task record
+    let outputUris = [];
+    try {
+      outputUris = task.output_uris
+        ? typeof task.output_uris === 'string'
+          ? JSON.parse(task.output_uris)
+          : task.output_uris
+        : [];
+    } catch {
+      /* ignore parse errors */
+    }
+
+    console.log(
+      `[Workflow] Step output URIs: ${outputUris.length > 0 ? outputUris.join(', ') : 'none'}`
+    );
 
     await workflowInstances.completeStep(instanceId, {
       steps,
@@ -295,14 +439,20 @@ export async function onTaskComplete(taskId) {
       task_id: taskId,
       status: 'complete',
       completed_at: new Date().toISOString(),
+      output_uris: outputUris,
     });
 
     // Advance to next step (via helper for future branching/conditions)
     const nextStepIndex = getNextStep(instance, steps, currentStepIndex);
     if (nextStepIndex !== null && nextStepIndex < steps.length) {
+      console.log(
+        `[Workflow] Advancing from step ${currentStepIndex + 1} to step ${nextStepIndex + 1}`
+      );
       await executeStep(instanceId, nextStepIndex);
     } else {
-      console.log(`[Workflow] Instance ${instanceId} completed`);
+      console.log(
+        `[Workflow] Instance ${instanceId} completed all ${steps.length} steps`
+      );
     }
   } catch (e) {
     console.error('[Workflow] On task complete error:', e);
@@ -375,32 +525,27 @@ export async function seedSystemWorkflows() {
   ];
 
   try {
-    // Get existing workflow IDs so we only seed missing ones
-    const result = await workflowsApi.list();
-    const existingIds = new Set((result?.templates || []).map((t) => t.id));
-
-    let added = 0;
+    // Always re-seed system workflows (upsert handles duplicates)
+    // This ensures templates are updated when new fields (like inputs) are added
+    let seeded = 0;
     for (const file of WORKFLOW_FILES) {
       try {
         const response = await fetch(file);
         if (!response.ok) continue;
         const data = await response.json();
         for (const wf of data.workflows || []) {
-          if (!existingIds.has(wf.id)) {
-            await workflowsApi.create({ ...wf, is_system: true });
-            existingIds.add(wf.id);
-            added++;
-          }
+          await workflowsApi.create({ ...wf, is_system: true });
+          seeded++;
         }
       } catch (e) {
         console.warn('[Workflow] Failed to load', file, e.message);
       }
     }
 
-    if (added > 0) {
-      console.log('[Workflow] Seeded', added, 'new system workflow(s)');
+    if (seeded > 0) {
+      console.log(`[Workflow] Seeded/updated ${seeded} system workflow(s)`);
     } else {
-      console.log('[Workflow] System workflows up to date');
+      console.log('[Workflow] No system workflows found');
     }
   } catch (e) {
     console.error('[Workflow] Failed to seed workflows:', e);

@@ -17,7 +17,7 @@ const migrations = [
     {
         version: 1,
         name: 'add_deleted_at_to_project_files',
-        sql: 'ALTER TABLE project_files ADD COLUMN IF NOT EXISTS deleted_at DATETIME DEFAULT NULL AFTER content;'
+        sql: 'ALTER TABLE project_files ADD COLUMN deleted_at DATETIME DEFAULT NULL AFTER content;'
     },
     {
         version: 2,
@@ -263,7 +263,7 @@ const migrations = [
     {
         version: 16,
         name: 'add_onboarding_completed_to_users',
-        sql: `ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_completed BOOLEAN DEFAULT FALSE;`
+        sql: `ALTER TABLE users ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE;`
     },
     {
         version: 17,
@@ -624,6 +624,11 @@ const migrations = [
         sql: `ALTER TABLE workflow_instances
           ADD COLUMN IF NOT EXISTS trust_tier INT DEFAULT 1,
           ADD COLUMN IF NOT EXISTS pending_gate TEXT DEFAULT NULL;`
+    },
+    {
+        version: 31,
+        name: 'add_ai_settings_columns_to_users',
+        sql: `ALTER TABLE users ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL, ADD COLUMN ai_settings JSON DEFAULT NULL;`
     }
 ];
 
@@ -651,8 +656,14 @@ async function runMigrations() {
                     await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
                     console.log('✅ Success');
                 } catch (error) {
-                    console.error(`❌ Migration v${m.version} failed:`, error.message);
-                    throw error;
+                    // If error is about duplicate column, treat as success (column already exists)
+                    if (error.message && error.message.includes('Duplicate column name')) {
+                        console.log(`⚠️ Column already exists, marking migration v${m.version} as applied.`);
+                        await connection.query('INSERT INTO schema_migrations (version, name) VALUES (?, ?)', [m.version, m.name]);
+                    } else {
+                        console.error(`❌ Migration v${m.version} failed:`, error.message);
+                        throw error;
+                    }
                 }
             } else {
                 console.log(`Migration v${m.version} already applied.`);
