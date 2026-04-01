@@ -67,8 +67,7 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
             wi.status,
             wi.current_step_index,
             wi.step_results,
-            wi.created_at as started_at,
-            wi.updated_at,
+            wi.started_at,
             wt.current_tier,
             wt.run_count,
             wt.approval_count
@@ -84,7 +83,7 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
           params.push(project_id);
         }
 
-        query += ' ORDER BY wi.updated_at DESC';
+        query += ' ORDER BY wi.started_at DESC';
 
         const [rows] = await db.execute(query, params);
         return ok(res, { pending: rows });
