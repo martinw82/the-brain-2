@@ -47,10 +47,10 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
     // GET — list pending trust gates
     if (req.method === 'GET') {
       let query = `
-        SELECT wt.*, wi.pending_gate, wi.id as instance_id
+        SELECT wt.*, wi.pending_gate, wi.id as instance_id, wi.project_id
         FROM workflow_trust wt
         LEFT JOIN workflow_instances wi ON wi.workflow_template_id = wt.workflow_id
-          AND wi.status = 'in_progress'
+          AND wi.status = 'awaiting_approval'
         WHERE wi.pending_gate IS NOT NULL
       `;
       const params = [];

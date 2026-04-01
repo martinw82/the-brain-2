@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { HealthBar, BadgeStatus, Dots } from '../UI/SmallComponents.jsx';
 import ProgressTrends from '../ProgressTrends.jsx';
 import WeeklyReviewPanel from '../WeeklyReviewPanel.jsx';
+import TrustApprovalPanel from '../TrustApprovalPanel.jsx';
 import { renderAIResponse } from '../URILink.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
@@ -1796,6 +1797,23 @@ export default function BrainTabsPanel({ ctx }) {
           onAskAI={async (prompt) => {
             const d = await ai.ask(prompt);
             return d.content?.map((b) => b.text || '').join('') || '';
+          }}
+        />
+      )}
+
+      {mainTab === 'approvals' && (
+        <TrustApprovalPanel
+          token={token.get()}
+          onFileClick={(filePath) => {
+            // Find the project from the pending gate context
+            // For now, open the current hub or first project
+            const projectId = hubId || (projects[0]?.id);
+            if (projectId) {
+              openHub(projectId, filePath);
+            }
+          }}
+          onNavigateToProject={(projectId, filePath) => {
+            openHub(projectId, filePath);
           }}
         />
       )}

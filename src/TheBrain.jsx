@@ -881,6 +881,8 @@ export default function TheBrain({
   ]);
 
   // ── TAB DEFINITIONS ────────────────────────────────────────
+  const [pendingTrustCount, setPendingTrustCount] = useState(0);
+  
   const BRAIN_TABS_ALL = [
     { id: 'command', label: '⚡ Command' },
     { id: 'projects', label: '🗂 Projects' },
@@ -899,6 +901,7 @@ export default function TheBrain({
     },
     { id: 'ai', label: '💬 AI Coach' },
     { id: 'review', label: '📋 Review' },
+    { id: 'approvals', label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}` },
     { id: 'export', label: '📤 Export' },
   ];
   const BRAIN_TABS =
@@ -1055,6 +1058,30 @@ export default function TheBrain({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [view, hubId, keySequence, fileHistory, sessionActive]);
+
+  // ── POLL PENDING TRUST GATES ──────────────────────────────
+  useEffect(() => {
+    if (!token.get()) return;
+    
+    const pollTrustGates = async () => {
+      try {
+        const res = await fetch('/api/data?resource=trust', {
+          headers: { Authorization: `Bearer ${token.get()}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setPendingTrustCount(data.pending?.length || 0);
+        }
+      } catch (e) {
+        console.error('[TrustPoll] Failed to fetch trust gates:', e);
+      }
+    };
+    
+    pollTrustGates();
+    const interval = setInterval(pollTrustGates, 10000); // Poll every 10 seconds
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // ══════════════════════════════════════════════════════════
   // RENDER
