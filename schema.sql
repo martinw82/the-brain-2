@@ -565,10 +565,11 @@ CREATE TABLE IF NOT EXISTS workflow_instances (
   workflow_template_id VARCHAR(64) NOT NULL,
   project_id VARCHAR(64) DEFAULT NULL,
   user_id VARCHAR(36) NOT NULL,
-  status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted', 'waiting_for_worker') DEFAULT 'pending',
+  status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted', 'waiting_for_worker', 'awaiting_approval', 'revision_needed') DEFAULT 'pending',
   current_step_index INT DEFAULT 0,
   step_results JSON,
   execution_log TEXT,
+  inputs JSON DEFAULT NULL,                      -- workflow inputs (topic, niche, etc.)
   started_by ENUM('user', 'ai', 'trigger') DEFAULT 'user',
   started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   completed_at DATETIME DEFAULT NULL,

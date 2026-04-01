@@ -100,12 +100,13 @@ export default async function handleWorkflows(
             template_steps: safeJson(instances[0].template_steps, []),
             step_results: safeJson(instances[0].step_results, {}),
             execution_log: instances[0].execution_log || '',
+            inputs: safeJson(instances[0].inputs, {}),
           },
         });
       }
 
       // List instances
-      let query = `SELECT wi.*, wt.name as template_name, wt.icon as template_icon
+      let query = `SELECT wi.*, wt.name as template_name, wt.icon as template_icon, wt.steps as template_steps
                    FROM workflow_instances wi
                    JOIN workflow_templates wt ON wi.workflow_template_id = wt.id
                    WHERE wi.user_id = ?`;
@@ -128,7 +129,9 @@ export default async function handleWorkflows(
       return ok(res, {
         instances: instances.map((i) => ({
           ...i,
+          template_steps: safeJson(i.template_steps, []),
           step_results: safeJson(i.step_results, {}),
+          inputs: safeJson(i.inputs, {}),
         })),
       });
     }
@@ -153,12 +156,13 @@ export default async function handleWorkflows(
 
       const template = templates[0];
       const instanceId = `wi-${Date.now()}`;
+      const inputsJson = JSON.stringify(inputs || {});
 
       await db.execute(
         `INSERT INTO workflow_instances
          (id, user_id, project_id, workflow_template_id, status, current_step_index, 
-          step_results, execution_log, trust_tier, pending_gate, started_at)
-         VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, 1, NULL, NOW())`,
+          step_results, execution_log, trust_tier, pending_gate, inputs, started_at)
+         VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, 1, NULL, ?, NOW())`,
         [
           instanceId,
           userId,
@@ -166,6 +170,7 @@ export default async function handleWorkflows(
           template_id,
           JSON.stringify({}),
           `Started at ${new Date().toISOString()}\n`,
+          inputsJson,
         ]
       );
 

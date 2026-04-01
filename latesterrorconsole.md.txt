@@ -1,54 +1,46 @@
-22:55:13.766 Running build in Washington, D.C., USA (East) – iad1
-22:55:13.767 Build machine configuration: 2 cores, 8 GB
-22:55:13.891 Cloning github.com/martinw82/the-brain-2 (Branch: main, Commit: 6672cf3)
-22:55:14.602 Cloning completed: 710.000ms
-22:55:14.797 Restored build cache from previous deployment (2QH8WbcHJJdhMxB6i966oYYrRhDR)
-22:55:15.114 Running "vercel build"
-22:55:15.760 Vercel CLI 50.37.3
-22:55:16.407 Installing dependencies...
-22:55:18.040 
-22:55:18.041 > the-brain@2.0.0 postinstall
-22:55:18.042 > npm install rollup@4.27.0 --save-exact --legacy-peer-deps || true
-22:55:18.042 
-22:55:20.216 
-22:55:20.217 up to date, audited 779 packages in 2s
-22:55:20.217 
-22:55:20.218 178 packages are looking for funding
-22:55:20.218   run `npm fund` for details
-22:55:20.237 
-22:55:20.238 6 vulnerabilities (3 moderate, 3 high)
-22:55:20.239 
-22:55:20.239 To address issues that do not require attention, run:
-22:55:20.239   npm audit fix
-22:55:20.240 
-22:55:20.240 To address all issues, run:
-22:55:20.240   npm audit fix --force
-22:55:20.240 
-22:55:20.240 Run `npm audit` for details.
-22:55:20.271 
-22:55:20.272 > the-brain@2.0.0 prepare
-22:55:20.272 > husky
-22:55:20.272 
-22:55:20.324 
-22:55:20.325 up to date in 4s
-22:55:20.325 
-22:55:20.326 178 packages are looking for funding
-22:55:20.326   run `npm fund` for details
-22:55:20.361 Running "npm run build"
-22:55:20.463 
-22:55:20.464 > the-brain@2.0.0 build
-22:55:20.464 > node --check api/agent-execute.js && node --check api/data.js && node --check api/auth.js && node --check api/ai.js && node scripts/migrate.js && npx vite build
-22:55:20.464 
-22:55:20.544 node:internal/modules/cjs/loader:1459
-22:55:20.544   throw err;
-22:55:20.544   ^
-22:55:20.544 
-22:55:20.544 Error: Cannot find module '/vercel/path0/api/auth.js'
-22:55:20.545     at node:internal/modules/cjs/loader:1456:15
-22:55:20.545     at node:internal/main/check_syntax:33:20 {
-22:55:20.545   code: 'MODULE_NOT_FOUND',
-22:55:20.545   requireStack: []
-22:55:20.545 }
-22:55:20.545 
-22:55:20.546 Node.js v24.14.1
-22:55:20.558 Error: Command "npm run build" exited with 1
+index-BsdE5Qyo.js:48 [Workflow] Seeded/updated 14 system workflow(s)
+WorkflowRunner-CQM2I1bD.js:2 Orphan tasks cleaned up
+index-BsdE5Qyo.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=faceless-youtube-1-mnadkcva, brief=topic: ai news today
+niche: ai enthusiasts
+audience: ai enthusiasts
+index-BsdE5Qyo.js:41 [Workflow] Instance created: wi-1775045766617
+index-BsdE5Qyo.js:41 [Workflow] Instance wi-1775045766617 set to running
+index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=0
+index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
+index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 1
+index-BsdE5Qyo.js:41 [Workflow] Step 1: Using specified agent system-youtube-research-v1
+index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Topic Research", assignee=agent:system-youtube-research-v1
+index-BsdE5Qyo.js:41 [Workflow] Step 1 task created: 90e7c018-5e56-4d5f-9ba1-148650b4bf27
+index-BsdE5Qyo.js:48 [Workflow] Executing agent step: Topic Research (agent: system-youtube-research-v1)
+index-BsdE5Qyo.js:48 [Workflow] Step SOP: Research topic using web search, validate with search volume, check competition density, identify un...
+index-BsdE5Qyo.js:48 [Workflow] Expected outputs: pipeline-youtube/YT_RESEARCH_{topic}_{date}.md
+index-BsdE5Qyo.js:48 [Workflow] Agent response: success=true, iterations=5, files=1
+index-BsdE5Qyo.js:48 [Workflow] onTaskComplete called for task: 90e7c018-5e56-4d5f-9ba1-148650b4bf27
+index-BsdE5Qyo.js:48 [Workflow] Task result: {"task":{"id":"90e7c018-5e56-4d5f-9ba1-148650b4bf27","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Topic Research","description":"Research topic 
+index-BsdE5Qyo.js:48 [Workflow] Completing step for instance wi-1775045766617, task status: pending
+index-BsdE5Qyo.js:48 [Workflow] Current step index: 0, total steps: 12
+index-BsdE5Qyo.js:48 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_RESEARCH_untitled_2026-04-01.md
+index-BsdE5Qyo.js:48 [Workflow] Advancing from step 1 to step 2
+index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=1
+index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
+index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 2
+index-BsdE5Qyo.js:41 [Workflow] Step 2: Using specified agent system-youtube-script-v1
+index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Script Writing", assignee=agent:system-youtube-script-v1
+index-BsdE5Qyo.js:41 [Workflow] Step 2 task created: 10b06e63-800f-442d-84e9-38cc26f8ac52
+index-BsdE5Qyo.js:48 [Workflow] Executing agent step: Script Writing (agent: system-youtube-script-v1)
+index-BsdE5Qyo.js:48 [Workflow] Step SOP: Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-rol...
+index-BsdE5Qyo.js:48 [Workflow] Expected outputs: pipeline-youtube/YT_SCRIPT_{topic}_{date}.md
+index-BsdE5Qyo.js:48 [Workflow] Agent response: success=true, iterations=5, files=1
+index-BsdE5Qyo.js:48 [Workflow] onTaskComplete called for task: 10b06e63-800f-442d-84e9-38cc26f8ac52
+index-BsdE5Qyo.js:48 [Workflow] Task result: {"task":{"id":"10b06e63-800f-442d-84e9-38cc26f8ac52","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Script Writing","description":"Write 4-6 segme
+index-BsdE5Qyo.js:48 [Workflow] Completing step for instance wi-1775045766617, task status: pending
+index-BsdE5Qyo.js:48 [Workflow] Current step index: 1, total steps: 12
+index-BsdE5Qyo.js:48 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_SCRIPT_untitled_2026-04-01.md
+index-BsdE5Qyo.js:48 [Workflow] Advancing from step 2 to step 3
+index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=2
+index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
+index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 3
+index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Script Review Gate", assignee=human:user
+index-BsdE5Qyo.js:41 [Workflow] Step 3 task created: 3a03dfac-0d59-439e-bb4b-fe08c565989f
+index-BsdE5Qyo.js:48 [Workflow] Step 3: Human task created, waiting for manual completion
+WorkflowRunner-CQM2I1bD.js:2 ✓ Workflow started: wi-1775045766617
