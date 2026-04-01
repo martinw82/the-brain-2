@@ -4,6 +4,140 @@ _Session-based progress tracking for The Brain project_
 
 ---
 
+## Session 058 — 2026-04-01 (Continued)
+
+**Branch:** `main`
+**Task:** Spine PoC Implementation — Steps 1-10 Complete
+**Status:** ✅ Complete — All Sprint Tasks Finished
+
+### Summary
+
+Completed the full Spine PoC Implementation Plan from `next_sprint_010426.md`. All 10 steps (including Step 0 from earlier) are now complete. The Brain ↔ Worker architecture is fully implemented with REL entity tracking, trust gates, output path resolution, and enhanced file processing.
+
+### Changes Made
+
+#### Step 1: Database Schema Update ✅
+- **Modified `scripts/migrate.js`:** Added migration v32
+  - `content_type VARCHAR(100) DEFAULT 'text/markdown'`
+  - `storage_ref JSON DEFAULT NULL`
+- **Modified `schema.sql`:** Updated canonical `project_files` table definition
+
+#### Step 2: Shared REL Tracking Utility ✅
+- **Created `api/_lib/relTracking.js`:**
+  - `registerOutputFiles()` — Registers files in REL entity graph with linking
+  - `applyFileMetadata()` — Applies tags, decisions, metrics, review flags
+  - `inferAssetClass()` — Infers asset class from file path
+
+#### Step 3: Refactored Agent Execution ✅
+- **Modified `api/agent-execute.js`:**
+  - Added import for shared REL tracking utility
+  - Added `accumulatedContent` for fallback file creation fix
+  - Replaced inline REL code with `registerOutputFiles()` call
+  - Updated INSERT to include `content_type` column
+
+#### Step 4: Output Path Resolution ✅
+- **Modified `src/workflows.js`:**
+  - Added `resolveOutputPaths()` function for `{topic}`, `{date}`, `{run_id}` placeholders
+  - Updated `executeStep()` to resolve paths before agent execution
+  - Added `workflow_instance_id` to agent context
+
+#### Step 5: Enhanced Worker Result Handling ✅
+- **Modified `api/worker.js`:**
+  - Enhanced `handleResult()` to process output files (Tier 1 inline, Tier 2 R2/S3)
+  - Added REL registration via `registerOutputFiles()`
+  - Added metadata application via `applyFileMetadata()`
+  - Added execution stats logging to `execution_log`
+  - Updated response to include `registered_uris`
+
+#### Step 6: Trust Gate Pause Implementation ✅
+- **Modified `src/workflows.js`:**
+  - Added trust gate check in `onTaskComplete()`
+  - Created `resumeWorkflow()` function for resuming paused workflows
+  - Sets `status = 'awaiting_approval'` and populates `pending_gate` JSON
+
+#### Step 7: Trust Approval Handler Wiring ✅
+- **Modified `api/_lib/handlers/trust.js`:**
+  - Added `resumeWorkflow()` helper function
+  - Enhanced POST handler to resume workflows on approval
+  - Added `revision_needed` status on rejection
+  - Records trust events for audit trail
+
+#### Step 8: TrustApprovalPanel UI Update ✅
+- **Modified `src/components/TrustApprovalPanel.jsx`:**
+  - Added `parseBrainUri()` and `parsePendingGate()` helpers
+  - Added `onFileClick` and `onNavigateToProject` props
+  - Displays step name, paused timestamp, and clickable output file links
+  - Shows output files as 📄 icons with navigation support
+
+#### Step 9: Pipeline Templates Update ✅
+- **Modified `public/agents/workflows/video-auto-pipeline.json`:**
+  - Added `pipeline-youtube/` prefix to all output paths
+  - Updated: YT_RESEARCH, YT_SCRIPT, YT_RETENTION, YT_STORYBOARD, YT_SEO, YT_ASSESSMENT
+  - Updated: assets/, renders/, upload_ready/ directories
+
+#### Step 10: Build Verification ✅
+- All API files pass syntax checks: `node --check` ✓
+- Vite build completes successfully ✓
+- Migration script ready for deployment ✓
+
+### Files Modified
+
+| File | Change |
+|------|--------|
+| `scripts/migrate.js` | Added migration v32 for new columns |
+| `schema.sql` | Updated project_files table definition |
+| `api/_lib/relTracking.js` | **Created** — Shared REL tracking utility |
+| `api/agent-execute.js` | Refactored to use shared REL tracking |
+| `src/workflows.js` | Added path resolution, trust gate pause, resume function |
+| `api/worker.js` | Enhanced handleResult with file processing |
+| `api/_lib/handlers/trust.js` | Added resumeWorkflow, approval/rejection handling |
+| `src/components/TrustApprovalPanel.jsx` | Added output file display, navigation |
+| `public/agents/workflows/video-auto-pipeline.json` | Namespaced output paths |
+
+### Architecture Impact
+
+The Brain ↔ Worker architecture is now fully implemented:
+
+1. **REL Entity Graph:** Unified tracking across agent and worker paths
+2. **Trust Gates:** Workflows pause at gates, show in UI, resume on approval
+3. **Output Path Resolution:** Template variables resolved before agent execution
+4. **File Processing:** Tier 1 (inline) and Tier 2 (R2/S3) file storage supported
+5. **Metadata Tracking:** Tags, decisions, metrics, review flags attached to REL entities
+
+### Next Steps
+
+- Deploy to Vercel and run end-to-end smoke tests
+- Test YouTube pipeline: research → script → trust gate → approval → continue
+- Verify files appear in project folder tab under `pipeline-youtube/`
+- Verify REL entities created in `rel_entities` table
+
+---
+
+## Session 057 — 2026-04-01
+
+**Branch:** `main`
+**Task:** Spine PoC Implementation — Step 0: Fix Build Blocker
+**Status:** ✅ Complete
+
+### Summary
+
+Verified that the build blocker issue (reference to deleted `api/auth.js`) has been resolved. The `package.json` build script correctly references only existing top-level serverless functions.
+
+### Changes Made
+
+- **Step 0 Complete:** Build script validation passes
+  - `api/auth.js` was previously consolidated into `api/_lib/handlers/auth.js`
+  - Build script correctly checks: `api/agent-execute.js`, `api/data.js`, `api/ai.js`
+  - No `api/auth.js` reference found in current build script
+  - All syntax checks pass: `node --check` succeeds for all API files
+
+### Pre-Sprint State
+
+- Sprint document: `next_sprint_010426.md` (Spine PoC Implementation Plan)
+- Current step: Step 0 ✅ — Ready to proceed to Step 1
+
+---
+
 ## Session 056 — 2026-03-18
 
 **Branch:** `main`

@@ -1,0 +1,54 @@
+22:55:13.766 Running build in Washington, D.C., USA (East) – iad1
+22:55:13.767 Build machine configuration: 2 cores, 8 GB
+22:55:13.891 Cloning github.com/martinw82/the-brain-2 (Branch: main, Commit: 6672cf3)
+22:55:14.602 Cloning completed: 710.000ms
+22:55:14.797 Restored build cache from previous deployment (2QH8WbcHJJdhMxB6i966oYYrRhDR)
+22:55:15.114 Running "vercel build"
+22:55:15.760 Vercel CLI 50.37.3
+22:55:16.407 Installing dependencies...
+22:55:18.040 
+22:55:18.041 > the-brain@2.0.0 postinstall
+22:55:18.042 > npm install rollup@4.27.0 --save-exact --legacy-peer-deps || true
+22:55:18.042 
+22:55:20.216 
+22:55:20.217 up to date, audited 779 packages in 2s
+22:55:20.217 
+22:55:20.218 178 packages are looking for funding
+22:55:20.218   run `npm fund` for details
+22:55:20.237 
+22:55:20.238 6 vulnerabilities (3 moderate, 3 high)
+22:55:20.239 
+22:55:20.239 To address issues that do not require attention, run:
+22:55:20.239   npm audit fix
+22:55:20.240 
+22:55:20.240 To address all issues, run:
+22:55:20.240   npm audit fix --force
+22:55:20.240 
+22:55:20.240 Run `npm audit` for details.
+22:55:20.271 
+22:55:20.272 > the-brain@2.0.0 prepare
+22:55:20.272 > husky
+22:55:20.272 
+22:55:20.324 
+22:55:20.325 up to date in 4s
+22:55:20.325 
+22:55:20.326 178 packages are looking for funding
+22:55:20.326   run `npm fund` for details
+22:55:20.361 Running "npm run build"
+22:55:20.463 
+22:55:20.464 > the-brain@2.0.0 build
+22:55:20.464 > node --check api/agent-execute.js && node --check api/data.js && node --check api/auth.js && node --check api/ai.js && node scripts/migrate.js && npx vite build
+22:55:20.464 
+22:55:20.544 node:internal/modules/cjs/loader:1459
+22:55:20.544   throw err;
+22:55:20.544   ^
+22:55:20.544 
+22:55:20.544 Error: Cannot find module '/vercel/path0/api/auth.js'
+22:55:20.545     at node:internal/modules/cjs/loader:1456:15
+22:55:20.545     at node:internal/main/check_syntax:33:20 {
+22:55:20.545   code: 'MODULE_NOT_FOUND',
+22:55:20.545   requireStack: []
+22:55:20.545 }
+22:55:20.545 
+22:55:20.546 Node.js v24.14.1
+22:55:20.558 Error: Command "npm run build" exited with 1

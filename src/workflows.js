@@ -21,6 +21,28 @@ import {
 import { selectAgent, buildAgentPrompt } from './agents.js';
 
 /**
+ * Resolve template variables in output path patterns.
+ * Patterns use {topic}, {date}, {run_id} placeholders.
+ */
+function resolveOutputPaths(expectedOutputs, workflowInputs, instanceId) {
+  if (!expectedOutputs || expectedOutputs.length === 0) return [];
+
+  const date = new Date().toISOString().split('T')[0];
+  const topic = (workflowInputs?.topic || 'untitled')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-zA-Z0-9-]/g, '')
+    .toLowerCase();
+  const runId = instanceId ? instanceId.slice(0, 8) : '';
+
+  return expectedOutputs.map(pattern =>
+    pattern
+      .replace('{topic}', topic)
+      .replace('{date}', date)
+      .replace('{run_id}', runId)
+  );
+}
+
+/**
  * Queue a job for worker execution (local resources like Remotion)
  * @param {object} instance - Workflow instance
  * @param {object} step - Step definition
@@ -306,6 +328,14 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
             `[Workflow] Expected outputs: ${step.outputs?.join(', ') || 'none'}`
           );
 
+          // Resolve output paths with template variables
+          const workflowInputs = instance.inputs ? JSON.parse(instance.inputs) : {};
+          const resolvedOutputs = resolveOutputPaths(
+            step.outputs || [],
+            workflowInputs,
+            instance.id
+          );
+
           const execResult = await agentExecution.execute({
             task_id: taskResult.id,
             project_id: instance.project_id,
@@ -316,7 +346,8 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
                 step_id: step.id,
                 step_label: step.label,
                 sop: step.sop || '',
-                expected_outputs: step.outputs || [],
+                expected_outputs: resolvedOutputs,
+                workflow_instance_id: instance.id,
                 agent: step.agent || assigneeId,
               },
             },
@@ -433,6 +464,35 @@ export async function onTaskComplete(taskId) {
       `[Workflow] Step output URIs: ${outputUris.length > 0 ? outputUris.join(', ') : 'none'}`
     );
 
+    // Find current step to check for trust gate
+    const currentStep = steps[currentStepIndex];
+
+    // ── Trust Gate Check ──
+    // If this step has a trust gate, pause the workflow for human review
+    if (currentStep?.trust_gate) {
+      const pendingGateData = {
+        step_id: currentStep.id || task.workflow_step_id,
+        step_label: currentStep.label || currentStep.id || task.workflow_step_id,
+        output_uris: outputUris || [],
+        paused_at: new Date().toISOString()
+      };
+
+      // Pause workflow
+      await workflowInstances.update(instanceId, {
+        status: 'awaiting_approval',
+        pending_gate: JSON.stringify(pendingGateData)
+      });
+
+      console.log(`[Workflow] Paused at trust gate: ${currentStep.id} (instance: ${instanceId})`);
+
+      // Return — do NOT advance to next step
+      return {
+        status: 'awaiting_approval',
+        gate: currentStep.id,
+        output_uris: outputUris
+      };
+    }
+
     await workflowInstances.completeStep(instanceId, {
       steps,
       step_id: task.workflow_step_id,
@@ -472,6 +532,66 @@ export function getNextStep(instance, steps, completedStepIndex) {
   // Future: evaluate step.condition, step.parallel, step.wait_for here
   const next = completedStepIndex + 1;
   return next < steps.length ? next : null;
+}
+
+/**
+ * Resume a workflow after trust gate approval.
+ * Called by the trust approval handler.
+ * @param {string} instanceId - Workflow instance ID
+ * @returns {Promise<object>} - Result of resumption
+ */
+export async function resumeWorkflow(instanceId) {
+  console.log(`[Workflow] Resuming workflow: ${instanceId}`);
+
+  try {
+    // Get current instance
+    const instanceResult = await workflowInstances.get(instanceId);
+    if (!instanceResult?.instance) {
+      console.error(`[Workflow] Instance ${instanceId} not found`);
+      return { error: 'Instance not found' };
+    }
+
+    const instance = instanceResult.instance;
+    if (instance.status !== 'awaiting_approval') {
+      console.warn(`[Workflow] Instance ${instanceId} not awaiting approval (status: ${instance.status})`);
+      return { error: `Instance not awaiting approval (status: ${instance.status})` };
+    }
+
+    // Clear the gate and resume
+    await workflowInstances.update(instanceId, {
+      status: 'running',
+      pending_gate: null
+    });
+
+    console.log(`[Workflow] Instance ${instanceId} resumed, advancing to next step`);
+
+    // Advance to next step
+    const currentStepIndex = instance.current_step_index || 0;
+
+    // Parse steps
+    let steps = [];
+    try {
+      steps =
+        typeof instance.template_steps === 'string'
+          ? JSON.parse(instance.template_steps)
+          : instance.template_steps || [];
+    } catch (e) {
+      console.error('[Workflow] Failed to parse template steps:', e);
+      return { error: 'Failed to parse steps' };
+    }
+
+    const nextStepIndex = getNextStep(instance, steps, currentStepIndex);
+    if (nextStepIndex !== null && nextStepIndex < steps.length) {
+      await executeStep(instanceId, nextStepIndex);
+      return { success: true, status: 'resumed', next_step: nextStepIndex };
+    } else {
+      console.log(`[Workflow] Instance ${instanceId} has no more steps`);
+      return { success: true, status: 'completed' };
+    }
+  } catch (e) {
+    console.error('[Workflow] Resume workflow error:', e);
+    return { error: e.message };
+  }
 }
 
 /**

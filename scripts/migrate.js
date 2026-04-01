@@ -631,6 +631,12 @@ const migrations = [
     name: 'add_ai_settings_columns_to_users',
     sql: `ALTER TABLE users ADD COLUMN ai_provider VARCHAR(32) DEFAULT NULL, ADD COLUMN ai_settings JSON DEFAULT NULL;`,
   },
+  {
+    version: 32,
+    name: 'add_content_type_and_storage_ref_to_project_files',
+    sql: `ALTER TABLE project_files ADD COLUMN content_type VARCHAR(100) DEFAULT 'text/markdown';
+          ALTER TABLE project_files ADD COLUMN storage_ref JSON DEFAULT NULL;`,
+  },
 ];
 
 async function runMigrations() {
