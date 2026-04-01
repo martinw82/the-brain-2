@@ -138,7 +138,7 @@ export default async function handleWorkflows(
 
     // POST /api/data?resource=workflow-instances — start instance
     if (req.method === 'POST') {
-      const { template_id, project_id } = req.body;
+      const { template_id, project_id, inputs } = req.body;
 
       if (!template_id || !project_id) {
         return err(res, 'template_id and project_id required');

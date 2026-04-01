@@ -1,46 +1,62 @@
-index-BsdE5Qyo.js:48 [Workflow] Seeded/updated 14 system workflow(s)
-WorkflowRunner-CQM2I1bD.js:2 Orphan tasks cleaned up
-index-BsdE5Qyo.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=faceless-youtube-1-mnadkcva, brief=topic: ai news today
+/api/data?resource=trust:1  Failed to load resource: the server responded with a status of 500 ()
+/api/data?resource=trust:1  Failed to load resource: the server responded with a status of 500 ()
+index-jR1YmAYV.js:54 [Workflow] Seeded/updated 14 system workflow(s)
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=faceless-youtube-1-mnadkcva, brief=topic: ai news today
 niche: ai enthusiasts
 audience: ai enthusiasts
-index-BsdE5Qyo.js:41 [Workflow] Instance created: wi-1775045766617
-index-BsdE5Qyo.js:41 [Workflow] Instance wi-1775045766617 set to running
-index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=0
-index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 1
-index-BsdE5Qyo.js:41 [Workflow] Step 1: Using specified agent system-youtube-research-v1
-index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Topic Research", assignee=agent:system-youtube-research-v1
-index-BsdE5Qyo.js:41 [Workflow] Step 1 task created: 90e7c018-5e56-4d5f-9ba1-148650b4bf27
-index-BsdE5Qyo.js:48 [Workflow] Executing agent step: Topic Research (agent: system-youtube-research-v1)
-index-BsdE5Qyo.js:48 [Workflow] Step SOP: Research topic using web search, validate with search volume, check competition density, identify un...
-index-BsdE5Qyo.js:48 [Workflow] Expected outputs: pipeline-youtube/YT_RESEARCH_{topic}_{date}.md
-index-BsdE5Qyo.js:48 [Workflow] Agent response: success=true, iterations=5, files=1
-index-BsdE5Qyo.js:48 [Workflow] onTaskComplete called for task: 90e7c018-5e56-4d5f-9ba1-148650b4bf27
-index-BsdE5Qyo.js:48 [Workflow] Task result: {"task":{"id":"90e7c018-5e56-4d5f-9ba1-148650b4bf27","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Topic Research","description":"Research topic 
-index-BsdE5Qyo.js:48 [Workflow] Completing step for instance wi-1775045766617, task status: pending
-index-BsdE5Qyo.js:48 [Workflow] Current step index: 0, total steps: 12
-index-BsdE5Qyo.js:48 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_RESEARCH_untitled_2026-04-01.md
-index-BsdE5Qyo.js:48 [Workflow] Advancing from step 1 to step 2
-index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=1
-index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 2
-index-BsdE5Qyo.js:41 [Workflow] Step 2: Using specified agent system-youtube-script-v1
-index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Script Writing", assignee=agent:system-youtube-script-v1
-index-BsdE5Qyo.js:41 [Workflow] Step 2 task created: 10b06e63-800f-442d-84e9-38cc26f8ac52
-index-BsdE5Qyo.js:48 [Workflow] Executing agent step: Script Writing (agent: system-youtube-script-v1)
-index-BsdE5Qyo.js:48 [Workflow] Step SOP: Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-rol...
-index-BsdE5Qyo.js:48 [Workflow] Expected outputs: pipeline-youtube/YT_SCRIPT_{topic}_{date}.md
-index-BsdE5Qyo.js:48 [Workflow] Agent response: success=true, iterations=5, files=1
-index-BsdE5Qyo.js:48 [Workflow] onTaskComplete called for task: 10b06e63-800f-442d-84e9-38cc26f8ac52
-index-BsdE5Qyo.js:48 [Workflow] Task result: {"task":{"id":"10b06e63-800f-442d-84e9-38cc26f8ac52","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Script Writing","description":"Write 4-6 segme
-index-BsdE5Qyo.js:48 [Workflow] Completing step for instance wi-1775045766617, task status: pending
-index-BsdE5Qyo.js:48 [Workflow] Current step index: 1, total steps: 12
-index-BsdE5Qyo.js:48 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_SCRIPT_untitled_2026-04-01.md
-index-BsdE5Qyo.js:48 [Workflow] Advancing from step 2 to step 3
-index-BsdE5Qyo.js:41 [Workflow] executeStep: instance=wi-1775045766617, stepIndex=2
-index-BsdE5Qyo.js:41 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-BsdE5Qyo.js:41 [Workflow] Parsed 12 steps, executing step 3
-index-BsdE5Qyo.js:41 [Workflow] Creating task: title="Script Review Gate", assignee=human:user
-index-BsdE5Qyo.js:41 [Workflow] Step 3 task created: 3a03dfac-0d59-439e-bb4b-fe08c565989f
-index-BsdE5Qyo.js:48 [Workflow] Step 3: Human task created, waiting for manual completion
-WorkflowRunner-CQM2I1bD.js:2 ✓ Workflow started: wi-1775045766617
+index-jR1YmAYV.js:42 [Workflow] Parsed inputs: {topic: 'ai news today', niche: 'ai enthusiasts', audience: 'ai enthusiasts'}
+index-jR1YmAYV.js:40  POST https://the-brain-2.vercel.app/api/data?resource=workflow-instances 500 (Internal Server Error)
+Qa @ index-jR1YmAYV.js:40
+qe @ index-jR1YmAYV.js:40
+start @ index-jR1YmAYV.js:40
+Vm @ index-jR1YmAYV.js:42
+M @ WorkflowRunner-B2EkZVGW.js:2
+onClick @ WorkflowRunner-B2EkZVGW.js:2
+cs @ index-jR1YmAYV.js:37
+ds @ index-jR1YmAYV.js:37
+Kn @ index-jR1YmAYV.js:37
+Nl @ index-jR1YmAYV.js:37
+Bl @ index-jR1YmAYV.js:37
+(anonymous) @ index-jR1YmAYV.js:37
+hd @ index-jR1YmAYV.js:40
+Fo @ index-jR1YmAYV.js:37
+Rs @ index-jR1YmAYV.js:37
+hs @ index-jR1YmAYV.js:37
+go @ index-jR1YmAYV.js:37
+WorkflowRunner-B2EkZVGW.js:2 Failed to start workflow: Error: Server error: inputs is not defined
+    at Qa (index-jR1YmAYV.js:40:62755)
+    at async Vm (index-jR1YmAYV.js:42:83)
+    at async M (WorkflowRunner-B2EkZVGW.js:2:6)
+M @ WorkflowRunner-B2EkZVGW.js:2
+await in M
+onClick @ WorkflowRunner-B2EkZVGW.js:2
+cs @ index-jR1YmAYV.js:37
+ds @ index-jR1YmAYV.js:37
+Kn @ index-jR1YmAYV.js:37
+Nl @ index-jR1YmAYV.js:37
+Bl @ index-jR1YmAYV.js:37
+(anonymous) @ index-jR1YmAYV.js:37
+hd @ index-jR1YmAYV.js:40
+Fo @ index-jR1YmAYV.js:37
+Rs @ index-jR1YmAYV.js:37
+hs @ index-jR1YmAYV.js:37
+go @ index-jR1YmAYV.js:37
+WorkflowRunner-B2EkZVGW.js:2 ✗ Failed to start: Server error: inputs is not defined
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
+index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 500 (Internal Server Error)
+h @ index-jR1YmAYV.js:555
