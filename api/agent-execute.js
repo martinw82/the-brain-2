@@ -539,6 +539,14 @@ async function buildAgentPrompt(db, userId, agentId, context = {}) {
       contextBlock += `\nCRITICAL: You MUST use write_file to create these output files with your results.\n`;
       contextBlock += `Use brain://project/<project_id>/file/<filename> URIs.\n`;
     }
+    if (wf.previous_outputs && wf.previous_outputs.length > 0) {
+      contextBlock += `\nPrevious step outputs available:\n`;
+      wf.previous_outputs.forEach(uri => {
+        const fileName = uri.split('/file/').pop() || uri;
+        contextBlock += `- ${fileName}\n`;
+      });
+      contextBlock += `\nUse read_file to access these files before creating your output.\n`;
+    }
   }
 
   // Build function instructions

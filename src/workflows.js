@@ -418,11 +418,38 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
             instance.id
           );
 
+          // Get previous step outputs for context
+          let previousOutputs = [];
+          try {
+            const stepResults = typeof instance.step_results === 'string'
+              ? JSON.parse(instance.step_results)
+              : instance.step_results || {};
+            
+            // Find outputs from previous steps
+            for (const [stepId, result] of Object.entries(stepResults)) {
+              if (result.output_uris && Array.isArray(result.output_uris)) {
+                previousOutputs.push(...result.output_uris);
+              }
+            }
+          } catch (e) {
+            console.warn('[Workflow] Could not parse step results:', e);
+          }
+
+          // Build message with previous outputs context
+          let fullMessage = stepMessage;
+          if (previousOutputs.length > 0) {
+            fullMessage += `\n\n## Previous Step Outputs\nYou can read these files for context:\n`;
+            previousOutputs.forEach(uri => {
+              const fileName = uri.split('/file/').pop() || uri;
+              fullMessage += `- ${fileName}\n`;
+            });
+          }
+
           const execResult = await agentExecution.execute({
             task_id: taskResult.id,
             project_id: instance.project_id,
             agent_id: assigneeId,
-            message: stepMessage,
+            message: fullMessage,
             context: {
               workflow: {
                 step_id: step.id,
@@ -431,6 +458,7 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
                 expected_outputs: resolvedOutputs,
                 workflow_instance_id: instance.id,
                 agent: step.agent || assigneeId,
+                previous_outputs: previousOutputs,
               },
             },
           });
