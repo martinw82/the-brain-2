@@ -637,6 +637,17 @@ const migrations = [
     sql: `ALTER TABLE project_files ADD COLUMN content_type VARCHAR(100) DEFAULT 'text/markdown';
           ALTER TABLE project_files ADD COLUMN storage_ref JSON DEFAULT NULL;`,
   },
+  {
+    version: 33,
+    name: 'add_inputs_to_workflow_instances',
+    sql: `ALTER TABLE workflow_instances ADD COLUMN inputs JSON DEFAULT NULL;`,
+  },
+  {
+    version: 34,
+    name: 'update_workflow_instance_status_enum',
+    sql: `ALTER TABLE workflow_instances 
+          MODIFY COLUMN status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted', 'waiting_for_worker', 'awaiting_approval', 'revision_needed') DEFAULT 'pending';`,
+  },
 ];
 
 async function runMigrations() {

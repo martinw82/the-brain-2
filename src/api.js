@@ -747,10 +747,11 @@ export const workflowInstances = {
     ),
 
   // Start new workflow instance
-  start: (templateId, projectId) =>
+  start: (templateId, projectId, inputs = {}) =>
     post(`${BASE}/api/data?resource=workflow-instances`, {
       template_id: templateId,
       project_id: projectId,
+      inputs,
     }),
 
   // Pause instance
