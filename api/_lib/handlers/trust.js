@@ -3,6 +3,42 @@
 
 import { recordGateDecision } from '../trustLadder.js';
 
+/**
+ * Resume a workflow after trust gate approval.
+ * Clears the pending gate and sets status back to running.
+ * @param {object} db - Database connection
+ * @param {string} instanceId - Workflow instance ID
+ * @returns {Promise<object>} - Result of resumption
+ */
+async function resumeWorkflow(db, instanceId) {
+  // Get current instance
+  const [instances] = await db.execute(
+    'SELECT * FROM workflow_instances WHERE id = ?',
+    [instanceId]
+  );
+  if (instances.length === 0) return { error: 'Instance not found' };
+
+  const instance = instances[0];
+  if (instance.status !== 'awaiting_approval') {
+    return { error: `Instance not awaiting approval (status: ${instance.status})` };
+  }
+
+  // Clear the gate and resume
+  await db.execute(
+    `UPDATE workflow_instances SET status = 'running', pending_gate = NULL WHERE id = ?`,
+    [instanceId]
+  );
+
+  // Record trust event for audit trail
+  await db.execute(
+    `INSERT INTO trust_events (workflow_id, run_id, gate_name, decision, decided_by, notes)
+     VALUES (?, ?, ?, 'resumed', 'system', 'Workflow resumed after approval')`,
+    [instance.workflow_template_id, instanceId, instance.pending_gate ? JSON.parse(instance.pending_gate).step_id : null]
+  );
+
+  return { success: true, status: 'resumed' };
+}
+
 export default async function handleTrust(req, res, { db, userId, ok, err }) {
   const { resource, project_id } = req.query;
 
@@ -32,7 +68,7 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
 
     // POST — record a trust gate decision
     if (req.method === 'POST') {
-      const { workflow_id, run_id, gate_name, decision, notes } = req.body || {};
+      const { workflow_id, run_id, gate_name, decision, notes, instance_id } = req.body || {};
 
       if (!workflow_id || !gate_name || !decision) {
         return err(res, 'workflow_id, gate_name, and decision are required');
@@ -47,7 +83,37 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
       const email = users[0]?.email || 'unknown';
 
       const result = await recordGateDecision(db, workflow_id, run_id, gate_name, decision, email, notes);
-      return ok(res, { success: true, trust: result });
+
+      // Handle workflow resumption for approval/rejection
+      let resumeResult = null;
+
+      if (decision === 'approved') {
+        // Resume the workflow if instance_id is provided
+        if (instance_id) {
+          resumeResult = await resumeWorkflow(db, instance_id);
+        } else if (run_id) {
+          // Try to find instance by run_id
+          const [instances] = await db.execute(
+            'SELECT id FROM workflow_instances WHERE id = ? OR workflow_template_id = ?',
+            [run_id, workflow_id]
+          );
+          if (instances.length > 0) {
+            resumeResult = await resumeWorkflow(db, instances[0].id);
+          }
+        }
+      } else if (decision === 'rejected') {
+        // Set workflow to revision_needed state
+        const targetId = instance_id || run_id;
+        if (targetId) {
+          await db.execute(
+            `UPDATE workflow_instances SET status = 'revision_needed' WHERE id = ?`,
+            [targetId]
+          );
+          resumeResult = { status: 'revision_needed' };
+        }
+      }
+
+      return ok(res, { success: true, trust: result, workflow: resumeResult });
     }
 
     return err(res, 'Method not allowed', 405);

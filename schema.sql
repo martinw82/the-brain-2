@@ -82,6 +82,8 @@ CREATE TABLE IF NOT EXISTS project_files (
   user_id     VARCHAR(36)   NOT NULL,
   path        VARCHAR(512)  NOT NULL,          -- e.g. "system/DEVLOG.md"
   content     LONGTEXT,
+  content_type VARCHAR(100) DEFAULT 'text/markdown',  -- MIME type for the file
+  storage_ref  JSON         DEFAULT NULL,            -- For R2/S3 references (large files)
   deleted_at  DATETIME      DEFAULT NULL,
   created_at  DATETIME      DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { getCorsHeaders } from './_lib/cors.js';
 import { AI_PROVIDERS, getProvider } from './_lib/providers.js';
+import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
@@ -750,6 +751,7 @@ export default async function handler(req, res) {
 
     let iterations = 0;
     let finalContent = '';
+    let accumulatedContent = ''; // Track content across iterations for fallback
     const functionResults = [];
     const createdFileUris = []; // Track files created by this agent
 
@@ -860,6 +862,11 @@ export default async function handler(req, res) {
 
       const data = await response.json();
       const parsed = activeConfig.parseResponse(data);
+
+      // Accumulate content for fallback file creation
+      if (parsed.content) {
+        accumulatedContent += parsed.content + '\n';
+      }
 
       // Add assistant message
       let assistantMessage = parsed.content;
@@ -1003,7 +1010,8 @@ export default async function handler(req, res) {
 
     // ── FALLBACK: Create file directly if agent produced content but no tool calls ──
     // This handles models that return text without using write_file tool
-    if (createdFileUris.length === 0 && finalContent && effectiveProjectId) {
+    const contentForFallback = finalContent || accumulatedContent.trim();
+    if (createdFileUris.length === 0 && contentForFallback && effectiveProjectId) {
       const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
       if (expectedOutputs.length > 0 || finalContent.length > 50) {
         const today = new Date().toISOString().split('T')[0];
@@ -1048,55 +1056,25 @@ export default async function handler(req, res) {
     }
 
     // ── REL Provenance: Register created files in entity graph ──
-    const outputUris = [];
+    let outputUris = [];
     if (createdFileUris.length > 0 && effectiveProjectId) {
-      for (const file of createdFileUris) {
-        try {
-          // Create REL node (INSERT IGNORE in case it already exists from a previous run)
-          await db.execute(
-            `INSERT INTO rel_entities (uri, type, status, scope, metadata)
-             VALUES (?, 'file', 'complete', 'project', ?)
-             ON DUPLICATE KEY UPDATE status = 'complete', metadata = VALUES(metadata), updated_at = NOW()`,
-            [
-              file.uri,
-              JSON.stringify({
-                action: file.action,
-                created_by_agent: resolvedAgentId,
-                task_id,
-              }),
-            ]
-          );
+      // Map createdFileUris to the format registerOutputFiles expects
+      const filesForRel = createdFileUris.map(f => ({
+        path: f.path,
+        content_type: 'text/markdown'
+      }));
 
-          // Link file to the task that generated it
-          if (task_id) {
-            await db.execute(
-              `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
-               VALUES (?, ?, 'generated_by', 1.0)
-               ON DUPLICATE KEY UPDATE confidence = 1.0`,
-              [file.uri, `brain://task/${task_id}`]
-            );
-          }
+      outputUris = await registerOutputFiles(db, {
+        files: filesForRel,
+        projectId: effectiveProjectId,
+        taskId: task_id,
+        workflowInstanceId: workflowContext?.workflow?.workflow_instance_id || null,
+        createdBy: `agent:${resolvedAgentId || 'unknown'}`
+      });
 
-          // Link file to the project it belongs to
-          await db.execute(
-            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
-             VALUES (?, ?, 'part_of', 1.0)
-             ON DUPLICATE KEY UPDATE confidence = 1.0`,
-            [file.uri, `brain://project/${effectiveProjectId}`]
-          );
-
-          outputUris.push(file.uri);
-          console.log(
-            `[AgentExecute] REL: ${file.uri} → ${file.action} (provenance tracked)`
-          );
-        } catch (relErr) {
-          console.error(
-            `[AgentExecute] REL registration failed for ${file.uri}:`,
-            relErr.message
-          );
-          outputUris.push(file.uri); // Still track the URI even if REL fails
-        }
-      }
+      console.log(
+        `[AgentExecute] REL: Registered ${outputUris.length} file(s) via shared utility`
+      );
     }
 
     // ── Write output URIs to task record ──

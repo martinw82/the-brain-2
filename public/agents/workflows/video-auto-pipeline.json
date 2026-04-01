@@ -37,7 +37,7 @@
           "model": "claude-sonnet",
           "sop": "Research topic using web search, validate with search volume, check competition density, identify unique angle. Output: YT_RESEARCH_{topic}_{date}.md",
           "auto_assign": true,
-          "outputs": ["YT_RESEARCH_{topic}_{date}.md"]
+          "outputs": ["pipeline-youtube/YT_RESEARCH_{topic}_{date}.md"]
         },
         {
           "id": "script",
@@ -48,7 +48,7 @@
           "depends_on": ["research"],
           "sop": "Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-roll notes and visual cues. Output: YT_SCRIPT_{topic}_{date}.md",
           "auto_assign": true,
-          "outputs": ["YT_SCRIPT_{topic}_{date}.md"]
+          "outputs": ["pipeline-youtube/YT_SCRIPT_{topic}_{date}.md"]
         },
         {
           "id": "script_review",
@@ -69,7 +69,7 @@
           "depends_on": ["script_review"],
           "sop": "Analyze script for retention risks. Flag weak hooks, missing pattern interrupts, long exposition. Provide before/after fixes. Output: YT_RETENTION_{topic}_{date}.md",
           "auto_assign": true,
-          "outputs": ["YT_RETENTION_{topic}_{date}.md"]
+          "outputs": ["pipeline-youtube/YT_RETENTION_{topic}_{date}.md"]
         },
         {
           "id": "storyboard",
@@ -80,7 +80,7 @@
           "depends_on": ["retention_review"],
           "sop": "Convert script segments into Remotion-compatible storyboard JSON. Each scene: scene_id, text, visual_type, keywords, duration_s, generation_prompt. Output: YT_STORYBOARD_{topic}_{date}.json",
           "auto_assign": true,
-          "outputs": ["YT_STORYBOARD_{topic}_{date}.json"]
+          "outputs": ["pipeline-youtube/YT_STORYBOARD_{topic}_{date}.json"]
         },
         {
           "id": "storyboard_review",
@@ -101,7 +101,7 @@
           "depends_on": ["storyboard_review"],
           "sop": "Generate optimized title (60 char), description (5000 char), tags (500 char), thumbnail text. Output: YT_SEO_{topic}_{date}.md",
           "auto_assign": true,
-          "outputs": ["YT_SEO_{topic}_{date}.md"]
+          "outputs": ["pipeline-youtube/YT_SEO_{topic}_{date}.md"]
         },
         {
           "id": "asset_sourcing",
@@ -110,7 +110,7 @@
           "depends_on": ["storyboard_review"],
           "sop": "Source stock footage, generate stills, prepare text overlays based on storyboard JSON. Collect all assets into assets/{topic}/ directory.",
           "auto_assign": true,
-          "outputs": ["assets/{topic}/"]
+          "outputs": ["pipeline-youtube/assets/{topic}/"]
         },
         {
           "id": "render",
@@ -120,7 +120,7 @@
           "sop": "Render video using Remotion with storyboard JSON and sourced assets. Apply music, transitions, text overlays. Output: renders/{topic}_{date}.mp4",
           "auto_assign": true,
           "worker_required": true,
-          "outputs": ["renders/{topic}_{date}.mp4"]
+          "outputs": ["pipeline-youtube/renders/{topic}_{date}.mp4"]
         },
         {
           "id": "assessment",
@@ -131,7 +131,7 @@
           "depends_on": ["render"],
           "sop": "Score pipeline outputs: factual accuracy, narrative engagement, visual variety, SEO potential, production readiness (each 0-10). Provide go/no-go. Output: YT_ASSESSMENT_{topic}_{date}.md",
           "auto_assign": true,
-          "outputs": ["YT_ASSESSMENT_{topic}_{date}.md"]
+          "outputs": ["pipeline-youtube/YT_ASSESSMENT_{topic}_{date}.md"]
         },
         {
           "id": "pre_upload",
@@ -150,7 +150,7 @@
           "depends_on": ["pre_upload"],
           "sop": "Prepare upload package: video file, thumbnail, title, description, tags, scheduled publish time. Output: upload_ready/{topic}_{date}/",
           "auto_assign": true,
-          "outputs": ["upload_ready/{topic}_{date}/"]
+          "outputs": ["pipeline-youtube/upload_ready/{topic}_{date}/"]
         }
       ],
       "trust_gates": {

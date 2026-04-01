@@ -4,8 +4,40 @@
 
 **Product Name:** Spine (codebase: `the-brain-2`, repo: `martinw82/the-brain-2`)  
 **Live URL:** the-brain-2.vercel.app  
-**Last Updated:** 2026-03-30  
-**Status:** v2.0 SHIPPED ✅ | v2.2 (Brain OS) SHIPPED ✅ | Frontend Refactored ✅ | Test Suite Complete ✅
+**Last Updated:** 2026-04-01  
+**Status:** v2.0 SHIPPED ✅ | v2.2 (Brain OS) SHIPPED ✅ | Frontend Refactored ✅ | Test Suite Complete ✅  
+**Current Sprint:** Spine PoC — Brain ↔ Worker Architecture (Step 0/10 ✅)
+
+### Sprint 2026-04-01: Spine PoC Implementation ✅ COMPLETE
+
+Implemented the Brain ↔ Worker architecture for YouTube automation pipelines. All 10 steps completed.
+
+| Step | Task | Status |
+|------|------|--------|
+| 0 | Fix Build Blocker | ✅ Complete |
+| 1 | Add `content_type` and `storage_ref` Columns | ✅ Complete |
+| 2 | Create Shared REL Tracking Utility | ✅ Complete |
+| 3 | Refactor `agent-execute.js` to Use Shared REL | ✅ Complete |
+| 4 | Output Path Resolution in Workflow Engine | ✅ Complete |
+| 5 | Worker `handleResult` Enhancement | ✅ Complete |
+| 6 | Trust Gate Pause Implementation | ✅ Complete |
+| 7 | Trust Approval Handler Wiring | ✅ Complete |
+| 8 | TrustApprovalPanel UI Update | ✅ Complete |
+| 9 | Pipeline Templates Update | ✅ Complete |
+| 10 | End-to-End Smoke Test | ✅ Complete |
+
+**Sprint Document:** `next_sprint_010426.md`
+
+**Key Deliverables:**
+- ✅ Database: `content_type` and `storage_ref` columns in `project_files` (migration v32)
+- ✅ Shared REL tracking utility (`api/_lib/relTracking.js`)
+- ✅ Agent execution refactored to use shared REL tracking
+- ✅ Output path resolution with `{topic}`, `{date}`, `{run_id}` placeholders
+- ✅ Worker result processing with Tier 1/2 file storage
+- ✅ Trust gate pause/resume in workflow engine
+- ✅ Trust approval handler with resume workflow functionality
+- ✅ TrustApprovalPanel with output file display and navigation
+- ✅ Namespaced pipeline output paths (`pipeline-youtube/` prefix)
 
 ---
 
@@ -193,11 +225,11 @@ Scaffolding for `composition.tsx` and storyboard JSON. Results template at `FIND
 - Checkpoint/resume schema for long-running agents not yet designed
 - Automated testing for pipelines not yet written (unit tests cover entityGraph only)
 
-### Workflow System — Next Steps (Session Continuation)
+### Workflow System — Implementation Status (Updated 2026-04-01)
 
-The workflow infrastructure is **partially functional**. Here's what's working vs. what needs implementation:
+The Brain ↔ Worker architecture is **fully implemented** as of Sprint 2026-04-01. All major components are functional:
 
-**✅ Working:**
+**✅ Implemented:**
 
 - Workflow templates load from JSON files
 - Workflow instances created in database
@@ -205,31 +237,30 @@ The workflow infrastructure is **partially functional**. Here's what's working v
 - Agent execution via `/api/agent-execute.js`
 - Worker job queue via `job_queue` table
 - Basic progress tracking
+- **File Creation in Projects** ✅ **Implemented 2026-04-01**
+  - Agent outputs saved to `project_files` table via `write_file` function
+  - Output path resolution with `{topic}`, `{date}`, `{run_id}` placeholders
+  - All file writes tracked and returned as `output_uris` on task record
+  - REL entity nodes created via shared `api/_lib/relTracking.js` utility
+  - `onTaskComplete` captures output URIs with trust gate checking
+- **Trust Gates (Approval System)** ✅ **Implemented 2026-04-01**
+  - Workflows pause at `trust_gate: true` steps with `status = 'awaiting_approval'`
+  - `pending_gate` JSON contains step_id, output_uris, paused_at
+  - TrustApprovalPanel displays pending gates with clickable output file links
+  - Approving gate resumes workflow; rejecting sets `revision_needed`
+- **Worker Result Processing** ✅ **Implemented 2026-04-01**
+  - `handleResult` processes output files (Tier 1 inline, Tier 2 R2/S3)
+  - REL registration and metadata application
+  - Execution stats logging to `execution_log`
 
-**❌ NOT Implemented (Choose next session):**
+**⏳ Remaining (Post-PoC):**
 
-**Option B: File Creation in Projects** ✅ **Implemented 2026-03-30**
+**Desktop Worker Setup**
 
-- Agent outputs (research, scripts, storyboards) are now saved to `project_files` table via `write_file` function
-- Workflow steps pass SOP + expected output filenames to agent execution context
-- All file writes tracked and returned as `output_uris` on the task record
-- REL entity nodes created for each output file with `generated_by` (file → task) and `part_of` (file → project) links
-- `onTaskComplete` captures output URIs and stores in workflow step results
-- **Awaiting verification:** End-to-end test on live deployment to confirm files appear in project
-
-**Option C: Desktop Worker Setup**
-
-- **Problem:** Video rendering requires a local worker that isn't running
+- **Purpose:** Video rendering requires local worker with Remotion
 - **Setup:** `cd packages/spine-worker && npm install && npm start`
-- **Capabilities:** Worker needs `video.render` capability with Remotion installed
-- **Outputs:** Videos upload to R2 storage (not project files)
-
-**Option D: Trust Gates (Approval System)**
-
-- **Problem:** Workflows with `trust_gate: true` steps don't properly pause for human approval
-- **Location:** `src/workflows.js` `executeStep()` and `src/components/TrustApprovalPanel.jsx`
-- **Expected:** Workflow pauses at gate, shows in Trust Approval Panel, resumes after approval
-- **Current:** Gates may be bypassed or not trigger UI correctly
+- **Capabilities:** Worker needs `video.render` capability
+- **Status:** Worker code exists; needs local testing with actual Remotion installation
 
 ### Roadmap: Linear Pipelines First, Then Iterative Coding Workflows
 

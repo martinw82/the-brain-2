@@ -30,7 +30,34 @@ const tierColors = {
   3: C.green,
 };
 
-export default function TrustApprovalPanel({ token, projectFilter = null }) {
+/**
+ * Parse a brain:// URI to extract the file path.
+ * @param {string} uri - brain:// URI
+ * @returns {string|null} - File path or null
+ */
+function parseBrainUri(uri) {
+  if (!uri) return null;
+  const match = uri.match(/^brain:\/\/project\/[^/]+\/file\/(.+)$/);
+  return match ? match[1] : null;
+}
+
+/**
+ * Parse pending gate JSON safely.
+ * @param {string|object} pendingGate - Pending gate data
+ * @returns {object|null} - Parsed gate data or null
+ */
+function parsePendingGate(pendingGate) {
+  if (!pendingGate) return null;
+  if (typeof pendingGate === 'object') return pendingGate;
+  try {
+    return JSON.parse(pendingGate);
+  } catch {
+    // If it's just a string (old format), return it as step_id
+    return { step_id: pendingGate, step_label: pendingGate, output_uris: [] };
+  }
+}
+
+export default function TrustApprovalPanel({ token, projectFilter = null, onFileClick = null, onNavigateToProject = null }) {
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -66,6 +93,7 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
   const handleDecision = async (item, decision) => {
     setDecidingId(item.instance_id);
     try {
+      const gateData = parsePendingGate(item.pending_gate);
       const res = await fetch('/api/data?resource=trust', {
         method: 'POST',
         headers: {
@@ -75,9 +103,10 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
         body: JSON.stringify({
           workflow_id: item.workflow_id,
           run_id: item.instance_id,
-          gate_name: item.pending_gate,
+          gate_name: gateData?.step_id || item.pending_gate,
           decision,
           notes: notes || null,
+          instance_id: item.instance_id,
         }),
       });
 
@@ -88,6 +117,16 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
       setError(e.message);
     } finally {
       setDecidingId(null);
+    }
+  };
+
+  const handleFileClick = (uri, projectId) => {
+    const filePath = parseBrainUri(uri);
+    if (filePath && onFileClick) {
+      onFileClick(filePath);
+    } else if (projectId && onNavigateToProject) {
+      // Navigate to project and then the file
+      onNavigateToProject(projectId, filePath);
     }
   };
 
@@ -160,7 +199,9 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
         </div>
       )}
 
-      {pending.map((item) => (
+      {pending.map((item) => {
+        const gateData = parsePendingGate(item.pending_gate);
+        return (
         <div
           key={item.instance_id}
           style={{
@@ -193,7 +234,7 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
               {TIER_LABELS[item.current_tier] || 'Unknown'}
             </span>
             <span style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>
-              {item.pending_gate}
+              {gateData?.step_label || gateData?.step_id || 'Unknown Step'}
             </span>
           </div>
 
@@ -201,7 +242,42 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
             Workflow: {item.workflow_id}
             {item.project_id && ` | Project: ${item.project_id}`}
             {` | Runs: ${item.run_count} | Approvals: ${item.approval_count}`}
+            {gateData?.paused_at && ` | Paused: ${new Date(gateData.paused_at).toLocaleString()}`}
           </div>
+
+          {/* Output Files Section */}
+          {gateData?.output_uris && gateData.output_uris.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ color: C.muted, fontSize: 10, marginBottom: 4, textTransform: 'uppercase' }}>
+                Output Files:
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {gateData.output_uris.map((uri, idx) => {
+                  const filePath = parseBrainUri(uri);
+                  const displayName = filePath ? filePath.split('/').pop() : uri;
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => handleFileClick(uri, item.project_id)}
+                      style={{
+                        color: C.blue2,
+                        fontSize: 11,
+                        cursor: onFileClick || onNavigateToProject ? 'pointer' : 'default',
+                        textDecoration: onFileClick || onNavigateToProject ? 'underline' : 'none',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                      }}
+                      title={filePath || uri}
+                    >
+                      <span>📄</span>
+                      <span>{displayName}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input
@@ -257,7 +333,8 @@ export default function TrustApprovalPanel({ token, projectFilter = null }) {
             </button>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

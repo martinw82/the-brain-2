@@ -5,6 +5,7 @@
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { getCorsHeaders } from './_lib/cors.js';
+import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const WORKER_TOKEN_SECRET = process.env.WORKER_TOKEN_SECRET || JWT_SECRET;
@@ -541,6 +542,8 @@ async function handleResult(req, res) {
       return res.status(404).json({ error: 'Job not found or not assigned to this worker' });
     }
 
+    const job = jobs[0];
+
     // Update job
     await db.execute(
       `UPDATE job_queue 
@@ -571,6 +574,80 @@ async function handleResult(req, res) {
       );
     }
 
+    // ── Process output files ──
+    const resultData = typeof result === 'object' ? result : {};
+    const outputFiles = resultData.files || [];
+    const registeredUris = [];
+
+    if (outputFiles.length > 0 && job.project_id) {
+      // Write files to project_files
+      for (const file of outputFiles) {
+        if (file.content) {
+          // Tier 1: inline text content
+          await db.execute(
+            `INSERT INTO project_files (project_id, user_id, path, content, content_type, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, NOW(), NOW())
+             ON DUPLICATE KEY UPDATE content = VALUES(content), content_type = VALUES(content_type), updated_at = NOW()`,
+            [job.project_id, job.user_id, file.path, file.content, file.content_type || 'text/markdown']
+          );
+        } else if (file.storage_url) {
+          // Tier 2: large file stored in R2/S3, save reference
+          await db.execute(
+            `INSERT INTO project_files (project_id, user_id, path, content, content_type, storage_ref, created_at, updated_at)
+             VALUES (?, ?, ?, '', ?, ?, NOW(), NOW())
+             ON DUPLICATE KEY UPDATE content_type = VALUES(content_type), storage_ref = VALUES(storage_ref), updated_at = NOW()`,
+            [job.project_id, job.user_id, file.path, file.content_type || 'application/octet-stream',
+             JSON.stringify({ url: file.storage_url, type: file.storage_type, size: file.size_bytes, checksum: file.checksum_sha256 })]
+          );
+        }
+      }
+
+      // REL registration
+      const uris = await registerOutputFiles(db, {
+        files: outputFiles,
+        projectId: job.project_id,
+        taskId: job.task_id,
+        workflowInstanceId: job.workflow_id,
+        createdBy: `worker:${worker_id}`
+      });
+      registeredUris.push(...uris);
+
+      // Apply metadata (tags, decisions, review flags)
+      for (const file of outputFiles) {
+        if (file.metadata) {
+          const fileUri = `brain://project/${job.project_id}/file/${file.path}`;
+          await applyFileMetadata(db, fileUri, file.metadata);
+        }
+      }
+
+      // Update task with output URIs
+      if (job.task_id && registeredUris.length > 0) {
+        await db.execute(
+          `UPDATE tasks SET output_uris = ?, result_summary = ? WHERE id = ?`,
+          [JSON.stringify(registeredUris),
+           resultData.summary || `Worker produced ${registeredUris.length} file(s)`,
+           job.task_id]
+        );
+      }
+    }
+
+    // ── Log execution stats ──
+    const execStats = resultData.execution_stats;
+    if (execStats) {
+      try {
+        await db.execute(
+          `INSERT INTO execution_log (run_id, workflow_id, worker_id, provider, cost_usd, tokens_used, duration_ms, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [job_id, job.workflow_id || null, worker_id,
+           execStats.provider || null, execStats.cost_usd || 0,
+           (execStats.tokens_used?.input || 0) + (execStats.tokens_used?.output || 0),
+           execStats.duration_ms || 0, status === 'success' ? 'success' : 'failed']
+        );
+      } catch (logErr) {
+        console.error('[Worker] Execution log failed:', logErr.message);
+      }
+    }
+
     // Update worker status back to online
     await db.execute(
       'UPDATE worker_connections SET current_job_id = NULL, status = ? WHERE worker_id = ?',
@@ -580,7 +657,8 @@ async function handleResult(req, res) {
     return res.status(200).json({
       success: true,
       job_id,
-      status: status === 'success' ? 'completed' : 'failed'
+      status: status === 'success' ? 'completed' : 'failed',
+      registered_uris: registeredUris
     });
   } finally {
     await db.end();
