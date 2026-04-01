@@ -1013,7 +1013,7 @@ export default async function handler(req, res) {
     const contentForFallback = finalContent || accumulatedContent.trim();
     if (createdFileUris.length === 0 && contentForFallback && effectiveProjectId) {
       const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
-      if (expectedOutputs.length > 0 || finalContent.length > 50) {
+      if (expectedOutputs.length > 0 || contentForFallback.length > 50) {
         const today = new Date().toISOString().split('T')[0];
         const stepLabel = agentContext?.workflow?.step_label || 'output';
         const filename =
@@ -1031,7 +1031,7 @@ export default async function handler(req, res) {
             `INSERT INTO project_files (project_id, user_id, path, content, created_at, updated_at)
              VALUES (?, ?, ?, ?, NOW(), NOW())
              ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = NOW()`,
-            [effectiveProjectId, user.userId, filename, finalContent]
+            [effectiveProjectId, user.userId, filename, contentForFallback]
           );
 
           createdFileUris.push({
@@ -1040,14 +1040,14 @@ export default async function handler(req, res) {
             path: filename,
           });
           console.log(
-            `[AgentExecute] FALLBACK: Created file directly: ${filename} (${finalContent.length} chars)`
+            `[AgentExecute] FALLBACK: Created file directly: ${filename} (${contentForFallback.length} chars)`
           );
         } catch (fileErr) {
           console.error(
             `[AgentExecute] Fallback file creation failed: ${fileErr.message}`,
             {
               filename,
-              contentLength: finalContent.length,
+              contentLength: contentForFallback.length,
               projectId: effectiveProjectId,
             }
           );
