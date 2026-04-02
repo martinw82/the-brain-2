@@ -22,13 +22,15 @@ export default async function handleWorkflows(
         [userId]
       );
 
+      const parsedTemplates = templates.map((t) => ({
+        ...t,
+        steps: safeJson(t.steps, []),
+        inputs: safeJson(t.inputs, []),
+        triggers: safeJson(t.triggers, ['manual']),
+      }));
+      console.log(`[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`, JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100));
       return ok(res, {
-        templates: templates.map((t) => ({
-          ...t,
-          steps: safeJson(t.steps, []),
-          inputs: safeJson(t.inputs, []),
-          triggers: safeJson(t.triggers, ['manual']),
-        })),
+        templates: parsedTemplates,
       });
     }
 

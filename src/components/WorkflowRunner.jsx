@@ -187,11 +187,14 @@ export default function WorkflowRunner({ projectId, project, agents }) {
         return [];
       }
     })();
+    console.log('[WorkflowRunner] Template selected:', template.id, 'inputs:', inputs);
     if (inputs.length === 0) {
       // No inputs needed — start immediately
+      console.log('[WorkflowRunner] No inputs needed, starting immediately');
       handleStart(template.id, {});
     } else {
       // Show input form
+      console.log('[WorkflowRunner] Showing input form for', inputs.length, 'fields');
       setModalStep(2);
     }
   };
