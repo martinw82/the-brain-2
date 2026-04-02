@@ -762,6 +762,8 @@ export default async function handler(req, res) {
         error: 'No AI provider available',
         detail: `Tried: ${providerErrors.join(', ')}. Check your AI Settings and API keys.`,
         tried: providerErrors,
+        fallbackOrder,
+        userSettings: { provider: userSettings?.provider, model: userSettings?.model },
       });
     }
 
@@ -780,6 +782,8 @@ export default async function handler(req, res) {
 
     while (iterations < max_iterations) {
       iterations++;
+      
+      console.log(`[AgentExecute] Iteration ${iterations}/${max_iterations} using provider: ${activeProvider}`);
 
       // Make API call
       const requestBody = activeConfig.formatRequest(
@@ -1042,7 +1046,8 @@ export default async function handler(req, res) {
               type: 'function',
               function: {
                 name: tc.function.name,
-                arguments: JSON.stringify(tc.function.arguments),
+                // tc.function.arguments is already a JSON string from the API
+                arguments: tc.function.arguments,
               },
             })),
           });
@@ -1143,6 +1148,11 @@ export default async function handler(req, res) {
               error: 'All AI providers failed',
               detail: 'Last provider returned invalid tool arguments',
               tried: providerErrors,
+              debug: {
+                lastProvider: activeProvider,
+                toolCallsReceived: toolCalls.length,
+                firstToolCall: JSON.stringify(toolCalls[0]).substring(0, 200)
+              }
             });
           }
           continue;
