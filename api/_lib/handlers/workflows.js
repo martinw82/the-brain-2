@@ -249,6 +249,39 @@ export default async function handleWorkflows(
         return ok(res, { success: true });
       }
 
+      if (updateAction === 'update') {
+        const { updates } = req.body;
+        if (!updates || typeof updates !== 'object') {
+          return err(res, 'updates object required');
+        }
+
+        // Build dynamic update query
+        const allowedFields = ['status', 'pending_gate', 'step_results', 'current_step_index', 'execution_log'];
+        const setClauses = [];
+        const values = [];
+
+        for (const [key, value] of Object.entries(updates)) {
+          if (allowedFields.includes(key)) {
+            setClauses.push(`${key} = ?`);
+            values.push(typeof value === 'object' ? JSON.stringify(value) : value);
+          }
+        }
+
+        if (setClauses.length === 0) {
+          return err(res, 'No valid fields to update');
+        }
+
+        setClauses.push('updated_at = NOW()');
+        values.push(id);
+
+        await db.execute(
+          `UPDATE workflow_instances SET ${setClauses.join(', ')} WHERE id = ?`,
+          values
+        );
+
+        return ok(res, { success: true });
+      }
+
       return err(res, 'Unknown action');
     }
 

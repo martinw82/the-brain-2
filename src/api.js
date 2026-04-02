@@ -779,6 +779,13 @@ export const workflowInstances = {
       step_result: stepResult,
     }),
 
+  // Update instance (status, pending_gate, step_results, etc.)
+  update: (instanceId, updates) =>
+    put(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`, {
+      action: 'update',
+      updates,
+    }),
+
   // Delete instance
   delete: (instanceId) =>
     del(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`),
