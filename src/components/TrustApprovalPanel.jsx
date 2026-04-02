@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { TIER_LABELS } from '../config/trustLadder.js';
+import { onTaskComplete } from '../workflows.js';
 
 const C = {
   bg: '#070b14',
@@ -100,6 +101,8 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
     setDecidingId(item.instance_id);
     try {
       const gateData = parsePendingGate(item.pending_gate);
+      
+      // Step 1: Record the trust decision
       const res = await fetch('/api/data?resource=trust', {
         method: 'POST',
         headers: {
@@ -117,6 +120,41 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
       });
 
       if (!res.ok) throw new Error('Decision failed');
+      
+      // Step 2: If approved, also notify the workflow runner to continue
+      if (decision === 'approved') {
+        // Find and complete the associated approval task
+        try {
+          const tasksRes = await fetch(`/api/data?resource=tasks&workflow_instance_id=${item.instance_id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (tasksRes.ok) {
+            const tasksData = await tasksRes.json();
+            const approvalTask = tasksData.tasks?.find(t => 
+              t.workflow_instance_id === item.instance_id && 
+              t.status !== 'complete' &&
+              t.status !== 'cancelled'
+            );
+            if (approvalTask) {
+              // Complete the task to trigger workflow advancement
+              await fetch(`/api/data?resource=tasks&id=${approvalTask.id}&action=complete`, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ result_summary: notes || 'Approved via Trust Panel' }),
+              });
+              // Notify workflow runner
+              await onTaskComplete(approvalTask.id);
+            }
+          }
+        } catch (taskErr) {
+          console.warn('[TrustPanel] Failed to complete approval task:', taskErr);
+          // Don't fail the whole approval if task completion fails
+        }
+      }
+      
       setNotes('');
       await fetchPending();
     } catch (e) {

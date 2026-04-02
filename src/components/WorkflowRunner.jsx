@@ -121,14 +121,33 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     try {
       const taskRes = await tasks.list({ assignee_type: 'human' });
       const allTasks = taskRes?.tasks || [];
-      setPendingGates(
-        allTasks.filter(
-          (t) =>
-            t.workflow_instance_id &&
-            t.status !== 'complete' &&
-            t.status !== 'cancelled'
-        )
+      const pendingTasks = allTasks.filter(
+        (t) =>
+          t.workflow_instance_id &&
+          t.status !== 'complete' &&
+          t.status !== 'cancelled'
       );
+      
+      // Enrich tasks with workflow instance data to get output file links
+      const enrichedTasks = await Promise.all(
+        pendingTasks.map(async (task) => {
+          try {
+            const instRes = await workflowInstances.get(task.workflow_instance_id);
+            const instance = instRes?.instance;
+            if (instance?.pending_gate) {
+              const gateData = typeof instance.pending_gate === 'string' 
+                ? JSON.parse(instance.pending_gate) 
+                : instance.pending_gate;
+              return { ...task, gateData };
+            }
+          } catch (e) {
+            console.warn('[WorkflowRunner] Failed to load instance for task:', task.id);
+          }
+          return task;
+        })
+      );
+      
+      setPendingGates(enrichedTasks);
     } catch (e) {
       console.warn('Failed to load pending gates:', e);
     }
@@ -337,12 +356,12 @@ export default function WorkflowRunner({ projectId, project, agents }) {
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 padding: '8px 10px',
                 borderBottom: `1px solid ${C.border}`,
               }}
             >
-              <div>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 11, color: C.text, fontWeight: 600 }}>
                   {gate.title}
                 </div>
@@ -352,7 +371,49 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                 <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
                   Instance: {gate.workflow_instance_id}
                 </div>
-              </div>
+                {/* Output Files */}
+                {gate.gateData?.output_uris && gate.gateData.output_uris.length > 0 && (
+                  <div style={{ marginTop: 6 }}>
+                    <div style={{ fontSize: 8, color: C.dim, marginBottom: 2 }}>
+                      Files to review:
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {gate.gateData.output_uris.map((uri, idx) => {
+                        const match = uri.match(/^brain:\/\/project\/[^/]+\/file\/(.+)$/);
+                        const filePath = match ? match[1] : uri;
+                        const displayName = filePath.split('/').pop();
+                        return (
+                          <div
+                            key={idx}
+                            onClick={() => {
+                              // Navigate to file in project
+                              if (match && gate.project_id) {
+                                window.dispatchEvent(new CustomEvent('navigate-to-file', {
+                                  detail: { projectId: gate.project_id, filePath }
+                                }));
+                              }
+                            }}
+                            style={{
+                              fontSize: 9,
+                              color: C.blue2,
+                              cursor: 'pointer',
+                              textDecoration: 'underline',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 4,
+                            }}
+                            title={filePath}
+                          >
+                            <span>📄</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {displayName}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   style={{
