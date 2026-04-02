@@ -198,9 +198,16 @@ const FUNCTION_DEFINITIONS = [
 const PROVIDERS = AI_PROVIDERS;
 
 // Add getApiKey helper to each provider
+// Each provider uses its own key - no cross-provider fallback
 Object.keys(PROVIDERS).forEach((key) => {
-  PROVIDERS[key].getApiKey = (userSettings, envKeys) =>
-    userSettings?.api_key || envKeys[key] || envKeys.anthropic;
+  PROVIDERS[key].getApiKey = (userSettings, envKeys) => {
+    // If user has explicit api_key in settings, use it (for custom endpoints)
+    if (userSettings?.api_key && userSettings?.provider === key) {
+      return userSettings.api_key;
+    }
+    // Otherwise use the environment key for this specific provider
+    return envKeys[key];
+  };
 });
 
 const ENV_API_KEYS = {
@@ -710,51 +717,42 @@ export default async function handler(req, res) {
     let activeApiKey = null;
     let providerErrors = [];
 
-    console.log(`[AgentExecute] Provider selection: fallbackOrder=[${fallbackOrder.join(',')}], ENV_API_KEYS has keys:`, Object.keys(ENV_API_KEYS).filter(k => ENV_API_KEYS[k]));
-    
-    for (const provKey of fallbackOrder) {
+    // Build list of providers that have API keys
+    const providersWithKeys = fallbackOrder.filter(provKey => {
       const config = PROVIDERS[provKey];
-      if (!config) {
-        providerErrors.push(`${provKey}: unknown provider`);
-        console.log(`[AgentExecute] ${provKey}: unknown provider`);
-        continue;
-      }
+      if (!config) return false;
       const key = config.getApiKey(userSettings, ENV_API_KEYS);
-      console.log(`[AgentExecute] ${provKey}: getApiKey returned ${key ? 'valid key' : 'no key'}`);
-      if (!key) {
-        providerErrors.push(`${provKey}: no API key`);
-        continue;
-      }
-
-      // Check model quality for tool calling
+      return !!key;
+    });
+    
+    console.log(`[AgentExecute] Providers with keys: [${providersWithKeys.join(',')}]`);
+    
+    // Prioritize user's selected provider if it has a key
+    const userProvider = userSettings?.provider;
+    let orderedProviders = providersWithKeys;
+    if (userProvider && providersWithKeys.includes(userProvider)) {
+      orderedProviders = [userProvider, ...providersWithKeys.filter(p => p !== userProvider)];
+      console.log(`[AgentExecute] User selected ${userProvider}, trying it first`);
+    }
+    
+    // Select first available provider
+    for (const provKey of orderedProviders) {
+      const config = PROVIDERS[provKey];
+      const key = config.getApiKey(userSettings, ENV_API_KEYS);
+      
+      // Warn about free/small models but don't skip them
       const modelId = (userSettings?.model || '').toLowerCase();
       const weakPatterns = ['3b', '1b', 'tiny', ':free'];
-      const isWeakModel =
-        config.supportsTools && weakPatterns.some((w) => modelId.includes(w));
-
-      if (isWeakModel && provKey !== fallbackOrder[fallbackOrder.length - 1]) {
-        // Skip weak models unless it's the last option
-        console.warn(
-          `[AgentExecute] Skipping ${provKey}/${modelId} — too small for tool calling`
-        );
-        providerErrors.push(
-          `${provKey}: model ${modelId} too small for agent execution`
-        );
-        continue;
+      const isWeakModel = config.supportsTools && weakPatterns.some((w) => modelId.includes(w));
+      
+      if (isWeakModel) {
+        console.warn(`[AgentExecute] ${provKey}/${modelId} is a free/small model - may have limitations but will try anyway`);
       }
 
       activeProvider = provKey;
       activeConfig = config;
       activeApiKey = key;
-      if (isWeakModel) {
-        console.warn(
-          `[AgentExecute] Using weak model as last resort: ${provKey}/${modelId}`
-        );
-      } else {
-        console.log(
-          `[AgentExecute] Using provider: ${provKey} (model: ${userSettings?.model || 'default'})`
-        );
-      }
+      console.log(`[AgentExecute] Selected provider: ${provKey} (model: ${userSettings?.model || 'default'})`);
       break;
     }
 
@@ -818,17 +816,13 @@ export default async function handler(req, res) {
           `[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`
         );
         providerErrors.push(`${activeProvider}: ${fetchErr.message}`);
-        // Try next provider in fallback
+        // Try next provider
         activeProvider = null;
-        for (const provKey of fallbackOrder) {
+        for (const provKey of orderedProviders) {
           if (providerErrors.some((e) => e.startsWith(provKey))) continue;
           const config = PROVIDERS[provKey];
-          if (!config) continue;
           const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) {
-            providerErrors.push(`${provKey}: no API key`);
-            continue;
-          }
+          if (!key) continue;
           activeProvider = provKey;
           activeConfig = config;
           activeApiKey = key;
@@ -861,15 +855,11 @@ export default async function handler(req, res) {
           response.status === 429
         ) {
           activeProvider = null;
-          for (const provKey of fallbackOrder) {
+          for (const provKey of orderedProviders) {
             if (providerErrors.some((e) => e.startsWith(provKey))) continue;
             const config = PROVIDERS[provKey];
-            if (!config) continue;
             const key = config.getApiKey(userSettings, ENV_API_KEYS);
-            if (!key) {
-              providerErrors.push(`${provKey}: no API key`);
-              continue;
-            }
+            if (!key) continue;
             activeProvider = provKey;
             activeConfig = config;
             activeApiKey = key;
@@ -900,7 +890,7 @@ export default async function handler(req, res) {
         providerErrors.push(`${activeProvider}: failed to read response - ${textErr.message}`);
         // Try next provider
         activeProvider = null;
-        for (const provKey of fallbackOrder) {
+        for (const provKey of orderedProviders) {
           if (providerErrors.some((e) => e.startsWith(provKey))) continue;
           const config = PROVIDERS[provKey];
           if (!config) continue;
@@ -931,7 +921,7 @@ export default async function handler(req, res) {
         providerErrors.push(`${activeProvider}: empty response`);
         // Try next provider
         activeProvider = null;
-        for (const provKey of fallbackOrder) {
+        for (const provKey of orderedProviders) {
           if (providerErrors.some((e) => e.startsWith(provKey))) continue;
           const config = PROVIDERS[provKey];
           if (!config) continue;
@@ -964,7 +954,7 @@ export default async function handler(req, res) {
         providerErrors.push(`${activeProvider}: invalid JSON response - ${jsonErr.message}`);
         // Try next provider
         activeProvider = null;
-        for (const provKey of fallbackOrder) {
+        for (const provKey of orderedProviders) {
           if (providerErrors.some((e) => e.startsWith(provKey))) continue;
           const config = PROVIDERS[provKey];
           if (!config) continue;
@@ -997,7 +987,7 @@ export default async function handler(req, res) {
         providerErrors.push(`${activeProvider}: parse error - ${parseErr.message}`);
         // Try next provider
         activeProvider = null;
-        for (const provKey of fallbackOrder) {
+        for (const provKey of orderedProviders) {
           if (providerErrors.some((e) => e.startsWith(provKey))) continue;
           const config = PROVIDERS[provKey];
           if (!config) continue;
@@ -1132,15 +1122,11 @@ export default async function handler(req, res) {
         // If activeProvider was set to null due to invalid tool arguments, fall back
         if (!activeProvider) {
           // Try next provider
-          for (const provKey of fallbackOrder) {
+          for (const provKey of orderedProviders) {
             if (providerErrors.some((e) => e.startsWith(provKey))) continue;
             const config = PROVIDERS[provKey];
-            if (!config) continue;
             const key = config.getApiKey(userSettings, ENV_API_KEYS);
-            if (!key) {
-              providerErrors.push(`${provKey}: no API key`);
-              continue;
-            }
+            if (!key) continue;
             activeProvider = provKey;
             activeConfig = config;
             activeApiKey = key;
@@ -1152,11 +1138,6 @@ export default async function handler(req, res) {
               error: 'All AI providers failed',
               detail: 'Last provider returned invalid tool arguments',
               tried: providerErrors,
-              debug: {
-                lastProvider: activeProvider,
-                toolCallsReceived: toolCalls.length,
-                firstToolCall: JSON.stringify(toolCalls[0]).substring(0, 200)
-              }
             });
           }
           continue;
