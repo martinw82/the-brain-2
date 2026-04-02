@@ -223,6 +223,13 @@ const ENV_API_KEYS = {
   together: process.env.TOGETHER_API_KEY,
 };
 
+console.log('[AgentExecute] Available API keys:',
+  Object.entries(ENV_API_KEYS)
+    .filter(([, v]) => !!v)
+    .map(([k]) => k)
+    .join(', ') || 'NONE'
+);
+
 // Execute a function
 async function executeFunction(fn, args, db, userId) {
   switch (fn) {
@@ -715,6 +722,7 @@ export default async function handler(req, res) {
     let activeProvider = null;
     let activeConfig = null;
     let activeApiKey = null;
+    let activeModel = null;
     let providerErrors = [];
 
     // Build list of providers that have API keys
@@ -724,9 +732,9 @@ export default async function handler(req, res) {
       const key = config.getApiKey(userSettings, ENV_API_KEYS);
       return !!key;
     });
-    
+
     console.log(`[AgentExecute] Providers with keys: [${providersWithKeys.join(',')}]`);
-    
+
     // Prioritize user's selected provider if it has a key
     const userProvider = userSettings?.provider;
     let orderedProviders = providersWithKeys;
@@ -734,39 +742,58 @@ export default async function handler(req, res) {
       orderedProviders = [userProvider, ...providersWithKeys.filter(p => p !== userProvider)];
       console.log(`[AgentExecute] User selected ${userProvider}, trying it first`);
     }
-    
+
     // Select first available provider
     for (const provKey of orderedProviders) {
       const config = PROVIDERS[provKey];
       const key = config.getApiKey(userSettings, ENV_API_KEYS);
-      
-      // Warn about free/small models but don't skip them
-      const modelId = (userSettings?.model || '').toLowerCase();
-      const weakPatterns = ['3b', '1b', 'tiny', ':free'];
-      const isWeakModel = config.supportsTools && weakPatterns.some((w) => modelId.includes(w));
-      
-      if (isWeakModel) {
-        console.warn(`[AgentExecute] ${provKey}/${modelId} is a free/small model - may have limitations but will try anyway`);
-      }
 
       activeProvider = provKey;
       activeConfig = config;
       activeApiKey = key;
-      console.log(`[AgentExecute] Selected provider: ${provKey} (model: ${userSettings?.model || 'default'})`);
+      // Use user's model if this is their selected provider, otherwise use provider's default
+      activeModel = (provKey === userSettings?.provider)
+        ? userSettings?.model
+        : config.models[0]?.id;
+      console.log(`[AgentExecute] Selected provider: ${provKey} (model: ${activeModel})`);
       break;
     }
 
     if (!activeConfig) {
       console.error(
-        `[AgentExecute] No working provider found. Tried: ${providerErrors.join(', ')}`
+        `[AgentExecute] No working provider found. Keys available: [${providersWithKeys.join(',')}], fallbackOrder: [${fallbackOrder.join(',')}]`
       );
       return res.status(503).json({
         error: 'No AI provider available',
-        detail: `Tried: ${providerErrors.join(', ')}. Check your AI Settings and API keys.`,
+        detail: `No providers have API keys configured. Check your AI Settings and Vercel environment variables.`,
         tried: providerErrors,
         fallbackOrder,
+        providersWithKeys,
         userSettings: { provider: userSettings?.provider, model: userSettings?.model },
       });
+    }
+
+    // Helper to switch to the next available provider on failure
+    function tryFallbackProvider(errorMsg) {
+      providerErrors.push(errorMsg);
+      activeProvider = null;
+      for (const provKey of orderedProviders) {
+        if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+        const config = PROVIDERS[provKey];
+        if (!config) continue;
+        const key = config.getApiKey(userSettings, ENV_API_KEYS);
+        if (!key) {
+          providerErrors.push(`${provKey}: no API key`);
+          continue;
+        }
+        activeProvider = provKey;
+        activeConfig = config;
+        activeApiKey = key;
+        activeModel = config.models[0]?.id;
+        console.log(`[AgentExecute] Falling back to: ${provKey} (model: ${activeModel})`);
+        return true;
+      }
+      return false;
     }
 
     // Check if provider supports tools
@@ -787,11 +814,12 @@ export default async function handler(req, res) {
       
       console.log(`[AgentExecute] Iteration ${iterations}/${max_iterations} using provider: ${activeProvider}`);
 
-      // Make API call
+      // Make API call — use activeModel (correct for current provider, not user's original)
+      const effectiveSettings = { ...userSettings, model: activeModel || activeConfig.models[0]?.id };
       const requestBody = activeConfig.formatRequest(
         systemPrompt,
         messages,
-        userSettings,
+        effectiveSettings,
         tools
       );
 
@@ -799,7 +827,7 @@ export default async function handler(req, res) {
       const requestUrl = activeConfig.buildUrl
         ? activeConfig.buildUrl(
             activeConfig.baseUrl,
-            userSettings?.model || 'gemini-2.0-flash-exp',
+            activeModel || activeConfig.models[0]?.id,
             activeApiKey
           )
         : activeConfig.baseUrl;
@@ -812,30 +840,11 @@ export default async function handler(req, res) {
           body: JSON.stringify(requestBody),
         });
       } catch (fetchErr) {
-        console.error(
-          `[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`
-        );
-        providerErrors.push(`${activeProvider}: ${fetchErr.message}`);
-        // Try next provider
-        activeProvider = null;
-        for (const provKey of orderedProviders) {
-          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-          const config = PROVIDERS[provKey];
-          const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) continue;
-          activeProvider = provKey;
-          activeConfig = config;
-          activeApiKey = key;
-          console.log(`[AgentExecute] Falling back to: ${provKey}`);
-          break;
+        console.error(`[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`);
+        if (!tryFallbackProvider(`${activeProvider}: ${fetchErr.message}`)) {
+          return res.status(503).json({ error: 'All AI providers failed', tried: providerErrors });
         }
-        if (!activeProvider) {
-          return res.status(503).json({
-            error: 'All AI providers failed',
-            tried: providerErrors,
-          });
-        }
-        continue; // retry loop with new provider
+        continue;
       }
 
       if (!response.ok) {
@@ -843,34 +852,12 @@ export default async function handler(req, res) {
         console.error(
           `[AgentExecute] ${activeProvider} API error ${response.status}: ${errorText.substring(0, 200)}`
         );
-        providerErrors.push(
-          `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`
-        );
+        const errorMsg = `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`;
 
         // On auth errors, model-not-found, or rate limits, try next provider
-        if (
-          response.status === 401 ||
-          response.status === 403 ||
-          response.status === 404 ||
-          response.status === 429
-        ) {
-          activeProvider = null;
-          for (const provKey of orderedProviders) {
-            if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-            const config = PROVIDERS[provKey];
-            const key = config.getApiKey(userSettings, ENV_API_KEYS);
-            if (!key) continue;
-            activeProvider = provKey;
-            activeConfig = config;
-            activeApiKey = key;
-            console.log(`[AgentExecute] Falling back to: ${provKey}`);
-            break;
-          }
-          if (!activeProvider) {
-            return res.status(503).json({
-              error: 'All AI providers failed',
-              tried: providerErrors,
-            });
+        if ([401, 403, 404, 429].includes(response.status)) {
+          if (!tryFallbackProvider(errorMsg)) {
+            return res.status(503).json({ error: 'All AI providers failed', tried: providerErrors });
           }
           continue;
         }
@@ -887,30 +874,8 @@ export default async function handler(req, res) {
         responseText = await response.text();
       } catch (textErr) {
         console.error(`[AgentExecute] ${activeProvider} failed to read response:`, textErr.message);
-        providerErrors.push(`${activeProvider}: failed to read response - ${textErr.message}`);
-        // Try next provider
-        activeProvider = null;
-        for (const provKey of orderedProviders) {
-          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-          const config = PROVIDERS[provKey];
-          if (!config) continue;
-          const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) {
-            providerErrors.push(`${provKey}: no API key`);
-            continue;
-          }
-          activeProvider = provKey;
-          activeConfig = config;
-          activeApiKey = key;
-          console.log(`[AgentExecute] Falling back to: ${provKey}`);
-          break;
-        }
-        if (!activeProvider) {
-          return res.status(503).json({
-            error: 'All AI providers failed',
-            detail: 'Last provider response unreadable',
-            tried: providerErrors,
-          });
+        if (!tryFallbackProvider(`${activeProvider}: failed to read response - ${textErr.message}`)) {
+          return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider response unreadable', tried: providerErrors });
         }
         continue;
       }
@@ -918,96 +883,30 @@ export default async function handler(req, res) {
       // Check for empty response
       if (!responseText || responseText.trim().length === 0) {
         console.error(`[AgentExecute] ${activeProvider} returned empty response`);
-        providerErrors.push(`${activeProvider}: empty response`);
-        // Try next provider
-        activeProvider = null;
-        for (const provKey of orderedProviders) {
-          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-          const config = PROVIDERS[provKey];
-          if (!config) continue;
-          const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) {
-            providerErrors.push(`${provKey}: no API key`);
-            continue;
-          }
-          activeProvider = provKey;
-          activeConfig = config;
-          activeApiKey = key;
-          console.log(`[AgentExecute] Falling back to: ${provKey}`);
-          break;
-        }
-        if (!activeProvider) {
-          return res.status(503).json({
-            error: 'All AI providers failed',
-            detail: 'Last provider returned empty response',
-            tried: providerErrors,
-          });
+        if (!tryFallbackProvider(`${activeProvider}: empty response`)) {
+          return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider returned empty response', tried: providerErrors });
         }
         continue;
       }
-      
+
       let data;
       try {
         data = JSON.parse(responseText);
       } catch (jsonErr) {
         console.error(`[AgentExecute] ${activeProvider} returned invalid JSON:`, responseText.substring(0, 200));
-        providerErrors.push(`${activeProvider}: invalid JSON response - ${jsonErr.message}`);
-        // Try next provider
-        activeProvider = null;
-        for (const provKey of orderedProviders) {
-          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-          const config = PROVIDERS[provKey];
-          if (!config) continue;
-          const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) {
-            providerErrors.push(`${provKey}: no API key`);
-            continue;
-          }
-          activeProvider = provKey;
-          activeConfig = config;
-          activeApiKey = key;
-          console.log(`[AgentExecute] Falling back to: ${provKey}`);
-          break;
-        }
-        if (!activeProvider) {
-          return res.status(503).json({
-            error: 'All AI providers failed',
-            detail: 'Last provider returned invalid JSON',
-            tried: providerErrors,
-          });
+        if (!tryFallbackProvider(`${activeProvider}: invalid JSON response - ${jsonErr.message}`)) {
+          return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider returned invalid JSON', tried: providerErrors });
         }
         continue;
       }
-      
+
       let parsed;
       try {
         parsed = activeConfig.parseResponse(data);
       } catch (parseErr) {
         console.error(`[AgentExecute] ${activeProvider} parseResponse failed:`, parseErr.message);
-        providerErrors.push(`${activeProvider}: parse error - ${parseErr.message}`);
-        // Try next provider
-        activeProvider = null;
-        for (const provKey of orderedProviders) {
-          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-          const config = PROVIDERS[provKey];
-          if (!config) continue;
-          const key = config.getApiKey(userSettings, ENV_API_KEYS);
-          if (!key) {
-            providerErrors.push(`${provKey}: no API key`);
-            continue;
-          }
-          activeProvider = provKey;
-          activeConfig = config;
-          activeApiKey = key;
-          console.log(`[AgentExecute] Falling back to: ${provKey}`);
-          break;
-        }
-        if (!activeProvider) {
-          return res.status(503).json({
-            error: 'All AI providers failed',
-            detail: 'Last provider response parsing failed',
-            tried: providerErrors,
-          });
+        if (!tryFallbackProvider(`${activeProvider}: parse error - ${parseErr.message}`)) {
+          return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider response parsing failed', tried: providerErrors });
         }
         continue;
       }
@@ -1031,7 +930,8 @@ export default async function handler(req, res) {
 
       if (toolCalls.length > 0) {
         // Add the assistant's message with tool calls
-        if (activeProvider === 'openai') {
+        if (activeConfig.apiStyle === 'openai') {
+          // OpenAI, OpenRouter, Groq, Kilocode, Mistral, DeepSeek, etc.
           messages.push({
             role: 'assistant',
             content: assistantMessage,
@@ -1040,21 +940,17 @@ export default async function handler(req, res) {
               type: 'function',
               function: {
                 name: tc.function.name,
-                // tc.function.arguments is already a JSON string from the API
                 arguments: tc.function.arguments,
               },
             })),
           });
-        } else if (activeProvider === 'anthropic') {
-          messages.push({ role: 'assistant', content: assistantMessage });
-        } else if (activeProvider === 'google') {
-          // Google: tool calls are part of the model response
+        } else if (activeConfig.apiStyle === 'google') {
           messages.push({
             role: 'assistant',
             content: assistantMessage || '',
           });
         } else {
-          // Default: treat like Anthropic
+          // Anthropic and others
           messages.push({ role: 'assistant', content: assistantMessage });
         }
 
@@ -1094,24 +990,19 @@ export default async function handler(req, res) {
           }
 
           // Add tool result message
-          if (activeProvider === 'openai') {
+          if (activeConfig.apiStyle === 'openai') {
             messages.push({
               role: 'tool',
               tool_call_id: toolCall.id,
               content: JSON.stringify(result),
             });
-          } else if (activeProvider === 'anthropic') {
-            messages.push({
-              role: 'user',
-              content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
-            });
-          } else if (activeProvider === 'google') {
-            // Google expects functionResponse in user message
+          } else if (activeConfig.apiStyle === 'google') {
             messages.push({
               role: 'user',
               content: `Function ${fnName} returned: ${JSON.stringify(result, null, 2)}`,
             });
           } else {
+            // Anthropic and others
             messages.push({
               role: 'user',
               content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
@@ -1121,24 +1012,25 @@ export default async function handler(req, res) {
 
         // If activeProvider was set to null due to invalid tool arguments, fall back
         if (!activeProvider) {
-          // Try next provider
+          // providerErrors was already updated when activeProvider was nulled
+          // Try to find a working provider from remaining options
+          let foundFallback = false;
           for (const provKey of orderedProviders) {
             if (providerErrors.some((e) => e.startsWith(provKey))) continue;
             const config = PROVIDERS[provKey];
+            if (!config) continue;
             const key = config.getApiKey(userSettings, ENV_API_KEYS);
             if (!key) continue;
             activeProvider = provKey;
             activeConfig = config;
             activeApiKey = key;
-            console.log(`[AgentExecute] Falling back to: ${provKey}`);
+            activeModel = config.models[0]?.id;
+            console.log(`[AgentExecute] Falling back to: ${provKey} (model: ${activeModel})`);
+            foundFallback = true;
             break;
           }
-          if (!activeProvider) {
-            return res.status(503).json({
-              error: 'All AI providers failed',
-              detail: 'Last provider returned invalid tool arguments',
-              tried: providerErrors,
-            });
+          if (!foundFallback) {
+            return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider returned invalid tool arguments', tried: providerErrors });
           }
           continue;
         }

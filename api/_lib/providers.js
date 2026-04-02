@@ -6,6 +6,7 @@ export const AI_PROVIDERS = {
   anthropic: {
     key: 'anthropic',
     name: 'Anthropic (Claude)',
+    apiStyle: 'anthropic',
     baseUrl: 'https://api.anthropic.com/v1/messages',
     supportsTools: true,
     supportsStreaming: true,
@@ -69,6 +70,7 @@ export const AI_PROVIDERS = {
   openai: {
     key: 'openai',
     name: 'OpenAI (GPT)',
+    apiStyle: 'openai',
     baseUrl: 'https://api.openai.com/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -134,6 +136,7 @@ export const AI_PROVIDERS = {
   deepseek: {
     key: 'deepseek',
     name: 'DeepSeek',
+    apiStyle: 'openai',
     baseUrl: 'https://api.deepseek.com/v1/chat/completions',
     supportsTools: false,
     supportsStreaming: true,
@@ -180,6 +183,7 @@ export const AI_PROVIDERS = {
   moonshot: {
     key: 'moonshot',
     name: 'Moonshot AI (Kimi)',
+    apiStyle: 'openai',
     baseUrl: 'https://api.moonshot.ai/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -246,6 +250,7 @@ export const AI_PROVIDERS = {
   mistral: {
     key: 'mistral',
     name: 'Mistral AI',
+    apiStyle: 'openai',
     baseUrl: 'https://api.mistral.ai/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -314,6 +319,7 @@ export const AI_PROVIDERS = {
   openrouter: {
     key: 'openrouter',
     name: 'OpenRouter',
+    apiStyle: 'openai',
     baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -392,6 +398,7 @@ export const AI_PROVIDERS = {
   kilocode: {
     key: 'kilocode',
     name: 'Kilo AI Gateway',
+    apiStyle: 'openai',
     baseUrl: 'https://api.kilo.ai/api/gateway/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -514,6 +521,7 @@ export const AI_PROVIDERS = {
   google: {
     key: 'google',
     name: 'Google (Gemini)',
+    apiStyle: 'google',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
     supportsTools: true,
     supportsStreaming: true,
@@ -602,6 +610,7 @@ export const AI_PROVIDERS = {
   groq: {
     key: 'groq',
     name: 'Groq',
+    apiStyle: 'openai',
     baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
@@ -669,6 +678,7 @@ export const AI_PROVIDERS = {
   together: {
     key: 'together',
     name: 'Together AI',
+    apiStyle: 'openai',
     baseUrl: 'https://api.together.xyz/v1/chat/completions',
     supportsTools: false,
     supportsStreaming: true,
