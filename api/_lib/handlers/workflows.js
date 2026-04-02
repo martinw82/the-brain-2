@@ -251,6 +251,7 @@ export default async function handleWorkflows(
 
       if (updateAction === 'update') {
         const { updates } = req.body;
+        console.log(`[WorkflowAPI] Update action received for instance ${id}:`, JSON.stringify(updates));
         if (!updates || typeof updates !== 'object') {
           return err(res, 'updates object required');
         }
@@ -282,7 +283,8 @@ export default async function handleWorkflows(
         return ok(res, { success: true });
       }
 
-      return err(res, 'Unknown action');
+      console.error(`[WorkflowAPI] Unknown action received: ${updateAction}`, req.body);
+      return err(res, `Unknown action: ${updateAction}`);
     }
 
     // DELETE /api/data?resource=workflow-instances&id=xxx
