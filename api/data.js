@@ -91,7 +91,7 @@ function formatPaginatedResponse(items, count, pagination) {
 // ── RATE LIMITING ────────────────────────────────────────────
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60 * 1000;
-const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_MAX = 100;
 
 function checkRateLimit(userId) {
   const now = Date.now();

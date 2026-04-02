@@ -1,119 +1,22 @@
-index-C-ni3maK.js:54 [Workflow] Seeded/updated 14 system workflow(s)
-index-C-ni3maK.js:54 [Workflow] onTaskComplete called for task: b2f2fb78-747f-4119-93b6-43f9d61e01df
-index-C-ni3maK.js:54 [Workflow] Task result: {"task":{"id":"b2f2fb78-747f-4119-93b6-43f9d61e01df","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Storyboard Generation","description":"Convert 
-index-C-ni3maK.js:54 [Workflow] Completing step for instance wi-1775113437546, task status: complete
-index-C-ni3maK.js:54 [Workflow] Current step index: 5, total steps: 12
-index-C-ni3maK.js:54 [Workflow] Step output URIs: none
-index-C-ni3maK.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1775113437546 400 (Bad Request)
-Qa @ index-C-ni3maK.js:40
-pt @ index-C-ni3maK.js:40
-update @ index-C-ni3maK.js:40
-th @ index-C-ni3maK.js:54
-await in th
-onClick @ WorkflowRunner-zD8Vur7p.js:2
-await in onClick
-cs @ index-C-ni3maK.js:37
-ds @ index-C-ni3maK.js:37
-Kn @ index-C-ni3maK.js:37
-Nl @ index-C-ni3maK.js:37
-Bl @ index-C-ni3maK.js:37
-(anonymous) @ index-C-ni3maK.js:37
-hd @ index-C-ni3maK.js:40
-Lo @ index-C-ni3maK.js:37
-Rs @ index-C-ni3maK.js:37
-hs @ index-C-ni3maK.js:37
-go @ index-C-ni3maK.js:37
-index-C-ni3maK.js:54 [Workflow] Failed to update step results: Error: Unknown action
-    at Qa (index-C-ni3maK.js:40:62755)
-    at async th (index-C-ni3maK.js:54:2284)
-    at async onClick (WorkflowRunner-zD8Vur7p.js:2:14410)
-th @ index-C-ni3maK.js:54
-await in th
-onClick @ WorkflowRunner-zD8Vur7p.js:2
-await in onClick
-cs @ index-C-ni3maK.js:37
-ds @ index-C-ni3maK.js:37
-Kn @ index-C-ni3maK.js:37
-Nl @ index-C-ni3maK.js:37
-Bl @ index-C-ni3maK.js:37
-(anonymous) @ index-C-ni3maK.js:37
-hd @ index-C-ni3maK.js:40
-Lo @ index-C-ni3maK.js:37
-Rs @ index-C-ni3maK.js:37
-hs @ index-C-ni3maK.js:37
-go @ index-C-ni3maK.js:37
-index-C-ni3maK.js:54 [Workflow] Advancing from step 6 to step 7
-index-C-ni3maK.js:42 [Workflow] executeStep: instance=wi-1775113437546, stepIndex=6
-index-C-ni3maK.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-C-ni3maK.js:42 [Workflow] Parsed 12 steps, executing step 7
-index-C-ni3maK.js:42 [Workflow] Step 7: Using specified agent system-youtube-keywords-v1
-index-C-ni3maK.js:42 [Workflow] Creating task: title="SEO Keyword Optimization", assignee=agent:system-youtube-keywords-v1
-index-C-ni3maK.js:42 [Workflow] Step 7 task created: bbf8336b-2479-49dd-a0d4-d1794a1ef83f
-index-C-ni3maK.js:49 [Workflow] Executing agent step: SEO Keyword Optimization (agent: system-youtube-keywords-v1)
-index-C-ni3maK.js:49 [Workflow] Step SOP: Generate optimized title (60 char), description (5000 char), tags (500 char), thumbnail text. Output...
-index-C-ni3maK.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_SEO_{topic}_{date}_{run_id}.md
-index-C-ni3maK.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
-index-C-ni3maK.js:54 [Workflow] onTaskComplete called for task: bbf8336b-2479-49dd-a0d4-d1794a1ef83f
-index-C-ni3maK.js:54 [Workflow] Task result: {"task":{"id":"bbf8336b-2479-49dd-a0d4-d1794a1ef83f","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"SEO Keyword Optimization","description":"Gener
-index-C-ni3maK.js:54 [Workflow] Completing step for instance wi-1775113437546, task status: pending
-index-C-ni3maK.js:54 [Workflow] Current step index: 6, total steps: 12
-index-C-ni3maK.js:54 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_SEO_ai-news-today_2026-04-02_wi-17751.md
-index-C-ni3maK.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1775113437546 400 (Bad Request)
-Qa @ index-C-ni3maK.js:40
-pt @ index-C-ni3maK.js:40
-update @ index-C-ni3maK.js:40
-th @ index-C-ni3maK.js:54
-await in th
-eu @ index-C-ni3maK.js:54
-await in eu
-th @ index-C-ni3maK.js:54
-await in th
-onClick @ WorkflowRunner-zD8Vur7p.js:2
-await in onClick
-cs @ index-C-ni3maK.js:37
-ds @ index-C-ni3maK.js:37
-Kn @ index-C-ni3maK.js:37
-Nl @ index-C-ni3maK.js:37
-Bl @ index-C-ni3maK.js:37
-(anonymous) @ index-C-ni3maK.js:37
-hd @ index-C-ni3maK.js:40
-Lo @ index-C-ni3maK.js:37
-Rs @ index-C-ni3maK.js:37
-hs @ index-C-ni3maK.js:37
-go @ index-C-ni3maK.js:37
-index-C-ni3maK.js:54 [Workflow] Failed to update step results: Error: Unknown action
-    at Qa (index-C-ni3maK.js:40:62755)
-    at async th (index-C-ni3maK.js:54:2284)
-    at async eu (index-C-ni3maK.js:54:492)
-    at async th (index-C-ni3maK.js:54:2655)
-    at async onClick (WorkflowRunner-zD8Vur7p.js:2:14410)
-th @ index-C-ni3maK.js:54
-await in th
-eu @ index-C-ni3maK.js:54
-await in eu
-th @ index-C-ni3maK.js:54
-await in th
-onClick @ WorkflowRunner-zD8Vur7p.js:2
-await in onClick
-cs @ index-C-ni3maK.js:37
-ds @ index-C-ni3maK.js:37
-Kn @ index-C-ni3maK.js:37
-Nl @ index-C-ni3maK.js:37
-Bl @ index-C-ni3maK.js:37
-(anonymous) @ index-C-ni3maK.js:37
-hd @ index-C-ni3maK.js:40
-Lo @ index-C-ni3maK.js:37
-Rs @ index-C-ni3maK.js:37
-hs @ index-C-ni3maK.js:37
-go @ index-C-ni3maK.js:37
-index-C-ni3maK.js:54 [Workflow] Advancing from step 7 to step 8
-index-C-ni3maK.js:42 [Workflow] executeStep: instance=wi-1775113437546, stepIndex=7
-index-C-ni3maK.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-C-ni3maK.js:42 [Workflow] Parsed 12 steps, executing step 8
-index-C-ni3maK.js:42 [Workflow] Step 8: Searching for agent with capability asset.plan
-index-C-ni3maK.js:42 [Workflow] Step 8: Found agent system-youtube-storyboard-v1 for asset.plan
-index-C-ni3maK.js:42 [Workflow] Creating task: title="Asset Sourcing", assignee=agent:system-youtube-storyboard-v1
-index-C-ni3maK.js:42 [Workflow] Step 8 task created: 1eac7131-2a62-4e20-9023-480ef4fb2037
-index-C-ni3maK.js:49 [Workflow] Executing agent step: Asset Sourcing (agent: system-youtube-storyboard-v1)
-index-C-ni3maK.js:49 [Workflow] Step SOP: Source stock footage, generate stills, prepare text overlays based on storyboard JSON. Collect all a...
-index-C-ni3maK.js:49 [Workflow] Expected outputs: pipeline-youtube/assets/{topic}_{run_id}/
+index-CVFt8v6J.js:40  GET https://the-brain-2.vercel.app/api/data?resource=auth&action=me 429 (Too Many Requests)
+Qa @ index-CVFt8v6J.js:40
+He @ index-CVFt8v6J.js:40
+me @ index-CVFt8v6J.js:40
+_ @ index-CVFt8v6J.js:555
+(anonymous) @ index-CVFt8v6J.js:555
+ya @ index-CVFt8v6J.js:40
+os @ index-CVFt8v6J.js:40
+(anonymous) @ index-CVFt8v6J.js:40
+F @ index-CVFt8v6J.js:25
+ce @ index-CVFt8v6J.js:25
+index-CVFt8v6J.js:555 Bootstrap auth error: Error: Rate limit exceeded. Please try again later.
+    at Qa (index-CVFt8v6J.js:40:62755)
+    at async _ (index-CVFt8v6J.js:555:117741)
+_ @ index-CVFt8v6J.js:555
+await in _
+(anonymous) @ index-CVFt8v6J.js:555
+ya @ index-CVFt8v6J.js:40
+os @ index-CVFt8v6J.js:40
+(anonymous) @ index-CVFt8v6J.js:40
+F @ index-CVFt8v6J.js:25
+ce @ index-CVFt8v6J.js:25
