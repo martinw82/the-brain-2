@@ -111,20 +111,26 @@ function checkRateLimit(userId) {
 function sanitizeInput(str) {
   if (typeof str !== 'string') return str;
   return str
-    .replace(
-      /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|CREATE|TRUNCATE)\b)/gi,
-      ''
-    )
     .replace(/(--|#|\/\*|\*\/)/g, '')
     .trim();
 }
+
+// SQL keywords that should not be stripped from action/status fields
+const PRESERVE_KEYWORDS = new Set(['action', 'status', 'decision', 'type', 'role']);
 
 function sanitizeObject(obj) {
   if (!obj || typeof obj !== 'object') return obj;
   const sanitized = {};
   for (const [key, value] of Object.entries(obj)) {
+    // Don't sanitize SQL keywords from certain field names
+    const shouldPreserve = PRESERVE_KEYWORDS.has(key);
     if (typeof value === 'string') {
-      sanitized[key] = sanitizeInput(value);
+      if (shouldPreserve) {
+        // Only strip comments, not keywords
+        sanitized[key] = value.replace(/(--|#|\/\*|\*\/)/g, '').trim();
+      } else {
+        sanitized[key] = sanitizeInput(value);
+      }
     } else if (Array.isArray(value)) {
       sanitized[key] = value.map((v) =>
         typeof v === 'string' ? sanitizeInput(v) : v
