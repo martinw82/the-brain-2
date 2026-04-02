@@ -762,6 +762,8 @@ export default async function handler(req, res) {
     let accumulatedContent = ''; // Track content across iterations for fallback
     const functionResults = [];
     const createdFileUris = []; // Track files created by this agent
+    let totalInputTokens = 0;
+    let totalOutputTokens = 0;
 
     while (iterations < max_iterations) {
       iterations++;
@@ -874,6 +876,12 @@ export default async function handler(req, res) {
       // Accumulate content for fallback file creation
       if (parsed.content) {
         accumulatedContent += parsed.content + '\n';
+      }
+
+      // Accumulate usage stats
+      if (parsed.usage) {
+        totalInputTokens += parsed.usage.input_tokens || 0;
+        totalOutputTokens += parsed.usage.output_tokens || 0;
       }
 
       // Add assistant message
@@ -1007,8 +1015,8 @@ export default async function handler(req, res) {
           today,
           activeProvider,
           userSettings?.model || 'unknown',
-          parsed.usage?.input_tokens || 0,
-          parsed.usage?.output_tokens || 0,
+          totalInputTokens,
+          totalOutputTokens,
           0,
         ]
       );
