@@ -1,314 +1,119 @@
-index-jR1YmAYV.js:54 [Workflow] Seeded/updated 14 system workflow(s)
-index-jR1YmAYV.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=faceless-youtube-1-mnadkcva, brief=topic: ai news today
-niche: ai enthusiasts
-audience: ai enthusiasts
-index-jR1YmAYV.js:42 [Workflow] Parsed inputs: {topic: 'ai news today', niche: 'ai enthusiasts', audience: 'ai enthusiasts'}
-index-jR1YmAYV.js:42 [Workflow] Instance created: wi-1775111391522
-index-jR1YmAYV.js:42 [Workflow] Instance wi-1775111391522 set to running
-index-jR1YmAYV.js:42 [Workflow] executeStep: instance=wi-1775111391522, stepIndex=0
-index-jR1YmAYV.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-jR1YmAYV.js:42 [Workflow] Parsed 12 steps, executing step 1
-index-jR1YmAYV.js:42 [Workflow] Step 1: Using specified agent system-youtube-research-v1
-index-jR1YmAYV.js:42 [Workflow] Creating task: title="Topic Research", assignee=agent:system-youtube-research-v1
-index-jR1YmAYV.js:42 [Workflow] Step 1 task created: 15a1ed0f-3231-49f1-972a-313deb1f880a
-index-jR1YmAYV.js:49 [Workflow] Executing agent step: Topic Research (agent: system-youtube-research-v1)
-index-jR1YmAYV.js:49 [Workflow] Step SOP: Research topic using web search, validate with search volume, check competition density, identify un...
-index-jR1YmAYV.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md
-index-jR1YmAYV.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
-index-jR1YmAYV.js:54 [Workflow] onTaskComplete called for task: 15a1ed0f-3231-49f1-972a-313deb1f880a
-index-jR1YmAYV.js:54 [Workflow] Task result: {"task":{"id":"15a1ed0f-3231-49f1-972a-313deb1f880a","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Topic Research","description":"Research topic 
-index-jR1YmAYV.js:54 [Workflow] Completing step for instance wi-1775111391522, task status: pending
-index-jR1YmAYV.js:54 [Workflow] Current step index: 0, total steps: 12
-index-jR1YmAYV.js:54 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_RESEARCH_ai-news-today_2026-04-02_wi-17751.md
-index-jR1YmAYV.js:54 [Workflow] Failed to update step results: TypeError: ir.update is not a function
-    at th (index-jR1YmAYV.js:54:2293)
-    at async eu (index-jR1YmAYV.js:54:492)
-    at async Vm (index-jR1YmAYV.js:42:367)
-    at async M (WorkflowRunner-B2EkZVGW.js:2:6)
-th @ index-jR1YmAYV.js:54
+index-C-ni3maK.js:54 [Workflow] Seeded/updated 14 system workflow(s)
+index-C-ni3maK.js:54 [Workflow] onTaskComplete called for task: b2f2fb78-747f-4119-93b6-43f9d61e01df
+index-C-ni3maK.js:54 [Workflow] Task result: {"task":{"id":"b2f2fb78-747f-4119-93b6-43f9d61e01df","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Storyboard Generation","description":"Convert 
+index-C-ni3maK.js:54 [Workflow] Completing step for instance wi-1775113437546, task status: complete
+index-C-ni3maK.js:54 [Workflow] Current step index: 5, total steps: 12
+index-C-ni3maK.js:54 [Workflow] Step output URIs: none
+index-C-ni3maK.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1775113437546 400 (Bad Request)
+Qa @ index-C-ni3maK.js:40
+pt @ index-C-ni3maK.js:40
+update @ index-C-ni3maK.js:40
+th @ index-C-ni3maK.js:54
 await in th
-eu @ index-jR1YmAYV.js:54
-await in eu
-Vm @ index-jR1YmAYV.js:42
-await in Vm
-M @ WorkflowRunner-B2EkZVGW.js:2
-onClick @ WorkflowRunner-B2EkZVGW.js:2
-cs @ index-jR1YmAYV.js:37
-ds @ index-jR1YmAYV.js:37
-Kn @ index-jR1YmAYV.js:37
-Nl @ index-jR1YmAYV.js:37
-Bl @ index-jR1YmAYV.js:37
-(anonymous) @ index-jR1YmAYV.js:37
-hd @ index-jR1YmAYV.js:40
-Fo @ index-jR1YmAYV.js:37
-Rs @ index-jR1YmAYV.js:37
-hs @ index-jR1YmAYV.js:37
-go @ index-jR1YmAYV.js:37
-index-jR1YmAYV.js:54 [Workflow] Advancing from step 1 to step 2
-index-jR1YmAYV.js:42 [Workflow] executeStep: instance=wi-1775111391522, stepIndex=1
-index-jR1YmAYV.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-jR1YmAYV.js:42 [Workflow] Parsed 12 steps, executing step 2
-index-jR1YmAYV.js:42 [Workflow] Step 2: Using specified agent system-youtube-script-v1
-index-jR1YmAYV.js:42 [Workflow] Creating task: title="Script Writing", assignee=agent:system-youtube-script-v1
-index-jR1YmAYV.js:42 [Workflow] Step 2 task created: bac93512-15ad-400b-8036-cbe90e3bb3ca
-index-jR1YmAYV.js:49 [Workflow] Executing agent step: Script Writing (agent: system-youtube-script-v1)
-index-jR1YmAYV.js:49 [Workflow] Step SOP: Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-rol...
-index-jR1YmAYV.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md
-index-jR1YmAYV.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
-index-jR1YmAYV.js:54 [Workflow] onTaskComplete called for task: bac93512-15ad-400b-8036-cbe90e3bb3ca
-index-jR1YmAYV.js:54 [Workflow] Task result: {"task":{"id":"bac93512-15ad-400b-8036-cbe90e3bb3ca","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Script Writing","description":"Write 4-6 segme
-index-jR1YmAYV.js:54 [Workflow] Completing step for instance wi-1775111391522, task status: pending
-index-jR1YmAYV.js:54 [Workflow] Current step index: 1, total steps: 12
-index-jR1YmAYV.js:54 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_SCRIPT_ai-news-today_2026-04-02_wi-17751.md
-index-jR1YmAYV.js:54 [Workflow] Failed to update step results: TypeError: ir.update is not a function
-    at th (index-jR1YmAYV.js:54:2293)
-    at async eu (index-jR1YmAYV.js:54:492)
-    at async th (index-jR1YmAYV.js:54:2655)
-    at async eu (index-jR1YmAYV.js:54:492)
-    at async Vm (index-jR1YmAYV.js:42:367)
-    at async M (WorkflowRunner-B2EkZVGW.js:2:6)
-th @ index-jR1YmAYV.js:54
+onClick @ WorkflowRunner-zD8Vur7p.js:2
+await in onClick
+cs @ index-C-ni3maK.js:37
+ds @ index-C-ni3maK.js:37
+Kn @ index-C-ni3maK.js:37
+Nl @ index-C-ni3maK.js:37
+Bl @ index-C-ni3maK.js:37
+(anonymous) @ index-C-ni3maK.js:37
+hd @ index-C-ni3maK.js:40
+Lo @ index-C-ni3maK.js:37
+Rs @ index-C-ni3maK.js:37
+hs @ index-C-ni3maK.js:37
+go @ index-C-ni3maK.js:37
+index-C-ni3maK.js:54 [Workflow] Failed to update step results: Error: Unknown action
+    at Qa (index-C-ni3maK.js:40:62755)
+    at async th (index-C-ni3maK.js:54:2284)
+    at async onClick (WorkflowRunner-zD8Vur7p.js:2:14410)
+th @ index-C-ni3maK.js:54
 await in th
-eu @ index-jR1YmAYV.js:54
-await in eu
-th @ index-jR1YmAYV.js:54
+onClick @ WorkflowRunner-zD8Vur7p.js:2
+await in onClick
+cs @ index-C-ni3maK.js:37
+ds @ index-C-ni3maK.js:37
+Kn @ index-C-ni3maK.js:37
+Nl @ index-C-ni3maK.js:37
+Bl @ index-C-ni3maK.js:37
+(anonymous) @ index-C-ni3maK.js:37
+hd @ index-C-ni3maK.js:40
+Lo @ index-C-ni3maK.js:37
+Rs @ index-C-ni3maK.js:37
+hs @ index-C-ni3maK.js:37
+go @ index-C-ni3maK.js:37
+index-C-ni3maK.js:54 [Workflow] Advancing from step 6 to step 7
+index-C-ni3maK.js:42 [Workflow] executeStep: instance=wi-1775113437546, stepIndex=6
+index-C-ni3maK.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
+index-C-ni3maK.js:42 [Workflow] Parsed 12 steps, executing step 7
+index-C-ni3maK.js:42 [Workflow] Step 7: Using specified agent system-youtube-keywords-v1
+index-C-ni3maK.js:42 [Workflow] Creating task: title="SEO Keyword Optimization", assignee=agent:system-youtube-keywords-v1
+index-C-ni3maK.js:42 [Workflow] Step 7 task created: bbf8336b-2479-49dd-a0d4-d1794a1ef83f
+index-C-ni3maK.js:49 [Workflow] Executing agent step: SEO Keyword Optimization (agent: system-youtube-keywords-v1)
+index-C-ni3maK.js:49 [Workflow] Step SOP: Generate optimized title (60 char), description (5000 char), tags (500 char), thumbnail text. Output...
+index-C-ni3maK.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_SEO_{topic}_{date}_{run_id}.md
+index-C-ni3maK.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
+index-C-ni3maK.js:54 [Workflow] onTaskComplete called for task: bbf8336b-2479-49dd-a0d4-d1794a1ef83f
+index-C-ni3maK.js:54 [Workflow] Task result: {"task":{"id":"bbf8336b-2479-49dd-a0d4-d1794a1ef83f","project_id":"faceless-youtube-1-mnadkcva","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"SEO Keyword Optimization","description":"Gener
+index-C-ni3maK.js:54 [Workflow] Completing step for instance wi-1775113437546, task status: pending
+index-C-ni3maK.js:54 [Workflow] Current step index: 6, total steps: 12
+index-C-ni3maK.js:54 [Workflow] Step output URIs: brain://project/faceless-youtube-1-mnadkcva/file/pipeline-youtube/YT_SEO_ai-news-today_2026-04-02_wi-17751.md
+index-C-ni3maK.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1775113437546 400 (Bad Request)
+Qa @ index-C-ni3maK.js:40
+pt @ index-C-ni3maK.js:40
+update @ index-C-ni3maK.js:40
+th @ index-C-ni3maK.js:54
 await in th
-eu @ index-jR1YmAYV.js:54
+eu @ index-C-ni3maK.js:54
 await in eu
-Vm @ index-jR1YmAYV.js:42
-await in Vm
-M @ WorkflowRunner-B2EkZVGW.js:2
-onClick @ WorkflowRunner-B2EkZVGW.js:2
-cs @ index-jR1YmAYV.js:37
-ds @ index-jR1YmAYV.js:37
-Kn @ index-jR1YmAYV.js:37
-Nl @ index-jR1YmAYV.js:37
-Bl @ index-jR1YmAYV.js:37
-(anonymous) @ index-jR1YmAYV.js:37
-hd @ index-jR1YmAYV.js:40
-Fo @ index-jR1YmAYV.js:37
-Rs @ index-jR1YmAYV.js:37
-hs @ index-jR1YmAYV.js:37
-go @ index-jR1YmAYV.js:37
-index-jR1YmAYV.js:54 [Workflow] Advancing from step 2 to step 3
-index-jR1YmAYV.js:42 [Workflow] executeStep: instance=wi-1775111391522, stepIndex=2
-index-jR1YmAYV.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
-index-jR1YmAYV.js:42 [Workflow] Parsed 12 steps, executing step 3
-index-jR1YmAYV.js:42 [Workflow] Step 3 is a trust gate, pausing workflow
-index-jR1YmAYV.js:54 [Workflow] Execute step error: TypeError: ir.update is not a function
-    at eu (index-jR1YmAYV.js:42:2135)
-    at async th (index-jR1YmAYV.js:54:2655)
-    at async eu (index-jR1YmAYV.js:54:492)
-    at async th (index-jR1YmAYV.js:54:2655)
-    at async eu (index-jR1YmAYV.js:54:492)
-    at async Vm (index-jR1YmAYV.js:42:367)
-    at async M (WorkflowRunner-B2EkZVGW.js:2:6)
-eu @ index-jR1YmAYV.js:54
-await in eu
-th @ index-jR1YmAYV.js:54
+th @ index-C-ni3maK.js:54
 await in th
-eu @ index-jR1YmAYV.js:54
-await in eu
-th @ index-jR1YmAYV.js:54
+onClick @ WorkflowRunner-zD8Vur7p.js:2
+await in onClick
+cs @ index-C-ni3maK.js:37
+ds @ index-C-ni3maK.js:37
+Kn @ index-C-ni3maK.js:37
+Nl @ index-C-ni3maK.js:37
+Bl @ index-C-ni3maK.js:37
+(anonymous) @ index-C-ni3maK.js:37
+hd @ index-C-ni3maK.js:40
+Lo @ index-C-ni3maK.js:37
+Rs @ index-C-ni3maK.js:37
+hs @ index-C-ni3maK.js:37
+go @ index-C-ni3maK.js:37
+index-C-ni3maK.js:54 [Workflow] Failed to update step results: Error: Unknown action
+    at Qa (index-C-ni3maK.js:40:62755)
+    at async th (index-C-ni3maK.js:54:2284)
+    at async eu (index-C-ni3maK.js:54:492)
+    at async th (index-C-ni3maK.js:54:2655)
+    at async onClick (WorkflowRunner-zD8Vur7p.js:2:14410)
+th @ index-C-ni3maK.js:54
 await in th
-eu @ index-jR1YmAYV.js:54
+eu @ index-C-ni3maK.js:54
 await in eu
-Vm @ index-jR1YmAYV.js:42
-await in Vm
-M @ WorkflowRunner-B2EkZVGW.js:2
-onClick @ WorkflowRunner-B2EkZVGW.js:2
-cs @ index-jR1YmAYV.js:37
-ds @ index-jR1YmAYV.js:37
-Kn @ index-jR1YmAYV.js:37
-Nl @ index-jR1YmAYV.js:37
-Bl @ index-jR1YmAYV.js:37
-(anonymous) @ index-jR1YmAYV.js:37
-hd @ index-jR1YmAYV.js:40
-Fo @ index-jR1YmAYV.js:37
-Rs @ index-jR1YmAYV.js:37
-hs @ index-jR1YmAYV.js:37
-go @ index-jR1YmAYV.js:37
-WorkflowRunner-B2EkZVGW.js:2 ✓ Workflow started: wi-1775111391522
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=agent-stats&agent_id=relation-maintainer 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-getStats @ index-jR1YmAYV.js:40
-hf @ index-jR1YmAYV.js:41
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-(anonymous) @ index-jR1YmAYV.js:40
-L @ index-jR1YmAYV.js:25
-ce @ index-jR1YmAYV.js:25
-index-jR1YmAYV.js:41 [AgentRegistry] Failed to get agent stats: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async hf (index-jR1YmAYV.js:41:1830)
-    at async w (AgentManager-BCRs3Ur8.js:1:2538)
-hf @ index-jR1YmAYV.js:41
-await in hf
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-(anonymous) @ index-jR1YmAYV.js:40
-L @ index-jR1YmAYV.js:25
-ce @ index-jR1YmAYV.js:25
-index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 429 (Too Many Requests)
-h @ index-jR1YmAYV.js:555
-index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 429 (Too Many Requests)
-h @ index-jR1YmAYV.js:555
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=tasks&assignee_type=human 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-list @ index-jR1YmAYV.js:40
-B @ WorkflowRunner-B2EkZVGW.js:1
-(anonymous) @ WorkflowRunner-B2EkZVGW.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-WorkflowRunner-B2EkZVGW.js:1 Failed to load pending gates: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async B (WorkflowRunner-B2EkZVGW.js:1:4739)
-B @ WorkflowRunner-B2EkZVGW.js:1
-await in B
-(anonymous) @ WorkflowRunner-B2EkZVGW.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:555  GET https://the-brain-2.vercel.app/api/data?resource=trust 429 (Too Many Requests)
-h @ index-jR1YmAYV.js:555
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=agent-stats&agent_id=system-inbound-monitor-v1 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-getStats @ index-jR1YmAYV.js:40
-hf @ index-jR1YmAYV.js:41
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:41 [AgentRegistry] Failed to get agent stats: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async hf (index-jR1YmAYV.js:41:1830)
-    at async w (AgentManager-BCRs3Ur8.js:1:2538)
-hf @ index-jR1YmAYV.js:41
-await in hf
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=agent-stats&agent_id=system-outreach-trade-v1 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-getStats @ index-jR1YmAYV.js:40
-hf @ index-jR1YmAYV.js:41
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:41 [AgentRegistry] Failed to get agent stats: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async hf (index-jR1YmAYV.js:41:1830)
-    at async w (AgentManager-BCRs3Ur8.js:1:2538)
-hf @ index-jR1YmAYV.js:41
-await in hf
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=agent-stats&agent_id=system-social-content-v1 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-getStats @ index-jR1YmAYV.js:40
-hf @ index-jR1YmAYV.js:41
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:41 [AgentRegistry] Failed to get agent stats: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async hf (index-jR1YmAYV.js:41:1830)
-    at async w (AgentManager-BCRs3Ur8.js:1:2538)
-hf @ index-jR1YmAYV.js:41
-await in hf
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:40  GET https://the-brain-2.vercel.app/api/data?resource=agent-stats&agent_id=relation-maintainer 429 (Too Many Requests)
-Qa @ index-jR1YmAYV.js:40
-He @ index-jR1YmAYV.js:40
-getStats @ index-jR1YmAYV.js:40
-hf @ index-jR1YmAYV.js:41
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
-index-jR1YmAYV.js:41 [AgentRegistry] Failed to get agent stats: Error: Rate limit exceeded. Please try again later.
-    at Qa (index-jR1YmAYV.js:40:62755)
-    at async hf (index-jR1YmAYV.js:41:1830)
-    at async w (AgentManager-BCRs3Ur8.js:1:2538)
-hf @ index-jR1YmAYV.js:41
-await in hf
-w @ AgentManager-BCRs3Ur8.js:1
-await in w
-(anonymous) @ AgentManager-BCRs3Ur8.js:1
-ya @ index-jR1YmAYV.js:40
-os @ index-jR1YmAYV.js:40
-Kf @ index-jR1YmAYV.js:40
-gi @ index-jR1YmAYV.js:40
-jp @ index-jR1YmAYV.js:40
-_o @ index-jR1YmAYV.js:38
-(anonymous) @ index-jR1YmAYV.js:40
+th @ index-C-ni3maK.js:54
+await in th
+onClick @ WorkflowRunner-zD8Vur7p.js:2
+await in onClick
+cs @ index-C-ni3maK.js:37
+ds @ index-C-ni3maK.js:37
+Kn @ index-C-ni3maK.js:37
+Nl @ index-C-ni3maK.js:37
+Bl @ index-C-ni3maK.js:37
+(anonymous) @ index-C-ni3maK.js:37
+hd @ index-C-ni3maK.js:40
+Lo @ index-C-ni3maK.js:37
+Rs @ index-C-ni3maK.js:37
+hs @ index-C-ni3maK.js:37
+go @ index-C-ni3maK.js:37
+index-C-ni3maK.js:54 [Workflow] Advancing from step 7 to step 8
+index-C-ni3maK.js:42 [Workflow] executeStep: instance=wi-1775113437546, stepIndex=7
+index-C-ni3maK.js:42 [Workflow] Instance loaded: status=running, project=faceless-youtube-1-mnadkcva
+index-C-ni3maK.js:42 [Workflow] Parsed 12 steps, executing step 8
+index-C-ni3maK.js:42 [Workflow] Step 8: Searching for agent with capability asset.plan
+index-C-ni3maK.js:42 [Workflow] Step 8: Found agent system-youtube-storyboard-v1 for asset.plan
+index-C-ni3maK.js:42 [Workflow] Creating task: title="Asset Sourcing", assignee=agent:system-youtube-storyboard-v1
+index-C-ni3maK.js:42 [Workflow] Step 8 task created: 1eac7131-2a62-4e20-9023-480ef4fb2037
+index-C-ni3maK.js:49 [Workflow] Executing agent step: Asset Sourcing (agent: system-youtube-storyboard-v1)
+index-C-ni3maK.js:49 [Workflow] Step SOP: Source stock footage, generate stills, prepare text overlays based on storyboard JSON. Collect all a...
+index-C-ni3maK.js:49 [Workflow] Expected outputs: pipeline-youtube/assets/{topic}_{run_id}/

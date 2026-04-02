@@ -786,6 +786,13 @@ export const workflowInstances = {
       updates,
     }),
 
+  // Update status with additional fields (for worker waiting status)
+  updateStatus: (instanceId, updates) =>
+    put(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`, {
+      action: 'update',
+      updates,
+    }),
+
   // Delete instance
   delete: (instanceId) =>
     del(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`),
