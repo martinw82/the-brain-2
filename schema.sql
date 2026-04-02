@@ -564,6 +564,8 @@ CREATE TABLE IF NOT EXISTS workflow_templates (
   description TEXT,
   category VARCHAR(64) DEFAULT 'custom',
   steps JSON NOT NULL,
+  inputs JSON DEFAULT NULL,                      -- workflow input fields (topic, niche, etc.)
+  triggers JSON DEFAULT NULL,                    -- trigger configuration
   version INT DEFAULT 1,
   is_system BOOLEAN DEFAULT FALSE,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
