@@ -203,7 +203,8 @@ export default async function handleWorkflows(
 
       if (updateAction === 'complete-step') {
         const stepResults = safeJson(instance.step_results, {});
-        stepResults[`step_${step_result.step_id}`] = step_result;
+        // Use step_id directly (not step_${step_id}) for consistency with frontend
+        stepResults[step_result.step_id] = step_result;
 
         const newStepIndex = (instance.current_step_index || 0) + 1;
 
