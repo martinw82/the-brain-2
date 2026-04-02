@@ -870,8 +870,73 @@ export default async function handler(req, res) {
         });
       }
 
-      const data = await response.json();
-      const parsed = activeConfig.parseResponse(data);
+      // Get response text first, then parse as JSON
+      const responseText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (jsonErr) {
+        console.error(`[AgentExecute] ${activeProvider} returned invalid JSON:`, responseText.substring(0, 200));
+        providerErrors.push(`${activeProvider}: invalid JSON response`);
+        // Try next provider
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            detail: 'Last provider returned invalid JSON',
+            tried: providerErrors,
+          });
+        }
+        continue;
+      }
+      
+      let parsed;
+      try {
+        parsed = activeConfig.parseResponse(data);
+      } catch (parseErr) {
+        console.error(`[AgentExecute] ${activeProvider} parseResponse failed:`, parseErr.message);
+        providerErrors.push(`${activeProvider}: parse error - ${parseErr.message}`);
+        // Try next provider
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            detail: 'Last provider response parsing failed',
+            tried: providerErrors,
+          });
+        }
+        continue;
+      }
 
       // Accumulate content for fallback file creation
       if (parsed.content) {

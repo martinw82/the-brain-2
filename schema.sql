@@ -507,6 +507,20 @@ CREATE TABLE IF NOT EXISTS execution_log (
   INDEX idx_exec_workflow (workflow_id)
 );
 
+-- ── AI USAGE TRACKING ───────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  user_id       VARCHAR(36)   NOT NULL,
+  date          DATE          NOT NULL,
+  provider      VARCHAR(50)   NOT NULL,
+  model         VARCHAR(100)  NOT NULL,
+  input_tokens  INT           DEFAULT 0,
+  output_tokens INT           DEFAULT 0,
+  cost_usd      DECIMAL(10,6) DEFAULT 0,
+  created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_user_date_provider (user_id, date, provider)
+);
+
 -- ── WORKFLOW TRUST ──────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS workflow_trust (
   id                    VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
