@@ -57,6 +57,14 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
     // GET — list pending trust gates
     if (req.method === 'GET') {
       try {
+        // Debug: check all workflow instances for this user
+        const [debugRows] = await db.execute(
+          'SELECT id, status, pending_gate FROM workflow_instances WHERE user_id = ?',
+          [userId]
+        );
+        console.log(`[TrustHandler] Debug: Found ${debugRows.length} instances for user ${userId}:`, 
+          debugRows.map(r => ({ id: r.id, status: r.status, has_gate: !!r.pending_gate })));
+
         // Query workflow_instances directly for awaiting_approval status
         let query = `
           SELECT 
@@ -75,8 +83,9 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
           LEFT JOIN workflow_trust wt ON wt.workflow_id = wi.workflow_template_id
           WHERE wi.status = 'awaiting_approval'
             AND wi.pending_gate IS NOT NULL
+            AND wi.user_id = ?
         `;
-        const params = [];
+        const params = [userId];
 
         if (project_id) {
           query += ' AND wi.project_id = ?';
@@ -86,6 +95,7 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
         query += ' ORDER BY wi.started_at DESC';
 
         const [rows] = await db.execute(query, params);
+        console.log(`[TrustHandler] Found ${rows.length} pending gates`);
         return ok(res, { pending: rows });
       } catch (dbErr) {
         console.error('[TrustHandler] GET error:', dbErr.message);
