@@ -445,6 +445,9 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
             });
           }
 
+          // Extract topic from workflow inputs for file naming
+          const topic = workflowInputs?.topic || 'untitled';
+
           const execResult = await agentExecution.execute({
             task_id: taskResult.id,
             project_id: instance.project_id,
@@ -454,6 +457,7 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
               workflow: {
                 step_id: step.id,
                 step_label: step.label,
+                topic: topic,
                 sop: step.sop || '',
                 expected_outputs: resolvedOutputs,
                 workflow_instance_id: instance.id,

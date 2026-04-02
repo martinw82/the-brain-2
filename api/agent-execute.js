@@ -271,9 +271,11 @@ async function executeFunction(fn, args, db, userId) {
           projectId = projectMatch[1];
           filePath = projectMatch[2];
         } else {
-          // Fallback: try to extract from path if given directly
-          projectId = context?.project_id || null;
-          filePath = rawUri;
+          // No valid brain:// URI provided
+          return {
+            success: false,
+            error: 'Invalid URI format. Use: brain://project/<id>/file/<path>',
+          };
         }
 
         if (!projectId || !filePath) {
@@ -1117,13 +1119,14 @@ export default async function handler(req, res) {
 
       if (needsFiles && iterations < max_iterations) {
         // Force the agent to use write_file
+        // Use topic from workflow context, fallback to step_label, then 'output'
+        const topicSlug = agentContext?.workflow?.topic || 
+                         agentContext?.workflow?.step_label?.replace(/\s+/g, '-').toLowerCase() || 
+                         'output';
         const fileHint =
           expectedOutputs.length > 0
             ? expectedOutputs[0]
-                .replace(
-                  '{topic}',
-                  agentContext?.workflow?.step_label || 'output'
-                )
+                .replace('{topic}', topicSlug)
                 .replace('{date}', new Date().toISOString().split('T')[0])
             : `output-${Date.now()}.md`;
 
@@ -1170,13 +1173,16 @@ export default async function handler(req, res) {
       const expectedOutputs = agentContext?.workflow?.expected_outputs || [];
       if (expectedOutputs.length > 0 || contentForFallback.length > 50) {
         const today = new Date().toISOString().split('T')[0];
-        const stepLabel = agentContext?.workflow?.step_label || 'output';
+        // Use topic from workflow context, fallback to step_label, then 'output'
+        const topicSlug = agentContext?.workflow?.topic || 
+                         agentContext?.workflow?.step_label?.replace(/\s+/g, '-').toLowerCase() || 
+                         'output';
         const filename =
           expectedOutputs.length > 0
             ? expectedOutputs[0]
-                .replace('{topic}', stepLabel.replace(/\s+/g, '-'))
+                .replace('{topic}', topicSlug)
                 .replace('{date}', today)
-            : `${stepLabel.replace(/\s+/g, '-').toLowerCase()}-${today}.md`;
+            : `${topicSlug}-${today}.md`;
 
         const fileUri = `brain://project/${effectiveProjectId}/file/${filename}`;
 
