@@ -169,6 +169,7 @@ GET /api/worker?action=status
 3. **Adding DEFAULT to JSON columns** — TiDB rejects this
 4. **Creating new api/*.js files** — Only 12 function slots available
 5. **Forgetting to apply migrations** — Always run SQL migrations on TiDB
+6. **SQL sanitization stripping API values** — See Security section below
 
 ---
 
@@ -181,6 +182,22 @@ GET /api/worker?action=status
 | `brain-status.md` | Current project status |
 | `agent-brief.md` | Operating rules |
 | `src/api.js` | Frontend API client |
+
+---
+
+---
+
+## 🔒 Security Notes
+
+### Input Sanitization (api/data.js)
+
+The API sanitizes inputs to prevent SQL injection. **Critical:** Control fields like `action`, `status`, `decision` are preserved from keyword stripping to prevent breaking API functionality.
+
+**If adding new API fields:**
+- Control fields (API values): Add to `PRESERVE_KEYWORDS` in `api/data.js`
+- User content fields: No changes needed, full sanitization applies
+
+**See full guide:** `docs/SECURITY-SANITIZATION.md`
 
 ---
 
