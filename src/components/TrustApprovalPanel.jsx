@@ -75,6 +75,12 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      if (res.status === 429) {
+        // Rate limited - keep existing data, don't show error
+        setLoading(false);
+        return;
+      }
+
       if (!res.ok) throw new Error('Failed to fetch pending gates');
       const data = await res.json();
       setPending(data.pending || []);

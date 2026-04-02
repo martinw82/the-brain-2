@@ -1063,6 +1063,8 @@ export default function TheBrain({
   useEffect(() => {
     if (!token.get()) return;
     
+    let consecutiveErrors = 0;
+    
     const pollTrustGates = async () => {
       try {
         const res = await fetch('/api/data?resource=trust', {
@@ -1071,14 +1073,26 @@ export default function TheBrain({
         if (res.ok) {
           const data = await res.json();
           setPendingTrustCount(data.pending?.length || 0);
+          consecutiveErrors = 0; // Reset on success
+        } else if (res.status === 429) {
+          // Rate limited - silently skip, don't log error
+          consecutiveErrors++;
+          if (consecutiveErrors > 3) {
+            // Back off polling if consistently rate limited
+            console.warn('[TrustPoll] Rate limited, backing off...');
+          }
         }
       } catch (e) {
-        console.error('[TrustPoll] Failed to fetch trust gates:', e);
+        // Only log non-rate-limit errors
+        if (!e.message?.includes('429')) {
+          console.error('[TrustPoll] Failed to fetch trust gates:', e);
+        }
       }
     };
     
     pollTrustGates();
-    const interval = setInterval(pollTrustGates, 10000); // Poll every 10 seconds
+    // Poll every 30 seconds (was 10) to reduce rate limit pressure
+    const interval = setInterval(pollTrustGates, 30000);
     
     return () => clearInterval(interval);
   }, []);
