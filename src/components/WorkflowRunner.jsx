@@ -329,6 +329,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                 }}
                 onClick={async () => {
                   try {
+                    // Clean up orphan tasks
                     await fetch(
                       '/api/data?resource=tasks&action=cleanup-orphans',
                       {
@@ -339,8 +340,26 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                         },
                       }
                     );
-                    showToast('Orphan tasks cleaned up');
+                    // Clean up stale workflow instances (orphaned approvals)
+                    const staleRes = await fetch(
+                      '/api/data?resource=workflow-instances&action=cleanup-stale',
+                      {
+                        method: 'DELETE',
+                        headers: {
+                          Authorization:
+                            'Bearer ' + localStorage.getItem('brain_token'),
+                        },
+                      }
+                    );
+                    const staleData = await staleRes.json();
+                    const totalCleaned = (staleData.deleted || 0);
+                    showToast(`Cleaned ${totalCleaned} orphan approval(s)`);
                     await loadGates();
+                    await loadData();
+                    // Notify parent to refresh trust panel
+                    if (window.refreshTrustPanel) {
+                      window.refreshTrustPanel();
+                    }
                   } catch (e) {
                     showToast(`Error: ${e.message}`);
                   }

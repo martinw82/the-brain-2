@@ -97,6 +97,16 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
     fetchPending();
   }, [fetchPending]);
 
+  // Register global refresh function so WorkflowRunner can notify us
+  useEffect(() => {
+    window.refreshTrustPanel = () => {
+      fetchPending();
+    };
+    return () => {
+      delete window.refreshTrustPanel;
+    };
+  }, [fetchPending]);
+
   const handleDecision = async (item, decision) => {
     setDecidingId(item.instance_id);
     try {

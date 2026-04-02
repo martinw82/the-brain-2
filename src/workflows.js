@@ -270,6 +270,16 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
 
     const step = steps[stepIndex];
 
+    // If coming from a trust gate (status is awaiting_approval), reset to running
+    // so the UI shows the current task properly
+    if (instance.status === 'awaiting_approval' && !step.trust_gate) {
+      console.log(`[Workflow] Resuming from trust gate, resetting status to running`);
+      await workflowInstances.update(instanceId, {
+        status: 'running',
+        pending_gate: null
+      });
+    }
+
     // Determine assignee
     let assigneeType = 'human';
     let assigneeId = 'user';

@@ -302,6 +302,45 @@ export default async function handleWorkflows(
       );
       return ok(res, { success: true, deleted: id });
     }
+
+    // DELETE /api/data?resource=workflow-instances&action=cleanup-stale
+    // Cleanup stale workflow instances stuck in awaiting_approval (orphaned approvals)
+    if (req.method === 'DELETE' && action === 'cleanup-stale') {
+      // Find instances in awaiting_approval that have a newer running instance 
+      // for the same workflow template and project
+      const [staleInstances] = await db.execute(
+        `SELECT wi.id 
+         FROM workflow_instances wi
+         INNER JOIN workflow_instances newer ON 
+           newer.workflow_template_id = wi.workflow_template_id 
+           AND newer.project_id = wi.project_id
+           AND newer.started_at > wi.started_at
+           AND newer.user_id = wi.user_id
+         WHERE wi.status = 'awaiting_approval'
+           AND wi.user_id = ?
+           AND wi.started_at < DATE_SUB(NOW(), INTERVAL 1 HOUR)`,
+        [userId]
+      );
+
+      let deletedCount = 0;
+      for (const { id: staleId } of staleInstances) {
+        // Cascade delete tasks first
+        await db.execute(
+          'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        // Delete the stale instance
+        const [result] = await db.execute(
+          'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        if (result.affectedRows > 0) {
+          deletedCount++;
+        }
+      }
+
+      return ok(res, { success: true, deleted: deletedCount });
+    }
   }
 
   return err(res, 'Unknown workflow resource');

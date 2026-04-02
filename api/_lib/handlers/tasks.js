@@ -164,14 +164,30 @@ export default async function handleTasks(
     }
 
     // Cleanup orphan tasks (tasks whose workflow instance no longer exists)
+    // Also cleanup stale workflow instances stuck in awaiting_approval for old runs
     if (req.method === 'DELETE' && action === 'cleanup-orphans') {
-      const [result] = await db.execute(
+      // First, delete orphan tasks
+      const [taskResult] = await db.execute(
         `DELETE t FROM tasks t
          LEFT JOIN workflow_instances wi ON t.workflow_instance_id = wi.id
          WHERE t.workflow_instance_id IS NOT NULL AND wi.id IS NULL AND t.user_id = ?`,
         [userId]
       );
-      return ok(res, { success: true, deleted: result.affectedRows });
+      
+      // Also delete orphan tasks with no workflow_instance_id at all
+      const [orphanTaskResult] = await db.execute(
+        `DELETE FROM tasks 
+         WHERE workflow_instance_id IS NULL 
+           AND status != 'complete' 
+           AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)
+           AND user_id = ?`,
+        [userId]
+      );
+      
+      return ok(res, { 
+        success: true, 
+        deleted: taskResult.affectedRows + orphanTaskResult.affectedRows 
+      });
     }
   }
 
