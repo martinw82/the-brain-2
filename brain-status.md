@@ -519,3 +519,95 @@ _THE BRAIN / SPINE v2.2 — Brain OS Edition_
 
 - Full analysis and next steps: see WORKFLOW-to-WORKER-debug.md
 - Session summary: see SESSION-SUMMARY-2026-03-31.md
+
+
+---
+
+## DEBUGGING SESSION SUMMARY — 2026-04-02
+**Session Duration:** Extended multi-hour debugging session
+**Focus:** Workflow execution & AI provider selection reliability
+**Outcome:** Partial fixes applied, AI provider issue remains unresolved
+
+### Issues Encountered & Fixes Applied
+
+#### 1. ✅ FIXED: Workflow Input Modal Not Showing
+**Problem:** Workflow input form (topic/niche/audience) wasn't appearing when starting workflows  
+**Root Cause:** `workflow_templates.inputs` column missing from database  
+**Fix:** 
+- Migration 005 added `inputs` and `triggers` columns to `workflow_templates`
+- Handler updated to parse inputs with `safeJson()`
+- Frontend `handleSelectTemplate` now correctly shows modal when inputs exist
+
+#### 2. ✅ FIXED: File Naming Issues
+**Problem:** Output files were named "untitled" instead of using the topic  
+**Root Cause:** Topic wasn't being passed through workflow context  
+**Fix:** `src/workflows.js` now passes topic in workflow context for file naming
+
+#### 3. ✅ FIXED: Agent-execute JSON Parsing Errors  
+**Problem:** "Expected property name or '}' in JSON at position 1" errors  
+**Root Cause:** 
+- Double JSON encoding of tool call arguments (line 1049)
+- Missing error handling for malformed tool arguments
+**Fix:**
+- Removed `JSON.stringify()` on already-string arguments
+- Added try-catch around tool argument parsing
+- Added fallback to next provider on parse failure
+
+#### 4. ✅ FIXED: Approval Tab Synchronization
+**Problem:** Orphan tasks remained in Approvals tab after cleanup  
+**Root Cause:** "Clean Orphans" only cleaned tasks, not stale workflow instances  
+**Fix:**
+- Added `cleanup-stale` endpoint for workflow instances stuck in `awaiting_approval`
+- Added `window.refreshTrustPanel()` mechanism for cross-component sync
+- TrustApprovalPanel now registers global refresh function
+
+#### 5. ⚠️ STILL BROKEN: AI Provider Selection
+**Problem:** "All AI providers failed" error on every workflow step  
+**Status:** Multiple attempts to fix, issue persists  
+**What Was Tried:**
+- Removed anthropic key fallback (each provider now uses own key)
+- Simplified provider selection to prioritize user's selected provider
+- Removed "weak model" skip that was filtering out free models
+- Added extensive debug logging to trace provider selection
+- Fixed double-encoding issue in tool call arguments
+
+**Current State:** 
+- Agent-execute receives request correctly
+- Provider selection logic runs but all providers fail
+- 503 error returned immediately without attempting actual API calls
+- Debug logging shows provider list but doesn't show actual API attempt errors
+
+**Likely Root Causes (for next debugging team):**
+1. **API Key Configuration:** Keys may not be properly set in Vercel environment variables, or keys have expired/been revoked
+2. **User Settings Mismatch:** User's selected provider in AI Settings doesn't match available API keys
+3. **Provider-Specific Issues:** Moonshot returning "no balance", Google API limits, etc.
+4. **Model/Provider Mapping:** Selected model may not exist on selected provider
+
+**Files Modified in This Session:**
+- `api/agent-execute.js` - Multiple iterations of provider selection logic
+- `api/_lib/handlers/workflows.js` - Added cleanup-stale endpoint
+- `api/_lib/handlers/tasks.js` - Improved orphan cleanup
+- `src/workflows.js` - Added status reset after trust gates
+- `src/components/WorkflowRunner.jsx` - Updated clean orphans button
+- `src/components/TrustApprovalPanel.jsx` - Added refresh mechanism
+- `migrations/005_add_workflow_template_columns.sql` - Added inputs column
+
+**Commits:**
+- `d8bfab3` - Fix approval tab sync and UI display after trust gates
+- `edef05d` - Fix JSON parsing error in agent-execute tool call handling  
+- `cf78d94` - Fix double-encoding of tool call arguments
+- `d5e3d98` - Add debug logging for workflow inputs issue
+- `61042d4` - Add detailed provider selection logging
+- `825acc6` - Fix AI provider selection logic (latest attempt)
+
+**Next Steps for New Debugging Team:**
+1. Check Vercel environment variables - verify API keys are set and valid
+2. Check user's AI Settings in the app - which provider is selected?
+3. Look for `[AgentExecute] Provider selection:` logs in Vercel to see which providers have keys
+4. Test individual API keys using curl/Postman to verify they work
+5. Consider simplifying provider selection to a single hardcoded provider for testing
+
+**Key Insight:** The workflow engine, trust gates, file creation, and UI are all working correctly. The only remaining blocker is the AI provider API calls failing immediately with "All AI providers failed".
+
+---
+
