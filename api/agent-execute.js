@@ -582,6 +582,8 @@ ${autoMode ? 'AUTO MODE: Functions execute immediately' : 'PREVIEW MODE: write_f
 }
 
 export default async function handler(req, res) {
+  // Wrap entire handler in try-catch to ensure no unhandled errors
+  try {
   const CORS = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
@@ -596,6 +598,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return err(res, 'Method not allowed', 405);
   }
+
+  // Log request for debugging
+  console.log(`[AgentExecute] Request received:`, {
+    agent_id: req.body?.agent_id,
+    task_id: req.body?.task_id,
+    project_id: req.body?.project_id,
+    has_message: !!req.body?.message,
+    has_context: !!req.body?.context,
+  });
 
   const {
     agent_id,
@@ -871,13 +882,76 @@ export default async function handler(req, res) {
       }
 
       // Get response text first, then parse as JSON
-      const responseText = await response.text();
+      let responseText;
+      try {
+        responseText = await response.text();
+      } catch (textErr) {
+        console.error(`[AgentExecute] ${activeProvider} failed to read response:`, textErr.message);
+        providerErrors.push(`${activeProvider}: failed to read response - ${textErr.message}`);
+        // Try next provider
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            detail: 'Last provider response unreadable',
+            tried: providerErrors,
+          });
+        }
+        continue;
+      }
+      
+      // Check for empty response
+      if (!responseText || responseText.trim().length === 0) {
+        console.error(`[AgentExecute] ${activeProvider} returned empty response`);
+        providerErrors.push(`${activeProvider}: empty response`);
+        // Try next provider
+        activeProvider = null;
+        for (const provKey of fallbackOrder) {
+          if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+          const config = PROVIDERS[provKey];
+          if (!config) continue;
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (!key) {
+            providerErrors.push(`${provKey}: no API key`);
+            continue;
+          }
+          activeProvider = provKey;
+          activeConfig = config;
+          activeApiKey = key;
+          console.log(`[AgentExecute] Falling back to: ${provKey}`);
+          break;
+        }
+        if (!activeProvider) {
+          return res.status(503).json({
+            error: 'All AI providers failed',
+            detail: 'Last provider returned empty response',
+            tried: providerErrors,
+          });
+        }
+        continue;
+      }
+      
       let data;
       try {
         data = JSON.parse(responseText);
       } catch (jsonErr) {
         console.error(`[AgentExecute] ${activeProvider} returned invalid JSON:`, responseText.substring(0, 200));
-        providerErrors.push(`${activeProvider}: invalid JSON response`);
+        providerErrors.push(`${activeProvider}: invalid JSON response - ${jsonErr.message}`);
         // Try next provider
         activeProvider = null;
         for (const provKey of fallbackOrder) {
@@ -1206,5 +1280,13 @@ export default async function handler(req, res) {
     });
   } finally {
     await db.end();
+  }
+  } catch (outerErr) {
+    // Catch any errors that occur before the main try block
+    console.error('[AgentExecute] Fatal error:', outerErr.message, outerErr.stack);
+    return res.status(500).json({
+      error: 'Internal server error',
+      detail: outerErr.message,
+    });
   }
 }
