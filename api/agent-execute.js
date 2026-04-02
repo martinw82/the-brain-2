@@ -1062,10 +1062,22 @@ export default async function handler(req, res) {
         // Execute each tool call
         for (const toolCall of toolCalls) {
           const fnName = toolCall.function?.name || toolCall.name;
-          const fnArgs =
-            typeof toolCall.function?.arguments === 'string'
-              ? JSON.parse(toolCall.function.arguments)
-              : toolCall.function?.arguments || toolCall.input || {};
+          let fnArgs;
+          try {
+            fnArgs =
+              typeof toolCall.function?.arguments === 'string'
+                ? JSON.parse(toolCall.function.arguments)
+                : toolCall.function?.arguments || toolCall.input || {};
+          } catch (parseErr) {
+            console.error(`[AgentExecute] Failed to parse tool arguments from ${activeProvider}:`, {
+              error: parseErr.message,
+              arguments: toolCall.function?.arguments?.substring?.(0, 200),
+            });
+            providerErrors.push(`${activeProvider}: invalid tool arguments JSON - ${parseErr.message}`);
+            // Skip this tool call and continue to next provider
+            activeProvider = null;
+            break;
+          }
 
           const result = await executeFunction(fnName, fnArgs, db, user.userId);
           functionResults.push({ function: fnName, args: fnArgs, result });
@@ -1106,6 +1118,34 @@ export default async function handler(req, res) {
               content: `Tool result for ${fnName}: ${JSON.stringify(result, null, 2)}`,
             });
           }
+        }
+
+        // If activeProvider was set to null due to invalid tool arguments, fall back
+        if (!activeProvider) {
+          // Try next provider
+          for (const provKey of fallbackOrder) {
+            if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+            const config = PROVIDERS[provKey];
+            if (!config) continue;
+            const key = config.getApiKey(userSettings, ENV_API_KEYS);
+            if (!key) {
+              providerErrors.push(`${provKey}: no API key`);
+              continue;
+            }
+            activeProvider = provKey;
+            activeConfig = config;
+            activeApiKey = key;
+            console.log(`[AgentExecute] Falling back to: ${provKey}`);
+            break;
+          }
+          if (!activeProvider) {
+            return res.status(503).json({
+              error: 'All AI providers failed',
+              detail: 'Last provider returned invalid tool arguments',
+              tried: providerErrors,
+            });
+          }
+          continue;
         }
 
         // Continue loop to get next response
