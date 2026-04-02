@@ -414,6 +414,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                     </div>
                   </div>
                 )}
+              </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   style={{
