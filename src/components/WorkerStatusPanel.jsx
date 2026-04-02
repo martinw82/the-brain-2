@@ -18,8 +18,9 @@ export default function WorkerStatusPanel({ projectId }) {
   useEffect(() => {
     loadWorkerStatus();
 
-    // Poll every 10 seconds
-    const interval = setInterval(loadWorkerStatus, 10000);
+    // Poll every 60 seconds to save Vercel function invocations
+    // (1000/day limit = ~41/hour, so 60s interval = ~1,440/day)
+    const interval = setInterval(loadWorkerStatus, 60000);
     return () => clearInterval(interval);
   }, []);
 

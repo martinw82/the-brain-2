@@ -1059,13 +1059,13 @@ export default function TheBrain({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [view, hubId, keySequence, fileHistory, sessionActive]);
 
-  // ── POLL PENDING TRUST GATES ──────────────────────────────
+  // ── FETCH PENDING TRUST GATES ──────────────────────────────
+  // NOTE: Removed polling to save Vercel function invocations (1000/day limit)
+  // Only fetch on initial load and when user clicks the Approvals tab
   useEffect(() => {
     if (!token.get()) return;
     
-    let consecutiveErrors = 0;
-    
-    const pollTrustGates = async () => {
+    const fetchTrustGates = async () => {
       try {
         const res = await fetch('/api/data?resource=trust', {
           headers: { Authorization: `Bearer ${token.get()}` },
@@ -1073,28 +1073,15 @@ export default function TheBrain({
         if (res.ok) {
           const data = await res.json();
           setPendingTrustCount(data.pending?.length || 0);
-          consecutiveErrors = 0; // Reset on success
-        } else if (res.status === 429) {
-          // Rate limited - silently skip, don't log error
-          consecutiveErrors++;
-          if (consecutiveErrors > 3) {
-            // Back off polling if consistently rate limited
-            console.warn('[TrustPoll] Rate limited, backing off...');
-          }
         }
+        // Silently ignore 429s and other errors on initial load
       } catch (e) {
-        // Only log non-rate-limit errors
-        if (!e.message?.includes('429')) {
-          console.error('[TrustPoll] Failed to fetch trust gates:', e);
-        }
+        // Silent fail - don't spam console
       }
     };
     
-    pollTrustGates();
-    // Poll every 30 seconds (was 10) to reduce rate limit pressure
-    const interval = setInterval(pollTrustGates, 30000);
-    
-    return () => clearInterval(interval);
+    fetchTrustGates();
+    // NO POLLING - saves ~2,880 calls/day!
   }, []);
 
   // ══════════════════════════════════════════════════════════
