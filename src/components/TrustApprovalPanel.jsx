@@ -252,10 +252,10 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
           </div>
 
           {/* Output Files Section */}
-          {gateData?.output_uris && gateData.output_uris.length > 0 && (
+          {gateData?.output_uris && gateData.output_uris.length > 0 ? (
             <div style={{ marginBottom: 12 }}>
               <div style={{ color: C.muted, fontSize: 10, marginBottom: 4, textTransform: 'uppercase' }}>
-                Output Files:
+                Output Files ({gateData.output_uris.length}):
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {gateData.output_uris.map((uri, idx) => {
@@ -282,6 +282,10 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
                   );
                 })}
               </div>
+            </div>
+          ) : (
+            <div style={{ marginBottom: 12, color: C.amber, fontSize: 11 }}>
+              ⚠️ No output files recorded for this step
             </div>
           )}
 
