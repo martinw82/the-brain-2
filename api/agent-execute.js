@@ -710,13 +710,17 @@ export default async function handler(req, res) {
     let activeApiKey = null;
     let providerErrors = [];
 
+    console.log(`[AgentExecute] Provider selection: fallbackOrder=[${fallbackOrder.join(',')}], ENV_API_KEYS has keys:`, Object.keys(ENV_API_KEYS).filter(k => ENV_API_KEYS[k]));
+    
     for (const provKey of fallbackOrder) {
       const config = PROVIDERS[provKey];
       if (!config) {
         providerErrors.push(`${provKey}: unknown provider`);
+        console.log(`[AgentExecute] ${provKey}: unknown provider`);
         continue;
       }
       const key = config.getApiKey(userSettings, ENV_API_KEYS);
+      console.log(`[AgentExecute] ${provKey}: getApiKey returned ${key ? 'valid key' : 'no key'}`);
       if (!key) {
         providerErrors.push(`${provKey}: no API key`);
         continue;
