@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-03
+Last updated: 2026-04-04
 
 ## Session 2026-04-03 – S1-00 Provider Cascade Finalised
 - Discovered: Provider failures were not classified, causing "All providers failed" with no diagnostic info. Rate limits from all providers (Google 429 quota, OpenRouter 429 upstream, Groq 429 TPM, Moonshot insufficient balance) hit simultaneously.
@@ -119,3 +119,49 @@ Last updated: 2026-04-03
 ## Closed / Resolved Items
 - S1-00 Provider cascade finalised — 2026-04-03 — User-selected first, 9-position free cascade, Kilo endpoints corrected, token logging added
 - Mistral tool calling bug fixed — 2026-04-03 — Assistant message now uses `null` content when tool_calls present
+
+
+## Session 2026-04-04 – S1-01 Step 0 Baseline Observation
+
+**Source:** `errorlogging.md.txt` — YouTube pipeline run (topic: labubu)
+
+### ✅ What Worked (Baseline Confirmation)
+- **Steps 1-8 completed successfully:** Topic Research → Script Writing → Script Review Gate → Retention Analysis → Storyboard Generation → Storyboard Review Gate → SEO Keyword Optimization → Asset Sourcing
+- **Trust gates functioned correctly:** Steps 3 (`script_review`) and 6 (`storyboard_review`) paused workflow and created approval tasks
+- **Workflow instance tracking:** Instance `wi-1775258978342` maintained state correctly across 8 steps
+- **File outputs generated:** Research, retention analysis, storyboard JSON, and asset reports all created with correct URI format (`brain://project/{id}/file/...`)
+- **Agent capability matching:** Step 8 correctly found `system-youtube-storyboard-v1` for `asset.plan` capability
+
+### 🔴 Issues Observed (Not Fixed — Documented for Sprint 2)
+
+#### Issue 6: Mistral Tool Calling Bug — PARTIALLY FIXED (Regression Detected)
+- **Error:** `Assistant message must have either content or tool_calls, but not none` (code 3240)
+- **Location:** Steps 2 and 7 — Script Writing and SEO Keyword Optimization
+- **Expected:** Fix deployed 2026-04-03 should have resolved this
+- **Actual:** Error still appearing in logs despite fix being committed
+- **Impact:** Non-blocking — workflow continued, but indicates fix may not be fully deployed or there's another code path with same issue
+- **Status:** REOPENED — Need to verify deployment and check for other code paths
+
+### 📊 Execution Summary
+| Step | Name | Status | Files | Notes |
+|------|------|--------|-------|-------|
+| 1 | Topic Research | ✅ Success | 1 | Provider warnings but completed |
+| 2 | Script Writing | ✅ Success | 0 | Mistral error occurred |
+| 3 | Script Review Gate | ✅ Paused/Resumed | 0 | Trust gate worked correctly |
+| 4 | Retention Analysis | ✅ Success | 1 | Provider warnings but completed |
+| 5 | Storyboard Generation | ✅ Success | 1 | Provider warnings but completed |
+| 6 | Storyboard Review Gate | ✅ Paused/Resumed | 0 | Trust gate worked correctly |
+| 7 | SEO Keyword Optimization | ✅ Success | 0 | Mistral error occurred |
+| 8 | Asset Sourcing | ✅ Success | 2 | Provider warnings but completed |
+| 9 | Video Rendering | ❌ Failed | 0 | 503 No worker available (expected) |
+
+### 🎯 Key Insights for Generic Runner Design
+1. **Provider warnings don't block execution** — The cascade correctly falls back and succeeds even when multiple providers fail
+2. **Trust gates integrate at step level** — Current implementation pauses at specific step indices (2, 5) and resumes correctly
+3. **Agent resolution works** — Capability-based agent lookup (`asset.plan` → `system-youtube-storyboard-v1`) functions as expected
+4. **URI generation is consistent** — All outputs use `brain://project/{project_id}/file/{path}` format
+5. **Step 9 failure is expected** — Worker connection is Sprint 2 scope, not a bug
+
+### ✅ S1-01 Step 0 Complete
+Baseline established. The existing pipeline works through 8 steps with expected failure at worker queue. Ready to proceed with S1-01 Step 1 (create runner file).
+
