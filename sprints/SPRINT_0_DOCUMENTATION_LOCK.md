@@ -21,11 +21,11 @@ All deliverables complete. Documentation structure established.
 - [x] Created `/sprints/` folder with sprint files
 - [x] Archived all old documentation into `/archive/` with date prefix
 - [x] `SPINE_HARDENING_PLAN.md` archived as `/archive/SPINE_HARDENING_PLAN_2026_04.md`
-- [x ] /////////`CURRENT_PAIN_LOG.md` — **not yet created** (requires S-01 smoke test — first action of Sprint 1)///////actually we have the painlog file with template structure for future updating
+- [x] `CURRENT_PAIN_LOG.md` — created with template and first known issue (AI provider blocker)
 - [ ] Team/agent confirmation of canonical doc reads — pending Sprint 1 start
 
 ## Success Gate Result
-Partial — canonical docs live and aligned. Pain log pending S-01. Sprint 1 may begin.
+Complete — canonical docs live and aligned. Pain log exists and has first entry. Sprint 1 may begin.
 
 ## Notes
 - Table count discrepancy identified during doc creation: brain-status.md cited 39 tables but migration 0003 adds 3 more (worker_connections, job_queue, job_logs). Documented in SYSTEM_REFERENCE.md. Verify live DB count at Sprint 1 start.
