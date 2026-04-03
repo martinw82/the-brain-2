@@ -171,6 +171,7 @@ export const AI_PROVIDERS = {
     }),
     parseResponse: (data) => ({
       content: data.choices?.[0]?.message?.content || '',
+      toolCalls: data.choices?.[0]?.message?.tool_calls || [],
       usage: {
         input_tokens: data.usage?.prompt_tokens || 0,
         output_tokens: data.usage?.completion_tokens || 0,
@@ -227,7 +228,7 @@ export const AI_PROVIDERS = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     }),
-    formatRequest: (systemPrompt, messages, settings) => ({
+    formatRequest: (systemPrompt, messages, settings, tools) => ({
       model: settings.model || 'moonshot-v1-8k',
       max_tokens: settings.max_tokens || 4096,
       temperature: settings.temperature ?? 0.7,
@@ -235,6 +236,14 @@ export const AI_PROVIDERS = {
         ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
         ...messages,
       ],
+      tools: tools?.map((t) => ({
+        type: 'function',
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        },
+      })),
     }),
     parseResponse: (data) => ({
       content: data.choices?.[0]?.message?.content || '',

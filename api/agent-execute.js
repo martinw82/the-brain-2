@@ -558,10 +558,9 @@ async function buildAgentPrompt(db, userId, agentId, context = {}) {
     if (wf.previous_outputs && wf.previous_outputs.length > 0) {
       contextBlock += `\nPrevious step outputs available:\n`;
       wf.previous_outputs.forEach(uri => {
-        const fileName = uri.split('/file/').pop() || uri;
-        contextBlock += `- ${fileName}\n`;
+        contextBlock += `- ${uri}\n`;
       });
-      contextBlock += `\nUse read_file to access these files before creating your output.\n`;
+      contextBlock += `\nUse read_file with the EXACT URI above to access these files before creating your output.\n`;
     }
   }
 
