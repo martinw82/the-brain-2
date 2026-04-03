@@ -1225,15 +1225,17 @@ export default async function handler(req, res) {
         // Add the assistant's message with tool calls
         if (activeConfig.apiStyle === 'openai') {
           // OpenAI, OpenRouter, Groq, Kilocode, Mistral, DeepSeek, etc.
+          // CRITICAL: content must be null (not empty string) when tool_calls present
+          // Mistral specifically rejects empty string with tool_calls
           messages.push({
             role: 'assistant',
-            content: assistantMessage,
+            content: assistantMessage || null,
             tool_calls: toolCalls.map((tc) => ({
-              id: tc.id,
+              id: tc.id || `call_${Date.now()}`,
               type: 'function',
               function: {
-                name: tc.function.name,
-                arguments: tc.function.arguments,
+                name: tc.function?.name || tc.name,
+                arguments: tc.function?.arguments || tc.input || '{}',
               },
             })),
           });
