@@ -1,0 +1,116 @@
+# DEVELOPMENT_DISCIPLINE.md
+**Version:** 1.0 — April 2026  
+**Status:** Mandatory operating manual for anyone touching the Spine codebase.
+
+---
+
+## Read This First (in order, every session)
+
+1. `BRAIN_ARCHITECTURE_ANCHOR.md` — what the Brain is and must remain
+2. `BRAIN_WORKER_CONTRACT.md` — how Brain and Worker communicate
+3. `ROADMAP.md` — what sprint is active and what the current ticket is
+4. `CURRENT_PAIN_LOG.md` — known issues and observations from previous runs
+
+Do not start any work without reading these four documents in this session. No exceptions.
+
+---
+
+## The Four Canonical Documents
+
+These are the only living documentation files that matter:
+
+| File | Purpose |
+|---|---|
+| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
+| `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
+| `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
+| `ROADMAP.md` | Active sprint and ticket details |
+| `CURRENT_PAIN_LOG.md` | Observations, failures, known issues (append-only) |
+
+**Everything else is archived.** If you need historical context, check `/archive`. Do not create new `.md` files unless content genuinely belongs in one of the four canonical documents above. If you think a new file is needed, it probably isn't — add a section to the appropriate canonical doc instead.
+
+---
+
+## Session Start Ritual (mandatory)
+
+Every new session — whether you're a human developer, a coding agent, or Martin starting a fresh conversation — must begin with:
+
+1. Read or reference the four canonical documents listed above.
+2. Check `CURRENT_PAIN_LOG.md` for any unresolved issues from the previous session.
+3. Confirm which ticket in `ROADMAP.md` is currently active.
+4. State the alignment: *"Working on [Ticket ID]. Alignment to Anchor + Contract: yes/no — [one sentence]."*
+
+If you're a coding agent starting a new session, paste the four canonical documents into your context. Do not rely on memory of previous sessions.
+
+---
+
+## Session End Ritual (mandatory)
+
+At the end of every session or PR:
+
+1. Update `CURRENT_PAIN_LOG.md` with any new observations, failures, unexpected behaviour, or unresolved questions. Append only — never edit existing entries.
+2. Confirm the ticket is still aligned to `BRAIN_ARCHITECTURE_ANCHOR.md` and `BRAIN_WORKER_CONTRACT.md`.
+3. Commit with the message format: `[Ticket-ID] Alignment to Anchor+Contract: yes — [one sentence summary]`
+4. If anything was unclear or felt like potential drift, note it explicitly in `CURRENT_PAIN_LOG.md`.
+
+---
+
+## How to Handle Documentation
+
+- **Never create new markdown files** for active guidance. Add sections to the canonical docs.
+- **Archive old files** rather than delete them — they go in `/archive` with a date prefix.
+- **Update canonical docs** by adding a one-line change note at the top with date and reason, then making the change.
+- **CURRENT_PAIN_LOG.md** is append-only. Date-stamp each entry. Never edit previous entries.
+
+---
+
+## How to Handle Ticket Work
+
+Every ticket must:
+1. Open with the alignment statement (Anchor + Contract: yes/no + one sentence)
+2. State clearly what files will be touched and what the risk level is
+3. Be implemented in the smallest possible increment
+4. Have the test suite passing before the ticket is considered done
+5. End with a note in `CURRENT_PAIN_LOG.md`
+
+If a ticket feels like it's growing beyond its original scope during implementation — stop, document what you found in `CURRENT_PAIN_LOG.md`, and raise it before continuing. Do not absorb scope drift silently.
+
+---
+
+## What "Additive Only" Means in Practice
+
+- Wrap existing functions — don't rewrite them
+- Add new files and modules — don't reorganise existing ones unless the ticket explicitly calls for it
+- Extend database schemas with new tables/columns — don't modify existing table structures without explicit migration
+- Add new React components — don't refactor existing ones unless the ticket is specifically about that
+- When in doubt: add, don't change
+
+---
+
+## Anti-Drift Checklist (run before every code change)
+
+Copy this into every ticket description:
+
+```
+[ ] Does this keep workflow definitions and relational linking in the Brain?
+[ ] Does the worker remain subordinate (limited sub-orchestration OK, Brain retains veto)?
+[ ] Is this making workflows more dynamic/lego-style rather than more domain-specific?
+[ ] Does it serve high-level organisation of any project type?
+[ ] Is the change additive (not rewriting working systems)?
+[ ] Will the test suite still pass after this change?
+[ ] Is the Cost Guard still respected?
+```
+
+If any box can't be checked: stop and redesign.
+
+---
+
+## For Coding Agents Specifically
+
+You are working on a system where the Brain is the boss. The Brain must stay the boss. If any part of your implementation would move decision-making, relational linking, or permanent state out of the Brain layer and into a worker — that is drift and you must flag it immediately rather than proceeding.
+
+When in doubt: make the Brain do it. Make the Worker report it.
+
+Your commit messages matter. Use the format: `[Ticket-ID] Alignment to Anchor+Contract: yes — [one sentence]`
+
+If you encounter something in the codebase that conflicts with the canonical documents, do not work around it silently. Add an entry to `CURRENT_PAIN_LOG.md` and flag it for review before proceeding.
