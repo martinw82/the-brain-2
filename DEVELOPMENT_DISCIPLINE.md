@@ -31,6 +31,20 @@ These are the only living documentation files that matter:
 
 ---
 
+## Mandatory Discovery Rule (Critical Anti-Drift Guard)
+During ANY coding, debugging, or exploration session:
+- If you discover any undocumented code, feature, addition, removal, schema change, or discrepancy (e.g. table count mismatch, new hook, changed behaviour, missing migration, etc.),
+- You **must** immediately stop, document it in CURRENT_PAIN_LOG.md with:
+  - Exact location (file + line if possible)
+  - What was found vs what was expected
+  - Potential impact on Anchor / Contract / relational model
+- Assess the impact before continuing work.
+- Only after documenting and assessing may you proceed.
+
+This rule applies to you and every agent/coder. Skipping it is considered drift and must be corrected immediately.
+
+---
+
 ## Session Start Ritual (mandatory)
 
 Every new session — whether you're a human developer, a coding agent, or Martin starting a fresh conversation — must begin with:
