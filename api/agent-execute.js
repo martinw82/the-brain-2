@@ -651,13 +651,15 @@ export default async function handler(req, res) {
     const userSettings = await getUserAISettings(db, user.userId);
     const primaryProvider = userSettings?.provider || 'openrouter';
 
-    // Build provider fallback chain: primary first, then free providers
+    // Build provider fallback chain: stacked independent free tiers first
+    // New order per S1-00 Step 3b: direct API connections with independent limits
     const fallbackOrder = [
       primaryProvider,
-      'openrouter',
-      'groq',
-      'google',
-      'moonshot',
+      'mistral',    // Position 1: direct, ~1B tokens/month free, independent limit
+      'google',     // Position 2: gemini-2.5-flash-lite, 1000 RPD free
+      'deepseek',   // Position 3: direct, 5M free tokens, no rate limit
+      'groq',       // Position 4: llama-3.3-70b-versatile, 30 RPM free
+      'openrouter', // Position 5-6: shared 1000/day pool (last resort)
     ].filter((p, i, arr) => arr.indexOf(p) === i); // dedupe
 
     // Resolve agent_id from task if not provided

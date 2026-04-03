@@ -76,8 +76,8 @@ Kilocode is a coding tool (VS Code extension / CLI) with a subscription that giv
 
 ---
 
-### 3. OpenRouter (Free Models)
-**Status:** ✅ Has genuine free models — use this  
+### 3. OpenRouter (Free Models — Gateway)
+**Status:** ✅ Has genuine free models — use as gateway to models with no direct free API  
 **API endpoint:** `https://openrouter.ai/api/v1/`  
 **Auth:** `Authorization: Bearer` header  
 **OpenAI compatible:** Yes
@@ -91,13 +91,34 @@ Kilocode is a coding tool (VS Code extension / CLI) with a subscription that giv
 | `qwen/qwen-2.5-72b-instruct:free` | ✅ Yes | Good for content |
 | `google/gemma-3-27b-it:free` | ✅ Yes | Solid quality |
 
-**Auto-router option:** Model `openrouter/auto` or request any `:free` suffixed model — OpenRouter selects the best available free model automatically. Use this as the final safety net in the chain.
+**Auto-router option:** Model `openrouter/auto` — OpenRouter selects the best available free model automatically. Use this as the absolute final safety net.
 
-**Rate limits:** Free models are upstream rate limited. A 429 is almost always temporary (seconds to minutes). Retry with backoff before moving to next provider.
+**Rate limits:** Shared 1000 requests/day across ALL free models combined. A 429 is almost always temporary. Retry with backoff before moving to next provider.
+
+**Note:** OpenRouter is valuable as a gateway to models that have no direct free API. For providers that DO have a direct free API (Mistral, Google, DeepSeek, Groq) — connect directly instead to get independent limits.
 
 ---
 
-### 4. Groq
+### 4. DeepSeek (Direct API)
+**Status:** ✅ Genuinely free — add to fallback chain  
+**API endpoint:** `https://api.deepseek.com/v1/`  
+**Auth:** `Authorization: Bearer` header  
+**OpenAI compatible:** Yes  
+**Env var:** `DEEPSEEK_API_KEY`  
+**Requires:** Sign up at platform.deepseek.com — no credit card needed
+
+**Free tier:** 5 million tokens on new account signup. No documented rate limit — DeepSeek serves every request. After free credits, pricing is very competitive ($0.28/M input, $0.42/M output) — but that's a future concern.
+
+| Model | Tool calling | Notes |
+|---|---|---|
+| `deepseek-chat` | ✅ Yes | DeepSeek V3.2 — strong general purpose, use as default |
+| `deepseek-reasoner` | ✅ Yes | R1 — use for complex reasoning steps only |
+
+**Recommended use:** Any general purpose step. No rate limit means it won't contribute to simultaneous exhaustion. Put it early in the chain for this reason.
+
+---
+
+### 5. Groq
 **Status:** ✅ Genuinely free — use this  
 **API endpoint:** `https://api.groq.com/openai/v1/`  
 **Auth:** `Authorization: Bearer` header  
@@ -115,7 +136,7 @@ Kilocode is a coding tool (VS Code extension / CLI) with a subscription that giv
 
 ---
 
-### 5. Providers NOT in Free Chain
+### 6. Providers NOT in Free Chain
 
 | Provider | Why excluded | Alternative |
 |---|---|---|
@@ -127,19 +148,23 @@ Kilocode is a coding tool (VS Code extension / CLI) with a subscription that giv
 
 ## Recommended Fallback Chain (Free Tier — Updated)
 
+Direct providers are listed first because they have **independent** rate limit pools. Going direct means you stack limits rather than sharing one pool.
+
 ```
-1. mistral/mistral-small-latest       — genuine free, good quality, phone verify only
-2. google/gemini-2.5-flash-lite       — highest RPD (1000/day), fast
-3. openrouter/:free model 1           — meta-llama/llama-3.3-70b-instruct:free
-4. openrouter/:free model 2           — deepseek/deepseek-r1:free
-5. groq/llama-3.3-70b-versatile       — fast but TPM limited
-6. google/gemini-2.5-flash            — better quality, lower RPD (250/day)
-7. openrouter/auto (final fallback)   — auto-selects best available free model — ALWAYS WORKS
+Position 1: mistral / mistral-small-latest              — direct, ~1B tokens/month, independent limit
+Position 2: google / gemini-2.5-flash-lite              — direct, 1000 RPD, independent limit
+Position 3: deepseek / deepseek-chat                    — direct, no rate limit, 5M free tokens
+Position 4: groq / llama-3.3-70b-versatile              — direct, 30 RPM, independent limit
+Position 5: google / gemini-2.5-flash                   — direct, 250 RPD, independent limit
+Position 6: openrouter / llama-3.3-70b-instruct:free    — shared 1000/day pool
+Position 7: openrouter / auto                           — final safety net — always has something
 ```
 
-**Position 7 (OpenRouter auto) is your safety net.** OpenRouter commits to maintaining free model access and actively expands free capacity. As long as you have an OpenRouter key, position 7 will always return something.
+**Why this order beats the old chain:** Positions 1–5 are completely independent pools. All five can be exhausted simultaneously on rate limits and still have capacity again within 60 seconds. The old chain had all providers sharing pressure — this one spreads it.
 
-**Remove immediately:** `moonshot`, `gemini-2.0-flash`, `gemini-2.0-flash-lite`
+**Position 7 (OpenRouter auto) is your absolute safety net.** As long as you have an OpenRouter key, something will always respond.
+
+**Remove immediately from config:** `moonshot`, `gemini-2.0-flash`, `gemini-2.0-flash-lite`
 
 ---
 
@@ -176,17 +201,23 @@ curl -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5
   -H "Content-Type: application/json" \
   -d '{"contents":[{"parts":[{"text":"Say OK"}]}]}'
 
-# OpenRouter
-curl -X POST "https://openrouter.ai/api/v1/chat/completions" \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+# DeepSeek
+curl -X POST "https://api.deepseek.com/v1/chat/completions" \
+  -H "Authorization: Bearer $DEEPSEEK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"model":"meta-llama/llama-3.3-70b-instruct:free","messages":[{"role":"user","content":"Say OK"}]}'
+  -d '{"model":"deepseek-chat","messages":[{"role":"user","content":"Say OK"}]}'
 
 # Groq
 curl -X POST "https://api.groq.com/openai/v1/chat/completions" \
   -H "Authorization: Bearer $GROQ_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"llama-3.3-70b-versatile","messages":[{"role":"user","content":"Say OK"}]}'
+
+# OpenRouter
+curl -X POST "https://openrouter.ai/api/v1/chat/completions" \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"meta-llama/llama-3.3-70b-instruct:free","messages":[{"role":"user","content":"Say OK"}]}'
 ```
 
 200 = working. 429 = rate limited (wait, retry). Anything else = investigate.
@@ -198,10 +229,12 @@ curl -X POST "https://api.groq.com/openai/v1/chat/completions" \
 When updating `api/_lib/providers.js`:
 
 - [ ] Moonshot removed from free tier fallback
-- [ ] `gemini-2.0-flash` replaced with `gemini-2.5-flash-lite` and `gemini-2.5-flash`
-- [ ] Mistral added with `mistral-small-latest`
+- [ ] `gemini-2.0-flash` and `gemini-2.0-flash-lite` replaced with `gemini-2.5-flash-lite` and `gemini-2.5-flash`
+- [ ] Mistral added with `mistral-small-latest` — env var `MISTRAL_API_KEY`
+- [ ] DeepSeek added with `deepseek-chat` — env var `DEEPSEEK_API_KEY`
 - [ ] `openrouter/auto` added as position 7 final fallback
 - [ ] `tool_calling: true/false` flag on every model
 - [ ] Retry delays implemented (not just "try next immediately")
 - [ ] 90-second full-chain retry before final failure
 - [ ] Together AI only included if balance confirmed > $0
+- [ ] New env vars set in Vercel: `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY`

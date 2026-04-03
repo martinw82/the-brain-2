@@ -139,22 +139,24 @@ export const AI_PROVIDERS = {
   },
 
   // ── DEEPSEEK ──────────────────────────────────────────────────
+  // Free tier: 5M tokens on signup, no documented rate limits
   deepseek: {
     key: 'deepseek',
     name: 'DeepSeek',
     apiStyle: 'openai',
     baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-    supportsTools: false,
+    supportsTools: true,
     supportsStreaming: true,
-    freeTier: false,
-    pricing: { input: 0.14, output: 0.28 }, // Extremely cheap!
+    freeTier: true,
+    pricing: { input: 0.0, output: 0.0 }, // Free tier available
     models: [
       {
         id: 'deepseek-chat',
-        name: 'DeepSeek V3',
+        name: 'DeepSeek V3.2',
         context: 64000,
         pricing: { input: 0.14, output: 0.28 },
-        tool_calling: false,
+        tool_calling: true,
+        free: true,
       },
       {
         id: 'deepseek-reasoner',
@@ -168,7 +170,7 @@ export const AI_PROVIDERS = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     }),
-    formatRequest: (systemPrompt, messages, settings) => ({
+    formatRequest: (systemPrompt, messages, settings, tools) => ({
       model: settings.model || 'deepseek-chat',
       max_tokens: settings.max_tokens || 4096,
       temperature: settings.temperature ?? 0.7,
@@ -176,6 +178,14 @@ export const AI_PROVIDERS = {
         ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
         ...messages,
       ],
+      tools: tools?.map((t) => ({
+        type: 'function',
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        },
+      })),
     }),
     parseResponse: (data) => ({
       content: data.choices?.[0]?.message?.content || '',
@@ -189,6 +199,7 @@ export const AI_PROVIDERS = {
   },
 
   // ── MOONSHOT (KIMI) ───────────────────────────────────────────
+  // NOTE: Moonshot requires paid balance — no free tier as of April 2026
   moonshot: {
     key: 'moonshot',
     name: 'Moonshot AI (Kimi)',
@@ -196,8 +207,8 @@ export const AI_PROVIDERS = {
     baseUrl: 'https://api.moonshot.ai/v1/chat/completions',
     supportsTools: true,
     supportsStreaming: true,
-    freeTier: true,
-    pricing: { input: 0.0, output: 0.0 },
+    freeTier: false,
+    pricing: { input: 0.5, output: 2.0 },
     models: [
       {
         id: 'moonshot-v1-8k',
@@ -571,17 +582,18 @@ export const AI_PROVIDERS = {
     freeTier: true,
     pricing: { input: 0.0, output: 0.0 },
     models: [
+      // Primary: gemini-2.5-flash-lite has higher rate limits (1000 RPD vs 250 RPD)
       {
-        id: 'gemini-2.5-flash',
-        name: 'Gemini 2.5 Flash',
+        id: 'gemini-2.5-flash-lite',
+        name: 'Gemini 2.5 Flash Lite',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
         tool_calling: true,
       },
       {
-        id: 'gemini-2.5-flash-lite',
-        name: 'Gemini 2.5 Flash Lite',
+        id: 'gemini-2.5-flash',
+        name: 'Gemini 2.5 Flash',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
