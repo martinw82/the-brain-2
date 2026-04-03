@@ -29,9 +29,10 @@
 **Sub-steps (do in this exact order):**
 
 **Step 0 — Observe before coding (mandatory):**
-- Attempt to run the existing YouTube pipeline in its current state
-- Document what happens — errors, provider failures, which steps complete, what breaks — in `CURRENT_PAIN_LOG.md`
-- Do not fix anything yet. This is a baseline snapshot before any code changes.
+- **Martin runs the existing YouTube pipeline manually and pastes the output/error logs here. Agent waits for this input before writing any code.**
+- Document every error, provider failure, completed step, and unexpected behaviour from those logs in `CURRENT_PAIN_LOG.md`
+- **Do not fix anything.** This is a baseline snapshot only.
+- **If errors occurred and the pipeline did not complete — that is expected and fine.** The errors are not fixed directly. They inform how the generic runner is built in Steps 1–7 and how the pipeline is converted in S1-02. The fix happens by building the runner correctly and running the pipeline through it again — not by patching the old broken version. A pipeline that fails Step 0 and passes the Sprint 1 validation checkpoint is the correct outcome.
 
 **Step 1 — Create the runner file:**
 - Create `src/genericWorkflowRunner.js` (or document why you extended `src/workflows.js` instead)
