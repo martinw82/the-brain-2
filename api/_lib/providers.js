@@ -18,18 +18,21 @@ export const AI_PROVIDERS = {
         name: 'Claude 3.5 Sonnet',
         context: 200000,
         pricing: { input: 3.0, output: 15.0 },
+        tool_calling: true,
       },
       {
         id: 'claude-3-5-haiku-20241022',
         name: 'Claude 3.5 Haiku',
         context: 200000,
         pricing: { input: 0.8, output: 4.0 },
+        tool_calling: true,
       },
       {
         id: 'claude-3-opus-20240229',
         name: 'Claude 3 Opus',
         context: 200000,
         pricing: { input: 15.0, output: 75.0 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -82,18 +85,21 @@ export const AI_PROVIDERS = {
         name: 'GPT-4o',
         context: 128000,
         pricing: { input: 2.5, output: 10.0 },
+        tool_calling: true,
       },
       {
         id: 'gpt-4o-mini',
         name: 'GPT-4o Mini',
         context: 128000,
         pricing: { input: 0.15, output: 0.6 },
+        tool_calling: true,
       },
       {
         id: 'o3-mini',
         name: 'o3 Mini',
         context: 200000,
         pricing: { input: 1.1, output: 4.4 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -148,12 +154,14 @@ export const AI_PROVIDERS = {
         name: 'DeepSeek V3',
         context: 64000,
         pricing: { input: 0.14, output: 0.28 },
+        tool_calling: false,
       },
       {
         id: 'deepseek-reasoner',
         name: 'DeepSeek R1',
         context: 64000,
         pricing: { input: 0.55, output: 2.19 },
+        tool_calling: false,
       },
     ],
     headers: (apiKey) => ({
@@ -197,6 +205,7 @@ export const AI_PROVIDERS = {
         context: 8192,
         pricing: { input: 0.0, output: 0.0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'moonshot-v1-32k',
@@ -204,24 +213,28 @@ export const AI_PROVIDERS = {
         context: 32768,
         pricing: { input: 0.0, output: 0.0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'kimi-k2.5',
         name: 'Kimi K2.5 (Latest)',
         context: 128000,
         pricing: { input: 0.5, output: 2.0 },
+        tool_calling: true,
       },
       {
         id: 'kimi-k2',
         name: 'Kimi K2',
         context: 128000,
         pricing: { input: 0.3, output: 1.2 },
+        tool_calling: true,
       },
       {
         id: 'moonshot-v1-128k',
         name: 'Kimi 128K (Legacy)',
         context: 128000,
         pricing: { input: 0.6, output: 0.6 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -272,24 +285,28 @@ export const AI_PROVIDERS = {
         context: 32000,
         pricing: { input: 0.0, output: 0.0 },
         free: true,
+        tool_calling: false,
       },
       {
         id: 'mistral-small-latest',
         name: 'Mistral Small',
         context: 32000,
         pricing: { input: 0.2, output: 0.6 },
+        tool_calling: true,
       },
       {
         id: 'mistral-medium-latest',
         name: 'Mistral Medium',
         context: 32000,
         pricing: { input: 0.6, output: 1.8 },
+        tool_calling: true,
       },
       {
         id: 'mistral-large-latest',
         name: 'Mistral Large',
         context: 32000,
         pricing: { input: 2.0, output: 6.0 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -341,6 +358,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'deepseek/deepseek-v3-base:free',
@@ -348,6 +366,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: false,
       },
       {
         id: 'qwen/qwen3-32b:free',
@@ -355,18 +374,21 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'anthropic/claude-3.5-sonnet',
         name: 'Claude 3.5 Sonnet (OR)',
         context: 200000,
         pricing: { input: 3.0, output: 15.0 },
+        tool_calling: true,
       },
       {
         id: 'openai/gpt-4o-mini',
         name: 'GPT-4o Mini (OR)',
         context: 128000,
         pricing: { input: 0.15, output: 0.6 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -420,12 +442,14 @@ export const AI_PROVIDERS = {
         name: 'Kilo Auto (Frontier)',
         context: 200000,
         pricing: { input: 3.0, output: 15.0 },
+        tool_calling: true,
       },
       {
         id: 'kilo-auto/balanced',
         name: 'Kilo Auto (Balanced)',
         context: 128000,
         pricing: { input: 0.5, output: 2.0 },
+        tool_calling: true,
       },
       {
         id: 'kilo-auto/free',
@@ -433,6 +457,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: false,
       },
       // Popular direct models via gateway
       {
@@ -440,36 +465,42 @@ export const AI_PROVIDERS = {
         name: 'Claude Opus 4.6 (via Kilo)',
         context: 200000,
         pricing: { input: 15, output: 75 },
+        tool_calling: true,
       },
       {
         id: 'anthropic/claude-sonnet-4.6',
         name: 'Claude Sonnet 4.6 (via Kilo)',
         context: 200000,
         pricing: { input: 3, output: 15 },
+        tool_calling: true,
       },
       {
         id: 'anthropic/claude-haiku-4.5',
         name: 'Claude Haiku 4.5 (via Kilo)',
         context: 200000,
         pricing: { input: 0.8, output: 4 },
+        tool_calling: true,
       },
       {
         id: 'openai/gpt-5.2',
         name: 'GPT-5.2 (via Kilo)',
         context: 128000,
         pricing: { input: 2.5, output: 10 },
+        tool_calling: true,
       },
       {
         id: 'google/gemini-3-pro-preview',
         name: 'Gemini 3 Pro (via Kilo)',
         context: 1000000,
         pricing: { input: 1.25, output: 5 },
+        tool_calling: true,
       },
       {
         id: 'moonshotai/kimi-k2.5',
         name: 'Kimi K2.5 (via Kilo)',
         context: 128000,
         pricing: { input: 0.5, output: 2 },
+        tool_calling: true,
       },
       // Free models via gateway
       {
@@ -478,6 +509,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: false,
       },
       {
         id: 'z-ai/glm-5:free',
@@ -485,6 +517,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: false,
       },
       {
         id: 'arcee-ai/trinity-large-preview:free',
@@ -492,6 +525,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: false,
       },
     ],
     headers: (apiKey) => ({
@@ -543,6 +577,7 @@ export const AI_PROVIDERS = {
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'gemini-2.5-flash-lite',
@@ -550,18 +585,21 @@ export const AI_PROVIDERS = {
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
+        tool_calling: true,
       },
       {
         id: 'gemini-1.5-flash',
         name: 'Gemini 1.5 Flash',
         context: 1000000,
         pricing: { input: 0.075, output: 0.3 },
+        tool_calling: true,
       },
       {
         id: 'gemini-1.5-pro',
         name: 'Gemini 1.5 Pro',
         context: 2000000,
         pricing: { input: 1.25, output: 5.0 },
+        tool_calling: true,
       },
     ],
     headers: (apiKey) => ({
@@ -631,18 +669,21 @@ export const AI_PROVIDERS = {
         name: 'Llama 3.3 70B',
         context: 128000,
         pricing: { input: 0.59, output: 0.79 },
+        tool_calling: true,
       },
       {
         id: 'llama-3.1-8b-instant',
         name: 'Llama 3.1 8B (Instant)',
         context: 128000,
         pricing: { input: 0.05, output: 0.08 },
+        tool_calling: false,
       },
       {
         id: 'llama-3.2-3b-preview',
         name: 'Llama 3.2 3B',
         context: 128000,
         pricing: { input: 0.04, output: 0.04 },
+        tool_calling: false,
       },
     ],
     headers: (apiKey) => ({
@@ -693,18 +734,21 @@ export const AI_PROVIDERS = {
         name: 'Llama 3.2 3B',
         context: 128000,
         pricing: { input: 0.06, output: 0.06 },
+        tool_calling: false,
       },
       {
         id: 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo',
         name: 'Llama 3.1 70B',
         context: 128000,
         pricing: { input: 0.54, output: 0.54 },
+        tool_calling: false,
       },
       {
         id: 'Qwen/Qwen2.5-72B-Instruct-Turbo',
         name: 'Qwen 2.5 72B',
         context: 128000,
         pricing: { input: 0.58, output: 0.78 },
+        tool_calling: false,
       },
     ],
     headers: (apiKey) => ({
@@ -767,6 +811,225 @@ export function getFreeTierProviders() {
       name: p.name,
       models: p.models.filter((m) => m.free || m.pricing.input === 0),
     }));
+}
+
+// Error classification types for provider failures
+export const PROVIDER_ERROR_TYPES = {
+  KEY_INVALID: 'KEY_INVALID',
+  INSUFFICIENT_CREDIT: 'INSUFFICIENT_CREDIT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  MODEL_NOT_FOUND: 'MODEL_NOT_FOUND',
+  TOOL_CALLING_UNSUPPORTED: 'TOOL_CALLING_UNSUPPORTED',
+  CONTEXT_TOO_LONG: 'CONTEXT_TOO_LONG',
+  ENDPOINT_WRONG: 'ENDPOINT_WRONG',
+  TIMEOUT: 'TIMEOUT',
+  UNKNOWN: 'UNKNOWN',
+};
+
+/**
+ * Classify a provider error into a named type for intelligent fallback handling
+ * @param {string} provider - Provider key (e.g., 'anthropic', 'openai')
+ * @param {string} model - Model ID that was attempted
+ * @param {Error|object} error - The error object or response error
+ * @param {Response} [response] - Optional fetch Response object
+ * @returns {object} Classification result with type, message, and action hint
+ */
+export function classifyProviderError(provider, model, error, response = null) {
+  const status = response?.status;
+  const errorMessage = error?.message || String(error);
+  const errorText = error?.text || errorMessage;
+
+  // KEY_INVALID: HTTP 401 - Authentication failed
+  if (status === 401 || /invalid.*key|authentication|unauthorized|api.*key/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.KEY_INVALID,
+      message: `[${provider}] Authentication failed (401) - API key invalid or revoked`,
+      status: 401,
+      action: 'skip_permanent', // Skip this provider for the rest of the session
+      retryAfter: null,
+    };
+  }
+
+  // INSUFFICIENT_CREDIT: HTTP 402 or credit-related errors
+  if (status === 402 || /credit|balance|payment|billing|quota exceeded|insufficient fund/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.INSUFFICIENT_CREDIT,
+      message: `[${provider}] Insufficient credits or quota exhausted`,
+      status: status || 402,
+      action: 'skip_permanent', // Credit issues don't resolve quickly
+      retryAfter: null,
+    };
+  }
+
+  // RATE_LIMITED: HTTP 429
+  if (status === 429 || /rate.*limit|too many request/i.test(errorMessage)) {
+    // Try to extract retry-after header or message
+    const retryAfterHeader = response?.headers?.get('retry-after');
+    const retryAfterMatch = errorText?.match(/retry after (\d+)/i);
+    const retryAfter = retryAfterHeader
+      ? parseInt(retryAfterHeader, 10)
+      : retryAfterMatch
+        ? parseInt(retryAfterMatch[1], 10)
+        : 60; // Default 60s cooldown
+
+    return {
+      type: PROVIDER_ERROR_TYPES.RATE_LIMITED,
+      message: `[${provider}] Rate limited (429) - retry after ${retryAfter}s`,
+      status: 429,
+      action: 'cooldown',
+      retryAfter,
+    };
+  }
+
+  // MODEL_NOT_FOUND: HTTP 404 on model endpoint
+  if (status === 404 || /model not found|unknown model|invalid model/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.MODEL_NOT_FOUND,
+      message: `[${provider}] Model "${model}" not found (404) - may be deprecated`,
+      status: 404,
+      action: 'retry_default_model', // Try with provider's default model
+      retryAfter: null,
+    };
+  }
+
+  // TOOL_CALLING_UNSUPPORTED: HTTP 200 but no tool_calls when tools were required
+  if (/tool.*not support|function.*not available|tool_calls?.*absent|no tool/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.TOOL_CALLING_UNSUPPORTED,
+      message: `[${provider}] Model "${model}" does not support tool calling`,
+      status: 200,
+      action: 'skip_model', // Skip this model, try next on same or different provider
+      retryAfter: null,
+    };
+  }
+
+  // CONTEXT_TOO_LONG: HTTP 400 with token limit message
+  if (status === 400 && /context.*too long|token.*exceed|maximum context|too large/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.CONTEXT_TOO_LONG,
+      message: `[${provider}] Context too long for model "${model}"`,
+      status: 400,
+      action: 'skip_to_larger_context', // Find provider with larger context window
+      retryAfter: null,
+    };
+  }
+
+  // ENDPOINT_WRONG: Connection refused, DNS failure, or network error
+  if (/ECONNREFUSED|ENOTFOUND|ETIMEDOUT|fetch failed|network error|dns|connection refused/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.ENDPOINT_WRONG,
+      message: `[${provider}] Connection failed - endpoint unreachable or DNS error`,
+      status: null,
+      action: 'skip_permanent',
+      retryAfter: null,
+    };
+  }
+
+  // TIMEOUT: No response within threshold
+  if (/timeout|timed out|abort/i.test(errorMessage)) {
+    return {
+      type: PROVIDER_ERROR_TYPES.TIMEOUT,
+      message: `[${provider}] Request timeout`,
+      status: null,
+      action: 'retry_once', // Retry once on same provider
+      retryAfter: 0,
+    };
+  }
+
+  // UNKNOWN: Anything else
+  return {
+    type: PROVIDER_ERROR_TYPES.UNKNOWN,
+    message: `[${provider}] Unknown error: ${errorMessage.substring(0, 200)}`,
+    status: status || null,
+    action: 'skip',
+    retryAfter: null,
+    raw: error,
+  };
+}
+
+/**
+ * Format a provider attempt log line
+ * @param {string} provider - Provider key
+ * @param {string} model - Model ID
+ * @param {string} status - 'attempting' | 'success' | 'failed'
+ * @param {object} [details] - Additional details for success/failure
+ * @returns {string} Formatted log line
+ */
+export function formatProviderLog(provider, model, status, details = {}) {
+  const modelName = model || 'default';
+  
+  if (status === 'attempting') {
+    return `[Provider] Attempting ${provider}/${modelName}`;
+  }
+  
+  if (status === 'success') {
+    const { tokens, cost, duration } = details;
+    const parts = [`[Provider] SUCCESS — ${provider}/${modelName}`];
+    if (tokens) parts.push(`tokens: ${tokens}`);
+    if (cost !== undefined) parts.push(`cost: $${cost.toFixed(4)}`);
+    if (duration) parts.push(`duration: ${duration.toFixed(1)}s`);
+    return parts.join(', ');
+  }
+  
+  if (status === 'failed') {
+    const { errorType, message, movingTo } = details;
+    let log = `[Provider] FAILED: ${errorType}`;
+    if (message) log += ` — ${message}`;
+    if (movingTo) log += ` — moving to ${movingTo}`;
+    return log;
+  }
+  
+  return `[Provider] ${status}: ${provider}/${modelName}`;
+}
+
+/**
+ * Check if a model supports tool calling based on provider registry
+ * @param {string} providerKey - Provider key
+ * @param {string} modelId - Model ID
+ * @returns {boolean}
+ */
+export function modelSupportsTools(providerKey, modelId) {
+  const provider = AI_PROVIDERS[providerKey];
+  if (!provider) return false;
+  
+  // Check provider-level tool support first
+  if (!provider.supportsTools) return false;
+  
+  // Check model-specific tool_calling flag
+  const model = provider.models.find(m => m.id === modelId);
+  if (model && 'tool_calling' in model) {
+    return model.tool_calling;
+  }
+  
+  // Default to provider's supportsTools if model flag not set
+  return provider.supportsTools;
+}
+
+/**
+ * Get next model in fallback chain that supports tools
+ * @param {string} providerKey - Provider key
+ * @param {string} currentModelId - Current model that failed
+ * @returns {string|null} Next model ID or null if none available
+ */
+export function getNextToolCapableModel(providerKey, currentModelId) {
+  const provider = AI_PROVIDERS[providerKey];
+  if (!provider || !provider.supportsTools) return null;
+  
+  const models = provider.models;
+  const currentIndex = models.findIndex(m => m.id === currentModelId);
+  
+  // Search from current position for a tool-capable model
+  for (let i = currentIndex + 1; i < models.length; i++) {
+    const model = models[i];
+    // If tool_calling is explicitly set, use it; otherwise rely on provider.supportsTools
+    const supportsTools = 'tool_calling' in model 
+      ? model.tool_calling 
+      : provider.supportsTools;
+    
+    if (supportsTools) return model.id;
+  }
+  
+  return null;
 }
 
 export default AI_PROVIDERS;
