@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { getCorsHeaders } from './_lib/cors.js';
-import { AI_PROVIDERS, getProvider } from './_lib/providers.js';
+import { AI_PROVIDERS, getProvider, classifyProviderError, formatProviderLog, modelSupportsTools, getNextToolCapableModel, PROVIDER_ERROR_TYPES } from './_lib/providers.js';
 import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -742,23 +742,34 @@ export default async function handler(req, res) {
       console.log(`[AgentExecute] User selected ${userProvider}, trying it first`);
     }
 
-    // Select first available provider
-    for (const provKey of orderedProviders) {
-      const config = PROVIDERS[provKey];
-      const key = config.getApiKey(userSettings, ENV_API_KEYS);
+    // Track state for smart fallback logic
+    const permanentlySkippedProviders = new Set(); // KEY_INVALID, INSUFFICIENT_CREDIT, ENDPOINT_WRONG
+    const rateLimitedProviders = new Map(); // provider -> retryAfter timestamp
+    const providerAttemptCounts = new Map(); // provider -> attempt count (for TIMEOUT retry)
+    let hasRetriedEntireChain = false; // Track if we've done the full-chain retry
+    let chainRetryTimeout = null; // Timeout for full-chain retry
 
-      activeProvider = provKey;
-      activeConfig = config;
-      activeApiKey = key;
-      // Use user's model if this is their selected provider, otherwise use provider's default
-      activeModel = (provKey === userSettings?.provider)
-        ? userSettings?.model
-        : config.models[0]?.id;
-      console.log(`[AgentExecute] Selected provider: ${provKey} (model: ${activeModel})`);
-      break;
+    // Helper to select next available provider respecting skip lists
+    function selectNextProvider() {
+      for (const provKey of orderedProviders) {
+        if (permanentlySkippedProviders.has(provKey)) continue;
+        
+        const retryAfter = rateLimitedProviders.get(provKey);
+        if (retryAfter && Date.now() < retryAfter) continue; // Still in cooldown
+        
+        const config = PROVIDERS[provKey];
+        if (!config) continue;
+        const key = config.getApiKey(userSettings, ENV_API_KEYS);
+        if (!key) continue;
+        
+        return { key: provKey, config, apiKey: key };
+      }
+      return null;
     }
 
-    if (!activeConfig) {
+    // Select first available provider
+    const firstProvider = selectNextProvider();
+    if (!firstProvider) {
       console.error(
         `[AgentExecute] No working provider found. Keys available: [${providersWithKeys.join(',')}], fallbackOrder: [${fallbackOrder.join(',')}]`
       );
@@ -772,32 +783,48 @@ export default async function handler(req, res) {
       });
     }
 
-    // Helper to switch to the next available provider on failure
-    function tryFallbackProvider(errorMsg) {
-      providerErrors.push(errorMsg);
-      activeProvider = null;
-      for (const provKey of orderedProviders) {
-        if (providerErrors.some((e) => e.startsWith(provKey))) continue;
-        const config = PROVIDERS[provKey];
-        if (!config) continue;
-        const key = config.getApiKey(userSettings, ENV_API_KEYS);
-        if (!key) {
-          providerErrors.push(`${provKey}: no API key`);
-          continue;
-        }
-        activeProvider = provKey;
-        activeConfig = config;
-        activeApiKey = key;
-        activeModel = config.models[0]?.id;
-        console.log(`[AgentExecute] Falling back to: ${provKey} (model: ${activeModel})`);
-        return true;
-      }
-      return false;
-    }
+    activeProvider = firstProvider.key;
+    activeConfig = firstProvider.config;
+    activeApiKey = firstProvider.apiKey;
+    // Use user's model if this is their selected provider, otherwise use provider's default
+    activeModel = (firstProvider.key === userSettings?.provider)
+      ? userSettings?.model
+      : firstProvider.config.models[0]?.id;
+    
+    console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
 
+    // Check if step requires tools and validate model support
+    const stepRequiresTools = !!agentContext?.workflow?.expected_outputs?.length;
+    
     // Check if provider supports tools
     const supportsTools =
       activeConfig.supportsTools && !userSettings?.disable_functions;
+    
+    // If step requires tools, check if current model supports them
+    if (stepRequiresTools && supportsTools) {
+      const modelSupports = modelSupportsTools(activeProvider, activeModel);
+      if (!modelSupports) {
+        console.log(`[Provider] Model ${activeModel} does not support tool calling, skipping to next model`);
+        const nextModel = getNextToolCapableModel(activeProvider, activeModel);
+        if (nextModel) {
+          activeModel = nextModel;
+          console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+        } else {
+          // No tool-capable models on this provider, skip provider
+          permanentlySkippedProviders.add(activeProvider);
+          const nextProvider = selectNextProvider();
+          if (!nextProvider) {
+            return res.status(503).json({ error: 'All AI providers failed', detail: 'No providers with tool-calling support', tried: providerErrors });
+          }
+          activeProvider = nextProvider.key;
+          activeConfig = nextProvider.config;
+          activeApiKey = nextProvider.apiKey;
+          activeModel = nextProvider.config.models.find(m => m.tool_calling !== false)?.id || nextProvider.config.models[0]?.id;
+          console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+        }
+      }
+    }
+    
     const tools = supportsTools ? FUNCTION_DEFINITIONS : null;
 
     let iterations = 0;
@@ -811,7 +838,9 @@ export default async function handler(req, res) {
     while (iterations < max_iterations) {
       iterations++;
       
-      console.log(`[AgentExecute] Iteration ${iterations}/${max_iterations} using provider: ${activeProvider}`);
+      const callStartTime = Date.now();
+      const currentProvider = activeProvider;
+      const currentModel = activeModel;
 
       // Make API call — use activeModel (correct for current provider, not user's original)
       const effectiveSettings = { ...userSettings, model: activeModel || activeConfig.models[0]?.id };
@@ -832,6 +861,8 @@ export default async function handler(req, res) {
         : activeConfig.baseUrl;
 
       let response;
+      let fetchError = null;
+      
       try {
         response = await fetch(requestUrl, {
           method: 'POST',
@@ -839,42 +870,175 @@ export default async function handler(req, res) {
           body: JSON.stringify(requestBody),
         });
       } catch (fetchErr) {
-        console.error(`[AgentExecute] ${activeProvider} fetch error: ${fetchErr.message}`);
-        if (!tryFallbackProvider(`${activeProvider}: ${fetchErr.message}`)) {
+        fetchError = fetchErr;
+      }
+
+      // Handle fetch errors (network, timeout, DNS)
+      if (fetchError) {
+        const classification = classifyProviderError(currentProvider, currentModel, fetchError, null);
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: classification.type,
+          message: classification.message,
+          movingTo: 'next provider'
+        }));
+        
+        providerErrors.push(classification.message);
+
+        // Handle based on classification
+        if (classification.type === PROVIDER_ERROR_TYPES.TIMEOUT) {
+          // Retry once on same provider
+          const attemptCount = (providerAttemptCounts.get(currentProvider) || 0) + 1;
+          providerAttemptCounts.set(currentProvider, attemptCount);
+          
+          if (attemptCount <= 1) {
+            console.log(`[Provider] Retrying ${currentProvider} after timeout (attempt ${attemptCount})`);
+            iterations--; // Don't count this iteration
+            continue;
+          }
+        }
+        
+        if (classification.action === 'skip_permanent') {
+          permanentlySkippedProviders.add(currentProvider);
+        }
+        
+        // Move to next provider
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
+          // Try full-chain retry if all failed with rate limits
+          const allRateLimited = providerErrors.every(e => 
+            e.includes('RATE_LIMITED') || e.includes('429')
+          );
+          
+          if (allRateLimited && !hasRetriedEntireChain) {
+            console.log('[Provider] All providers rate limited, waiting 90s for full-chain retry...');
+            hasRetriedEntireChain = true;
+            await new Promise(r => setTimeout(r, 90000));
+            // Clear rate limits and try again
+            rateLimitedProviders.clear();
+            const retryProvider = selectNextProvider();
+            if (retryProvider) {
+              activeProvider = retryProvider.key;
+              activeConfig = retryProvider.config;
+              activeApiKey = retryProvider.apiKey;
+              activeModel = retryProvider.config.models[0]?.id;
+              console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+              continue;
+            }
+          }
+          
           return res.status(503).json({ error: 'All AI providers failed', tried: providerErrors });
         }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
 
+      // Handle HTTP error responses
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(
-          `[AgentExecute] ${activeProvider} API error ${response.status}: ${errorText.substring(0, 200)}`
-        );
-        const errorMsg = `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`;
+        const classification = classifyProviderError(currentProvider, currentModel, { message: errorText }, response);
+        
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: classification.type,
+          message: classification.message,
+          movingTo: 'next'
+        }));
+        
+        providerErrors.push(classification.message);
 
-        // On 404: retry same provider with its default model before falling back
-        // (handles retired/deprecated user-saved models)
-        if (response.status === 404 && activeModel !== activeConfig.models[0]?.id) {
+        // Handle specific error types
+        if (classification.type === PROVIDER_ERROR_TYPES.MODEL_NOT_FOUND) {
+          // Try next model on same provider if available
           const defaultModel = activeConfig.models[0]?.id;
-          console.log(`[AgentExecute] Model "${activeModel}" not found on ${activeProvider}, retrying with default: ${defaultModel}`);
-          providerErrors.push(errorMsg);
-          activeModel = defaultModel;
-          continue;
-        }
-
-        // On auth errors, model-not-found, or rate limits, try next provider
-        if ([401, 403, 404, 429].includes(response.status)) {
-          if (!tryFallbackProvider(errorMsg)) {
-            return res.status(503).json({ error: 'All AI providers failed', tried: providerErrors });
+          if (activeModel !== defaultModel) {
+            console.log(`[Provider] Retrying with default model: ${defaultModel}`);
+            activeModel = defaultModel;
+            iterations--; // Don't count this iteration
+            continue;
           }
-          continue;
+        }
+        
+        if (classification.type === PROVIDER_ERROR_TYPES.RATE_LIMITED) {
+          // Different delays based on rate limit type
+          let delayMs = classification.retryAfter * 1000;
+          
+          // Detect TPM vs RPM rate limits from error text
+          if (errorText.includes('TPM') || errorText.includes('tokens per minute')) {
+            delayMs = 30000; // 30 seconds for TPM
+            console.log(`[Provider] TPM rate limit detected, waiting 30s`);
+          } else if (errorText.includes('upstream') || errorText.includes('openrouter')) {
+            delayMs = 10000; // 10 seconds for upstream via OpenRouter
+            console.log(`[Provider] Upstream rate limit via OpenRouter, waiting 10s, will try :free model`);
+            // Try to find a :free model on OpenRouter
+            if (currentProvider === 'openrouter') {
+              const freeModel = activeConfig.models.find(m => m.id.includes(':free') && m.tool_calling !== false);
+              if (freeModel && freeModel.id !== activeModel) {
+                activeModel = freeModel.id;
+                console.log(`[Provider] Switching to free model: ${freeModel.id}`);
+                iterations--;
+                continue;
+              }
+            }
+          } else {
+            delayMs = 60000; // 60 seconds default for RPM
+            console.log(`[Provider] RPM rate limit detected, waiting 60s`);
+          }
+          
+          rateLimitedProviders.set(currentProvider, Date.now() + delayMs);
+          
+          // Retry same provider once after delay
+          const attemptCount = (providerAttemptCounts.get(currentProvider) || 0) + 1;
+          providerAttemptCounts.set(currentProvider, attemptCount);
+          
+          if (attemptCount <= 1) {
+            console.log(`[Provider] Will retry ${currentProvider} after ${delayMs/1000}s cooldown`);
+            await new Promise(r => setTimeout(r, delayMs));
+            iterations--;
+            continue;
+          }
+        }
+        
+        if (classification.action === 'skip_permanent') {
+          permanentlySkippedProviders.add(currentProvider);
         }
 
-        return res.status(response.status).json({
-          error: `AI API error: ${response.status} - ${errorText.substring(0, 200)}`,
-          provider: activeProvider,
-        });
+        // Move to next provider
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
+          // Check if we should do full-chain retry
+          const allRateLimited = providerErrors.every(e => 
+            e.includes('RATE_LIMITED') || e.includes('429')
+          );
+          
+          if (allRateLimited && !hasRetriedEntireChain) {
+            console.log('[Provider] All providers rate limited, waiting 90s for full-chain retry...');
+            hasRetriedEntireChain = true;
+            await new Promise(r => setTimeout(r, 90000));
+            rateLimitedProviders.clear();
+            const retryProvider = selectNextProvider();
+            if (retryProvider) {
+              activeProvider = retryProvider.key;
+              activeConfig = retryProvider.config;
+              activeApiKey = retryProvider.apiKey;
+              activeModel = retryProvider.config.models[0]?.id;
+              console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+              continue;
+            }
+          }
+          
+          return res.status(503).json({ error: 'All AI providers failed', tried: providerErrors });
+        }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+        continue;
       }
 
       // Get response text first, then parse as JSON
@@ -882,19 +1046,44 @@ export default async function handler(req, res) {
       try {
         responseText = await response.text();
       } catch (textErr) {
-        console.error(`[AgentExecute] ${activeProvider} failed to read response:`, textErr.message);
-        if (!tryFallbackProvider(`${activeProvider}: failed to read response - ${textErr.message}`)) {
+        const classification = classifyProviderError(currentProvider, currentModel, textErr, response);
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: classification.type,
+          message: 'Failed to read response'
+        }));
+        providerErrors.push(classification.message);
+        
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
           return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider response unreadable', tried: providerErrors });
         }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
       
       // Check for empty response
       if (!responseText || responseText.trim().length === 0) {
-        console.error(`[AgentExecute] ${activeProvider} returned empty response`);
-        if (!tryFallbackProvider(`${activeProvider}: empty response`)) {
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: 'EMPTY_RESPONSE',
+          message: 'Empty response body'
+        }));
+        providerErrors.push(`${currentProvider}: empty response`);
+        
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
           return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider returned empty response', tried: providerErrors });
         }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
 
@@ -902,10 +1091,22 @@ export default async function handler(req, res) {
       try {
         data = JSON.parse(responseText);
       } catch (jsonErr) {
-        console.error(`[AgentExecute] ${activeProvider} returned invalid JSON:`, responseText.substring(0, 200));
-        if (!tryFallbackProvider(`${activeProvider}: invalid JSON response - ${jsonErr.message}`)) {
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: 'INVALID_JSON',
+          message: 'Invalid JSON response'
+        }));
+        providerErrors.push(`${currentProvider}: invalid JSON response`);
+        
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
           return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider returned invalid JSON', tried: providerErrors });
         }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
 
@@ -913,12 +1114,74 @@ export default async function handler(req, res) {
       try {
         parsed = activeConfig.parseResponse(data);
       } catch (parseErr) {
-        console.error(`[AgentExecute] ${activeProvider} parseResponse failed:`, parseErr.message);
-        if (!tryFallbackProvider(`${activeProvider}: parse error - ${parseErr.message}`)) {
+        console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+          errorType: 'PARSE_ERROR',
+          message: 'Response parsing failed'
+        }));
+        providerErrors.push(`${currentProvider}: parse error`);
+        
+        const nextProvider = selectNextProvider();
+        if (!nextProvider) {
           return res.status(503).json({ error: 'All AI providers failed', detail: 'Last provider response parsing failed', tried: providerErrors });
         }
+        
+        activeProvider = nextProvider.key;
+        activeConfig = nextProvider.config;
+        activeApiKey = nextProvider.apiKey;
+        activeModel = nextProvider.config.models[0]?.id;
+        console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
+      
+      // Calculate duration
+      const duration = (Date.now() - callStartTime) / 1000;
+      
+      // Check for tool calling support if tools were required
+      const toolCalls = parsed.toolCalls || parsed.toolUse || [];
+      
+      if (stepRequiresTools && tools && toolCalls.length === 0 && !parsed.content) {
+        // Model returned no tools and no content when tools were expected
+        const modelSupports = modelSupportsTools(currentProvider, currentModel);
+        if (!modelSupports) {
+          console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
+            errorType: 'TOOL_CALLING_UNSUPPORTED',
+            message: 'Model returned 200 but no tool_calls block when tools were required'
+          }));
+          providerErrors.push(`${currentProvider}: TOOL_CALLING_UNSUPPORTED - ${currentModel}`);
+          
+          // Try next tool-capable model
+          const nextModel = getNextToolCapableModel(currentProvider, currentModel);
+          if (nextModel) {
+            activeModel = nextModel;
+            console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+            iterations--;
+            continue;
+          }
+          
+          // No more tool-capable models on this provider
+          permanentlySkippedProviders.add(currentProvider);
+          const nextProvider = selectNextProvider();
+          if (!nextProvider) {
+            return res.status(503).json({ error: 'All AI providers failed', detail: 'No models with tool-calling support', tried: providerErrors });
+          }
+          
+          activeProvider = nextProvider.key;
+          activeConfig = nextProvider.config;
+          activeApiKey = nextProvider.apiKey;
+          activeModel = nextProvider.config.models.find(m => m.tool_calling !== false)?.id || nextProvider.config.models[0]?.id;
+          console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
+          continue;
+        }
+      }
+      
+      // Log success
+      const cost = (parsed.usage?.input_tokens || 0) * (activeConfig.pricing?.input || 0) / 1000000 +
+                   (parsed.usage?.output_tokens || 0) * (activeConfig.pricing?.output || 0) / 1000000;
+      console.log(formatProviderLog(currentProvider, currentModel, 'success', {
+        tokens: (parsed.usage?.input_tokens || 0) + (parsed.usage?.output_tokens || 0),
+        cost,
+        duration
+      }));
 
       // Accumulate content for fallback file creation
       if (parsed.content) {
@@ -935,8 +1198,6 @@ export default async function handler(req, res) {
       let assistantMessage = parsed.content;
 
       // Handle tool calls
-      const toolCalls = parsed.toolCalls || parsed.toolUse || [];
-
       if (toolCalls.length > 0) {
         // Add the assistant's message with tool calls
         if (activeConfig.apiStyle === 'openai') {

@@ -1,0 +1,207 @@
+# PROVIDER_CONFIG.md
+**Last updated:** April 2026  
+**Purpose:** Ground truth for every AI provider in Spine's fallback chain. Update whenever a provider's status, models, or limits change. Cross-check against `api/_lib/providers.js` — they must stay in sync.
+
+---
+
+## What the April 3 2026 Log Actually Told Us
+
+```
+google      → 429 RATE_LIMITED     (key works, hit 10 RPM free tier limit — temporary)
+openrouter  → 429 RATE_LIMITED     (key works, upstream model rate limited — temporary)
+groq        → 429 RATE_LIMITED     (key works, hit 12,000 TPM limit — clears in seconds)
+moonshot    → 429 SUSPENDED        (NO free API tier — needs paid balance — remove from free chain)
+```
+
+Three of four were temporary rate limits that would have cleared within 60 seconds. One was a permanent misconfiguration. The system declared total failure instead of waiting and retrying. Both problems are fixed by the updated fallback chain and retry logic below.
+
+---
+
+## Important Platform Distinctions
+
+### Kilocode ≠ a backend API for Spine
+Kilocode is a coding tool (VS Code extension / CLI) with a subscription that gives you access to free models through their gateway — including Kimi K2.5 free, MiniMax, GLM 4.7. You can use it as your coding agent. **You cannot call the Kilocode gateway from Spine's `agent-execute.js` backend** — using their API directly is against their ToS and does not reliably work. The free models they provide access to are available directly through OpenRouter anyway.
+
+### Kimi Code ≠ Moonshot API
+- **Kimi Code** = coding tool subscription (like Claude Pro for coding). Not an API you call from your backend.
+- **Moonshot API** = pay-per-token API at `api.moonshot.cn`. Requires paid balance. No free tier.
+- Neither belongs in the free fallback chain.
+
+---
+
+## Free Provider Reference
+
+### 1. Mistral (La Plateforme — Experiment Plan)
+**Status:** ✅ Genuinely free — add to fallback chain  
+**API endpoint:** `https://api.mistral.ai/v1/`  
+**Auth:** `Authorization: Bearer` header  
+**OpenAI compatible:** Yes  
+**Requires:** Phone verification only — no credit card  
+**Data policy:** Free tier requests may be used for model training. Acceptable for dev/testing.
+
+**Free models with tool calling:**
+
+| Model | Tool calling | Notes |
+|---|---|---|
+| `mistral-small-latest` | ✅ Yes | Best balance for free tier — use this |
+| `open-mixtral-8x7b` | ✅ Yes | Large context, good quality |
+| `open-mistral-7b` | ✅ Yes | Fastest, lightest |
+| `codestral-latest` | ✅ Yes | Code-specific tasks |
+
+**Rate limits:** Per-model (not shared across models — useful). Restrictive RPM but substantial total monthly capacity. A 429 here clears within 60 seconds.
+
+**Recommended use:** Content generation, summarisation, research steps — good quality at zero cost.
+
+---
+
+### 2. Google (Gemini)
+**Status:** ✅ Genuinely free — use this  
+**API endpoint:** `https://generativelanguage.googleapis.com/v1beta/`  
+**Auth:** `x-goog-api-key` header  
+**OpenAI compatible:** No — needs its own handler in `agent-execute.js`
+
+**⚠️ CRITICAL — update model immediately:**
+- `gemini-2.0-flash` — **RETIRED March 3 2026, shutdown June 1 2026** — remove from config now
+- `gemini-2.0-flash-lite` — same deprecation
+
+**Current free tier models:**
+
+| Model | RPM | RPD | Tool calling | Notes |
+|---|---|---|---|---|
+| `gemini-2.5-flash-lite` | 15 | 1,000 | ✅ Yes | Best for free tier — highest RPD |
+| `gemini-2.5-flash` | 10 | 250 | ✅ Yes | Better quality, lower RPD |
+| `gemini-2.5-pro` | 5 | 100 | ✅ Yes | Best quality, strictest limits — reserve for complex steps |
+
+**Rate limits:** Per-project, not per-key. RPM resets each minute, RPD resets midnight Pacific. A 429 means wait 60 seconds — not a key problem.
+
+---
+
+### 3. OpenRouter (Free Models)
+**Status:** ✅ Has genuine free models — use this  
+**API endpoint:** `https://openrouter.ai/api/v1/`  
+**Auth:** `Authorization: Bearer` header  
+**OpenAI compatible:** Yes
+
+**Best free models with tool calling:**
+
+| Model | Tool calling | Notes |
+|---|---|---|
+| `meta-llama/llama-3.3-70b-instruct:free` | ✅ Yes | Strong general purpose |
+| `deepseek/deepseek-r1:free` | ✅ Yes | Strong reasoning |
+| `qwen/qwen-2.5-72b-instruct:free` | ✅ Yes | Good for content |
+| `google/gemma-3-27b-it:free` | ✅ Yes | Solid quality |
+
+**Auto-router option:** Model `openrouter/auto` or request any `:free` suffixed model — OpenRouter selects the best available free model automatically. Use this as the final safety net in the chain.
+
+**Rate limits:** Free models are upstream rate limited. A 429 is almost always temporary (seconds to minutes). Retry with backoff before moving to next provider.
+
+---
+
+### 4. Groq
+**Status:** ✅ Genuinely free — use this  
+**API endpoint:** `https://api.groq.com/openai/v1/`  
+**Auth:** `Authorization: Bearer` header  
+**OpenAI compatible:** Yes
+
+**Free tier models:**
+
+| Model | TPM | RPM | Tool calling | Notes |
+|---|---|---|---|---|
+| `llama-3.3-70b-versatile` | 12,000 | 30 | ✅ Yes | General purpose — watch TPM |
+| `llama-3.1-8b-instant` | 20,000 | 30 | ✅ Yes | Fast, lighter quality |
+| `gemma2-9b-it` | 15,000 | 30 | ⚠️ Limited | Verify per task |
+
+**Rate limits:** TPM resets every minute. Keep prompts concise — one large prompt can exhaust the 12K TPM limit. A 429 here clears in under 60 seconds.
+
+---
+
+### 5. Providers NOT in Free Chain
+
+| Provider | Why excluded | Alternative |
+|---|---|---|
+| **Moonshot API** | No free API tier — requires paid balance | Use Kimi K2.5 free via OpenRouter if available |
+| **Kimi Code subscription** | Coding tool — not a backend API | Use as your coding agent tool instead |
+| **Together AI** | Only free while credits last — check balance first | Add if balance > $0, remove when exhausted |
+
+---
+
+## Recommended Fallback Chain (Free Tier — Updated)
+
+```
+1. mistral/mistral-small-latest       — genuine free, good quality, phone verify only
+2. google/gemini-2.5-flash-lite       — highest RPD (1000/day), fast
+3. openrouter/:free model 1           — meta-llama/llama-3.3-70b-instruct:free
+4. openrouter/:free model 2           — deepseek/deepseek-r1:free
+5. groq/llama-3.3-70b-versatile       — fast but TPM limited
+6. google/gemini-2.5-flash            — better quality, lower RPD (250/day)
+7. openrouter/auto (final fallback)   — auto-selects best available free model — ALWAYS WORKS
+```
+
+**Position 7 (OpenRouter auto) is your safety net.** OpenRouter commits to maintaining free model access and actively expands free capacity. As long as you have an OpenRouter key, position 7 will always return something.
+
+**Remove immediately:** `moonshot`, `gemini-2.0-flash`, `gemini-2.0-flash-lite`
+
+---
+
+## Rate Limit Retry Rules
+
+These must be implemented in `agent-execute.js` — the April 3 log showed all providers failing because they were tried in rapid succession with no delay:
+
+| Error | Wait | Action |
+|---|---|---|
+| `RATE_LIMITED` (RPM) | 60 seconds | Retry same provider once, then move to next |
+| `RATE_LIMITED` (TPM — Groq) | 30 seconds | Retry with shorter prompt once, then move to next |
+| `RATE_LIMITED` (upstream via OpenRouter) | 10 seconds | Try next `:free` model on OpenRouter first, then next provider |
+| `INSUFFICIENT_CREDIT` | None | Skip permanently this session |
+| `MODEL_DEPRECATED` | None | Log as code fix needed, skip |
+| **All providers exhausted** | 90 seconds | Retry entire chain once before returning final error |
+
+**The April 3 failure would not have happened** with a 90-second full-chain retry — all three valid providers' rate limits would have cleared.
+
+---
+
+## Quick Provider Health Test
+
+Run these before any major session:
+
+```bash
+# Mistral
+curl -X POST "https://api.mistral.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MISTRAL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"mistral-small-latest","messages":[{"role":"user","content":"Say OK"}]}'
+
+# Google
+curl -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=$GOOGLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contents":[{"parts":[{"text":"Say OK"}]}]}'
+
+# OpenRouter
+curl -X POST "https://openrouter.ai/api/v1/chat/completions" \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"meta-llama/llama-3.3-70b-instruct:free","messages":[{"role":"user","content":"Say OK"}]}'
+
+# Groq
+curl -X POST "https://api.groq.com/openai/v1/chat/completions" \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"llama-3.3-70b-versatile","messages":[{"role":"user","content":"Say OK"}]}'
+```
+
+200 = working. 429 = rate limited (wait, retry). Anything else = investigate.
+
+---
+
+## Config Sync Checklist
+
+When updating `api/_lib/providers.js`:
+
+- [ ] Moonshot removed from free tier fallback
+- [ ] `gemini-2.0-flash` replaced with `gemini-2.5-flash-lite` and `gemini-2.5-flash`
+- [ ] Mistral added with `mistral-small-latest`
+- [ ] `openrouter/auto` added as position 7 final fallback
+- [ ] `tool_calling: true/false` flag on every model
+- [ ] Retry delays implemented (not just "try next immediately")
+- [ ] 90-second full-chain retry before final failure
+- [ ] Together AI only included if balance confirmed > $0
