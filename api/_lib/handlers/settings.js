@@ -76,7 +76,7 @@ export default async function handleSettings(
       );
       const settings = rows[0] || {
         provider: 'openrouter',
-        model: 'meta-llama/llama-3.2-3b-instruct:free',
+        model: 'meta-llama/llama-3.3-70b-instruct:free',
       };
       return ok(res, { settings });
     } catch (e) {
@@ -84,7 +84,7 @@ export default async function handleSettings(
       return ok(res, {
         settings: {
           provider: 'openrouter',
-          model: 'meta-llama/llama-3.2-3b-instruct:free',
+          model: 'meta-llama/llama-3.3-70b-instruct:free',
         },
       });
     }
@@ -137,7 +137,7 @@ export default async function handleSettings(
           [
             userId,
             provider || 'openrouter',
-            model || 'meta-llama/llama-3.2-3b-instruct:free',
+            model || 'meta-llama/llama-3.3-70b-instruct:free',
             encryptedKey || null,
           ]
         );

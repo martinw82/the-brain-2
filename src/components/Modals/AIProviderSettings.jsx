@@ -6,7 +6,7 @@ import { userAISettings } from '../../api.js';
 const AIProviderSettings = () => {
   const [aiSettings, setAiSettings] = useState({
     provider: 'openrouter',
-    model: 'meta-llama/llama-3.2-3b-instruct:free',
+    model: 'meta-llama/llama-3.3-70b-instruct:free',
     max_tokens: 1000,
     temperature: 0.7,
     api_key: '',

@@ -73,14 +73,14 @@ async function getUserAISettings(db, userId) {
       const ai = allSettings.ai_provider_settings || {};
       return {
         provider: ai.provider || 'openrouter',
-        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        model: ai.model || 'meta-llama/llama-3.3-70b-instruct:free',
         max_tokens: ai.max_tokens || 1000,
         temperature: ai.temperature ?? 0.7,
       };
     }
     return {
       provider: 'openrouter',
-      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
       max_tokens: 1000,
       temperature: 0.7,
     };
@@ -261,7 +261,7 @@ const PROVIDERS = {
       'X-Title': 'Spine AI',
     }),
     formatRequest: (systemPrompt, userPrompt, settings) => ({
-      model: settings.model || 'meta-llama/llama-3.2-3b-instruct:free',
+      model: settings.model || 'meta-llama/llama-3.3-70b-instruct:free',
       max_tokens: settings.max_tokens || 1000,
       temperature: settings.temperature || 0.7,
       messages: [
