@@ -4,192 +4,238 @@
 
 ---
 
-## What the April 3 2026 Log Actually Told Us
+## What the April 3 2026 Log Told Us
 
 ```
-google      → 429 RATE_LIMITED     (key works, hit 10 RPM free tier limit — temporary)
+google      → 429 RATE_LIMITED     (key works, hit RPM free tier limit — temporary)
 openrouter  → 429 RATE_LIMITED     (key works, upstream model rate limited — temporary)
-groq        → 429 RATE_LIMITED     (key works, hit 12,000 TPM limit — clears in seconds)
-moonshot    → 429 SUSPENDED        (NO free API tier — needs paid balance — remove from free chain)
+groq        → 429 RATE_LIMITED     (key works, hit 12,000 TPM limit — temporary)
+moonshot    → 429 SUSPENDED        (NO free API tier — requires paid balance — remove entirely)
 ```
 
-Three of four were temporary rate limits that would have cleared within 60 seconds. One was a permanent misconfiguration. The system declared total failure instead of waiting and retrying. Both problems are fixed by the updated fallback chain and retry logic below.
+Three of four were temporary rate limits that would have cleared within 60 seconds. One was a permanent misconfiguration. The system declared total failure instead of waiting and retrying. Both problems are fixed by the updated cascade logic and retry rules below.
 
 ---
 
-## Important Platform Distinctions
+## Platform Distinctions (Important)
 
-### Kilocode ≠ a backend API for Spine
-Kilocode is a coding tool (VS Code extension / CLI) with a subscription that gives you access to free models through their gateway — including Kimi K2.5 free, MiniMax, GLM 4.7. You can use it as your coding agent. **You cannot call the Kilocode gateway from Spine's `agent-execute.js` backend** — using their API directly is against their ToS and does not reliably work. The free models they provide access to are available directly through OpenRouter anyway.
+**Kilo Gateway = a legitimate backend API for Spine.**
+Kilo explicitly markets the gateway for powering your own apps: *"Route LLM requests to any provider, anywhere. Use Kilo Gateway to power your own apps."* You can and should call it from `agent-execute.js`.
 
-### Kimi Code ≠ Moonshot API
-- **Kimi Code** = coding tool subscription (like Claude Pro for coding). Not an API you call from your backend.
-- **Moonshot API** = pay-per-token API at `api.moonshot.cn`. Requires paid balance. No free tier.
-- Neither belongs in the free fallback chain.
+**Kilo subscription (kilo-auto/balanced, kilo-auto/frontier) = paid tier.**
+Available as user-selectable options in settings. Not in the free cascade.
+
+**Moonshot direct API = paid only.**
+`api.moonshot.cn` requires a paid account balance. Remove from all config. Kimi K2.5 is accessible via the Kilo subscription (kilo-auto/balanced) but is not free.
+
+**Kimi Code subscription = coding tool, not a backend API.**
+Use it as your desktop coding agent (Kimi CLI). Do not try to call it from Spine's backend.
+
+**DeepSeek = one endpoint, one key, no free/paid distinction.**
+5M free tokens on signup, then bills normally after. Same `deepseek-chat` model, same endpoint, same key throughout. No UI distinction needed — `classifyProviderError()` handles `INSUFFICIENT_CREDIT` automatically when credits run out.
 
 ---
 
-## Free Provider Reference
+## Provider Selection & Cascade Logic
 
-### 1. Mistral (La Plateforme — Experiment Plan)
-**Status:** ✅ Genuinely free — add to fallback chain  
-**API endpoint:** `https://api.mistral.ai/v1/`  
-**Auth:** `Authorization: Bearer` header  
+**This is the fundamental rule — implement exactly this in `agent-execute.js`:**
+
+### Step 1 — User selected provider (always tried first)
+- Read user's selected provider/model from their AI settings
+- If selected → use it first (covers Claude, GPT, kilo-auto/balanced, DeepSeek paid, etc.)
+- If succeeds → stop, done
+- If fails → fall through to Step 2
+- If nothing selected → skip Step 1, go straight to Step 2
+
+### Step 2 — Free cascade (on Step 1 failure OR no provider selected)
+
+All positions are **free only** — no subscription or paid credits required.
+
+```
+Position 1: kilo     / minimax/minimax-m2.1:free            — best quality Kilo free model
+Position 2: kilo     / kilo-auto/free                       — Kilo free balancer, always resolves
+Position 3: mistral  / mistral-small-latest                 — direct free, ~1B tokens/month
+Position 4: google   / gemini-2.5-flash-lite                — direct free, 1000 RPD
+Position 5: deepseek / deepseek-chat                        — direct free, 5M tokens, no rate limit
+Position 6: groq     / llama-3.3-70b-versatile              — direct free, 30 RPM
+Position 7: google   / gemini-2.5-flash                     — direct free, 250 RPD
+Position 8: openrouter / meta-llama/llama-3.3-70b-instruct:free   — shared 1000/day pool
+Position 9: openrouter / auto                               — absolute final safety net
+```
+
+`kilo-auto/balanced` and `kilo-auto/frontier` are **NOT** in this cascade — subscription tier, user selects explicitly in settings.
+
+---
+
+## Provider Reference
+
+### 1. Kilo Gateway
+**Status:** ✅ Already configured — update endpoint and free model list  
+**API endpoint:** `https://api.kilo.ai/api/gateway/chat/completions`  
+**Models endpoint:** `GET https://api.kilo.ai/api/gateway/models`  
+**Auth:** `Authorization: Bearer $KILOCODE_API_KEY`  
 **OpenAI compatible:** Yes  
-**Requires:** Phone verification only — no credit card  
-**Data policy:** Free tier requests may be used for model training. Acceptable for dev/testing.
+**Env var:** `KILOCODE_API_KEY` — already configured  
+**Optional mode header:** `x-kilocode-mode: plan|build|code|debug|general`
 
-**Free models with tool calling:**
+**⚠️ Endpoint correction:** Correct path is `/api/gateway/` — NOT `/v1/`. Update any existing config using the wrong path.
+
+**Free models (use in cascade):**
+
+| Model ID | Tool calling | Notes |
+|---|---|---|
+| `minimax/minimax-m2.1:free` | ✅ Yes | Best free model — cascade position 1 |
+| `kilo-auto/free` | ✅ Yes | Free auto balancer — cascade position 2 |
+| `z-ai/glm-5:free` | ✅ Yes | Agent-centric, good tool use |
+| `corethink:free` | ✅ Yes | Reasoning model |
+
+**Subscription models (user-selectable in settings only — NOT in cascade):**
+
+| Model ID | Routes to | Notes |
+|---|---|---|
+| `kilo-auto/balanced` | kimi-k2.5 (plan/debug), minimax-m2.7 (code) | Best quality via subscription |
+| `kilo-auto/frontier` | Claude Opus / Sonnet | Paid BYOK routing |
+
+---
+
+### 2. Mistral (La Plateforme — Experiment Plan)
+**Status:** ✅ Free — add to cascade  
+**API endpoint:** `https://api.mistral.ai/v1/`  
+**Auth:** `Authorization: Bearer $MISTRAL_API_KEY`  
+**OpenAI compatible:** Yes  
+**Env var:** `MISTRAL_API_KEY`  
+**Requires:** Phone verification only — no credit card
+
+**Free models:**
 
 | Model | Tool calling | Notes |
 |---|---|---|
-| `mistral-small-latest` | ✅ Yes | Best balance for free tier — use this |
-| `open-mixtral-8x7b` | ✅ Yes | Large context, good quality |
-| `open-mistral-7b` | ✅ Yes | Fastest, lightest |
-| `codestral-latest` | ✅ Yes | Code-specific tasks |
+| `mistral-small-latest` | ✅ Yes | Primary — best balance |
+| `open-mixtral-8x7b` | ✅ Yes | Large context |
+| `open-mistral-7b` | ✅ Yes | Fastest |
 
-**Rate limits:** Per-model (not shared across models — useful). Restrictive RPM but substantial total monthly capacity. A 429 here clears within 60 seconds.
-
-**Recommended use:** Content generation, summarisation, research steps — good quality at zero cost.
+**Rate limits:** Per-model, not shared. ~1B tokens/month total. 429 clears within 60 seconds.
 
 ---
 
-### 2. Google (Gemini)
-**Status:** ✅ Genuinely free — use this  
+### 3. Google (Gemini)
+**Status:** ✅ Free — use this  
 **API endpoint:** `https://generativelanguage.googleapis.com/v1beta/`  
 **Auth:** `x-goog-api-key` header  
-**OpenAI compatible:** No — needs its own handler in `agent-execute.js`
+**OpenAI compatible:** No — needs its own handler
 
-**⚠️ CRITICAL — update model immediately:**
-- `gemini-2.0-flash` — **RETIRED March 3 2026, shutdown June 1 2026** — remove from config now
-- `gemini-2.0-flash-lite` — same deprecation
+**⚠️ Remove immediately:** `gemini-2.0-flash` and `gemini-2.0-flash-lite` — retired March 3 2026, shutdown June 1 2026.
 
-**Current free tier models:**
+**Current free models:**
 
 | Model | RPM | RPD | Tool calling | Notes |
 |---|---|---|---|---|
-| `gemini-2.5-flash-lite` | 15 | 1,000 | ✅ Yes | Best for free tier — highest RPD |
-| `gemini-2.5-flash` | 10 | 250 | ✅ Yes | Better quality, lower RPD |
-| `gemini-2.5-pro` | 5 | 100 | ✅ Yes | Best quality, strictest limits — reserve for complex steps |
+| `gemini-2.5-flash-lite` | 15 | 1,000 | ✅ Yes | Cascade position 4 — highest RPD |
+| `gemini-2.5-flash` | 10 | 250 | ✅ Yes | Cascade position 7 — better quality |
+| `gemini-2.5-pro` | 5 | 100 | ✅ Yes | Reserve for user-selected only |
 
-**Rate limits:** Per-project, not per-key. RPM resets each minute, RPD resets midnight Pacific. A 429 means wait 60 seconds — not a key problem.
-
----
-
-### 3. OpenRouter (Free Models — Gateway)
-**Status:** ✅ Has genuine free models — use as gateway to models with no direct free API  
-**API endpoint:** `https://openrouter.ai/api/v1/`  
-**Auth:** `Authorization: Bearer` header  
-**OpenAI compatible:** Yes
-
-**Best free models with tool calling:**
-
-| Model | Tool calling | Notes |
-|---|---|---|
-| `meta-llama/llama-3.3-70b-instruct:free` | ✅ Yes | Strong general purpose |
-| `deepseek/deepseek-r1:free` | ✅ Yes | Strong reasoning |
-| `qwen/qwen-2.5-72b-instruct:free` | ✅ Yes | Good for content |
-| `google/gemma-3-27b-it:free` | ✅ Yes | Solid quality |
-
-**Auto-router option:** Model `openrouter/auto` — OpenRouter selects the best available free model automatically. Use this as the absolute final safety net.
-
-**Rate limits:** Shared 1000 requests/day across ALL free models combined. A 429 is almost always temporary. Retry with backoff before moving to next provider.
-
-**Note:** OpenRouter is valuable as a gateway to models that have no direct free API. For providers that DO have a direct free API (Mistral, Google, DeepSeek, Groq) — connect directly instead to get independent limits.
+**Rate limits:** Per-project not per-key. RPM resets each minute, RPD resets midnight Pacific. 429 = wait 60 seconds, not a key problem.
 
 ---
 
 ### 4. DeepSeek (Direct API)
-**Status:** ✅ Genuinely free — add to fallback chain  
+**Status:** ✅ Free credits on signup — in cascade until credits exhausted  
 **API endpoint:** `https://api.deepseek.com/v1/`  
-**Auth:** `Authorization: Bearer` header  
+**Auth:** `Authorization: Bearer $DEEPSEEK_API_KEY`  
 **OpenAI compatible:** Yes  
-**Env var:** `DEEPSEEK_API_KEY`  
-**Requires:** Sign up at platform.deepseek.com — no credit card needed
+**Env var:** `DEEPSEEK_API_KEY`
 
-**Free tier:** 5 million tokens on new account signup. No documented rate limit — DeepSeek serves every request. After free credits, pricing is very competitive ($0.28/M input, $0.42/M output) — but that's a future concern.
+**One endpoint, one key — no free/paid distinction needed.** 5M free tokens on signup, no documented rate limit. When free credits are exhausted, `classifyProviderError()` catches `INSUFFICIENT_CREDIT` and skips DeepSeek for that session automatically. No UI changes needed.
 
 | Model | Tool calling | Notes |
 |---|---|---|
-| `deepseek-chat` | ✅ Yes | DeepSeek V3.2 — strong general purpose, use as default |
-| `deepseek-reasoner` | ✅ Yes | R1 — use for complex reasoning steps only |
-
-**Recommended use:** Any general purpose step. No rate limit means it won't contribute to simultaneous exhaustion. Put it early in the chain for this reason.
+| `deepseek-chat` | ✅ Yes | V3.2 — cascade position 5, strong general purpose |
+| `deepseek-reasoner` | ✅ Yes | R1 — user-selectable for complex reasoning |
 
 ---
 
 ### 5. Groq
-**Status:** ✅ Genuinely free — use this  
+**Status:** ✅ Free — use this  
 **API endpoint:** `https://api.groq.com/openai/v1/`  
-**Auth:** `Authorization: Bearer` header  
-**OpenAI compatible:** Yes
-
-**Free tier models:**
+**Auth:** `Authorization: Bearer $GROQ_API_KEY`  
+**OpenAI compatible:** Yes  
+**Env var:** `GROQ_API_KEY` — already configured
 
 | Model | TPM | RPM | Tool calling | Notes |
 |---|---|---|---|---|
-| `llama-3.3-70b-versatile` | 12,000 | 30 | ✅ Yes | General purpose — watch TPM |
-| `llama-3.1-8b-instant` | 20,000 | 30 | ✅ Yes | Fast, lighter quality |
-| `gemma2-9b-it` | 15,000 | 30 | ⚠️ Limited | Verify per task |
+| `llama-3.3-70b-versatile` | 12,000 | 30 | ✅ Yes | Cascade position 6 |
+| `llama-3.1-8b-instant` | 20,000 | 30 | ✅ Yes | Faster, lighter quality |
 
-**Rate limits:** TPM resets every minute. Keep prompts concise — one large prompt can exhaust the 12K TPM limit. A 429 here clears in under 60 seconds.
+**Rate limits:** TPM resets every minute. Keep prompts concise — one large prompt can exhaust the 12K TPM limit.
 
 ---
 
-### 6. Providers NOT in Free Chain
+### 6. OpenRouter (Gateway — Shared Pool)
+**Status:** ✅ Free models available — use as positions 8 and 9 (safety net)  
+**API endpoint:** `https://openrouter.ai/api/v1/`  
+**Auth:** `Authorization: Bearer $OPENROUTER_API_KEY`  
+**OpenAI compatible:** Yes  
+**Env var:** `OPENROUTER_API_KEY` — already configured
 
-| Provider | Why excluded | Alternative |
+**Use directly where providers have no direct free API. For providers with direct free APIs (Mistral, Google, DeepSeek, Groq) — connect directly to get independent limits.**
+
+Shared limit: 1000 requests/day across ALL free models combined.
+
+| Model | Tool calling | Notes |
 |---|---|---|
-| **Moonshot API** | No free API tier — requires paid balance | Use Kimi K2.5 free via OpenRouter if available |
-| **Kimi Code subscription** | Coding tool — not a backend API | Use as your coding agent tool instead |
-| **Together AI** | Only free while credits last — check balance first | Add if balance > $0, remove when exhausted |
+| `meta-llama/llama-3.3-70b-instruct:free` | ✅ Yes | Cascade position 8 |
+| `auto` | ✅ Yes | Cascade position 9 — absolute final safety net |
 
 ---
 
-## Recommended Fallback Chain (Free Tier — Updated)
+### 7. Providers NOT in Free Chain
 
-Direct providers are listed first because they have **independent** rate limit pools. Going direct means you stack limits rather than sharing one pool.
+| Provider | Why excluded | Note |
+|---|---|---|
+| **Moonshot direct API** | No free tier — requires paid balance | Remove from all config |
+| **Together AI** | Credits-only — not truly free ongoing | Add only if balance > $0 |
+
+---
+
+## Token Usage Logging
+
+On every **successful** provider response, write to the `ai_usage` table:
 
 ```
-Position 1: mistral / mistral-small-latest              — direct, ~1B tokens/month, independent limit
-Position 2: google / gemini-2.5-flash-lite              — direct, 1000 RPD, independent limit
-Position 3: deepseek / deepseek-chat                    — direct, no rate limit, 5M free tokens
-Position 4: groq / llama-3.3-70b-versatile              — direct, 30 RPM, independent limit
-Position 5: google / gemini-2.5-flash                   — direct, 250 RPD, independent limit
-Position 6: openrouter / llama-3.3-70b-instruct:free    — shared 1000/day pool
-Position 7: openrouter / auto                           — final safety net — always has something
+user_id, date, provider, model, input_tokens, output_tokens, cost_usd
 ```
 
-**Why this order beats the old chain:** Positions 1–5 are completely independent pools. All five can be exhausted simultaneously on rate limits and still have capacity again within 60 seconds. The old chain had all providers sharing pressure — this one spreads it.
-
-**Position 7 (OpenRouter auto) is your absolute safety net.** As long as you have an OpenRouter key, something will always respond.
-
-**Remove immediately from config:** `moonshot`, `gemini-2.0-flash`, `gemini-2.0-flash-lite`
+Set `cost_usd = 0` for free tier calls — the field exists for when paid models are used. This builds a baseline of real usage patterns before paid billing begins. The `ai_usage` table already exists in the schema (migration added April 2026).
 
 ---
 
 ## Rate Limit Retry Rules
 
-These must be implemented in `agent-execute.js` — the April 3 log showed all providers failing because they were tried in rapid succession with no delay:
+Implement in `agent-execute.js` — the April 3 failure happened because providers were tried in rapid succession with no delay.
 
-| Error | Wait | Action |
+| Error type | Wait | Action |
 |---|---|---|
 | `RATE_LIMITED` (RPM) | 60 seconds | Retry same provider once, then move to next |
-| `RATE_LIMITED` (TPM — Groq) | 30 seconds | Retry with shorter prompt once, then move to next |
-| `RATE_LIMITED` (upstream via OpenRouter) | 10 seconds | Try next `:free` model on OpenRouter first, then next provider |
-| `INSUFFICIENT_CREDIT` | None | Skip permanently this session |
+| `RATE_LIMITED` (TPM — Groq) | 30 seconds | Retry once with shorter prompt, then move to next |
+| `RATE_LIMITED` (OpenRouter upstream) | 10 seconds | Try next `:free` model on OpenRouter first |
+| `INSUFFICIENT_CREDIT` | None | Skip provider permanently this session |
 | `MODEL_DEPRECATED` | None | Log as code fix needed, skip |
-| **All providers exhausted** | 90 seconds | Retry entire chain once before returning final error |
-
-**The April 3 failure would not have happened** with a 90-second full-chain retry — all three valid providers' rate limits would have cleared.
+| `TOOL_CALLING_UNSUPPORTED` | None | Skip model, try next — never treat 200 with no tool_calls as success |
+| **All providers exhausted (temp errors only)** | 90 seconds | Retry entire chain once before returning final error |
 
 ---
 
 ## Quick Provider Health Test
 
-Run these before any major session:
+Run before any major session:
 
 ```bash
+# Kilo Gateway
+curl -X POST "https://api.kilo.ai/api/gateway/chat/completions" \
+  -H "Authorization: Bearer $KILOCODE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"minimax/minimax-m2.1:free","messages":[{"role":"user","content":"Say OK"}]}'
+
 # Mistral
 curl -X POST "https://api.mistral.ai/v1/chat/completions" \
   -H "Authorization: Bearer $MISTRAL_API_KEY" \
@@ -220,21 +266,23 @@ curl -X POST "https://openrouter.ai/api/v1/chat/completions" \
   -d '{"model":"meta-llama/llama-3.3-70b-instruct:free","messages":[{"role":"user","content":"Say OK"}]}'
 ```
 
-200 = working. 429 = rate limited (wait, retry). Anything else = investigate.
+200 = working. 429 = rate limited, wait and retry. Anything else = investigate.
 
 ---
 
 ## Config Sync Checklist
 
-When updating `api/_lib/providers.js`:
-
-- [ ] Moonshot removed from free tier fallback
-- [ ] `gemini-2.0-flash` and `gemini-2.0-flash-lite` replaced with `gemini-2.5-flash-lite` and `gemini-2.5-flash`
-- [ ] Mistral added with `mistral-small-latest` — env var `MISTRAL_API_KEY`
-- [ ] DeepSeek added with `deepseek-chat` — env var `DEEPSEEK_API_KEY`
-- [ ] `openrouter/auto` added as position 7 final fallback
-- [ ] `tool_calling: true/false` flag on every model
-- [ ] Retry delays implemented (not just "try next immediately")
+- [ ] Cascade logic: user selected provider first, free cascade on failure or if none selected
+- [ ] `kilo-auto/balanced` and `kilo-auto/frontier` NOT in free cascade — settings only
+- [ ] Kilo endpoint corrected to `https://api.kilo.ai/api/gateway/chat/completions`
+- [ ] Kilo free models: `minimax/minimax-m2.1:free`, `kilo-auto/free`, `z-ai/glm-5:free`, `corethink:free`
+- [ ] `moonshotai/kimi-k2.5` removed from free model list
+- [ ] Moonshot direct API removed from all config
+- [ ] `gemini-2.0-flash` and `gemini-2.0-flash-lite` removed — replaced with 2.5 models
+- [ ] Mistral added: `mistral-small-latest` — env var `MISTRAL_API_KEY`
+- [ ] DeepSeek: single entry, no free/paid UI distinction needed
+- [ ] `tool_calling: true/false` flag on every model entry
+- [ ] Token usage logged to `ai_usage` table on every successful call
+- [ ] Retry delays implemented per table above
 - [ ] 90-second full-chain retry before final failure
-- [ ] Together AI only included if balance confirmed > $0
-- [ ] New env vars set in Vercel: `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY`
+- [ ] Env vars in Vercel: `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY` (if not already set)

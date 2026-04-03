@@ -198,87 +198,6 @@ export const AI_PROVIDERS = {
     }),
   },
 
-  // ── MOONSHOT (KIMI) ───────────────────────────────────────────
-  // NOTE: Moonshot requires paid balance — no free tier as of April 2026
-  moonshot: {
-    key: 'moonshot',
-    name: 'Moonshot AI (Kimi)',
-    apiStyle: 'openai',
-    baseUrl: 'https://api.moonshot.ai/v1/chat/completions',
-    supportsTools: true,
-    supportsStreaming: true,
-    freeTier: false,
-    pricing: { input: 0.5, output: 2.0 },
-    models: [
-      {
-        id: 'moonshot-v1-8k',
-        name: 'Kimi 8K (Free)',
-        context: 8192,
-        pricing: { input: 0.0, output: 0.0 },
-        free: true,
-        tool_calling: true,
-      },
-      {
-        id: 'moonshot-v1-32k',
-        name: 'Kimi 32K (Free)',
-        context: 32768,
-        pricing: { input: 0.0, output: 0.0 },
-        free: true,
-        tool_calling: true,
-      },
-      {
-        id: 'kimi-k2.5',
-        name: 'Kimi K2.5 (Latest)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2.0 },
-        tool_calling: true,
-      },
-      {
-        id: 'kimi-k2',
-        name: 'Kimi K2',
-        context: 128000,
-        pricing: { input: 0.3, output: 1.2 },
-        tool_calling: true,
-      },
-      {
-        id: 'moonshot-v1-128k',
-        name: 'Kimi 128K (Legacy)',
-        context: 128000,
-        pricing: { input: 0.6, output: 0.6 },
-        tool_calling: true,
-      },
-    ],
-    headers: (apiKey) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'moonshot-v1-8k',
-      max_tokens: settings.max_tokens || 4096,
-      temperature: settings.temperature ?? 0.7,
-      messages: [
-        ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-        ...messages,
-      ],
-      tools: tools?.map((t) => ({
-        type: 'function',
-        function: {
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        },
-      })),
-    }),
-    parseResponse: (data) => ({
-      content: data.choices?.[0]?.message?.content || '',
-      usage: {
-        input_tokens: data.usage?.prompt_tokens || 0,
-        output_tokens: data.usage?.completion_tokens || 0,
-      },
-      model: data.model,
-    }),
-  },
-
   // ── MISTRAL ───────────────────────────────────────────────────
   mistral: {
     key: 'mistral',
@@ -290,6 +209,24 @@ export const AI_PROVIDERS = {
     freeTier: true, // Free tier available
     pricing: { input: 0.0, output: 0.0 }, // Free tier
     models: [
+      // Free tier — CASCADE POSITION 3
+      {
+        id: 'mistral-small-latest',
+        name: 'Mistral Small',
+        context: 32000,
+        pricing: { input: 0.0, output: 0.0 },
+        free: true,
+        tool_calling: true,
+      },
+      {
+        id: 'open-mixtral-8x7b',
+        name: 'Mixtral 8x7B',
+        context: 32000,
+        pricing: { input: 0.0, output: 0.0 },
+        free: true,
+        tool_calling: true,
+      },
+      // Non-free models
       {
         id: 'mistral-tiny',
         name: 'Mistral Tiny',
@@ -299,18 +236,12 @@ export const AI_PROVIDERS = {
         tool_calling: false,
       },
       {
-        id: 'mistral-small-latest',
-        name: 'Mistral Small',
-        context: 32000,
-        pricing: { input: 0.2, output: 0.6 },
-        tool_calling: true,
-      },
-      {
         id: 'mistral-medium-latest',
         name: 'Mistral Medium',
         context: 32000,
         pricing: { input: 0.6, output: 1.8 },
         tool_calling: true,
+        free: false,
       },
       {
         id: 'mistral-large-latest',
@@ -318,6 +249,7 @@ export const AI_PROVIDERS = {
         context: 32000,
         pricing: { input: 2.0, output: 6.0 },
         tool_calling: true,
+        free: false,
       },
     ],
     headers: (apiKey) => ({
@@ -325,7 +257,7 @@ export const AI_PROVIDERS = {
       Authorization: `Bearer ${apiKey}`,
     }),
     formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'mistral-tiny',
+      model: settings.model || 'mistral-small-latest',
       max_tokens: settings.max_tokens || 4096,
       temperature: settings.temperature ?? 0.7,
       messages: [
@@ -447,19 +379,13 @@ export const AI_PROVIDERS = {
     freeTier: true,
     pricing: { input: 0.0, output: 0.0 },
     models: [
-      // Auto routing models
+      // Free models — CASCADE POSITIONS 1-2
       {
-        id: 'kilo-auto/frontier',
-        name: 'Kilo Auto (Frontier)',
-        context: 200000,
-        pricing: { input: 3.0, output: 15.0 },
-        tool_calling: true,
-      },
-      {
-        id: 'kilo-auto/balanced',
-        name: 'Kilo Auto (Balanced)',
+        id: 'minimax/minimax-m2.1:free',
+        name: 'MiniMax M2.1 (Free)',
         context: 128000,
-        pricing: { input: 0.5, output: 2.0 },
+        pricing: { input: 0, output: 0 },
+        free: true,
         tool_calling: true,
       },
       {
@@ -468,59 +394,7 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
-        tool_calling: false,
-      },
-      // Popular direct models via gateway
-      {
-        id: 'anthropic/claude-opus-4.6',
-        name: 'Claude Opus 4.6 (via Kilo)',
-        context: 200000,
-        pricing: { input: 15, output: 75 },
         tool_calling: true,
-      },
-      {
-        id: 'anthropic/claude-sonnet-4.6',
-        name: 'Claude Sonnet 4.6 (via Kilo)',
-        context: 200000,
-        pricing: { input: 3, output: 15 },
-        tool_calling: true,
-      },
-      {
-        id: 'anthropic/claude-haiku-4.5',
-        name: 'Claude Haiku 4.5 (via Kilo)',
-        context: 200000,
-        pricing: { input: 0.8, output: 4 },
-        tool_calling: true,
-      },
-      {
-        id: 'openai/gpt-5.2',
-        name: 'GPT-5.2 (via Kilo)',
-        context: 128000,
-        pricing: { input: 2.5, output: 10 },
-        tool_calling: true,
-      },
-      {
-        id: 'google/gemini-3-pro-preview',
-        name: 'Gemini 3 Pro (via Kilo)',
-        context: 1000000,
-        pricing: { input: 1.25, output: 5 },
-        tool_calling: true,
-      },
-      {
-        id: 'moonshotai/kimi-k2.5',
-        name: 'Kimi K2.5 (via Kilo)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2 },
-        tool_calling: true,
-      },
-      // Free models via gateway
-      {
-        id: 'minimax/minimax-m2.1:free',
-        name: 'MiniMax M2.1 (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-        tool_calling: false,
       },
       {
         id: 'z-ai/glm-5:free',
@@ -528,15 +402,73 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
-        tool_calling: false,
+        tool_calling: true,
       },
       {
-        id: 'arcee-ai/trinity-large-preview:free',
-        name: 'Arcee Trinity (Free)',
+        id: 'corethink:free',
+        name: 'CoreThink (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
-        tool_calling: false,
+        tool_calling: true,
+      },
+      // Subscription models — SETTINGS ONLY (not in cascade)
+      {
+        id: 'kilo-auto/balanced',
+        name: 'Kilo Auto (Balanced)',
+        context: 128000,
+        pricing: { input: 0.5, output: 2.0 },
+        tool_calling: true,
+        free: false,
+      },
+      {
+        id: 'kilo-auto/frontier',
+        name: 'Kilo Auto (Frontier)',
+        context: 200000,
+        pricing: { input: 3.0, output: 15.0 },
+        tool_calling: true,
+        free: false,
+      },
+      // Additional gateway models
+      {
+        id: 'anthropic/claude-opus-4.6',
+        name: 'Claude Opus 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 15, output: 75 },
+        tool_calling: true,
+        free: false,
+      },
+      {
+        id: 'anthropic/claude-sonnet-4.6',
+        name: 'Claude Sonnet 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+        tool_calling: true,
+        free: false,
+      },
+      {
+        id: 'anthropic/claude-haiku-4.5',
+        name: 'Claude Haiku 4.5 (via Kilo)',
+        context: 200000,
+        pricing: { input: 0.8, output: 4 },
+        tool_calling: true,
+        free: false,
+      },
+      {
+        id: 'openai/gpt-5.2',
+        name: 'GPT-5.2 (via Kilo)',
+        context: 128000,
+        pricing: { input: 2.5, output: 10 },
+        tool_calling: true,
+        free: false,
+      },
+      {
+        id: 'google/gemini-3-pro-preview',
+        name: 'Gemini 3 Pro (via Kilo)',
+        context: 1000000,
+        pricing: { input: 1.25, output: 5 },
+        tool_calling: true,
+        free: false,
       },
     ],
     headers: (apiKey) => ({
@@ -582,6 +514,7 @@ export const AI_PROVIDERS = {
     freeTier: true,
     pricing: { input: 0.0, output: 0.0 },
     models: [
+      // Free tier models — CASCADE POSITIONS 4, 7
       // Primary: gemini-2.5-flash-lite has higher rate limits (1000 RPD vs 250 RPD)
       {
         id: 'gemini-2.5-flash-lite',
@@ -590,6 +523,7 @@ export const AI_PROVIDERS = {
         pricing: { input: 0, output: 0 },
         free: true,
         tool_calling: true,
+        rpd: 1000,
       },
       {
         id: 'gemini-2.5-flash',
@@ -598,13 +532,25 @@ export const AI_PROVIDERS = {
         pricing: { input: 0, output: 0 },
         free: true,
         tool_calling: true,
+        rpd: 250,
       },
+      {
+        id: 'gemini-2.5-pro',
+        name: 'Gemini 2.5 Pro',
+        context: 2000000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+        tool_calling: true,
+        rpd: 100,
+      },
+      // Paid models
       {
         id: 'gemini-1.5-flash',
         name: 'Gemini 1.5 Flash',
         context: 1000000,
         pricing: { input: 0.075, output: 0.3 },
         tool_calling: true,
+        free: false,
       },
       {
         id: 'gemini-1.5-pro',
@@ -612,6 +558,7 @@ export const AI_PROVIDERS = {
         context: 2000000,
         pricing: { input: 1.25, output: 5.0 },
         tool_calling: true,
+        free: false,
       },
     ],
     headers: (apiKey) => ({

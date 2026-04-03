@@ -176,93 +176,141 @@ WorkflowRunner-7f23H1KV.js:2 ✓ Approved
 agent instructions below
 #################
 
-Here are the instructions ready to paste to Kimi:
+---
+
+**S1-00 Provider Final Tightening — Cascade Logic, Endpoint Corrections, Token Logging**
+
+Alignment to Anchor + Contract v1.2: yes — execution reliability and cost transparency are Brain-layer concerns.
+Touch: `api/_lib/providers.js`, `agent-execute.js` cascade logic, user settings UI.
+Risk: Low — config, UI, and additive logging changes only.
 
 ---
 
-**S1-00 Step 3b — Update Provider Configuration Before Proceeding**
+**PART A — Fix cascade logic in `agent-execute.js`**
 
-This is an additional step before Step 3 (smart fallback chain). We are restructuring the provider list to use direct API connections with stacked independent limits instead of routing everything through OpenRouter's shared 1000 requests/day limit.
+Implement this exact two-step logic:
 
-**Alignment to Anchor + Contract v1.2:** yes — execution reliability and cost transparency are Brain-layer concerns.
-**Touch:** `api/_lib/providers.js` only. No other files.
-**Risk:** Low — replacing and reordering provider config, not changing execution logic.
+**Step 1 — User selected provider:**
+- Read user's selected provider/model from AI settings
+- If selected → use it first
+- If succeeds → stop
+- If fails → fall through to Step 2
+- If nothing selected → skip Step 1, go straight to Step 2
 
----
-
-**Changes to make in `api/_lib/providers.js`:**
-
-**1. Remove moonshot from the free fallback chain entirely.**
-It has no free API tier — requires paid balance. The "suspended due to insufficient balance" error confirms this. Remove it from any free tier provider list or fallback order.
-
-**2. Update Google models — critical.**
-- Remove `gemini-2.0-flash` and `gemini-2.0-flash-lite` — both retired March 3 2026, shutdown June 1 2026
-- Replace with:
-  - `gemini-2.5-flash-lite` — 15 RPM, 1000 RPD free, tool calling supported — use as primary Google model
-  - `gemini-2.5-flash` — 10 RPM, 250 RPD free, tool calling supported — use as secondary
-- Google API endpoint: `https://generativelanguage.googleapis.com/v1beta/`
-- Auth: `x-goog-api-key` header (NOT OpenAI-compatible — keep existing Google handler)
-
-**3. Add DeepSeek as a direct provider.**
-- Endpoint: `https://api.deepseek.com/v1/`
-- Auth: `Authorization: Bearer` header
-- OpenAI compatible: yes
-- Model: `deepseek-chat` (DeepSeek V3.2)
-- Tool calling: yes
-- Free tier: 5 million tokens on new account signup, no documented rate limit
-- Env var: `DEEPSEEK_API_KEY`
-
-**4. Add Mistral as a direct provider (if not already present).**
-- Endpoint: `https://api.mistral.ai/v1/`
-- Auth: `Authorization: Bearer` header
-- OpenAI compatible: yes
-- Models: `mistral-small-latest` (primary), `open-mixtral-8x7b` (secondary)
-- Tool calling: yes on both
-- Free tier: Experiment plan — generous monthly token allowance, no credit card
-- Env var: `MISTRAL_API_KEY`
-
-**5. Set the new fallback order in the free provider chain:**
-
+**Step 2 — Free cascade:**
 ```
-Position 1: mistral / mistral-small-latest          (direct — ~1B tokens/month free, independent limit)
-Position 2: google / gemini-2.5-flash-lite           (direct — 1000 RPD free, independent limit)
-Position 3: deepseek / deepseek-chat                 (direct — no rate limit, 5M free tokens, independent limit)
-Position 4: groq / llama-3.3-70b-versatile           (direct — 30 RPM free, independent limit)
-Position 5: google / gemini-2.5-flash                (direct — 250 RPD free, independent limit)
-Position 6: openrouter / meta-llama/llama-3.3-70b-instruct:free   (shared 1000/day pool)
-Position 7: openrouter / auto                        (final safety net — always has something)
+Position 1: kilo     / minimax/minimax-m2.1:free
+Position 2: kilo     / kilo-auto/free
+Position 3: mistral  / mistral-small-latest
+Position 4: google   / gemini-2.5-flash-lite
+Position 5: deepseek / deepseek-chat
+Position 6: groq     / llama-3.3-70b-versatile
+Position 7: google   / gemini-2.5-flash
+Position 8: openrouter / meta-llama/llama-3.3-70b-instruct:free
+Position 9: openrouter / auto
 ```
 
-**6. Ensure every model entry has a `tool_calling: true/false` flag.** All models listed above support tool calling — set to `true`. If any existing models in the config don't support tool calling, set to `false` so the fallback chain can skip them automatically when tool use is required.
+`kilo-auto/balanced` and `kilo-auto/frontier` are NOT in the cascade. Settings-only.
+
+DeepSeek note: one endpoint, one key, no free/paid distinction. Credits run out → `INSUFFICIENT_CREDIT` → skip for session. No special handling needed beyond what `classifyProviderError()` already does.
 
 ---
 
-**After updating `api/_lib/providers.js`:**
+**PART B — Token usage logging on every successful call**
 
-Check that the following environment variables are set in Vercel (or your local `.env`):
-- `DEEPSEEK_API_KEY` — from platform.deepseek.com
-- `MISTRAL_API_KEY` — from console.mistral.ai (free experiment plan)
-- `GOOGLE_API_KEY` — already set, confirm it still works
-- `GROQ_API_KEY` — already set
-- `OPENROUTER_API_KEY` — already set
+On every successful provider response, write to the existing `ai_usage` table:
 
----
+```js
+{
+  user_id,
+  date: today,
+  provider: providerName,
+  model: modelId,
+  input_tokens: response.usage.prompt_tokens,
+  output_tokens: response.usage.completion_tokens,
+  cost_usd: 0  // 0 for free tier — field exists for future paid tracking
+}
+```
 
-**Then re-run the YouTube pipeline test (TCP checkpoint):**
-
-Martin will run the pipeline again and paste the logs here. We are looking for:
-- At least one provider succeeding without needing the full chain
-- Every attempt showing a classified log entry with provider name and model
-- No more "suspended due to insufficient balance" (moonshot removed)
-- No more deprecated model errors (gemini-2.0-flash removed)
-
-If the pipeline succeeds on the first or second provider — that's the goal. Document the result in `CURRENT_PAIN_LOG.md` as the S1-00 resolved entry.
-
-Only after this test passes do we move to S1-01 Step 0 (baseline observation run for the runner build).
-
-**Commit:** `S1-00 Step 3b — provider config updated to direct stacked free tiers — Alignment to Anchor + Contract v1.2: yes`
+This is additive — the `ai_usage` table already exists in the schema. Add the write call to the success path only. Do not block execution if the write fails — fire and forget with silent catch.
 
 ---
 
-And yes, add `PROVIDER_CONFIG.md` to the repo root now so Kimi has it as reference while making these changes — it has the endpoint URLs, auth patterns, and model details all in one place.
+**PART C — Update `api/_lib/providers.js`**
 
+**Remove:**
+- `moonshot` / any moonshot model entirely
+- `gemini-2.0-flash` and `gemini-2.0-flash-lite`
+- `moonshotai/kimi-k2.5` from any free models list
+
+**Fix Kilo endpoint:**
+```
+https://api.kilo.ai/api/gateway/chat/completions
+```
+Update any existing Kilo config using `/v1/` — that is wrong.
+
+**Update Kilo free models to:**
+```
+minimax/minimax-m2.1:free   — tool_calling: true, free: true
+kilo-auto/free              — tool_calling: true, free: true
+z-ai/glm-5:free             — tool_calling: true, free: true
+corethink:free              — tool_calling: true, free: true
+```
+
+**Add Kilo subscription models as settings-only (NOT cascade):**
+```
+kilo-auto/balanced   — tool_calling: true, free: false
+kilo-auto/frontier   — tool_calling: true, free: false
+```
+
+**Update Google:**
+```
+Remove: gemini-2.0-flash, gemini-2.0-flash-lite
+Keep/add:
+  gemini-2.5-flash-lite  — tool_calling: true, free: true, rpd: 1000
+  gemini-2.5-flash       — tool_calling: true, free: true, rpd: 250
+  gemini-2.5-pro         — tool_calling: true, free: true, rpd: 100
+```
+
+**Add Mistral if not present:**
+```
+endpoint: https://api.mistral.ai/v1/
+env_var: MISTRAL_API_KEY
+models:
+  mistral-small-latest  — tool_calling: true, free: true
+  open-mixtral-8x7b     — tool_calling: true, free: true
+```
+
+**Ensure every model has `tool_calling: true/false`** — cascade skips models where `tool_calling: false` when tool use is required.
+
+---
+
+**PART D — Update user settings UI**
+
+- Add **Mistral** as selectable: `"Mistral Small — Free (no credit card required)"`
+- Add **Kilo Balanced** as selectable paid option: `"Kilo Balanced — Subscription (Kimi K2.5 for planning, MiniMax for code)"`
+- Add **Kilo Frontier** as selectable paid option: `"Kilo Frontier — Subscription (Claude / GPT routing)"`
+- Update Google options: remove 2.0 models, show only 2.5 variants
+- Remove Moonshot entirely or label clearly as `"Moonshot API — Paid (requires account balance)"`
+- No changes needed to DeepSeek settings
+
+---
+
+**PART E — Env vars to add in Vercel (tell Martin):**
+- `MISTRAL_API_KEY` — from console.mistral.ai, free experiment plan, phone verify only
+- `DEEPSEEK_API_KEY` — from platform.deepseek.com, free, no card, 5M tokens on signup
+
+---
+
+**TCP Checkpoint:**
+
+After deploying, Martin runs the pipeline and pastes logs. Looking for:
+- Cascade starting from Kilo free models at position 1
+- No moonshot suspended errors
+- No deprecated model errors
+- Token usage appearing in `ai_usage` table after successful call
+- User-selected provider (if set) appearing as first attempt before cascade
+
+Document in `CURRENT_PAIN_LOG.md`. If clean — S1-00 complete, move to S1-01 Step 0.
+
+**Commit:** `S1-00 Provider cascade finalised — user-selected first, 9-position free cascade, Kilo endpoints corrected, token logging added — Alignment to Anchor + Contract v1.2: yes`

@@ -649,18 +649,23 @@ export default async function handler(req, res) {
   try {
     // Get user AI settings
     const userSettings = await getUserAISettings(db, user.userId);
-    const primaryProvider = userSettings?.provider || 'openrouter';
+    const userSelectedProvider = userSettings?.provider;
+    const userSelectedModel = userSettings?.model;
 
-    // Build provider fallback chain: stacked independent free tiers first
-    // New order per S1-00 Step 3b: direct API connections with independent limits
-    const fallbackOrder = [
-      primaryProvider,
-      'mistral',    // Position 1: direct, ~1B tokens/month free, independent limit
-      'google',     // Position 2: gemini-2.5-flash-lite, 1000 RPD free
-      'deepseek',   // Position 3: direct, 5M free tokens, no rate limit
-      'groq',       // Position 4: llama-3.3-70b-versatile, 30 RPM free
-      'openrouter', // Position 5-6: shared 1000/day pool (last resort)
-    ].filter((p, i, arr) => arr.indexOf(p) === i); // dedupe
+    // Two-step cascade logic per S1-00 Provider Final Tightening
+    // Step 1: User-selected provider (if any)
+    // Step 2: 9-position free cascade
+    const FREE_CASCADE = [
+      { provider: 'kilocode', model: 'minimax/minimax-m2.1:free' },      // Position 1
+      { provider: 'kilocode', model: 'kilo-auto/free' },                  // Position 2
+      { provider: 'mistral', model: 'mistral-small-latest' },             // Position 3
+      { provider: 'google', model: 'gemini-2.5-flash-lite' },             // Position 4
+      { provider: 'deepseek', model: 'deepseek-chat' },                   // Position 5
+      { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 6
+      { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 7
+      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 8
+      { provider: 'openrouter', model: 'auto' },                          // Position 9
+    ];
 
     // Resolve agent_id from task if not provided
     let resolvedAgentId = agent_id;
@@ -726,46 +731,67 @@ export default async function handler(req, res) {
     let activeModel = null;
     let providerErrors = [];
 
-    // Build list of providers that have API keys
-    const providersWithKeys = fallbackOrder.filter(provKey => {
-      const config = PROVIDERS[provKey];
-      if (!config) return false;
-      const key = config.getApiKey(userSettings, ENV_API_KEYS);
-      return !!key;
-    });
-
-    console.log(`[AgentExecute] Providers with keys: [${providersWithKeys.join(',')}]`);
-
-    // Prioritize user's selected provider if it has a key
-    const userProvider = userSettings?.provider;
-    let orderedProviders = providersWithKeys;
-    if (userProvider && providersWithKeys.includes(userProvider)) {
-      orderedProviders = [userProvider, ...providersWithKeys.filter(p => p !== userProvider)];
-      console.log(`[AgentExecute] User selected ${userProvider}, trying it first`);
-    }
-
     // Track state for smart fallback logic
     const permanentlySkippedProviders = new Set(); // KEY_INVALID, INSUFFICIENT_CREDIT, ENDPOINT_WRONG
     const rateLimitedProviders = new Map(); // provider -> retryAfter timestamp
     const providerAttemptCounts = new Map(); // provider -> attempt count (for TIMEOUT retry)
     let hasRetriedEntireChain = false; // Track if we've done the full-chain retry
-    let chainRetryTimeout = null; // Timeout for full-chain retry
+    let cascadeIndex = -1; // Track position in FREE_CASCADE
 
-    // Helper to select next available provider respecting skip lists
+    // Helper to select next provider in cascade
     function selectNextProvider() {
-      for (const provKey of orderedProviders) {
+      // Step 1: User-selected provider (first attempt only)
+      if (cascadeIndex === -1 && userSelectedProvider) {
+        const config = PROVIDERS[userSelectedProvider];
+        if (config) {
+          const key = config.getApiKey(userSettings, ENV_API_KEYS);
+          if (key && !permanentlySkippedProviders.has(userSelectedProvider)) {
+            const retryAfter = rateLimitedProviders.get(userSelectedProvider);
+            if (!retryAfter || Date.now() >= retryAfter) {
+              console.log(`[AgentExecute] Step 1: Using user-selected provider: ${userSelectedProvider}`);
+              cascadeIndex = 0; // Mark that we've passed Step 1
+              return { 
+                key: userSelectedProvider, 
+                config, 
+                apiKey: key, 
+                model: userSelectedModel || config.models[0]?.id 
+              };
+            }
+          }
+        }
+      }
+      
+      // Step 2: Free cascade
+      cascadeIndex = Math.max(cascadeIndex, 0);
+      
+      for (let i = cascadeIndex; i < FREE_CASCADE.length; i++) {
+        const cascadeItem = FREE_CASCADE[i];
+        const provKey = cascadeItem.provider;
+        
         if (permanentlySkippedProviders.has(provKey)) continue;
         
         const retryAfter = rateLimitedProviders.get(provKey);
-        if (retryAfter && Date.now() < retryAfter) continue; // Still in cooldown
+        if (retryAfter && Date.now() < retryAfter) continue;
         
         const config = PROVIDERS[provKey];
         if (!config) continue;
+        
         const key = config.getApiKey(userSettings, ENV_API_KEYS);
         if (!key) continue;
         
-        return { key: provKey, config, apiKey: key };
+        // Verify model exists and supports tools if needed
+        const model = cascadeItem.model;
+        const modelConfig = config.models.find(m => m.id === model);
+        
+        cascadeIndex = i + 1; // Advance for next call
+        return { 
+          key: provKey, 
+          config, 
+          apiKey: key, 
+          model: modelConfig ? model : config.models[0]?.id 
+        };
       }
+      
       return null;
     }
 
@@ -773,14 +799,12 @@ export default async function handler(req, res) {
     const firstProvider = selectNextProvider();
     if (!firstProvider) {
       console.error(
-        `[AgentExecute] No working provider found. Keys available: [${providersWithKeys.join(',')}], fallbackOrder: [${fallbackOrder.join(',')}]`
+        `[AgentExecute] No working provider found. Check AI Settings and environment variables.`
       );
       return res.status(503).json({
         error: 'No AI provider available',
         detail: `No providers have API keys configured. Check your AI Settings and Vercel environment variables.`,
         tried: providerErrors,
-        fallbackOrder,
-        providersWithKeys,
         userSettings: { provider: userSettings?.provider, model: userSettings?.model },
       });
     }
@@ -788,10 +812,7 @@ export default async function handler(req, res) {
     activeProvider = firstProvider.key;
     activeConfig = firstProvider.config;
     activeApiKey = firstProvider.apiKey;
-    // Use user's model if this is their selected provider, otherwise use provider's default
-    activeModel = (firstProvider.key === userSettings?.provider)
-      ? userSettings?.model
-      : firstProvider.config.models[0]?.id;
+    activeModel = firstProvider.model;
     
     console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
 
@@ -821,7 +842,7 @@ export default async function handler(req, res) {
           activeProvider = nextProvider.key;
           activeConfig = nextProvider.config;
           activeApiKey = nextProvider.apiKey;
-          activeModel = nextProvider.config.models.find(m => m.tool_calling !== false)?.id || nextProvider.config.models[0]?.id;
+          activeModel = nextProvider.model;
           console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         }
       }
@@ -934,7 +955,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
@@ -1038,7 +1059,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
@@ -1063,7 +1084,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
@@ -1084,7 +1105,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
@@ -1107,7 +1128,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
@@ -1130,7 +1151,7 @@ export default async function handler(req, res) {
         activeProvider = nextProvider.key;
         activeConfig = nextProvider.config;
         activeApiKey = nextProvider.apiKey;
-        activeModel = nextProvider.config.models[0]?.id;
+        activeModel = nextProvider.model;
         console.log(formatProviderLog(activeProvider, activeModel, 'attempting'));
         continue;
       }
