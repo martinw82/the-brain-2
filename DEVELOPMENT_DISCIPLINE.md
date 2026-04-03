@@ -15,6 +15,22 @@ Do not start any work without reading these four documents in this session. No e
 
 ---
 
+## Mandatory Discovery Rule (Critical Anti-Drift Guard)
+
+During **any** coding, debugging, or exploration session:
+
+- If you discover any **undocumented code, feature, addition, removal, schema change, or discrepancy** (e.g. table count mismatch, new hook, changed behaviour, missing migration, unexpected file, etc.)
+- You must **immediately stop** and document it in `CURRENT_PAIN_LOG.md` with:
+  - Exact location (file + line number if possible)
+  - What was found vs what was expected
+  - Potential impact on Anchor / Contract / relational model
+- **Assess the impact before continuing work.**
+- Only after documenting and assessing may you proceed.
+
+This rule applies to every human developer, coding agent, and AI assistant working on this codebase. Skipping it is considered drift and must be corrected immediately. There are no exceptions — not even for "minor" discrepancies. Minor undocumented changes compound into major drift.
+
+---
+
 ## The Four Canonical Documents
 
 These are the only living documentation files that matter:
@@ -24,24 +40,33 @@ These are the only living documentation files that matter:
 | `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
 | `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
 | `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
-| `ROADMAP.md` | Active sprint and ticket details |
+| `ROADMAP.md` | Sprint overview — one-pager with links to sprint files |
 | `CURRENT_PAIN_LOG.md` | Observations, failures, known issues (append-only) |
+| `SYSTEM_REFERENCE.md` | Factual codebase handbook — schema, files, agents, APIs |
+| `/sprints/SPRINT_N_*.md` | Active and archived sprint detail |
 
-**Everything else is archived.** If you need historical context, check `/archive`. Do not create new `.md` files unless content genuinely belongs in one of the four canonical documents above. If you think a new file is needed, it probably isn't — add a section to the appropriate canonical doc instead.
+**Everything else is archived.** If you need historical context, check `/archive`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above. If you think a new file is needed, it probably isn't — add a section to the appropriate canonical doc instead.
 
 ---
 
-## Mandatory Discovery Rule (Critical Anti-Drift Guard)
-During ANY coding, debugging, or exploration session:
-- If you discover any undocumented code, feature, addition, removal, schema change, or discrepancy (e.g. table count mismatch, new hook, changed behaviour, missing migration, etc.),
-- You **must** immediately stop, document it in CURRENT_PAIN_LOG.md with:
-  - Exact location (file + line if possible)
-  - What was found vs what was expected
-  - Potential impact on Anchor / Contract / relational model
-- Assess the impact before continuing work.
-- Only after documenting and assessing may you proceed.
+## How to Use the Roadmap and Sprint Files
 
-This rule applies to you and every agent/coder. Skipping it is considered drift and must be corrected immediately.
+`ROADMAP.md` is a one-pager only. It shows the sprint table, current blockers, and overall success criteria. Nothing else lives there.
+
+Each sprint has its own file in `/sprints/`:
+
+- **ARCHIVED** — complete and read-only. Do not edit under any circumstances. It is a permanent record of what was done and why.
+- **ACTIVE** — the current sprint. Contains full granular tickets, steps, and the validation checkpoint. This is what coding agents work from.
+- **WAITING** — a stub only. Contains the sprint name, rough goal, and dependencies. **Do not write detailed tickets for a waiting sprint** — they get written at the start of that sprint, based on what the previous sprint revealed.
+
+### Transitioning a Sprint
+
+When the active sprint's validation checkpoint passes:
+1. Update the sprint file header to `✅ ARCHIVED`
+2. Update `ROADMAP.md` sprint table — set the completed sprint to ARCHIVED, next sprint to ACTIVE
+3. Open the next sprint's stub file and write the full detailed tickets based on current state
+4. Update `CURRENT_PAIN_LOG.md` with the transition note
+5. Commit with: `[Sprint-N complete] Transitioning to Sprint-N+1 — [one sentence summary]`
 
 ---
 
@@ -51,10 +76,10 @@ Every new session — whether you're a human developer, a coding agent, or Marti
 
 1. Read or reference the four canonical documents listed above.
 2. Check `CURRENT_PAIN_LOG.md` for any unresolved issues from the previous session.
-3. Confirm which ticket in `ROADMAP.md` is currently active.
-4. State the alignment: *"Working on [Ticket ID]. Alignment to Anchor + Contract: yes/no — [one sentence]."*
+3. Open the **ACTIVE** sprint file in `/sprints/` — confirm which ticket is currently in progress.
+4. State the alignment: *"Working on [Ticket ID] in [Sprint file]. Alignment to Anchor + Contract: yes/no — [one sentence]."*
 
-If you're a coding agent starting a new session, paste the four canonical documents into your context. Do not rely on memory of previous sessions.
+If you're a coding agent starting a new session, paste the canonical documents and the active sprint file into your context. Do not rely on memory of previous sessions.
 
 ---
 
