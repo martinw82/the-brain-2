@@ -1,20 +1,121 @@
 # CURRENT_PAIN_LOG.md
-Last updated: [date]
+Last updated: 2026-04-03
 
-## Session [number or date] – [short description]
-- Discovered: [exact issue]
-- Location: [file + line or function]
-- Expected vs Actual: …
-- Potential impact on Anchor/Contract/REL model: …
-- Action taken or decision: …
+## Session 2026-04-03 – S1-00 Provider Cascade Finalised
+- Discovered: Provider failures were not classified, causing "All providers failed" with no diagnostic info. Rate limits from all providers (Google 429 quota, OpenRouter 429 upstream, Groq 429 TPM, Moonshot insufficient balance) hit simultaneously.
+- Location: `api/agent-execute.js` fallback chain, `api/_lib/providers.js` configuration
+- Expected vs Actual: Expected intelligent fallback with classified errors and retry delays. Got generic "All providers failed" with no actionable information.
+- Potential impact on Anchor/Contract/REL model: Brain-layer execution reliability is critical for Contract v1.2 — worker must be able to execute reliably.
+- Action taken or decision: 
+  1. Implemented `classifyProviderError()` with 9 error types (KEY_INVALID, INSUFFICIENT_CREDIT, RATE_LIMITED, MODEL_NOT_FOUND, TOOL_CALLING_UNSUPPORTED, CONTEXT_TOO_LONG, ENDPOINT_WRONG, TIMEOUT, UNKNOWN)
+  2. Added `tool_calling: true/false` flag to all 34 models
+  3. Implemented two-step cascade: Step 1 (user-selected provider) → Step 2 (9-position free cascade)
+  4. Free cascade order: kilo/minimax-m2.1:free → kilo/kilo-auto/free → mistral/small-latest → google/flash-lite → deepseek/chat → groq/llama-3.3-70b → google/flash → openrouter/llama-3.3-70b-free → openrouter/auto
+  5. Removed Moonshot entirely (paid only, no free tier)
+  6. Updated Kilo endpoint to `https://api.kilo.ai/api/gateway/chat/completions`
+  7. Added token usage logging to `ai_usage` table on every successful call
+  8. Added smart retry: 60s for RPM, 30s for TPM, 10s for upstream, 90s full-chain retry if all rate-limited
+- Status: **RESOLVED** — S1-00 complete, ready for S1-01 Step 0
+
+## Session 2026-04-03 – Pipeline Test Results
+
+### ✅ What Worked
+- Steps 1-4 completed successfully (Topic Research, Script Writing, Script Review, Retention Analysis)
+- Provider cascade executed correctly — all providers were attempted in order
+- Trust gates (Steps 3, 6) paused correctly for human approval
+- Workflow advanced properly through 8 steps
+
+### 🔴 Issues Discovered
+
+#### Issue 1: Mistral Tool Calling Bug — FIXED
+- **Error:** `Assistant message must have either content or tool_calls, but not none` (code 3240)
+- **Location:** `api/agent-execute.js` line 1228-1239
+- **Root Cause:** When tool calls present, assistant message content was empty string instead of `null`. Mistral requires `content: null` (not empty string) when `tool_calls` is present.
+- **Fix:** Changed `content: assistantMessage` to `content: assistantMessage || null` and added null-check for tool call ID and function fields.
+- **Status:** Fixed in commit, needs deployment
+
+#### Issue 2: All Free Providers Exhausted (Step 5+)
+- **Errors:** Google/Kilo/DeepSeek all returning "Insufficient credits or quota exhausted"
+- **Location:** All providers in cascade positions 1-5
+- **Expected:** At least one provider should have quota available
+- **Actual:** All free tier providers exhausted simultaneously after ~4 workflow steps
+- **Root Cause Analysis:**
+  - Google: 1000 RPD limit genuinely exhausted (expected with heavy usage)
+  - Kilo: Returns "insufficient credits" even though user has credit — may be rate limit misclassification OR free models require separate access tier
+  - DeepSeek: 5M token limit may be exhausted OR API key issue (user reports no calls showing in logs)
+- **Impact:** Step 5+ (Storyboard, SEO, Assets) returned 0 files due to provider failures
+- **Status:** NOT A CODE BUG — Infrastructure/capacity issue. Need:
+  1. API Test Page to verify all keys before workflow runs
+  2. Better pre-flight provider health checks
+  3. Consider paid tiers for production reliability
+- **Sprint Assignment:** Sprint 2 — Provider Health & Diagnostics
+
+#### Issue 3: Kilo API Misleading Errors
+- **Error:** "Insufficient credits or quota exhausted" despite user having credit
+- **Location:** Kilo free models (`minimax/minimax-m2.1:free`, `kilo-auto/free`)
+- **Expected:** Free models should work with available credit, or return proper rate limit error
+- **Actual:** Generic credit error that doesn't distinguish between:
+  - Actually out of credits
+  - Rate limited
+  - Free model not accessible with current key tier
+- **Root Cause:** Kilo API error messages are ambiguous. Free models may require separate subscription or have different limits than paid models.
+- **Status:** NEEDS INVESTIGATION — Contact Kilo support or test with explicit rate limit handling
+- **Sprint Assignment:** Sprint 2 — Provider Diagnostics
+
+#### Issue 4: DeepSeek API Key Not Working
+- **Error:** "Insufficient credits or quota exhausted"
+- **Location:** DeepSeek provider
+- **Expected:** 5M free tokens on signup should be available
+- **Actual:** No calls showing in DeepSeek API logs, yet getting credit error
+- **Possible Causes:**
+  1. API key not being passed correctly (env var issue?)
+  2. DeepSeek account not properly activated
+  3. `DEEPSEEK_API_KEY` env var not set in Vercel
+  4. DeepSeek changed their free tier policy
+- **Status:** NEEDS INVESTIGATION — Check Vercel env vars, test key locally
+- **Sprint Assignment:** Sprint 2 — Provider Diagnostics
+
+#### Issue 5: Worker Queue 503 Error (Expected)
+- **Error:** `POST /api/workflow-job?action=queue 503 (Service Unavailable)` → "No worker available"
+- **Location:** Step 9 (`video.render` capability)
+- **Expected:** This is expected per Sprint 1 scope — Brain → Worker connection is Sprint 2 work
+- **Status:** ACCEPTED — Will be addressed in Sprint 2 (Pipeline Expansion)
+
+### 📋 Action Items for Sprint 2
+
+1. **API Test Page** — Create `/test-providers` page that:
+   - Tests each provider with a simple "hello" prompt
+   - Shows quota status where available
+   - Verifies tool calling works
+   - Displays clear pass/fail for each provider
+
+2. **Pre-flight Provider Health Check** — Before starting workflow:
+   - Ping each provider in cascade order
+   - Skip exhausted providers before attempting workflow
+   - Warn user if <2 providers available
+
+3. **Provider Error Transparency** — Better logging:
+   - Log full HTTP response body for UNKNOWN errors
+   - Distinguish between rate limits and credit exhaustion
+   - Surface provider-specific error codes
+
+4. **Investigate DeepSeek/Kilo** — Debug why keys not working:
+   - Verify env vars in Vercel dashboard
+   - Test keys with curl locally
+   - Contact providers if needed
 
 ## Open Pain Points (prioritised)
-1. AI provider selection failing with "All AI providers failed" on workflow steps
-   - Likely cause: Vercel env vars or key expiration
-   - Impact: Blocks all agent execution
-   - Status: Active blocker for Sprint 0 smoke test
 
-2. [next item]
+1. **[RESOLVED]** AI provider selection failing with "All AI providers failed" — Fixed with S1-00 provider cascade finalisation
+
+2. **[SPRINT 2]** Free provider quota exhaustion after ~4 workflow steps — Need paid tiers or better quota management
+
+3. **[SPRINT 2]** Kilo API returning misleading "insufficient credit" errors — Need proper error classification or provider support
+
+4. **[SPRINT 2]** DeepSeek API key not working despite 5M free tokens — Need env var verification or account check
+
+5. **[SPRINT 2]** No API Test Page to verify provider health before workflow runs — Need diagnostic UI
 
 ## Closed / Resolved Items
-- [item] – resolved on [date]
+- S1-00 Provider cascade finalised — 2026-04-03 — User-selected first, 9-position free cascade, Kilo endpoints corrected, token logging added
+- Mistral tool calling bug fixed — 2026-04-03 — Assistant message now uses `null` content when tool_calls present
