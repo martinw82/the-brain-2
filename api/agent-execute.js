@@ -353,7 +353,7 @@ async function executeFunction(fn, args, db, userId) {
       }
       const [result] = await db.execute(
         `INSERT INTO tasks (user_id, project_id, title, description, priority, assignee_type, assignee_id, status, assigned_by, assignment_reason, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'agent', ?, NOW())`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'ai', ?, NOW())`,
         [
           userId,
           args.project_id || null,
@@ -426,7 +426,7 @@ async function executeFunction(fn, args, db, userId) {
       // Create a review task
       const [result] = await db.execute(
         `INSERT INTO tasks (user_id, title, description, priority, assignee_type, status, assigned_by, assignment_reason, created_at)
-         VALUES (?, ?, ?, ?, 'human', 'pending', 'agent', ?, NOW())`,
+         VALUES (?, ?, ?, ?, 'human', 'pending', 'ai', ?, NOW())`,
         [
           userId,
           'Review Request',
