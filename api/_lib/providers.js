@@ -191,6 +191,20 @@ export const AI_PROVIDERS = {
     pricing: { input: 0.0, output: 0.0 },
     models: [
       {
+        id: 'moonshot-v1-8k',
+        name: 'Kimi 8K (Free)',
+        context: 8192,
+        pricing: { input: 0.0, output: 0.0 },
+        free: true,
+      },
+      {
+        id: 'moonshot-v1-32k',
+        name: 'Kimi 32K (Free)',
+        context: 32768,
+        pricing: { input: 0.0, output: 0.0 },
+        free: true,
+      },
+      {
         id: 'kimi-k2.5',
         name: 'Kimi K2.5 (Latest)',
         context: 128000,
@@ -201,20 +215,6 @@ export const AI_PROVIDERS = {
         name: 'Kimi K2',
         context: 128000,
         pricing: { input: 0.3, output: 1.2 },
-      },
-      {
-        id: 'moonshot-v1-8k',
-        name: 'Kimi 8K (Legacy)',
-        context: 8192,
-        pricing: { input: 0.0, output: 0.0 },
-        free: true,
-      },
-      {
-        id: 'moonshot-v1-32k',
-        name: 'Kimi 32K (Legacy)',
-        context: 32768,
-        pricing: { input: 0.0, output: 0.0 },
-        free: true,
       },
       {
         id: 'moonshot-v1-128k',
@@ -327,23 +327,23 @@ export const AI_PROVIDERS = {
     pricing: { input: 0.0, output: 0.0 }, // Varies by model
     models: [
       {
-        id: 'meta-llama/llama-3.2-3b-instruct:free',
-        name: 'Llama 3.2 3B (Free)',
+        id: 'meta-llama/llama-3.3-70b-instruct:free',
+        name: 'Llama 3.3 70B (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
       },
       {
-        id: 'nvidia/llama-3.1-nemotron-70b-instruct:free',
-        name: 'Nemotron 70B (Free)',
+        id: 'deepseek/deepseek-v3-base:free',
+        name: 'DeepSeek V3 (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
       },
       {
-        id: 'google/gemini-2.0-flash-exp:free',
-        name: 'Gemini 2.0 Flash (Free)',
-        context: 1000000,
+        id: 'qwen/qwen3-32b:free',
+        name: 'Qwen3 32B (Free)',
+        context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
       },
@@ -367,7 +367,7 @@ export const AI_PROVIDERS = {
       'X-Title': 'Spine AI',
     }),
     formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'meta-llama/llama-3.2-3b-instruct:free',
+      model: settings.model || 'meta-llama/llama-3.3-70b-instruct:free',
       max_tokens: settings.max_tokens || 4096,
       temperature: settings.temperature ?? 0.7,
       messages: [
@@ -529,15 +529,15 @@ export const AI_PROVIDERS = {
     pricing: { input: 0.0, output: 0.0 },
     models: [
       {
-        id: 'gemini-2.0-flash-exp',
-        name: 'Gemini 2.0 Flash',
+        id: 'gemini-2.5-flash',
+        name: 'Gemini 2.5 Flash',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
       },
       {
-        id: 'gemini-2.0-flash-thinking-exp',
-        name: 'Gemini 2.0 Flash Thinking',
+        id: 'gemini-2.5-flash-lite',
+        name: 'Gemini 2.5 Flash Lite',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
@@ -618,16 +618,16 @@ export const AI_PROVIDERS = {
     pricing: { input: 0.0, output: 0.0 },
     models: [
       {
-        id: 'llama-3.1-8b-instant',
-        name: 'Llama 3.1 8B (Instant)',
-        context: 128000,
-        pricing: { input: 0.05, output: 0.08 },
-      },
-      {
         id: 'llama-3.3-70b-versatile',
         name: 'Llama 3.3 70B',
         context: 128000,
         pricing: { input: 0.59, output: 0.79 },
+      },
+      {
+        id: 'llama-3.1-8b-instant',
+        name: 'Llama 3.1 8B (Instant)',
+        context: 128000,
+        pricing: { input: 0.05, output: 0.08 },
       },
       {
         id: 'llama-3.2-3b-preview',
@@ -635,19 +635,13 @@ export const AI_PROVIDERS = {
         context: 128000,
         pricing: { input: 0.04, output: 0.04 },
       },
-      {
-        id: 'mixtral-8x7b-32768',
-        name: 'Mixtral 8x7B',
-        context: 32768,
-        pricing: { input: 0.24, output: 0.24 },
-      },
     ],
     headers: (apiKey) => ({
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     }),
     formatRequest: (systemPrompt, messages, settings, tools) => ({
-      model: settings.model || 'llama-3.1-8b-instant',
+      model: settings.model || 'llama-3.3-70b-versatile',
       max_tokens: settings.max_tokens || 4096,
       temperature: settings.temperature ?? 0.7,
       messages: [

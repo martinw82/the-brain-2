@@ -461,7 +461,7 @@ async function getUserAISettings(db, userId) {
       const ai = allSettings.ai_provider_settings || {};
       return {
         provider: ai.provider || 'openrouter',
-        model: ai.model || 'meta-llama/llama-3.2-3b-instruct:free',
+        model: ai.model || 'meta-llama/llama-3.3-70b-instruct:free',
         max_tokens: ai.max_tokens || 1000,
         temperature: ai.temperature ?? 0.7,
         api_key: ai.api_key || null,
@@ -469,7 +469,7 @@ async function getUserAISettings(db, userId) {
     }
     return {
       provider: 'openrouter',
-      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
       max_tokens: 1000,
       temperature: 0.7,
     };
@@ -477,7 +477,7 @@ async function getUserAISettings(db, userId) {
     console.error('[AgentExecute] Failed to get user AI settings:', e.message);
     return {
       provider: 'openrouter',
-      model: 'meta-llama/llama-3.2-3b-instruct:free',
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
       max_tokens: 1000,
       temperature: 0.7,
     };
@@ -853,6 +853,16 @@ export default async function handler(req, res) {
           `[AgentExecute] ${activeProvider} API error ${response.status}: ${errorText.substring(0, 200)}`
         );
         const errorMsg = `${activeProvider}: ${response.status} ${errorText.substring(0, 100)}`;
+
+        // On 404: retry same provider with its default model before falling back
+        // (handles retired/deprecated user-saved models)
+        if (response.status === 404 && activeModel !== activeConfig.models[0]?.id) {
+          const defaultModel = activeConfig.models[0]?.id;
+          console.log(`[AgentExecute] Model "${activeModel}" not found on ${activeProvider}, retrying with default: ${defaultModel}`);
+          providerErrors.push(errorMsg);
+          activeModel = defaultModel;
+          continue;
+        }
 
         // On auth errors, model-not-found, or rate limits, try next provider
         if ([401, 403, 404, 429].includes(response.status)) {

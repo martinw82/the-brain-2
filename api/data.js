@@ -389,7 +389,7 @@ const AI_PROVIDERS_FULL = [
     envKey: 'OPENROUTER_API_KEY',
     models: [
       {
-        id: 'meta-llama/llama-3.2-3b-instruct:free',
+        id: 'meta-llama/llama-3.3-70b-instruct:free',
         name: 'Llama 3.2 3B (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
@@ -403,8 +403,8 @@ const AI_PROVIDERS_FULL = [
         free: true,
       },
       {
-        id: 'google/gemini-2.0-flash-exp:free',
-        name: 'Gemini 2.0 Flash (Free)',
+        id: 'qwen/qwen3-32b:free',
+        name: 'Qwen3 32B (Free)',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
@@ -513,8 +513,8 @@ const AI_PROVIDERS_FULL = [
     envKey: 'GOOGLE_API_KEY',
     models: [
       {
-        id: 'gemini-2.0-flash-exp',
-        name: 'Gemini 2.0 Flash',
+        id: 'gemini-2.5-flash',
+        name: 'Gemini 2.5 Flash',
         context: 1000000,
         pricing: { input: 0, output: 0 },
         free: true,
@@ -566,12 +566,6 @@ const AI_PROVIDERS_FULL = [
         name: 'Llama 3.2 3B',
         context: 128000,
         pricing: { input: 0.04, output: 0.04 },
-      },
-      {
-        id: 'mixtral-8x7b-32768',
-        name: 'Mixtral 8x7B',
-        context: 32768,
-        pricing: { input: 0.24, output: 0.24 },
       },
     ],
   },
@@ -669,7 +663,7 @@ async function handleAISettingsInline(req, res, context) {
         );
         let aiProviderSettings = {
           provider: 'openrouter',
-          model: 'meta-llama/llama-3.2-3b-instruct:free',
+          model: 'meta-llama/llama-3.3-70b-instruct:free',
           max_tokens: 1000,
           temperature: 0.7,
         };
@@ -695,7 +689,7 @@ async function handleAISettingsInline(req, res, context) {
         return ok(res, {
           settings: {
             provider: 'openrouter',
-            model: 'meta-llama/llama-3.2-3b-instruct:free',
+            model: 'meta-llama/llama-3.3-70b-instruct:free',
           },
           providers: providersWithStatus,
         });
@@ -731,7 +725,7 @@ async function handleAISettingsInline(req, res, context) {
         // Merge AI provider settings
         allSettings.ai_provider_settings = {
           provider: provider || 'openrouter',
-          model: model || 'meta-llama/llama-3.2-3b-instruct:free',
+          model: model || 'meta-llama/llama-3.3-70b-instruct:free',
           max_tokens: max_tokens || 1000,
           temperature: temperature ?? 0.7,
         };
