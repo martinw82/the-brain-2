@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # WORKFLOW-to-WORKER Debug & Architecture Discussion
 
 **Created:** 2026-03-31

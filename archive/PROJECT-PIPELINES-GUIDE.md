@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # Project Pipelines â€” User Guide
 
 Quick-start guide for the three v2.2 project pipelines: YouTube Factory, Competition Hunter, and B2B Outreach.

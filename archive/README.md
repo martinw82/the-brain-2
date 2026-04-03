@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] � see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # The Brain / Spine — Personal AI Orchestration OS
 
 **Product name:** Spine · **Codebase:** `the-brain-2` · **Live:** the-brain-2.vercel.app  

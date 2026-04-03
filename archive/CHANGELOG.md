@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # CHANGELOG
 
 Condensed version history for The Brain / Spine. Replaces `ROADMAP-v2.md`, `brain-roadmap.md`, `REFACTOR_TASKS.md`, `TEST-SUITE-FINAL.md`, `TEST-SUITE-SUMMARY.md`.

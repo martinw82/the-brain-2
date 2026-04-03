@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # Spine Desktop Worker - Testing Guide
 
 ## Phase 1B Complete âœ…

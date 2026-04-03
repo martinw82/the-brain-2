@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # Session Summary â€” 2026-03-30/31
 
 ## Session Focus

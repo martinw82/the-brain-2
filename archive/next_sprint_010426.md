@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] � see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # Spine PoC Implementation Plan — Brain ↔ Worker Architecture
 
 **Product:** Spine (codebase: `the-brain-2`, repo: `martinw82/the-brain-2`)

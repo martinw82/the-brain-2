@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] � see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 ## Session 057 — 2026-03-25
 
 **Branch:** `claude/brain-os-v2.2-update-R4QAc` → merged to main via PR #58

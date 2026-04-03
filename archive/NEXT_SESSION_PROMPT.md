@@ -1,3 +1,5 @@
+-- Archived on [03-04-2026] — see BRAIN_ARCHITECTURE_ANCHOR.md and BRAIN_WORKER_CONTRACT.md for current rules
+
 # Next Session Prompt â€” Architecture Audit (Remaining Tasks)
 
 **Date:** 2026-03-28  
