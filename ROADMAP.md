@@ -24,8 +24,7 @@ Make Spine a reliable, observable, and genuinely useful personal AI orchestratio
 
 ## Current Blockers
 
-- `CURRENT_PAIN_LOG.md` does not yet exist — Sprint 1 cannot officially begin until S-01 smoke test is run and this file is populated.
-- AI provider selection failing ("All providers failed") — confirmed issue from Session 058 debugging. Likely Vercel env vars. Must be resolved as part of S-01.
+- **AI provider selection failing** — "All providers failed" error on workflow steps. Confirmed issue from Session 058. Likely Vercel env vars not set or keys expired. First thing to investigate in Sprint 1 S-01 smoke test.
 
 ---
 
