@@ -86,9 +86,9 @@ export async function applyFileMetadata(db, fileUri, metadata) {
     if (metadata.tags && Array.isArray(metadata.tags)) {
       for (const tag of metadata.tags) {
         await db.execute(
-          `INSERT INTO rel_entity_tags (entity_uri, tag, source)
-           VALUES (?, ?, 'agent')
-           ON DUPLICATE KEY UPDATE source = 'agent'`,
+          `INSERT INTO rel_entity_tags (uri, tag, inherited)
+           VALUES (?, ?, FALSE)
+           ON DUPLICATE KEY UPDATE inherited = FALSE`,
           [fileUri, tag]
         );
       }
