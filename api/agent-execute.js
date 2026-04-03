@@ -153,7 +153,7 @@ const FUNCTION_DEFINITIONS = [
       type: 'object',
       properties: {
         task_id: {
-          type: 'integer',
+          type: 'string',
           description: 'The ID of the task to mark complete',
         },
         summary: {
