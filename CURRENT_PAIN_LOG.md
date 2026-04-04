@@ -268,3 +268,352 @@ Add Contract violation detection to `processResultPackage()`.
 ### Next: S1-02
 Convert YouTube Factory to lego format (generic JSON).
 
+
+
+## Session 2026-04-04 – S1-02 COMPLETE
+
+**S1-02 Convert YouTube Factory to Lego Format — COMPLETE**
+
+### Summary
+Converted YouTube Factory from domain-specific JSON to generic lego-block format per Contract v1.2.
+
+### Files Created
+- `public/agents/workflows/video-auto-pipeline-generic.json` — Generic workflow definition
+
+### Lego-Block Format Changes
+Each of the 12 steps now includes:
+
+| Field | Purpose |
+|-------|---------|
+| `sop_ref` | Reference to SOP file (e.g., `youtube/youtube-research.md`) |
+| `relational_constraints` | Array of REL graph constraints for the Brain to enforce |
+| `gates` | Array of gate conditions (trust, worker, cost) |
+| `success_criteria` | Plain-language definition of "done" for the step |
+
+### Step Conversion Summary
+| Step ID | Trust Gates | Relational Constraints | Worker Required |
+|---------|-------------|------------------------|-----------------|
+| research | 0 | 2 | No |
+| script | 0 | 2 | No |
+| script_review | 1 (T1/HIGH) | 1 | No |
+| retention_review | 0 | 2 | No |
+| storyboard | 0 | 2 | No |
+| storyboard_review | 1 (T1/HIGH) | 1 | No |
+| keywords | 0 | 2 | No |
+| asset_sourcing | 0 | 2 | No |
+| render | 1 (worker) | 3 | **Yes** |
+| assessment | 0 | 3 | No |
+| pre_upload | 1 (T1/HIGH) | 2 | No |
+| upload_prep | 1 (T2/MEDIUM) | 4 | No |
+
+### Gate Types Implemented
+1. **Trust Gates (T1/T2)** — Human approval required, risk category specified
+2. **Worker Gates** — Requires desktop worker capability (e.g., `video.render`)
+
+### Relational Constraints Pattern
+```json
+{
+  "rel_type": "depends_on|outputs_to|reviews|evaluates|part_of|bundles",
+  "target_entity_type": "file|folder|workflow_instance",
+  "source_step": "{step_id}",
+  "target_path_pattern": "...",
+  "required": true
+}
+```
+
+### Two-File State
+- `video-auto-pipeline.json` — Original format, kept as reference
+- `video-auto-pipeline-generic.json` — New generic lego-block format
+
+### Documentation Updated
+- `SYSTEM_REFERENCE.md` — Added note about two-file state and generic format
+
+### Status
+✅ **S1-02 Complete** — Ready for S1-03 (Two-Way Sync implementation)
+
+
+
+## Session 2026-04-04 – S1-02 Execution Location Configuration Finalised
+
+**Final Decision: Per-Step Execution Location for YouTube Workflow**
+
+### Configuration Summary
+
+| Location | Steps | Count |
+|----------|-------|-------|
+| **BRAIN** | research, script, script_review, retention_review, storyboard_review, keywords, assessment, pre_upload | 8 |
+| **WORKER** | storyboard, asset_sourcing, render, upload_prep | 4 |
+
+### Rationale per Step
+
+| Step | Location | Reason |
+|------|----------|--------|
+| research | Brain | Web search, text analysis — Brain handles well |
+| script | Brain | Text generation — Brain's strength |
+| script_review | Brain | UI gate — requires human interaction |
+| retention_review | Brain | Text analysis of script |
+| storyboard | **Worker** | Brain struggled with JSON generation |
+| storyboard_review | Brain | UI gate — requires human interaction |
+| keywords | Brain | Text generation (SEO) |
+| asset_sourcing | **Worker** | Downloading files, generating images — needs local file system |
+| render | **Worker** | Remotion CLI required — impossible in Vercel |
+| assessment | Brain | Text analysis of outputs — can be done via API |
+| pre_upload | Brain | UI gate + video playback for human review |
+| upload_prep | **Worker** | Needs access to rendered MP4 file |
+
+### Key Design Principles Applied
+
+1. **Brain does:** Text generation, web research, analysis, UI gates (anything requiring human interaction)
+2. **Worker does:** File operations, video rendering, asset downloading (anything requiring local CLI tools)
+3. **Flexible:** `execution_location` field allows A/B testing — flip a step without code changes
+
+### Testing Plan
+
+- **Review date:** 2026-04-15 (or after 10 workflow runs)
+- **Compare:** Research quality (Brain vs Worker), script writing quality
+- **Decision:** If Worker produces better research/scripts, move those steps to Worker
+
+### Files Updated
+- `public/agents/workflows/video-auto-pipeline-generic.json` — execution_location set per step, metadata documents rationale
+
+
+
+## Session 2026-04-04 – S1-03 COMPLETE
+
+**S1-03 Implement Controlled Two-Way Sync — COMPLETE**
+
+### Summary
+Extended `UniversalAgentBridge.js` with two-way sync handling per Contract v1.2 §3. Brain retains authority at every pause point.
+
+### Files Modified
+- `api/_lib/executors/UniversalAgentBridge.js` — Added two-way sync layer
+
+### S1-03 Implementation Details
+
+#### New Functions Added
+
+| Function | Purpose |
+|----------|---------|
+| `realiseProposedEntities()` | Realises worker-proposed entities in Brain (Anchor §4) |
+| `storeTwoWaySyncState()` | Stores paused execution state |
+| `getTwoWaySyncState()` | Retrieves sync state |
+| `isPausedAwaitingBrain()` | **Critical check:** Returns true if worker cannot continue |
+| `resumeWithBrainDecision()` | Only callable by Brain to resume execution |
+| `buildNextExecutionPackage()` | Constructs next package with Brain context |
+| `getPausedExecutions()` | For TrustApprovalPanel to surface gates |
+
+#### Two-Way Sync Flow
+
+```
+Worker executes step
+    ↓
+Returns status: "gate_request" or "partial"
+    ↓
+Brain [UniversalAgentBridge]:
+  1. Realises proposed_entities via entityGraph
+  2. Stores TWO_WAY_SYNC_STATE (paused)
+  3. Updates workflow_instances.pending_gate
+  4. Returns to caller with requires_brain_decision: true
+    ↓
+TrustApprovalPanel surfaces gate to user
+    ↓
+User approves/modifies/aborts
+    ↓
+Brain calls resumeWithBrainDecision()
+  - Generates resume_token (Brain authority proof)
+  - Updates state to 'brain_approved_continue'
+    ↓
+Next executeViaUAB() call checks isPausedAwaitingBrain()
+  - If paused: returns error (worker cannot self-resume)
+  - If approved with token: continues execution
+```
+
+#### Brain Authority Enforcement
+
+| Check | Implementation |
+|-------|----------------|
+| Worker cannot continue without Brain | `isPausedAwaitingBrain()` returns true → blocks execution |
+| Only Brain can resume | `resumeWithBrainDecision()` requires explicit call with action |
+| Resume token required | Generated by Brain, worker cannot forge |
+| Entity realisation | Only Brain calls `createNode()`/`linkNodes()` |
+
+#### Database Updates
+
+- `workflow_instances.pending_gate` — JSON with gate info for UI
+- `workflow_instances.status` — Set to 'paused' when gate triggered
+- `TWO_WAY_SYNC_STATE` — In-memory Map for execution state
+
+### Result Package Statuses Handled
+
+| Status | Handling |
+|--------|----------|
+| `success` | Normal flow — realise node, create outputs |
+| `failed` | Log error, return failure |
+| `gate_request` | **NEW:** Pause, realise entities, await Brain |
+| `partial` | **NEW:** Pause, realise entities, await Brain |
+
+### Contract Compliance
+
+✅ Contract v1.2 §3: Two-way sync protocol implemented  
+✅ Contract v1.2 §4: Worker MUST NOT create relational links — enforced  
+✅ Anchor §4: Brain creates all permanent entities — enforced  
+✅ Anchor §6: Trust Ladder gates route through Brain — enforced  
+
+### Next: S1-04
+
+Basic validation & alignment — `validateWorkflow()` function.
+
+
+
+## Session 2026-04-04 – S1-03 HTTP POST Simplification
+
+**Decision: Simple HTTP POST for Brain-Worker Communication**
+
+Per Martin's request: Keep it simple. One request, one response.
+
+### HTTP POST Pattern (Simplified)
+
+```
+Brain                    Worker
+  │                        │
+  ├─ POST /execute ───────►│
+  │  {                     │
+  │    task_id,            │
+  │    step_ref,           │
+  │    sop,                │
+  │    context,            │
+  │    success_criteria,   │
+  │    cost_ceiling_gbp,   │
+  │    model_hint          │
+  │  }                     │
+  │                        │ Worker does work
+  │                        │ (CLI, files, etc.)
+  │                        │
+  │◄─ Result Package ──────┤
+  │  {                     │
+  │    status,             │
+  │    usage,              │
+  │    manifest,           │
+  │    insights            │
+  │  }                     │
+  │                        │
+```
+
+### Worker Requirements
+
+1. **Expose HTTP endpoint:** `POST /execute`
+2. **Accept:** Execution Package (JSON body)
+3. **Return:** Result Package (JSON response)
+4. **Timeout:** 5 minutes (configurable)
+
+### Example Worker Implementation (Node.js/Express)
+
+```javascript
+app.post('/execute', async (req, res) => {
+  const execPkg = req.body;
+  
+  // Do work based on execPkg.step_ref, execPkg.sop, etc.
+  const result = await doWork(execPkg);
+  
+  // Return Result Package
+  res.json({
+    task_id: execPkg.task_id,
+    status: 'success', // or 'failed', 'gate_request', 'partial'
+    usage: { tokens: 1000, cost_gbp: 0.05, model_used: 'claude' },
+    manifest: {
+      proposed_entities: [...]
+    },
+    insights: 'Work completed successfully'
+  });
+});
+```
+
+### Security (Deferred)
+
+- Current: Optional Bearer token via `worker_token` capability
+- Future: mTLS, signed payloads, per-job tokens (add when needed)
+
+### Files Updated
+
+- `api/_lib/executors/OpenClawAdapter.js` — Simplified to HTTP POST only
+
+
+
+## Session 2026-04-04 – S1-03 Async Callback Pattern
+
+**Correction: HTTP POST needs to be async for long-running tasks**
+
+Martin correctly identified that holding HTTP connection open for minutes (video rendering) won't work. Changed to **async callback pattern**.
+
+### Async Flow
+
+```
+Brain                                               Worker
+  │                                                   │
+  ├─ POST /execute ──────────────────────────────────►│
+  │  {                                                │
+  │    task_id,                                       │
+  │    step_ref,                                      │
+  │    callback_url: "https://brain.vercel.app/..."   │
+  │  }                                                │
+  │                                                   │
+  │◄─ 202 Accepted ───────────────────────────────────┤
+  │  { accepted: true, job_id: "..." }                │
+  │                                                   │
+  │                    [Worker does work - minutes]   │
+  │                                                   │
+  │◄─ POST callback_url ──────────────────────────────┤
+  │  { status, result, manifest }                     │
+  │                                                   │
+  ├─ 200 { received: true } ─────────────────────────►│
+```
+
+### Key Points
+
+| Aspect | Implementation |
+|--------|----------------|
+| **Initial request** | Brain POSTs job with `callback_url` |
+| **Immediate response** | Worker returns `202 Accepted` + `job_id` |
+| **Work duration** | Worker processes async (seconds to minutes) |
+| **Result delivery** | Worker POSTs to Brain's `callback_url` |
+| **Brain continues** | Upon receiving callback, workflow advances |
+
+### Files Updated
+
+- `api/_lib/executors/OpenClawAdapter.js` — Async pattern with callback_url
+- `api/worker-callback.js` — New endpoint for worker to POST results
+- `docs/simple-worker-example.js` — Updated for async pattern
+
+### API Endpoints
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `worker?action=result` | POST | Legacy worker result submission |
+| `worker-callback` | POST | New async callback (worker → Brain) |
+
+
+
+## Session 2026-04-04 – S1-03 IMPLEMENTATION COMPLETE, TESTING PENDING
+
+**Status:** Code written, **AWAITING TCP VALIDATION**
+
+Per Development Discipline: No ticket is complete without Test-Confirm-Proceed.
+
+### Implementation Done
+
+- `UniversalAgentBridge.js` — Two-way sync functions
+- `OpenClawAdapter.js` — HTTP async callback
+- `api/worker-callback.js` — Brain result endpoint
+- `docs/simple-worker-example.js` — Test worker
+
+### TCP Checklist (NOT YET COMPLETE)
+
+- [ ] Step 1: Test `gate_request` handling — Martin to run and paste logs
+- [ ] Step 2: Test worker cannot self-resume — Martin to verify
+- [ ] Step 3: Test HTTP async callback end-to-end — Martin to run
+
+### DO NOT MARK COMPLETE until:
+1. All three tests run
+2. Output/logs pasted here
+3. Agent confirms each step working
+
