@@ -59,14 +59,35 @@ async function queueJob(db, {
  * Check if a worker is available for a job
  */
 async function checkWorkerAvailability(db, user_id, capability) {
+  console.log(`[WorkflowJob] Checking worker availability for user=${user_id}, capability=${capability}`);
+  
+  // First, check all online workers for this user
+  const [allWorkers] = await db.execute(
+    `SELECT worker_id, capabilities, status FROM worker_connections 
+     WHERE user_id = ? AND status = 'online'`,
+    [user_id]
+  );
+  
+  console.log(`[WorkflowJob] Found ${allWorkers.length} online workers for user ${user_id}`);
+  for (const w of allWorkers) {
+    const caps = typeof w.capabilities === 'string' ? w.capabilities : JSON.stringify(w.capabilities);
+    console.log(`[WorkflowJob] Worker ${w.worker_id}: ${caps}`);
+  }
+  
+  // Now check with JSON_CONTAINS
+  const searchValue = JSON.stringify(capability);
+  console.log(`[WorkflowJob] Searching with JSON_CONTAINS(capabilities, '${searchValue}', '$')`);
+  
   const [workers] = await db.execute(
     `SELECT worker_id FROM worker_connections 
      WHERE user_id = ? 
        AND status = 'online'
        AND JSON_CONTAINS(capabilities, ?, '$')
      LIMIT 1`,
-    [user_id, JSON.stringify(capability)]
+    [user_id, searchValue]
   );
+  
+  console.log(`[WorkflowJob] JSON_CONTAINS found ${workers.length} matching workers`);
   
   return workers.length > 0;
 }
