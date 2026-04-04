@@ -1313,10 +1313,12 @@ export default async function handler(req, res) {
         // If activeProvider was set to null due to invalid tool arguments, fall back
         if (!activeProvider) {
           // providerErrors was already updated when activeProvider was nulled
-          // Try to find a working provider from remaining options
+          // Try to find a working provider from remaining options in FREE_CASCADE
           let foundFallback = false;
-          for (const provKey of orderedProviders) {
+          const cascadeProviders = FREE_CASCADE.map(item => item.provider);
+          for (const provKey of cascadeProviders) {
             if (providerErrors.some((e) => e.startsWith(provKey))) continue;
+            if (permanentlySkippedProviders.has(provKey)) continue;
             const config = PROVIDERS[provKey];
             if (!config) continue;
             const key = config.getApiKey(userSettings, ENV_API_KEYS);
