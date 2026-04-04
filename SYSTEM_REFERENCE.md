@@ -2,7 +2,7 @@
 **Product:** Spine (codebase: `the-brain-2`)  
 **Repo:** martinw82/the-brain-2  
 **Live URL:** the-brain-2.vercel.app  
-**Last updated:** April 2026 — built from archived brain-status.md, dev-log.md, README.md, schema-reference.md + live migration files (0003, ai_usage, workflow_templates)  
+**Last updated:** 2026-04-04 — Sprint 1: Added execution_location configuration, generic workflow format documentation, YouTube Factory routing decisions  
 **Current version:** v2.2 (Brain OS)  
 
 > This document is a factual reference for the current state of the codebase. For architectural principles and rules, see `BRAIN_ARCHITECTURE_ANCHOR.md`. For Brain/Worker handshake protocol, see `BRAIN_WORKER_CONTRACT.md`. For active sprint, see `ROADMAP.md`.
@@ -135,10 +135,12 @@ the-brain-2/
 │   ├── system-content-narrative.md
 │   ├── system-content-persuasive.md
 │   └── workflows/
-│       ├── video-auto-pipeline.json   # YouTube Factory (12 steps, 3 trust gates)
-│       ├── competition-pipeline.json  # Competition Hunter (6 steps, 2 gates)
-│       ├── b2b-outreach-pipeline.json # B2B Outreach (6 steps, 2 gates)
-│       └── system-workflows.json      # 5 system workflow templates
+│       ├── video-auto-pipeline.json          # YouTube Factory (12 steps, 3 trust gates) — ORIGINAL REFERENCE
+│       ├── video-auto-pipeline-generic.json  # YouTube Factory — GENERIC LEGO FORMAT (Sprint 1)
+│       ├── competition-pipeline.json         # Competition Hunter (6 steps, 2 gates)
+│       ├── b2b-outreach-pipeline.json        # B2B Outreach (6 steps, 2 gates)
+│       └── system-workflows.json             # 5 system workflow templates
+│       # NOTE: Two-file state for YouTube — original kept as reference, generic is lego-block format per Contract v1.2
 │
 ├── packages/
 │   └── spine-worker/             # Desktop worker package (npm install + npm start)
@@ -443,7 +445,7 @@ brain://workflow/{id}/step/{n}          — workflow step
 
 **File:** `api/_lib/executors/UniversalAgentBridge.js`
 
-Routes execution packages to capable workers. Creates REL nodes before execution, realizes them with `generated_by` edge on completion.
+Routes Execution Packages to capable workers. Creates REL nodes before execution, realizes them with `generated_by` edge on completion. Enforces Contract v1.2 compliance.
 
 ### Worker Selection
 - Merges `worker_capabilities` (persistent registry) + `worker_connections` (active sessions)
@@ -463,9 +465,107 @@ Routes execution packages to capable workers. Creates REL nodes before execution
 - `video.render` — Remotion / FFmpeg
 - Standard: code, content, research, outreach, etc.
 
+### Worker Communication (HTTP Async Callback - S1-03)
+
+**Pattern:** Async callback for long-running tasks
+
+```
+Brain POST /execute → Worker
+  { job, callback_url: "https://brain.vercel.app/api/worker-callback" }
+  
+←── 202 Accepted ─── Worker
+  { accepted: true, job_id: "..." }
+
+[Worker does work - minutes]
+
+Brain ←── POST callback_url ─── Worker
+  { job_id, status, result, manifest }
+```
+
+**Why async?** Video rendering, asset downloading take minutes. Can't hold HTTP connection.
+
+**Worker exposes:** `POST http://{worker-ip}:{port}/execute`
+**Brain exposes:** `POST https://{brain-url}/api/worker-callback`
+
+### Two-Way Sync (for gate_request/partial)
+
+When worker returns `status: "gate_request"` or `"partial"`:
+
+1. **Realise entities** — Brain calls `entityGraph.createNode()`/`linkNodes()` only
+2. **Pause execution** — State stored in `TWO_WAY_SYNC_STATE` Map
+3. **Surface to UI** — `workflow_instances.pending_gate` updated for TrustApprovalPanel
+4. **Brain decides** — User approves/modifies/aborts via UI
+5. **Resume with token** — `resumeWithBrainDecision()` generates resume token
+6. **Worker continues** — Next `executeViaUAB()` sends new Execution Package
+
+### Brain Authority Enforcement
+
+| Check | Function | Purpose |
+|-------|----------|---------|
+| Pause check | `isPausedAwaitingBrain(executionId)` | Blocks worker self-resume |
+| Resume control | `resumeWithBrainDecision(action, context)` | Only Brain can resume |
+| Entity ownership | `realiseProposedEntities()` | Only Brain creates REL nodes |
+
+### Result Package Statuses
+
+| Status | Handling |
+|--------|----------|
+| `success` | Realise node, create output entities |
+| `failed` | Log error, return failure |
+| `gate_request` | Pause, realise entities, await Brain decision |
+| `partial` | Pause, realise entities, await Brain decision |
+
 ---
 
-## 12. Frontend Patterns
+## 12. Workflow Template Format (v2.0-generic)
+
+Workflow templates in `/public/agents/workflows/` support a generic lego-block format with per-step execution location configuration.
+
+### Execution Location
+
+Each step specifies where execution happens:
+
+```json
+{
+  "id": "research",
+  "execution_location": "brain",  // "brain" | "worker"
+  "capability": "content.research"
+}
+```
+
+| Value | Execution Target | Use Case |
+|-------|------------------|----------|
+| `"brain"` | Vercel serverless (`api/agent-execute.js`) | Text generation, web search, UI gates, analysis |
+| `"worker"` | Desktop worker via UniversalAgentBridge | File operations, CLI tools, video rendering, asset downloading |
+
+### YouTube Factory Configuration (Sprint 1 Decision)
+
+**8 steps → Brain:** research, script, script_review, retention_review, storyboard_review, keywords, assessment, pre_upload
+
+**4 steps → Worker:** storyboard, asset_sourcing, render, upload_prep
+
+*Rationale documented in workflow file metadata. Review scheduled for 2026-04-15 after 10 workflow runs.*
+
+### Key Fields (Generic Format)
+
+| Field | Purpose |
+|-------|---------|
+| `sop_ref` | Reference to SOP file (e.g., `youtube/youtube-research.md`) |
+| `execution_location` | `"brain"` or `"worker"` — determines execution target |
+| `relational_constraints` | REL graph constraints for Brain to enforce |
+| `gates` | Array of gate conditions (trust, worker, cost) |
+| `success_criteria` | Plain-language "done" definition |
+
+### Two-File State
+
+- `video-auto-pipeline.json` — Original format (reference only)
+- `video-auto-pipeline-generic.json` — Generic lego format (active)
+
+This preserves backward compatibility while migrating to Contract v1.2 compliance.
+
+---
+
+## 13. Frontend Patterns
 
 ### Hook Pattern
 ```js
@@ -497,7 +597,7 @@ npm run test:coverage    # with coverage report
 
 ---
 
-## 13. Critical Constraints
+## 14. Critical Constraints
 
 ### Vercel Function Slots
 **7/12 used. 5 slots remain.** Every `.js` file directly in `api/` (not in `api/_lib/`) counts as one function. Consolidate before adding new files.
@@ -522,7 +622,7 @@ Every PR must include:
 
 ---
 
-## 14. Known Issues (as of Session 058)
+## 15. Known Issues (as of Session 058)
 
 ### Active Blocker
 - **AI provider selection** — "All AI providers failed" error on workflow steps. Likely cause: Vercel env vars for API keys not set or expired. Debug steps: check `[AgentExecute] Provider selection:` logs in Vercel dashboard, verify keys via curl, test individual providers. **This is the current Sprint 0 blocker.**
@@ -548,7 +648,7 @@ Every PR must include:
 
 ---
 
-## 15. Quick Reference — Where to Find Things
+## 16. Quick Reference — Where to Find Things
 
 | What you need | Where it is |
 |---|---|

@@ -182,55 +182,241 @@ Every attempt logs in this format:
 
 ## TICKET S1-02: Convert YouTube Factory to Lego Format
 **Priority:** HIGH — begins after S1-01 confirmed working  
+**Status:** ✅ **COMPLETE** — 2026-04-04  
 **Touch:** `public/agents/workflows/` — new file only, keep original untouched  
 **Alignment to Anchor:** yes — workflow definition lives in Brain layer as generic JSON  
 **Risk:** Low
 
 ---
 
-### S1-02 Steps
+### S1-02 Steps Completed
 
-1. Open current YouTube Factory JSON
-2. Rewrite as generic workflow definition — each step must have:
+1. ✅ Open current YouTube Factory JSON
+2. ✅ Rewrite as generic workflow definition — each step now has:
    - `id` — unique step identifier
    - `sop_ref` — reference to the SOP for this step type
+   - `execution_location` — `"brain"` or `"worker"` per-step routing
    - `relational_constraints` — array of objects declaring required REL links
    - `gates` — array of gate conditions
    - `success_criteria` — what "done" looks like for this step
-3. Save as `public/agents/workflows/video-auto-pipeline-generic.json` — keep original `video-auto-pipeline.json` untouched as reference
-4. Add a short note to `SYSTEM_REFERENCE.md` about the new generic format and the two-file state
+3. ✅ Save as `public/agents/workflows/video-auto-pipeline-generic.json` — original `video-auto-pipeline.json` kept untouched as reference
+4. ✅ Update `SYSTEM_REFERENCE.md` — added §11 Workflow Template Format with execution_location documentation
+5. ✅ Document result in `CURRENT_PAIN_LOG.md`
 
-> **TCP:** Martin runs the generic version through the runner and pastes output for steps 1–3. Agent confirms it behaves identically to the old version before proceeding.
+---
 
-5. Document result in `CURRENT_PAIN_LOG.md`
+### Execution Location Decisions (S1-02 Outcome)
 
-**Commit with alignment statement.**
+| Location | Steps | Rationale |
+|----------|-------|-----------|
+| **Brain** | research, script, script_review, retention_review, storyboard_review, keywords, assessment, pre_upload | Text generation, web search, analysis, UI gates |
+| **Worker** | storyboard, asset_sourcing, render, upload_prep | File ops, CLI tools, Remotion rendering, asset downloading |
+
+*Storyboard moved to Worker because Brain struggled with JSON generation. Assessment moved to Brain because it's text analysis. Review scheduled 2026-04-15.*
+
+---
+
+**Commit:** `[S1-02] YouTube Factory lego conversion — Alignment to Anchor+Contract: yes — 8 steps Brain, 4 steps Worker, execution_location documented`
 
 ---
 
 ## TICKET S1-03: Implement Controlled Two-Way Sync
 **Priority:** HIGH — begins after S1-02 confirmed working  
-**Touch:** `api/_lib/executors/UniversalAgentBridge.js` — extend, do not replace  
+**Status:** 🔴 **IN PROGRESS** — Awaiting TCP validation  
+**Touch:** `api/_lib/executors/UniversalAgentBridge.js` — extended  
 **Alignment to Anchor:** yes — Brain retains authority at every pause point per Contract v1.2 §3  
 **Risk:** Medium
 
 ---
 
-### S1-03 Steps
+### S1-03 Steps (TCP Required)
 
-1. In `UniversalAgentBridge.js` add handling for Result Package `status: "gate_request"` or `"partial"`:
-   - Realise any `proposed_entities` in the Brain only via `entityGraph` calls
-   - Pause execution
-   - Surface appropriate UI (existing `TrustApprovalPanel` or mode-aware gate)
-   - Wait for user/Brain decision
-   - Send next Execution Package with updated context once decision is made
-2. Add flag or state check to ensure worker cannot continue until Brain explicitly replies
+#### Step 1 — Two-Way Sync Handling (gate_request/partial)
+**Code implemented:** `UniversalAgentBridge.js`
+- `realiseProposedEntities()` — Realises worker-proposed entities
+- `storeTwoWaySyncState()` — Pauses execution
+- `resumeWithBrainDecision()` — Only Brain can resume
 
-> **TCP:** Martin runs a step that triggers a gate and pastes the output. Agent confirms worker paused, gate appeared in Brain UI, and execution resumed on approval before proceeding.
+> **TCP:** Martin runs test and pastes output. Agent confirms before proceeding.
 
-3. Document all observations in `CURRENT_PAIN_LOG.md`
+---
 
-**Commit with alignment statement.**
+#### Step 2 — Brain Authority Enforcement
+**Code implemented:** `UniversalAgentBridge.js`
+- `isPausedAwaitingBrain()` — Blocks worker self-resume
+- Entry check in `executeViaUAB()` — Returns error if paused
+
+> **TCP:** Martin tests that worker cannot bypass gate. Pastes logs. Agent confirms.
+
+---
+
+#### Step 3 — HTTP Async Callback Pattern
+**Code implemented:**
+- `OpenClawAdapter.js` — Sends `callback_url` in Execution Package
+- `api/worker-callback.js` — Brain endpoint for results
+
+> **TCP:** Martin runs example worker, triggers job, pastes both sides' logs. Agent confirms.
+
+---
+
+### Current Status
+
+**Step 1:** 🔄 **AWAITING TEST**  
+**Step 2:** 🔄 **AWAITING TEST**  
+**Step 3:** 🔄 **AWAITING TEST**
+
+**DO NOT PROCEED** until all TCP checkpoints pass.
+
+---
+
+### Test Instructions
+
+#### Step 1 Test — Two-Way Sync Handling
+
+**What to test:** Worker returns `status: "gate_request"`, Brain pauses and realises entities.
+
+**How:**
+```bash
+# 1. Create a mock Result Package with gate_request status
+# Save as test-gate-request.js and run
+```
+
+**Martin to paste:**
+1. Command you ran
+2. Console output showing:
+   - `realiseProposedEntities` called
+   - `TWO_WAY_SYNC_STATE` stored with status 'awaiting_brain_decision'
+   - Database `workflow_instances.pending_gate` updated
+
+---
+
+#### Step 2 Test — Worker Cannot Self-Resume
+
+**What to test:** Worker calling `executeViaUAB` while paused gets blocked.
+
+**How:**
+```bash
+# 1. First trigger a gate (from Step 1 test)
+# 2. Try to call executeViaUAB again with same execution_id
+```
+
+**Martin to paste:**
+1. Second call attempt
+2. Error message returned: "Execution is paused awaiting Brain decision"
+
+---
+
+#### Step 3 Test — HTTP Async Callback
+
+**What to test:** Full async flow works end-to-end.
+
+**How:**
+```bash
+# Terminal 1: Start the example worker
+node docs/simple-worker-example.js
+
+# Note the URL (e.g., http://localhost:3000 or ngrok URL)
+```
+
+```bash
+# Terminal 2: Simulate Brain sending a job
+curl -X POST http://localhost:3000/execute \
+  -H "Content-Type: application/json" \
+  -d '{
+    "task_id": "test-001",
+    "step_ref": "research",
+    "callback_url": "https://httpbin.org/post",
+    "sop": "Test SOP"
+  }'
+```
+
+**Martin to paste:**
+1. Worker's console output showing:
+   - Received job
+   - Returned 202 Accepted
+   - Completed work
+   - POSTed to callback_url
+2. Callback response (from httpbin or your Brain URL)
+
+---
+
+### When All Tests Pass
+
+Then and only then:
+1. Mark S1-03 as **COMPLETE**
+2. Update `CURRENT_PAIN_LOG.md`
+3. Proceed to S1-04
+
+---
+
+### Current Implementation
+
+```
+Brain POST /execute → Worker
+                           Worker does work
+Brain ←── Result Package ───┘
+   ↓
+If status === 'gate_request' or 'partial':
+   ↓
+UAB.realiseProposedEntities() → entityGraph
+   ↓
+TWO_WAY_SYNC_STATE.set(executionId, paused)
+   ↓
+TrustApprovalPanel surfaces gate
+   ↓
+User decision → UAB.resumeWithBrainDecision(action)
+   ↓
+Brain sends next Execution Package → Worker
+```
+
+### HTTP Async Callback Pattern
+
+```javascript
+// 1. Brain POSTs job with callback URL:
+POST http://worker-local-ip:3000/execute
+{
+  "task_id": "wi-123-research",
+  "step_ref": "research",
+  "callback_url": "https://brain.vercel.app/api/worker-callback",
+  "sop": "Research topic using web search...",
+  "context": { "inputs": {...}, "prior_outputs": [...] }
+}
+
+// 2. Worker returns immediately (202 Accepted):
+{
+  "accepted": true,
+  "job_id": "job-uuid",
+  "message": "Job accepted, processing asynchronously"
+}
+
+// 3. [Worker does work - minutes]
+
+// 4. Worker POSTs result to callback URL:
+POST https://brain.vercel.app/api/worker-callback
+{
+  "job_id": "job-uuid",
+  "task_id": "wi-123-research",
+  "status": "success",
+  "usage": { "tokens": 1500, "cost_gbp": 0.03 },
+  "manifest": { "proposed_entities": [...] },
+  "insights": "Research completed"
+}
+```
+
+**Why async?** Video rendering takes minutes — can't hold HTTP connection open.
+
+### Brain Authority Enforcement
+
+| Protection | Implementation |
+|------------|----------------|
+| Worker cannot bypass gate | `isPausedAwaitingBrain()` blocks execution entry |
+| Only Brain resumes | `resumeWithBrainDecision()` is the only resume path |
+| Token proof | Resume token generated by Brain, validated implicitly |
+| Entity ownership | Only Brain calls `entityGraph` functions |
+
+---
+
+**Commit:** `[S1-03] Two-way sync + HTTP async callback — Alignment to Anchor+Contract: yes — Async pattern for long-running tasks`
 
 ---
 

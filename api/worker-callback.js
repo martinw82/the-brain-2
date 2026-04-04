@@ -1,0 +1,122 @@
+// api/worker-callback.js — Worker Result Callback Endpoint (S1-03)
+// Brain OS v2.2
+//
+// Workers POST results here when they complete async jobs.
+// This is the "return path" for the HTTP callback pattern.
+
+import jwt from 'jsonwebtoken';
+import mysql from 'mysql2/promise';
+import { getCorsHeaders } from './_lib/cors.js';
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+function getCors(req) {
+  return getCorsHeaders(req);
+}
+
+function getDb() {
+  return mysql.createConnection({
+    host: process.env.DB_HOST,
+    port: parseInt(process.env.DB_PORT || '4000'),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME || 'the_brain',
+    ssl: { rejectUnauthorized: true },
+  });
+}
+
+export default async function handler(req, res) {
+  const cors = getCors(req);
+  Object.entries(cors).forEach(([k, v]) => res.setHeader(k, v));
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const db = await getDb();
+
+  try {
+    const { job_id, task_id, status, result, error, usage, manifest, insights } = req.body || {};
+
+    if (!job_id || !status) {
+      return res.status(400).json({ error: 'job_id and status are required' });
+    }
+
+    console.log(`[Worker Callback] Received result for job ${job_id}: ${status}`);
+
+    // Find the workflow instance waiting for this job
+    const [instances] = await db.execute(
+      `SELECT id, workflow_template_id, current_step_index, context 
+       FROM workflow_instances 
+       WHERE context LIKE ? AND status = 'running'`,
+      [`%${job_id}%`]
+    );
+
+    // Store the result for the workflow runner to pick up
+    // Using a simple in-memory store for now (can use Redis/DB for production)
+    global.WORKER_CALLBACK_RESULTS = global.WORKER_CALLBACK_RESULTS || new Map();
+    global.WORKER_CALLBACK_RESULTS.set(job_id, {
+      job_id,
+      task_id,
+      status,
+      result,
+      error,
+      usage,
+      manifest,
+      insights,
+      received_at: new Date().toISOString(),
+    });
+
+    // Also update workflow instance if found
+    if (instances.length > 0) {
+      const instance = instances[0];
+      console.log(`[Worker Callback] Found workflow instance: ${instance.id}`);
+      
+      // Update instance context with result
+      let context = {};
+      try {
+        context = JSON.parse(instance.context || '{}');
+      } catch {}
+      
+      context.worker_results = context.worker_results || {};
+      context.worker_results[job_id] = {
+        status,
+        received_at: new Date().toISOString(),
+      };
+
+      await db.execute(
+        `UPDATE workflow_instances SET context = ? WHERE id = ?`,
+        [JSON.stringify(context), instance.id]
+      );
+    }
+
+    // Log the callback
+    await db.execute(
+      `INSERT INTO execution_log (run_id, workflow_id, worker_id, provider, cost_usd, tokens_used, duration_ms, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        job_id,
+        instances[0]?.workflow_template_id || null,
+        'worker-callback',
+        usage?.model_used || 'unknown',
+        usage?.cost_gbp || 0,
+        usage?.tokens || 0,
+        0,
+        status,
+      ]
+    );
+
+    return res.status(200).json({
+      received: true,
+      job_id,
+      timestamp: new Date().toISOString(),
+    });
+
+  } catch (e) {
+    console.error('[Worker Callback] Error:', e);
+    return res.status(500).json({ error: e.message });
+  } finally {
+    await db.end();
+  }
+}

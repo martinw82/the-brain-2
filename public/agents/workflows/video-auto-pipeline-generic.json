@@ -1,0 +1,414 @@
+{
+  "workflows": [
+    {
+      "id": "video-auto-pipeline-generic",
+      "name": "YouTube Video Production Pipeline (Generic)",
+      "description": "Full automated pipeline from topic research to upload-ready video package. Generic lego-block format with Contract v1.2 compliant Execution Package generation.",
+      "version": "2.0-generic",
+      "icon": "🎥",
+      "inputs": [
+        {
+          "key": "topic",
+          "label": "Video Topic",
+          "type": "text",
+          "required": true,
+          "placeholder": "e.g., How AI is changing education in 2026"
+        },
+        {
+          "key": "niche",
+          "label": "Target Niche",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g., EdTech, SaaS, productivity"
+        },
+        {
+          "key": "audience",
+          "label": "Target Audience",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g., Software developers, 25-40"
+        }
+      ],
+      "steps": [
+        {
+          "id": "research",
+          "label": "Topic Research",
+          "execution_location": "brain",
+          "capability": "content.research",
+          "sop_ref": "youtube/youtube-research.md",
+          "model_hint": "claude-sonnet",
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md"],
+          "relational_constraints": [
+            {
+              "rel_type": "part_of",
+              "target_entity_type": "workflow_instance",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "Research document created with validated topic angle, competition analysis, and search volume data"
+        },
+        {
+          "id": "script",
+          "label": "Script Writing",
+          "execution_location": "brain",
+          "capability": "content.script",
+          "sop_ref": "youtube/youtube-script.md",
+          "model_hint": "claude-sonnet",
+          "depends_on": ["research"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "research",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "4-6 segment script written with B-roll notes, visual cues, and retention-optimized structure"
+        },
+        {
+          "id": "script_review",
+          "label": "Script Review Gate",
+          "execution_location": "brain",
+          "capability": "content.review",
+          "sop_ref": "system/assessment-v1.md",
+          "depends_on": ["script"],
+          "auto_assign": false,
+          "approval_required": true,
+          "relational_constraints": [
+            {
+              "rel_type": "reviews",
+              "target_entity_type": "file",
+              "source_step": "script",
+              "required": true
+            }
+          ],
+          "gates": [
+            {
+              "type": "trust",
+              "tier": "T1",
+              "reason": "Human review required for tone, accuracy, and brand alignment before production",
+              "risk_category": "HIGH",
+              "auto_escalate": true
+            }
+          ],
+          "success_criteria": "Human approval received or revision requested with specific feedback"
+        },
+        {
+          "id": "retention_review",
+          "label": "Retention Analysis",
+          "execution_location": "brain",
+          "capability": "content.optimize",
+          "sop_ref": "youtube/youtube-retention.md",
+          "model_hint": "claude-sonnet",
+          "depends_on": ["script_review"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_RETENTION_{topic}_{date}_{run_id}.md"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "script",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_RETENTION_{topic}_{date}_{run_id}.md"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "Retention analysis document with flagged risks and before/after fix suggestions"
+        },
+        {
+          "id": "storyboard",
+          "label": "Storyboard Generation",
+          "execution_location": "worker",
+          "capability": "content.storyboard",
+          "sop_ref": "youtube/youtube-storyboard.md",
+          "model_hint": "claude-haiku",
+          "depends_on": ["retention_review"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_STORYBOARD_{topic}_{date}_{run_id}.json"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "script",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_STORYBOARD_{topic}_{date}_{run_id}.json"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "Remotion-compatible storyboard JSON with scene_id, text, visual_type, keywords, duration_s, generation_prompt for each segment"
+        },
+        {
+          "id": "storyboard_review",
+          "label": "Storyboard Review Gate",
+          "execution_location": "brain",
+          "capability": "content.review",
+          "sop_ref": "system/assessment-v1.md",
+          "depends_on": ["storyboard"],
+          "auto_assign": false,
+          "approval_required": true,
+          "relational_constraints": [
+            {
+              "rel_type": "reviews",
+              "target_entity_type": "file",
+              "source_step": "storyboard",
+              "required": true
+            }
+          ],
+          "gates": [
+            {
+              "type": "trust",
+              "tier": "T1",
+              "reason": "Human review required for visual direction, pacing, and brand consistency before asset sourcing",
+              "risk_category": "HIGH",
+              "auto_escalate": true
+            }
+          ],
+          "success_criteria": "Human approval received or revision requested with specific visual direction feedback"
+        },
+        {
+          "id": "keywords",
+          "label": "SEO Keyword Optimization",
+          "execution_location": "brain",
+          "capability": "seo.keywords",
+          "sop_ref": "youtube/youtube-keywords.md",
+          "model_hint": "claude-haiku",
+          "depends_on": ["storyboard_review"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_SEO_{topic}_{date}_{run_id}.md"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "storyboard",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_SEO_{topic}_{date}_{run_id}.md"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "SEO package with optimized title (≤60 chars), description (≤5000 chars), tags (≤500 chars), and thumbnail text suggestions"
+        },
+        {
+          "id": "asset_sourcing",
+          "label": "Asset Sourcing",
+          "execution_location": "worker",
+          "capability": "asset.plan",
+          "sop_ref": "youtube/youtube-storyboard.md",
+          "depends_on": ["storyboard_review"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/assets/{topic}_{run_id}/"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "storyboard",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "folder",
+              "target_path_pattern": "pipeline-youtube/assets/{topic}_{run_id}/"
+            },
+            {
+              "rel_type": "contains",
+              "target_entity_type": "file",
+              "cardinality": "many"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "Stock footage sourced, stills generated, text overlays prepared in assets/{topic}/ directory matching storyboard requirements"
+        },
+        {
+          "id": "render",
+          "label": "Video Render",
+          "execution_location": "worker",
+          "capability": "video.render",
+          "depends_on": ["asset_sourcing", "keywords"],
+          "outputs": ["pipeline-youtube/renders/{topic}_{date}_{run_id}.mp4"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "folder",
+              "source_step": "asset_sourcing",
+              "required": true
+            },
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "storyboard",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/renders/{topic}_{date}_{run_id}.mp4"
+            }
+          ],
+          "gates": [
+            {
+              "type": "worker",
+              "reason": "Video rendering requires desktop worker with Remotion CLI access",
+              "worker_capability": "video.render",
+              "fallback": "pause_and_notify"
+            }
+          ],
+          "success_criteria": "Rendered video file in MP4 format with music, transitions, and text overlays applied"
+        },
+        {
+          "id": "assessment",
+          "label": "Quality Assessment",
+          "execution_location": "brain",
+          "capability": "content.assess",
+          "sop_ref": "system/assessment-v1.md",
+          "model_hint": "claude-sonnet",
+          "depends_on": ["render"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/YT_ASSESSMENT_{topic}_{date}_{run_id}.md"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "render",
+              "required": true
+            },
+            {
+              "rel_type": "evaluates",
+              "target_entity_type": "file",
+              "source_step": "render",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "file",
+              "target_path_pattern": "pipeline-youtube/YT_ASSESSMENT_{topic}_{date}_{run_id}.md"
+            }
+          ],
+          "gates": [],
+          "success_criteria": "Assessment document with scores (0-10) for factual accuracy, narrative engagement, visual variety, SEO potential, production readiness, and go/no-go recommendation"
+        },
+        {
+          "id": "pre_upload",
+          "label": "Pre-Upload Review Gate",
+          "execution_location": "brain",
+          "capability": "content.review",
+          "sop_ref": "system/assessment-v1.md",
+          "depends_on": ["assessment"],
+          "auto_assign": false,
+          "approval_required": true,
+          "relational_constraints": [
+            {
+              "rel_type": "reviews",
+              "target_entity_type": "file",
+              "source_step": "render",
+              "required": true
+            },
+            {
+              "rel_type": "reviews",
+              "target_entity_type": "file",
+              "source_step": "assessment",
+              "required": true
+            }
+          ],
+          "gates": [
+            {
+              "type": "trust",
+              "tier": "T1",
+              "reason": "Final human review of rendered video and assessment before public upload",
+              "risk_category": "HIGH",
+              "auto_escalate": true
+            }
+          ],
+          "success_criteria": "Human approves final video for upload or requests specific fixes with priority"
+        },
+        {
+          "id": "upload_prep",
+          "label": "Upload Preparation",
+          "execution_location": "worker",
+          "capability": "content.publish",
+          "sop_ref": "system/content.md",
+          "depends_on": ["pre_upload"],
+          "auto_assign": true,
+          "outputs": ["pipeline-youtube/upload_ready/{topic}_{date}_{run_id}/"],
+          "relational_constraints": [
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "render",
+              "required": true
+            },
+            {
+              "rel_type": "depends_on",
+              "target_entity_type": "file",
+              "source_step": "keywords",
+              "required": true
+            },
+            {
+              "rel_type": "outputs_to",
+              "target_entity_type": "folder",
+              "target_path_pattern": "pipeline-youtube/upload_ready/{topic}_{date}_{run_id}/"
+            },
+            {
+              "rel_type": "bundles",
+              "target_entity_type": "file",
+              "cardinality": "many"
+            }
+          ],
+          "gates": [
+            {
+              "type": "trust",
+              "tier": "T2",
+              "reason": "Upload preparation is pre-publish staging — requires batch approval",
+              "risk_category": "MEDIUM",
+              "auto_escalate": false
+            }
+          ],
+          "success_criteria": "Upload package prepared with video file, thumbnail, title, description, tags, and scheduled publish time"
+        }
+      ],
+      "triggers": ["manual"],
+      "metadata": {
+        "format": "generic-lego-v2",
+        "contract_version": "1.2",
+        "brain_layer": "workflow_definition",
+        "worker_layer": "execution_only",
+        "execution_location_config": {
+          "brain_steps": ["research", "script", "script_review", "retention_review", "storyboard_review", "keywords", "assessment", "pre_upload"],
+          "worker_steps": ["storyboard", "asset_sourcing", "render", "upload_prep"],
+          "rationale": {
+            "brain": "Text generation, research, analysis, and UI gates. Brain handles well and avoids worker queue latency.",
+            "worker": "Storyboard JSON generation (Brain struggled), asset downloading/sourcing, video rendering (Remotion CLI required), file operations on rendered video."
+          },
+          "testing_notes": "Research and writing quality should be compared between Brain and Worker. execution_location can be flipped per-step for A/B testing without code changes.",
+          "review_date": "2026-04-15",
+          "review_trigger": "After 10 workflow runs or if quality issues observed"
+        }
+      }
+    }
+  ]
+}
