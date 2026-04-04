@@ -857,3 +857,17 @@ export default {
   seedSystemWorkflows,
   formatExecutionLog,
 };
+
+// Re-export generic workflow runner functions (S1-01)
+export {
+  loadWorkflow,
+  validateWorkflow,
+  executeWorkflow,
+  WorkflowError,
+  WorkflowNotFoundError,
+  WorkflowLoadError,
+  WorkflowParseError,
+  WorkflowValidationError,
+  ContractViolationError,
+  StepExecutionError,
+} from './genericWorkflowRunner.js';
