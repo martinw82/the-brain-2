@@ -2,6 +2,7 @@
 
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
+import crypto from 'crypto';
 import { getCorsHeaders } from './_lib/cors.js';
 import { AI_PROVIDERS, getProvider, classifyProviderError, formatProviderLog, modelSupportsTools, getNextToolCapableModel, PROVIDER_ERROR_TYPES } from './_lib/providers.js';
 import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
@@ -351,10 +352,12 @@ async function executeFunction(fn, args, db, userId) {
             error: 'Project not found or access denied',
           };
       }
+      const taskId = crypto.randomUUID();
       const [result] = await db.execute(
-        `INSERT INTO tasks (user_id, project_id, title, description, priority, assignee_type, assignee_id, status, assigned_by, assignment_reason, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'ai', ?, NOW())`,
+        `INSERT INTO tasks (id, user_id, project_id, title, description, priority, assignee_type, assignee_id, status, assigned_by, assignment_reason, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'ai', ?, NOW())`,
         [
+          taskId,
           userId,
           args.project_id || null,
           args.title,
@@ -424,10 +427,12 @@ async function executeFunction(fn, args, db, userId) {
 
     case 'request_review': {
       // Create a review task
+      const reviewId = crypto.randomUUID();
       const [result] = await db.execute(
-        `INSERT INTO tasks (user_id, title, description, priority, assignee_type, status, assigned_by, assignment_reason, created_at)
-         VALUES (?, ?, ?, ?, 'human', 'pending', 'ai', ?, NOW())`,
+        `INSERT INTO tasks (id, user_id, title, description, priority, assignee_type, status, assigned_by, assignment_reason, created_at)
+         VALUES (?, ?, ?, ?, ?, 'human', 'pending', 'ai', ?, NOW())`,
         [
+          reviewId,
           userId,
           'Review Request',
           args.reason,
