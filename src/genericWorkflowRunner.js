@@ -15,18 +15,32 @@
 
 import { realizeNode } from './entityGraph.js';
 
-// 1.5-01: Import UAB for actual worker execution
-let executeViaUAB;
-let isPausedAwaitingBrain;
-let resumeWithBrainDecision;
+// 1.5-01: UAB imports are server-side only
+// These are loaded dynamically only when running in Node.js environment
+let executeViaUAB = null;
+let isPausedAwaitingBrain = null;
+let resumeWithBrainDecision = null;
 
-// Dynamic import to avoid circular dependency issues
+// Dynamic import for server-side usage (won't be bundled for browser)
 async function getUAB() {
+  if (typeof window !== 'undefined') {
+    // Browser environment - UAB not available
+    console.warn('[WorkflowRunner] UAB not available in browser');
+    return { executeViaUAB: null, isPausedAwaitingBrain: null, resumeWithBrainDecision: null };
+  }
+  
+  // Node.js environment - can import server modules
   if (!executeViaUAB) {
-    const uab = await import('../api/_lib/executors/UniversalAgentBridge.js');
-    executeViaUAB = uab.executeViaUAB;
-    isPausedAwaitingBrain = uab.isPausedAwaitingBrain;
-    resumeWithBrainDecision = uab.resumeWithBrainDecision;
+    try {
+      // Use dynamic import with variable to prevent bundler analysis
+      const modulePath = '../api/_lib/executors/UniversalAgentBridge.js';
+      const uab = await import(/* @vite-ignore */ modulePath);
+      executeViaUAB = uab.executeViaUAB;
+      isPausedAwaitingBrain = uab.isPausedAwaitingBrain;
+      resumeWithBrainDecision = uab.resumeWithBrainDecision;
+    } catch (e) {
+      console.error('[WorkflowRunner] Failed to load UAB:', e.message);
+    }
   }
   return { executeViaUAB, isPausedAwaitingBrain, resumeWithBrainDecision };
 }
