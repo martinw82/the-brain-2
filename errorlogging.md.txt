@@ -1,49 +1,67 @@
-╔══════════════════════════════════════════════════════════════════╗
-║     S1-03 Steps 1 & 2 - Two-Way Sync Test                        ║
-╚══════════════════════════════════════════════════════════════════╝
+  -- Check if workflow_templates has the right structure
+  DESCRIBE workflow_templates;
 
-=== STEP 1: Worker returns gate_request ===
+Field,Type,Null,Key,Default,Extra
+"id","varchar(64)","NO","PRI","",""
+"user_id","varchar(36)","YES","","",""
+"name","varchar(64)","NO","","",""
+"description","text","YES","","",""
+"icon","varchar(8)","YES","","📋",""
+"steps","json","NO","","",""
+"inputs","json","YES","","",""
+"triggers","json","YES","","",""
+"is_system","tinyint(1)","YES","MUL","0",""
+"is_active","tinyint(1)","YES","MUL","1",""
+"created_at","datetime","YES","","CURRENT_TIMESTAMP",""
+"updated_at","datetime","YES","","CURRENT_TIMESTAMP","DEFAULT_GENERATED on update CURRENT_TIMESTAMP" 
 
-1. Worker returns status: gate_request
-2. Brain calls storeTwoWaySyncState()
-[UAB] Two-way sync: Paused test-workflow-001, awaiting Brain decision
 
-3. State stored:
-   - status: awaiting_brain_decision
-   - paused_at: 2026-04-04T15:28:10.062Z
-   - gate_type: trust
-   - realised_entities: 1
 
-✅ STEP 1 PASSED: Two-way sync state stored
+ -- Check current YouTube workflow
+  SELECT id, name, LEFT(steps, 2000) as steps_preview
+  FROM workflow_templates
+  WHERE id LIKE '%video%' OR name LIKE '%YouTube%'
 
-=== STEP 2: Worker tries to self-resume ===
 
-1. Worker attempts to continue without Brain approval
-2. Brain checks isPausedAwaitingBrain()...
-   Result: true
+id
+name
+steps_preview
+quick-video-render
+⚡ Quick Video Render
+[{"auto_assign": true, "capability": "video.render", "id": "render_test", "label": "Render Test Video", "payload": {"output_format": "mp4", "output_resolution": "1080p", "storyboard_json": {"composition_id": "test-video", "segments": [{"scenes": [{"background_color": "#1a4fd6", "duration_s": 3, "scene_id": "scene-1", "text": "Hello from Spine!", "visual_type": "text_overlay"}, {"background_color": "#0a0f1e", "duration_s": 4, "scene_id": "scene-2", "text": "This video was rendered by your desktop worker", "visual_type": "text_overlay"}, {"background_color": "#10b981", "duration_s": 3, "scene_id": "scene-3", "text": "Ready to create real content! 🎬", "visual_type": "text_overlay"}], "segment_id": "intro"}], "title": "Spine Test Video"}}, "sop": "Render a 10-second test video with sample storyboard using Remotion", "worker_required": true}]
+video-auto-pipeline
+YouTube Video Production Pipeline
+[{"agent": "system-youtube-research-v1", "auto_assign": true, "capability": "content.research", "id": "research", "label": "Topic Research", "model": "claude-sonnet", "outputs": ["pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md"], "sop": "Research topic using web search, validate with search volume, check competition density, identify unique angle. Output: YT_RESEARCH_{topic}_{date}_{run_id}.md"}, {"agent": "system-youtube-script-v1", "auto_assign": true, "capability": "content.script", "depends_on": ["research"], "id": "script", "label": "Script Writing", "model": "claude-sonnet", "outputs": ["pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md"], "sop": "Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-roll notes and visual cues. Output: YT_SCRIPT_{topic}_{date}_{run_id}.md"}, {"approval_required": true, "auto_assign": false, "capability": "content.review", "depends_on": ["script"], "id": "script_review", "label": "Script Review Gate", "sop": "Human reviews script for tone, accuracy, and brand alignment. Approve, request revisions, or kill.", "trust_gate": true}, {"agent": "system-youtube-retention-v1", "auto_assign": true, "capability": "content.optimize", "depends_on": ["script_review"], "id": "retention_review", "label": "Retention Analysis", "model": "claude-sonnet", "outputs": ["pipeline-youtube/YT_RETENTION_{topic}_{date}_{run_id}.md"], "sop": "Analyze script for retention risks. Flag weak hooks, missing pattern interrupts, long exposition. Provide before/after fixes. Output: YT_RETENTION_{topic}_{date}.md"}, {"agent": "system-youtube-storyboard-v1", "auto_assign": true, "capability": "content.storyboard", "depends_on": ["retention_review"], "id": "storyboard", "label": "Storyboard Generation", "model": "claude-haiku", "outputs": ["pipeline-youtube/YT_STORYBOARD_{topic}_{date}_{run_id}.json"], "sop": "Convert script segments into Remotion-compatible storyboard JSON. Each scene: scene_id, text, visual_
 
-✅ STEP 2 PASSED: Worker correctly BLOCKED
-   Brain returns error: "Execution is paused awaiting Brain decision"
+  -- Check if resume_token column exists
+  DESCRIBE workflow_instances;
 
-=== STEP 3: Brain approves and resumes ===
+Field,Type,Null,Key,Default,Extra
+"id","varchar(36)","NO","PRI","uuid()","DEFAULT_GENERATED"
+"workflow_template_id","varchar(64)","NO","","",""
+"project_id","varchar(64)","YES","MUL","",""
+"user_id","varchar(36)","NO","MUL","",""
+"status","enum('pending','running','paused','completed','failed','aborted','waiting_for_worker','awaiting_approval','revision_needed')","NO","MUL","pending",""
+"current_step_index","int","YES","","0",""
+"step_results","json","YES","","",""
+"execution_log","text","YES","","",""
+"started_by","enum('user','ai','trigger')","YES","","user",""
+"started_at","datetime","YES","","CURRENT_TIMESTAMP",""
+"completed_at","datetime","YES","","",""
+"estimated_completion","datetime","YES","","",""
+"trust_tier","int","YES","","1",""
+"pending_gate","text","YES","","",""
+"updated_at","datetime","YES","","CURRENT_TIMESTAMP","DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+"inputs","json","YES","","",""
+"storage_ref","json","YES","","",""
 
-1. User reviews gate in TrustApprovalPanel
-2. User clicks "Approve"
-3. Brain calls resumeWithBrainDecision(continue)
-   Result: {"status":"resumed","execution_id":"test-workflow-001","resume_token":"resume-1775316490078-5xx42m6fl"}
 
-✅ STEP 3 PASSED: Brain authorized continuation
-   Resume token: resume-1775316490078-5xx42m6fl
+  -- Check if there are any workflow instances stuck
+  SELECT status, COUNT(*)
+  FROM workflow_instances
+  GROUP BY status;
 
-4. Worker presents resume token for next execution...
-   Brain verifies token, allows execution to continue
-   ✅ Worker proceeds with Brain authorization
-
-╔══════════════════════════════════════════════════════════════════╗
-║     ALL S1-03 STEPS 1 & 2 TESTS PASSED                           ║
-╚══════════════════════════════════════════════════════════════════╝
-
-Summary:
-- Step 1: Two-way sync stores paused state ✓
-- Step 2: Worker self-resume blocked ✓
-- Brain authority enforced at all pause points ✓
+status
+COUNT(*)
+awaiting_approval
+2

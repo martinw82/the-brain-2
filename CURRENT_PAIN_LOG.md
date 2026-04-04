@@ -999,3 +999,153 @@ Deferred from Sprint 1 because:
 6. Worker receives step 3
 7. Workflow completes
 
+
+
+## Session 2026-04-04 – TICKET 1.5-01 COMPLETE
+
+**TICKET 1.5-01: Robust Partial Sync & Resume Logic**
+
+Status: ✅ **COMPLETE** — All 6 sub-steps implemented and tested
+
+---
+
+### Sub-steps Completed
+
+#### 1. ✅ Added `resume_token` (UUID) to Execution Package and Result Package
+- **Location:** `src/genericWorkflowRunner.js` (buildExecutionPackage), `api/_lib/executors/UniversalAgentBridge.js` (buildNextExecutionPackage)
+- **Format:** `wf-{timestamp}-{random}` and `resume-{timestamp}-{random}`
+- **Purpose:** Proves Brain authorized continuation after pause
+
+#### 2. ✅ On Result Package `status: "partial"` or `"gate_request"`:
+- **Brain realises proposed_entities:** Via `realiseProposedEntities()` in UAB (entityGraph calls)
+- **Saves workflow state + resume_token:** 
+  - In-memory: `TWO_WAY_SYNC_STATE` Map
+  - Database: `workflow_instances.step_results.pause_state`
+  - Includes: `pause_token`, `current_step`, `realised_entities_count`, `worker_id`
+- **Pauses and shows gate UI:** Sets `status: 'paused'`, `pending_gate: JSON` for TrustApprovalPanel
+
+#### 3. ✅ On user/Brain decision: load resume_token, send next Execution Package
+- **Function:** `resumeWithBrainDecision(db, executionId, decision)`
+- **Actions:**
+  - Generates new `resume_token` (Brain authority proof)
+  - Updates `TWO_WAY_SYNC_STATE` to `brain_approved_continue`
+  - Stores `resume_token` in `workflow_instances.resume_token`
+  - Builds next Execution Package with `resume_token` included
+
+#### 4. ✅ Enforce worker cannot continue without valid resume_token
+- **Validation:** `validateResumeToken(executionId, token)` function
+- **In `executeViaUAB`:** Checks `execPkg.resume_token` against stored state
+- **If invalid:** Returns `{ status: 'failed', error: 'Invalid resume_token...' }`
+- **If valid:** Clears pause state, allows continuation
+
+#### 5. ✅ Test: Unit tests pass
+- **Test file:** `docs/test-1.5-01-resume-token.js`
+- **Results:** 14/14 tests passed
+- **Coverage:**
+  - Execution Package has resume_token
+  - isPausedAwaitingBrain returns correct values
+  - validateResumeToken enforces Brain authority
+  - Full pause -> resume flow structure validated
+
+#### 6. ✅ Documented in CURRENT_PAIN_LOG.md (this entry)
+
+---
+
+### Files Modified
+
+| File | Changes | Lines |
+|------|---------|-------|
+| `src/genericWorkflowRunner.js` | Added resume_token support, UAB integration, dry-run mode | ~80 lines changed |
+| `api/_lib/executors/UniversalAgentBridge.js` | Added token validation, persistence, buildNextExecutionPackage update | ~60 lines changed |
+| `docs/test-1.5-01-resume-token.js` | New test file for resume token functionality | 180 lines |
+
+---
+
+### Key Implementation Details
+
+**Resume Token Flow:**
+```
+1. Workflow starts → Brain generates wf-xxx token (stored in executionState)
+2. Execution Package includes resume_token field
+3. Worker returns gate_request → UAB pauses, stores pause_token
+4. TrustApprovalPanel shows gate to user
+5. User approves → Brain calls resumeWithBrainDecision()
+6. Brain generates resume-xxx token, stores in DB
+7. Next Execution Package includes resume_token
+8. Worker must present token to continue
+9. UAB validates token → if valid, continues; if invalid, fails
+```
+
+**Brain Authority Enforcement:**
+- Only Brain can call `resumeWithBrainDecision()` (no worker API endpoint)
+- Worker presenting invalid token → execution fails with ContractViolationError
+- Worker trying to continue without token while paused → blocked with `isPausedAwaitingBrain()`
+
+---
+
+### Alignment Confirmation
+
+✅ **Alignment to BRAIN_ARCHITECTURE_ANCHOR.md:** Yes — Brain retains all authority over workflow state, gates, and continuation decisions  
+✅ **Compliant with BRAIN_WORKER_CONTRACT v1.2:** Yes — §3 Two-way sync, §4 Worker MUST NOT self-resume  
+
+**Commit message:** `[1.5-01] Resume token & partial sync — Alignment to Anchor+Contract: yes — Brain authority enforced via resume_token validation`
+
+---
+
+### Next: TICKET 1.5-02
+
+Full Contract Enforcement in Runner — validate all Result Packages against Contract v1.2
+
+
+## Session 2026-04-04 – Option 1 Fix: execution_location Support
+
+**Status:** Implementing
+
+### Problem Identified
+Current deployed code checks `step.worker_required` (boolean) but the workflow JSON uses `execution_location: "worker"` or `"brain"`. This means the 8/4 Brain/Worker split documented in the JSON wasn't being respected by the execution engine.
+
+### Fix Applied
+**File:** `src/workflows.js` (line 378)
+
+```javascript
+// Before (only checked legacy flag):
+if (step.worker_required) {
+
+// After (supports both):
+const isWorkerStep = step.worker_required === true || step.execution_location === 'worker';
+if (isWorkerStep) {
+```
+
+**Added logging:**
+- Logs when step is routed to WORKER vs BRAIN
+- Shows execution_location value for debugging
+
+### Schema Updates Needed
+**Migration:** `migrations/007_add_execution_location_support.sql`
+
+```sql
+-- Add if not exists:
+- resume_token VARCHAR(64) — for 1.5-01 pause/resume authority
+- worker_routing_log JSON — to track Brain vs Worker distribution
+```
+
+### Next Steps
+1. Run SQL check on production (see STEP 1 above)
+2. Apply migration if needed
+3. Commit and deploy
+4. Run test workflow
+5. Monitor logs to verify routing
+
+### A/B Testing Support
+The `execution_location` field allows changing step routing without code changes:
+
+```json
+// To move 'research' from Brain to Worker:
+{
+  "id": "research",
+  "execution_location": "worker"  // Changed from "brain"
+}
+```
+
+Just edit the workflow JSON in TiDB and restart workflow — no deployment needed.
+

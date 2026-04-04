@@ -683,7 +683,7 @@ During S1-04, discovered that **real worker integration is larger scope than ant
 - S1.5-04: Error Handling & Recovery
 - S1.5-05: End-to-End Validation (real test)
 
-**See:** `/sprints/SPRINT_1_5_WORKER_INTEGRATION.md` for full details (to be detailed by next team).
+**See:** `/sprints/SPRINT_1_5_WORKER_INTEGRATION.md(stub)/SPRINT_1_5_WORKER_COMPLETION.md(complete, use this)` for full details (to be detailed by next team).
 
 ---
 

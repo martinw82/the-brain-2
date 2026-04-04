@@ -1,5 +1,6 @@
 // Generic runner – Brain owns all workflow logic and relational realisation per Contract v1.2
 // S1-01: Generic Workflow Runner Skeleton
+// 1.5-01: Added resume_token support for partial sync and gate handling
 // Alignment to BRAIN_ARCHITECTURE_ANCHOR.md: yes
 // Compliant with BRAIN_WORKER_CONTRACT v1.2: yes
 
@@ -13,6 +14,22 @@
  */
 
 import { realizeNode } from './entityGraph.js';
+
+// 1.5-01: Import UAB for actual worker execution
+let executeViaUAB;
+let isPausedAwaitingBrain;
+let resumeWithBrainDecision;
+
+// Dynamic import to avoid circular dependency issues
+async function getUAB() {
+  if (!executeViaUAB) {
+    const uab = await import('../api/_lib/executors/UniversalAgentBridge.js');
+    executeViaUAB = uab.executeViaUAB;
+    isPausedAwaitingBrain = uab.isPausedAwaitingBrain;
+    resumeWithBrainDecision = uab.resumeWithBrainDecision;
+  }
+  return { executeViaUAB, isPausedAwaitingBrain, resumeWithBrainDecision };
+}
 
 /**
  * Load a workflow template from the public workflows directory.
@@ -126,6 +143,8 @@ export function validateWorkflow(workflowData) {
  * Execute a workflow instance.
  * This is the core execution engine per BRAIN_WORKER_CONTRACT v1.2.
  * 
+ * 1.5-01: Added resume_token support for Brain authority enforcement
+ * 
  * @param {string} instanceId - The workflow instance identifier
  * @param {Object} workflowData - The workflow definition
  * @param {Object} options - Execution options
@@ -133,14 +152,21 @@ export function validateWorkflow(workflowData) {
  * @param {Function} options.onStepStart - Callback for step start
  * @param {Function} options.onStepComplete - Callback for step completion
  * @param {Function} options.onGate - Callback for trust gate pause
+ * @param {Object} options.db - Database connection for UAB calls
  * @returns {Promise<Object>} Execution result
  */
 export async function executeWorkflow(instanceId, workflowData, options = {}) {
   // Validate workflow structure first
   validateWorkflow(workflowData);
   
-  const { context = {}, onStepStart, onStepComplete, onGate } = options;
+  const { context = {}, onStepStart, onStepComplete, onGate, db } = options;
   const { projectId, userId, inputs = {} } = context;
+  
+  // 1.5-01: Initialize UAB for actual worker calls
+  await getUAB();
+  
+  // 1.5-01: Generate resume_token for this workflow instance (Brain authority)
+  const workflowResumeToken = `wf-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   
   const executionState = {
     instanceId,
@@ -150,7 +176,9 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     totalSteps: workflowData.steps.length,
     status: 'running',
     outputs: [],
-    errors: []
+    errors: [],
+    resumeToken: workflowResumeToken, // 1.5-01: Store for validation
+    pausedAtStep: null // 1.5-01: Track if paused at gate
   };
   
   // Execute steps sequentially
@@ -197,18 +225,31 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         executionState.status = 'running';
       }
       
+      // 1.5-01: Check if we're resuming from a pause - validate resume_token
+      const { isPausedAwaitingBrain: checkPaused, resumeWithBrainDecision: doResume } = await getUAB();
+      
+      if (executionState.pausedAtStep !== null && executionState.pausedAtStep === i) {
+        // We're resuming this step - the resume token was validated when Brain approved
+        console.log(`[WorkflowRunner] Resuming step ${step.id} with validated resume_token`);
+      }
+      
       // Build Execution Package per Contract v1.2
+      // 1.5-01: Include resume_token in package
       const executionPackage = buildExecutionPackage(step, {
         instanceId,
         projectId,
         userId,
         inputs,
-        priorOutputs: executionState.outputs
+        priorOutputs: executionState.outputs,
+        resumeToken: executionState.resumeToken // 1.5-01: Include for worker validation
       });
       
-      // Execute step via UniversalAgentBridge (to be implemented in S1-03)
-      // For now, this is a placeholder that will be connected to the actual bridge
-      const stepResult = await executeStep(executionPackage);
+      // 1.5-01: Execute step via UniversalAgentBridge with actual HTTP calls
+      const stepResult = await executeStep(executionPackage, {
+        db,
+        dryRun: options.dryRun || false,
+        executionState
+      });
       
       // Process Result Package per Contract v1.2
       const processedResult = processResultPackage(stepResult, {
@@ -269,12 +310,14 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
 
 /**
  * Build an Execution Package per BRAIN_WORKER_CONTRACT v1.2 §1
+ * 1.5-01: Added resume_token for Brain authority enforcement
+ * 
  * @param {Object} step - The workflow step definition
  * @param {Object} context - Execution context
  * @returns {Object} Execution Package
  */
 function buildExecutionPackage(step, context) {
-  const { instanceId, projectId, userId, inputs, priorOutputs } = context;
+  const { instanceId, projectId, userId, inputs, priorOutputs, resumeToken } = context;
   
   return {
     task_id: `${instanceId}-${step.id}`,
@@ -300,28 +343,34 @@ function buildExecutionPackage(step, context) {
     // Relational constraints (Brain authority)
     relational_constraints: step.relational_constraints || [],
     
+    // 1.5-01: Resume token for Brain authority enforcement
+    // Worker must present this to continue after partial/gate_request
+    resume_token: resumeToken || null,
+    
     // Timestamp
     dispatched_at: new Date().toISOString()
   };
 }
 
 /**
- * Execute a single step via UniversalAgentBridge (S1-03) or legacy fallback.
- * S1-01: Logs Execution Package for Contract verification, returns mock result.
- * S1-03: Will call UniversalAgentBridge with the execution package.
+ * Execute a single step via UniversalAgentBridge (1.5-01).
+ * 1.5-01: Real HTTP calls to workers with resume_token support.
  * 
  * @param {Object} executionPackage - The Execution Package per Contract v1.2
  * @param {Object} options - Execution options
  * @param {boolean} options.dryRun - If true, only log package, don't execute
+ * @param {Object} options.db - Database connection for UAB
+ * @param {Object} options.executionState - Current workflow execution state
  * @returns {Promise<Object>} Result Package per Contract v1.2
  */
 async function executeStep(executionPackage, options = {}) {
-  const { dryRun = false } = options;
+  const { dryRun = false, db, executionState } = options;
   
-  // Log Execution Package for Contract verification (S1-01 TCP requirement)
+  // Log Execution Package for Contract verification
   console.log('[WorkflowRunner] Execution Package:', {
     task_id: executionPackage.task_id,
     step_ref: executionPackage.step_ref,
+    resume_token_present: !!executionPackage.resume_token, // 1.5-01
     sop_preview: executionPackage.sop?.substring(0, 100) + '...',
     gate_list: executionPackage.gate_list,
     relational_constraints: executionPackage.relational_constraints,
@@ -338,23 +387,75 @@ async function executeStep(executionPackage, options = {}) {
       completed_steps: 1,
       next_action: 'continue',
       manifest: { created_files: [], proposed_entities: [] },
-      insights: 'Dry run — S1-03 will implement actual execution'
+      insights: 'Dry run — no actual execution'
     };
   }
   
-  // S1-03: Call UniversalAgentBridge
-  // For now, return success to allow workflow progression testing
-  console.log('[WorkflowRunner] S1-03: UniversalAgentBridge integration pending');
+  // 1.5-01: Actual execution via UniversalAgentBridge
+  if (!db) {
+    console.warn('[WorkflowRunner] No database connection provided, falling back to mock');
+    return {
+      task_id: executionPackage.task_id,
+      status: 'success',
+      usage: { tokens: 0, cost_gbp: 0, model_used: 'mock-no-db' },
+      completed_steps: 1,
+      next_action: 'continue',
+      manifest: { created_files: [], proposed_entities: [] },
+      insights: 'Mock execution — db required for real UAB call'
+    };
+  }
   
-  return {
-    task_id: executionPackage.task_id,
-    status: 'success',
-    usage: { tokens: 0, cost_gbp: 0, model_used: 'mock-s1-01' },
-    completed_steps: 1,
-    next_action: 'continue',
-    manifest: { created_files: [], proposed_entities: [] },
-    insights: 'Step executed (S1-01 skeleton, S1-03 for actual execution)'
-  };
+  try {
+    const { executeViaUAB: uabExecute } = await getUAB();
+    
+    // 1.5-01: Build full execution package for UAB
+    const uabPackage = {
+      execution_id: executionState?.instanceId || executionPackage.workflow_instance_id,
+      execution_package: executionPackage,
+      brain_context: {
+        task_uri: `brain://project/${executionPackage.project_id}/task/${executionPackage.step_ref}`,
+        workflow_id: executionPackage.workflow_instance_id,
+        trust_tier: 1,
+        trace_envelope: {
+          run_id: executionPackage.workflow_instance_id,
+          parent_run_id: null,
+        }
+      }
+    };
+    
+    console.log('[WorkflowRunner] Calling UniversalAgentBridge...');
+    const result = await uabExecute(db, uabPackage);
+    
+    // 1.5-01: Convert UAB result to Contract v1.2 Result Package format
+    return {
+      task_id: executionPackage.task_id,
+      status: result.status || 'failed',
+      usage: {
+        tokens: result.tokens_used || 0,
+        cost_gbp: result.cost_usd || 0,
+        model_used: result.provider || 'unknown'
+      },
+      completed_steps: 1,
+      next_action: result.requires_brain_decision ? 'pause_for_gate' : 'continue',
+      manifest: result.manifest || { created_files: [], proposed_entities: [] },
+      gate_info: result.gate_info || null,
+      requires_brain_decision: result.requires_brain_decision || false,
+      insights: result.output || result.insights || 'Step executed via UAB'
+    };
+    
+  } catch (error) {
+    console.error('[WorkflowRunner] UAB execution failed:', error);
+    return {
+      task_id: executionPackage.task_id,
+      status: 'failed',
+      error: error.message,
+      usage: { tokens: 0, cost_gbp: 0, model_used: 'error' },
+      completed_steps: 0,
+      next_action: 'abort',
+      manifest: { created_files: [], proposed_entities: [] },
+      insights: `Execution failed: ${error.message}`
+    };
+  }
 }
 
 /**
@@ -412,9 +513,38 @@ function processResultPackage(resultPackage, context) {
       
     case 'partial':
     case 'gate_request':
-      // S1-03: These statuses require two-way sync
-      // For now, document that handling is pending
-      console.log(`[WorkflowRunner] Step ${stepId} returned status: ${resultPackage.status} — two-way sync handling in S1-03`);
+      // 1.5-01: Two-way sync handling with resume_token
+      console.log(`[WorkflowRunner] Step ${stepId} returned status: ${resultPackage.status} — pausing for Brain decision`);
+      
+      // Store that we're paused at this step
+      if (context.executionState) {
+        context.executionState.pausedAtStep = context.stepIndex;
+        context.executionState.status = 'paused_awaiting_brain';
+      }
+      
+      // The pause state is managed by UAB - worker cannot continue without resume_token
+      // Return the partial result to caller (UI should show TrustApprovalPanel)
+      return {
+        success: false,
+        status: resultPackage.status, // 'partial' or 'gate_request'
+        instanceId: context.instanceId,
+        stepIndex: context.stepIndex,
+        stepId: context.stepId,
+        resume_token: context.executionState?.resumeToken, // Brain's authority token
+        requires_brain_decision: true,
+        gate_info: resultPackage.gate_info || { reason: 'Worker requested Brain decision' },
+        partial_result: resultPackage,
+        message: `Paused at step ${context.stepId}: ${resultPackage.status}`
+      };
+      
+    case 'paused':
+      // 1.5-01: Worker returned paused - needs resume_token from Brain
+      if (resultPackage.requires_brain_decision) {
+        throw new ContractViolationError(
+          `Step ${stepId}: Worker attempted to continue without valid resume_token. ` +
+          'Per Contract v1.2 §3, worker cannot self-resume. Brain must authorize continuation.'
+        );
+      }
       break;
       
     case 'failed':

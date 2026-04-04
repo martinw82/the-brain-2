@@ -16,7 +16,7 @@ Make Spine a reliable, observable, and genuinely useful personal AI orchestratio
 |---|---|---|---|
 | 0 | Documentation Lock | ✅ ARCHIVED | `/sprints/SPRINT_0_DOCUMENTATION_LOCK.md` |
 | 1 | Stabilisation + Generic Workflow Engine | ✅ ARCHIVED | `/sprints/SPRINT_1_STABILISATION.md` |
-| 1.5 | Worker Integration & E2E Validation | ⏳ WAITING | `/sprints/SPRINT_1_5_WORKER_INTEGRATION.md` |
+| 1.5 | Worker Integration & E2E Validation | ⏳ WAITING | `/sprints/SPRINT_1_5_WORKER_COMPLETION.md` |
 | 2 | Pipeline Expansion + REL Graph Improvements | ⏳ WAITING | `/sprints/SPRINT_2_PIPELINE_EXPANSION.md` |
 | 3 | State Management + Smart Dump | ⏳ WAITING | `/sprints/SPRINT_3_STATE_SMART_DUMP.md` |
 | 4 | Dogfooding + Validation | ⏳ WAITING | `/sprints/SPRINT_4_DOGFOODING.md` |
