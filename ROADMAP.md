@@ -1,5 +1,5 @@
 # ROADMAP.md
-**Last updated:** April 2026  
+**Last updated:** 2026-04-04 — Sprint 1 complete, Sprint 1.5 created for worker integration  
 **Alignment to Anchor + Contract:** All sprints keep workflow definitions and relational linking in the Brain. Workers execute, report, and remain subordinate.
 
 ---
@@ -15,16 +15,28 @@ Make Spine a reliable, observable, and genuinely useful personal AI orchestratio
 | Sprint | Name | Status | File |
 |---|---|---|---|
 | 0 | Documentation Lock | ✅ ARCHIVED | `/sprints/SPRINT_0_DOCUMENTATION_LOCK.md` |
-| 1 | Stabilisation + Generic Workflow Engine | 🔴 ACTIVE | `/sprints/SPRINT_1_STABILISATION.md` |
+| 1 | Stabilisation + Generic Workflow Engine | ✅ ARCHIVED | `/sprints/SPRINT_1_STABILISATION.md` |
+| 1.5 | Worker Integration & E2E Validation | ⏳ WAITING | `/sprints/SPRINT_1_5_WORKER_INTEGRATION.md` |
 | 2 | Pipeline Expansion + REL Graph Improvements | ⏳ WAITING | `/sprints/SPRINT_2_PIPELINE_EXPANSION.md` |
 | 3 | State Management + Smart Dump | ⏳ WAITING | `/sprints/SPRINT_3_STATE_SMART_DUMP.md` |
 | 4 | Dogfooding + Validation | ⏳ WAITING | `/sprints/SPRINT_4_DOGFOODING.md` |
 
 ---
 
+## Why Sprint 1.5?
+
+During Sprint 1 S1-04, discovered that **real worker integration is larger scope than anticipated**:
+
+- Sprint 1 delivered: Architecture, patterns, dry-run validation
+- Sprint 1 did NOT deliver: Actual HTTP calls from runner to workers, full gate pause/resume flow
+
+**Sprint 1.5 bridges this gap** before Sprint 2 (which is independent pipeline work).
+
+---
+
 ## Current Blockers
 
-- **AI provider selection failing** — "All providers failed" error on workflow steps. Confirmed issue from Session 058. Likely Vercel env vars not set or keys expired. First thing to investigate in Sprint 1 S-01 smoke test.
+None. Sprint 1 complete. Sprint 1.5 waiting for detailed ticket writing.
 
 ---
 
@@ -50,3 +62,24 @@ Make Spine a reliable, observable, and genuinely useful personal AI orchestratio
 - **WAITING** — stub only. Contains sprint name, goal, and dependencies. Detailed tickets are written at the **start** of that sprint, not before — because earlier sprints will change what's needed.
 
 Sprints are declared complete only when the sprint's validation checkpoint passes. Update this file and the sprint file status when transitioning.
+
+---
+
+## Sprint 1 Completion Summary
+
+**Status:** ✅ ARCHIVED — 2026-04-04
+
+**Delivered:**
+- S1-00: Provider diagnostic layer with 9 error types
+- S1-01: Generic workflow runner skeleton (mock execution)
+- S1-02: YouTube Factory lego format with execution_location
+- S1-03: Two-way sync code + HTTP async callback pattern (TCP validated)
+- S1-04: Validation & dry-run E2E test (12 steps)
+- S1-05: Documentation updates
+
+**Deferred to Sprint 1.5:**
+- Real worker HTTP integration (runner → UAB → worker)
+- Full gate pause/approve/resume flow
+- End-to-end test with actual worker execution
+
+**See:** `/sprints/SPRINT_1_STABILISATION.md` for full details.

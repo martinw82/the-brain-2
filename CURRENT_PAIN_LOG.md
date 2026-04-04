@@ -903,3 +903,99 @@ Per-step routing verified:
 
 `[S1-04] Basic validation & alignment — Alignment to Anchor+Contract: yes — E2E test passed, 12-step workflow validates and executes`
 
+
+
+## Session 2026-04-04 – SPRINT 1 COMPLETION & SPRINT 1.5 DISCOVERY
+
+### S1-04 Reality Check
+
+**Status:** S1-04 dry-run test PASSED, but **REAL integration test FAILED to complete**
+
+**What We Discovered:**
+
+The `genericWorkflowRunner.js` has a **mock `executeStep()` function** that does NOT actually call workers. It logs the Execution Package and returns a mock success result.
+
+**Current Code (Line 318-358):**
+```javascript
+async function executeStep(executionPackage, options = {}) {
+  // Logs package...
+  console.log('[WorkflowRunner] S1-03: UniversalAgentBridge integration pending');
+  
+  return {
+    status: 'success',  // <-- ALWAYS returns success, never actually calls worker!
+    // ... mock data
+  };
+}
+```
+
+**What This Means:**
+- ❌ Worker never actually receives jobs
+- ❌ Gate pausing cannot be tested (no real worker to pause)
+- ❌ TrustApprovalPanel integration incomplete
+- ❌ Full end-to-end flow: Brain → Worker → Gate → Brain → Approve → Worker is NOT wired up
+
+### Work Required for Real Integration
+
+**Sprint 1.5 Scope Identified:**
+
+| Component | Current State | Required Work |
+|-----------|---------------|---------------|
+| **Runner** | Mock execution | Wire to UniversalAgentBridge → HTTP POST to worker |
+| **UAB** | Functions exist | Integrate into runner's execution flow |
+| **Worker Discovery** | Manual `http_url` | Worker registry + capability matching |
+| **Gate Handling** | Code exists, untested | Full TrustApprovalPanel ↔ Worker resume flow |
+| **Error Handling** | Basic | Retry, timeout, worker failure recovery |
+| **State Persistence** | In-memory Map | Database-persisted workflow state |
+
+**Estimated Effort:** 2-3 days (new sprint required)
+
+### Recommendation: Sprint 1.5 Created
+
+**Sprint 1.5: Full Worker Integration & End-to-End Validation**
+
+Purpose: Complete the wiring between Brain runner and workers, validate full gate pause/approve flow.
+
+Deferred from Sprint 1 because:
+1. Scope larger than anticipated
+2. Requires proper architecture decisions (worker registry, state management)
+3. Needs dedicated testing time
+4. Should not block Sprint 2 work which is independent
+
+### What Sprint 1 Actually Delivered
+
+✅ **Architecture:** Generic runner skeleton, Contract v1.2 structures  
+✅ **Validation:** `validateWorkflow()` enforces Brain authority  
+✅ **HTTP Pattern:** Async callback protocol designed and tested (S1-03)  
+✅ **Two-Way Sync:** Code for gate handling exists (untested in real flow)  
+✅ **Documentation:** All patterns documented  
+
+⚠️ **NOT Delivered:**
+- Real worker execution from runner
+- Full gate pause/approve/resume flow
+- End-to-end workflow with actual worker
+
+### Handoff Notes for Next Session
+
+**To complete Sprint 1.5:**
+1. Wire `executeStep()` in runner to call `UniversalAgentBridge`
+2. UAB must POST to worker's `/execute` endpoint
+3. Handle `gate_request` response: pause workflow, update DB
+4. TrustApprovalPanel polls for `pending_gate` workflow instances
+5. On approve: `resumeWithBrainDecision()` generates token
+6. Runner sends next Execution Package with resume token
+7. Worker verifies token, continues execution
+
+**Files to Modify:**
+- `src/genericWorkflowRunner.js` - Real HTTP calls
+- `api/_lib/executors/UniversalAgentBridge.js` - Integrate with runner
+- `src/components/TrustApprovalPanel.jsx` - Poll workflow instances
+
+**Test Plan:**
+1. Start test-gate-pause workflow from Brain UI
+2. Worker executes step 1
+3. Step 2 (gate) → worker returns gate_request
+4. Brain pauses, TrustApprovalPanel shows
+5. User clicks approve
+6. Worker receives step 3
+7. Workflow completes
+

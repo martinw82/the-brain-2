@@ -1,0 +1,69 @@
+{
+  "workflows": [
+    {
+      "id": "test-gate-pause",
+      "name": "Test: Gate Pause Workflow",
+      "description": "Simple 3-step workflow to test gate pausing. ALL steps go to worker.",
+      "version": "1.0-test",
+      "icon": "🧪",
+      "inputs": [
+        {
+          "key": "topic",
+          "label": "Test Topic",
+          "type": "text",
+          "required": true,
+          "placeholder": "Enter any topic for testing"
+        }
+      ],
+      "steps": [
+        {
+          "id": "step1_research",
+          "label": "Step 1: Research",
+          "execution_location": "worker",
+          "capability": "content.research",
+          "sop": "Research the topic and create a brief summary",
+          "auto_assign": true,
+          "outputs": ["test/output_step1.md"],
+          "gates": [],
+          "success_criteria": "Research document created"
+        },
+        {
+          "id": "step2_review_gate",
+          "label": "Step 2: Human Review Gate",
+          "execution_location": "worker",
+          "capability": "content.review",
+          "sop": "Present results for human approval before proceeding",
+          "auto_assign": false,
+          "approval_required": true,
+          "gates": [
+            {
+              "type": "trust",
+              "tier": "T1",
+              "reason": "Human must review and approve before continuing",
+              "risk_category": "HIGH",
+              "auto_escalate": true
+            }
+          ],
+          "success_criteria": "Human approval received"
+        },
+        {
+          "id": "step3_finalize",
+          "label": "Step 3: Finalize",
+          "execution_location": "worker",
+          "capability": "content.publish",
+          "sop": "Complete the task after approval",
+          "auto_assign": true,
+          "outputs": ["test/final_output.md"],
+          "gates": [],
+          "success_criteria": "Task completed"
+        }
+      ],
+      "triggers": ["manual"],
+      "metadata": {
+        "format": "test-gate-v1",
+        "contract_version": "1.2",
+        "test_purpose": "Validate gate pausing and approval flow"
+      }
+    }
+  ]
+}
