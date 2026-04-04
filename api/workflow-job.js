@@ -60,7 +60,7 @@ async function queueJob(db, {
  * Uses JavaScript filtering instead of JSON_CONTAINS for TiDB compatibility
  */
 async function checkWorkerAvailability(db, user_id, capability) {
-  console.error(`[WorkflowJob] Checking worker availability: user=${user_id}, capability=${capability}`);
+  console.log(`[WorkflowJob] Checking worker availability: user=${user_id}, capability=${capability}`);
   
   // Get all online workers for this user
   const [workers] = await db.execute(
@@ -69,25 +69,25 @@ async function checkWorkerAvailability(db, user_id, capability) {
     [user_id]
   );
   
-  console.error(`[WorkflowJob] Found ${workers.length} online workers for user ${user_id}`);
+  console.log(`[WorkflowJob] Found ${workers.length} online workers for user ${user_id}`);
   
   // Check if any worker has the required capability
   for (const w of workers) {
     let caps = w.capabilities;
-    console.error(`[WorkflowJob] Worker ${w.worker_id}: raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
+    console.log(`[WorkflowJob] Worker ${w.worker_id}: raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
     
     if (typeof caps === 'string') {
       try { caps = JSON.parse(caps); } catch (e) { caps = []; }
     }
-    console.error(`[WorkflowJob] Worker ${w.worker_id}: parsed capabilities = ${JSON.stringify(caps)}`);
+    console.log(`[WorkflowJob] Worker ${w.worker_id}: parsed capabilities = ${JSON.stringify(caps)}`);
     
     if (Array.isArray(caps) && caps.includes(capability)) {
-      console.error(`[WorkflowJob] Found matching worker ${w.worker_id} with capability ${capability}`);
+      console.log(`[WorkflowJob] Found matching worker ${w.worker_id} with capability ${capability}`);
       return true;
     }
   }
   
-  console.error(`[WorkflowJob] No worker found with capability ${capability}`);
+  console.log(`[WorkflowJob] No worker found with capability ${capability}`);
   return false;
 }
 
@@ -123,6 +123,7 @@ async function getJobStatus(db, job_id, user_id) {
 // ═════════════════════════════════════════════════════════════════
 
 export default async function handler(req, res) {
+  console.log(`[WorkflowJob] Handler called: method=${req.method}, action=${req.query?.action}`);
   const cors = getCorsHeaders(req);
   Object.entries(cors).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -159,7 +160,7 @@ export default async function handler(req, res) {
 // ═════════════════════════════════════════════════════════════════
 
 async function handleQueue(req, res, db, user) {
-  console.error(`[WorkflowJob] handleQueue called: user=${user.userId}`);
+  console.log(`[WorkflowJob] handleQueue called: user=${user.userId}`);
   
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -174,16 +175,16 @@ async function handleQueue(req, res, db, user) {
     priority = 5
   } = req.body || {};
 
-  console.error(`[WorkflowJob] Request body: workflow_id=${workflow_id}, project_id=${project_id}, job_type=${job_type}`);
+  console.log(`[WorkflowJob] Request body: workflow_id=${workflow_id}, project_id=${project_id}, job_type=${job_type}`);
 
   if (!project_id || !job_type) {
     return res.status(400).json({ error: 'project_id and job_type are required' });
   }
 
   // Check if worker is available
-  console.error(`[WorkflowJob] Checking worker availability for job_type=${job_type}`);
+  console.log(`[WorkflowJob] Checking worker availability for job_type=${job_type}`);
   const workerAvailable = await checkWorkerAvailability(db, user.userId, job_type);
-  console.error(`[WorkflowJob] Worker available: ${workerAvailable}`);
+  console.log(`[WorkflowJob] Worker available: ${workerAvailable}`);
   
   if (!workerAvailable) {
     return res.status(503).json({
