@@ -1,4 +1,4 @@
-// api/_lib/executors/UniversalAgentBridge.js — Universal Agent Bridge (Phase 1 + S1-03 Two-Way Sync)
+// api/_lib/executors/UniversalAgentBridge.js — Universal Agent Bridge (Phase 1 + S1-03 + 1.5-01)
 // Brain OS v2.2
 //
 // Routes Execution Packages to capable workers.
@@ -6,6 +6,7 @@
 // Pre-execute: createNode pending
 // Post-execute: realizeNode with output + generated_by edge
 // S1-03: Added two-way sync for gate_request and partial statuses per Contract v1.2 §3
+// 1.5-01: Added resume_token for Brain authority enforcement on pause/resume
 
 import { createNode, realizeNode, linkNodes } from '../../../src/entityGraph.js';
 import { checkGate } from '../trustLadder.js';
@@ -195,12 +196,13 @@ export function getTwoWaySyncState(executionId) {
  */
 export function isPausedAwaitingBrain(executionId) {
   const state = TWO_WAY_SYNC_STATE.get(executionId);
-  return state && state.status === 'awaiting_brain_decision';
+  return !!(state && state.status === 'awaiting_brain_decision');
 }
 
 /**
- * S1-03: Resume a paused execution with Brain decision.
+ * S1-03 / 1.5-01: Resume a paused execution with Brain decision.
  * Only callable by Brain (via API or UI action).
+ * Generates and stores resume_token for worker continuation authorization.
  * 
  * @param {string} executionId - Execution identifier
  * @param {object} decision - Brain decision
@@ -223,7 +225,7 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
   
   console.log(`[UAB] Two-way sync: Brain decision received for ${executionId}: ${action}`);
 
-  // Generate resume token — proves Brain authorized continuation
+  // 1.5-01: Generate resume token — proves Brain authorized continuation
   const resumeToken = `resume-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
   if (action === 'abort') {
@@ -231,7 +233,7 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
     TWO_WAY_SYNC_STATE.delete(executionId);
     
     await db.execute(
-      `UPDATE workflow_instances SET status = 'aborted', pending_gate = NULL WHERE id = ?`,
+      `UPDATE workflow_instances SET status = 'aborted', pending_gate = NULL, resume_token = NULL WHERE id = ?`,
       [executionId]
     );
 
@@ -243,6 +245,14 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
   }
 
   if (action === 'continue' || action === 'modify') {
+    // 1.5-01: Build next execution package with resume token included
+    const nextExecutionPackage = buildNextExecutionPackage(
+      state.original_package,
+      state.partial_result,
+      context,
+      resumeToken // Include resume token in next package
+    );
+
     // Update state with resume token — worker must present this to continue
     TWO_WAY_SYNC_STATE.set(executionId, {
       ...state,
@@ -250,19 +260,24 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
       resumed_at: new Date().toISOString(),
       resume_token: resumeToken,
       brain_context: context,
+      next_execution_package: nextExecutionPackage,
     });
 
-    // Clear pending gate in database
+    // 1.5-01: Store resume_token in workflow_instances for persistence
     await db.execute(
-      `UPDATE workflow_instances SET pending_gate = NULL WHERE id = ?`,
-      [executionId]
+      `UPDATE workflow_instances 
+       SET pending_gate = NULL, 
+           resume_token = ?,
+           step_results = JSON_SET(COALESCE(step_results, '{}'), '$.last_resume_token', ?)
+       WHERE id = ?`,
+      [resumeToken, resumeToken, executionId]
     );
 
     return {
       status: 'resumed',
       execution_id: executionId,
       resume_token: resumeToken,
-      next_execution_package: state.next_execution_package,
+      next_execution_package: nextExecutionPackage,
     };
   }
 
@@ -270,21 +285,24 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
 }
 
 /**
- * S1-03: Build the next Execution Package for two-way sync continuation.
+ * S1-03 / 1.5-01: Build the next Execution Package for two-way sync continuation.
  * Includes resume token and any Brain-provided context updates.
  * 
  * @param {object} originalPackage - Original Execution Package
  * @param {object} partialResult - Partial Result Package from worker
  * @param {object} brainDecision - Brain's decision context
+ * @param {string} resumeToken - Brain-issued resume token (1.5-01)
  * @returns {object} Next Execution Package
  */
-function buildNextExecutionPackage(originalPackage, partialResult, brainDecision) {
+function buildNextExecutionPackage(originalPackage, partialResult, brainDecision, resumeToken) {
   return {
     ...originalPackage,
     task_id: `${originalPackage.task_id}-continued`,
     prior_result: partialResult,
     brain_decision: brainDecision,
     resumed_at: new Date().toISOString(),
+    // 1.5-01: Include resume token for worker to present on continuation
+    resume_token: resumeToken,
     // Include realised entity IDs for worker reference
     realised_entities: partialResult.realised_entities || [],
   };
@@ -309,6 +327,36 @@ export async function executeViaUAB(db, executionPackage) {
   const outputUris = brain_context?.output_uris || [];
   const trustTier = brain_context?.trust_tier || 1;
   const traceEnvelope = brain_context?.trace_envelope || {};
+
+  // 1.5-01: Validate resume_token if worker is presenting one (continuing after pause)
+  const presentedToken = execPkg?.resume_token;
+  const syncState = TWO_WAY_SYNC_STATE.get(execution_id);
+  
+  if (presentedToken && syncState) {
+    // Worker is trying to continue - validate their resume_token
+    if (syncState.status === 'brain_approved_continue') {
+      if (presentedToken !== syncState.resume_token) {
+        console.error(`[UAB] Invalid resume_token presented for ${execution_id}`);
+        return {
+          status: 'failed',
+          error: 'Invalid resume_token. Worker cannot continue without valid Brain-issued resume token.',
+          execution_id,
+          requires_brain_decision: true,
+        };
+      }
+      // Token valid - clear the pause state and allow continuation
+      console.log(`[UAB] Valid resume_token presented for ${execution_id} — allowing continuation`);
+      TWO_WAY_SYNC_STATE.delete(execution_id);
+    } else if (syncState.status === 'awaiting_brain_decision') {
+      // Worker trying to continue but Brain hasn't approved yet
+      return {
+        status: 'paused',
+        error: 'Execution is paused awaiting Brain decision. Worker cannot continue without Brain authorization.',
+        execution_id,
+        requires_brain_decision: true,
+      };
+    }
+  }
 
   // S1-03: Check if this execution is paused awaiting Brain decision
   if (isPausedAwaitingBrain(execution_id)) {
@@ -386,6 +434,9 @@ export async function executeViaUAB(db, executionPackage) {
     // Build next Execution Package for when Brain resumes
     const nextExecutionPackage = buildNextExecutionPackage(execPkg, result, {});
 
+    // 1.5-01: Generate a pause token for tracking this pause
+    const pauseToken = `pause-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    
     // Store two-way sync state — worker cannot continue without Brain decision
     storeTwoWaySyncState(execution_id, {
       original_package: execPkg,
@@ -396,18 +447,28 @@ export async function executeViaUAB(db, executionPackage) {
       task_uri: taskUri,
       gate_type: result.gate_type || 'manual_review',
       gate_reason: result.gate_reason || result.insights || 'Worker requested Brain decision',
+      pause_token: pauseToken, // 1.5-01: Track this pause
     });
 
-    // Update workflow_instance with pending gate info for UI surfacing
+    // 1.5-01: Update workflow_instance with pending gate info AND save state
     await db.execute(
       `UPDATE workflow_instances 
-       SET pending_gate = ?, status = 'paused' 
+       SET pending_gate = ?, 
+           status = 'paused',
+           step_results = JSON_SET(COALESCE(step_results, '{}'), '$.pause_state', ?)
        WHERE id = ?`,
       [JSON.stringify({
         step_id: execPkg.step_ref,
         gate_type: result.gate_type || 'manual_review',
         reason: result.gate_reason || result.insights,
         paused_at: new Date().toISOString(),
+        pause_token: pauseToken,
+        // 1.5-01: Store minimal state for recovery
+        workflow_state: {
+          current_step: execPkg.step_ref,
+          realised_entities_count: realisedEntities.length,
+          worker_id: worker.worker_id,
+        }
       }), execution_id]
     );
 
@@ -521,10 +582,56 @@ export function getPausedExecutions() {
   return paused;
 }
 
+/**
+ * 1.5-01: Validate a resume token presented by a worker.
+ * This enforces Brain authority — only Brain-issued tokens allow continuation.
+ * 
+ * @param {string} executionId - Execution identifier
+ * @param {string} token - Resume token presented by worker
+ * @returns {object} Validation result
+ */
+export function validateResumeToken(executionId, token) {
+  const state = TWO_WAY_SYNC_STATE.get(executionId);
+  
+  if (!state) {
+    return {
+      valid: false,
+      error: 'No paused execution found for this ID',
+      can_continue: false,
+    };
+  }
+  
+  if (state.status !== 'brain_approved_continue') {
+    return {
+      valid: false,
+      error: 'Execution not approved for continuation by Brain',
+      can_continue: false,
+      status: state.status,
+    };
+  }
+  
+  if (state.resume_token !== token) {
+    return {
+      valid: false,
+      error: 'Invalid resume token',
+      can_continue: false,
+    };
+  }
+  
+  return {
+    valid: true,
+    can_continue: true,
+    execution_id: executionId,
+    resumed_at: state.resumed_at,
+    brain_context: state.brain_context,
+  };
+}
+
 export default { 
   executeViaUAB, 
   resumeWithBrainDecision, 
   getTwoWaySyncState, 
   isPausedAwaitingBrain,
   getPausedExecutions,
+  validateResumeToken, // 1.5-01
 };

@@ -3,5 +3,38 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: 'dist' }
+  build: { 
+    outDir: 'dist',
+    rollupOptions: {
+      // Mark Node.js built-ins as external so they're not bundled
+      external: [
+        'child_process',
+        'crypto',
+        'fs',
+        'fs/promises',
+        'path',
+        'http',
+        'https',
+        'url',
+        'util',
+        'stream',
+        'events',
+        'os',
+        'net',
+        'tls',
+        'zlib',
+        'querystring',
+        'string_decoder',
+        'timers',
+        'dgram',
+        'dns',
+      ]
+    }
+  },
+  // Don't try to bundle server-side code
+  optimizeDeps: {
+    exclude: [
+      'api/**/*',
+    ]
+  }
 })

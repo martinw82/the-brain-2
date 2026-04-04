@@ -31,7 +31,7 @@ This rule applies to every human developer, coding agent, and AI assistant worki
 
 ---
 
-## The Four Canonical Documents
+## Our Canonical Documents
 
 These are the only living documentation files that matter:
 

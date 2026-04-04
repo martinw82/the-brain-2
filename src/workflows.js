@@ -375,10 +375,16 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
     }
 
     // Check if step requires worker execution (local resources like Remotion)
-    if (step.worker_required) {
+    // 1.5-01: Support both legacy 'worker_required' flag and new 'execution_location' field
+    const isWorkerStep = step.worker_required === true || step.execution_location === 'worker';
+    
+    if (isWorkerStep) {
+      console.log(`[Workflow] Step ${stepIndex + 1} (${step.id}) routed to WORKER (execution_location: ${step.execution_location || 'legacy worker_required'})`);
       // Queue job for worker instead of creating agent task
       await queueWorkerJob(instance, step, stepIndex);
       return;
+    } else {
+      console.log(`[Workflow] Step ${stepIndex + 1} (${step.id}) routed to BRAIN (execution_location: ${step.execution_location || 'brain'})`);
     }
 
     // Create task for this step

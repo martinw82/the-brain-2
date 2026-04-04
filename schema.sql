@@ -592,10 +592,13 @@ CREATE TABLE IF NOT EXISTS workflow_instances (
   estimated_completion DATETIME DEFAULT NULL,
   trust_tier INT DEFAULT 1,
   pending_gate TEXT DEFAULT NULL,
+  resume_token VARCHAR(64) DEFAULT NULL COMMENT 'Brain-issued token for worker continuation (1.5-01)',
+  worker_routing_log JSON DEFAULT NULL COMMENT 'Log of Brain vs Worker step routing for analysis',
   FOREIGN KEY (workflow_template_id) REFERENCES workflow_templates(id) ON DELETE CASCADE,
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_workflow_instances_status (status),
   INDEX idx_workflow_instances_project (project_id),
-  INDEX idx_workflow_instances_user (user_id)
+  INDEX idx_workflow_instances_user (user_id),
+  INDEX idx_workflow_instances_resume_token (resume_token)
 );
