@@ -57,18 +57,38 @@ async function queueJob(db, {
 
 /**
  * Check if a worker is available for a job
+ * Uses JavaScript filtering instead of JSON_CONTAINS for TiDB compatibility
  */
 async function checkWorkerAvailability(db, user_id, capability) {
+  console.error(`[WorkflowJob] Checking worker availability: user=${user_id}, capability=${capability}`);
+  
+  // Get all online workers for this user
   const [workers] = await db.execute(
-    `SELECT worker_id FROM worker_connections 
-     WHERE user_id = ? 
-       AND status = 'online'
-       AND JSON_CONTAINS(capabilities, ?, '$')
-     LIMIT 1`,
-    [user_id, JSON.stringify(capability)]
+    `SELECT worker_id, capabilities FROM worker_connections 
+     WHERE user_id = ? AND status = 'online'`,
+    [user_id]
   );
   
-  return workers.length > 0;
+  console.error(`[WorkflowJob] Found ${workers.length} online workers for user ${user_id}`);
+  
+  // Check if any worker has the required capability
+  for (const w of workers) {
+    let caps = w.capabilities;
+    console.error(`[WorkflowJob] Worker ${w.worker_id}: raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
+    
+    if (typeof caps === 'string') {
+      try { caps = JSON.parse(caps); } catch (e) { caps = []; }
+    }
+    console.error(`[WorkflowJob] Worker ${w.worker_id}: parsed capabilities = ${JSON.stringify(caps)}`);
+    
+    if (Array.isArray(caps) && caps.includes(capability)) {
+      console.error(`[WorkflowJob] Found matching worker ${w.worker_id} with capability ${capability}`);
+      return true;
+    }
+  }
+  
+  console.error(`[WorkflowJob] No worker found with capability ${capability}`);
+  return false;
 }
 
 /**
@@ -139,6 +159,8 @@ export default async function handler(req, res) {
 // ═════════════════════════════════════════════════════════════════
 
 async function handleQueue(req, res, db, user) {
+  console.error(`[WorkflowJob] handleQueue called: user=${user.userId}`);
+  
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -152,12 +174,16 @@ async function handleQueue(req, res, db, user) {
     priority = 5
   } = req.body || {};
 
+  console.error(`[WorkflowJob] Request body: workflow_id=${workflow_id}, project_id=${project_id}, job_type=${job_type}`);
+
   if (!project_id || !job_type) {
     return res.status(400).json({ error: 'project_id and job_type are required' });
   }
 
   // Check if worker is available
+  console.error(`[WorkflowJob] Checking worker availability for job_type=${job_type}`);
   const workerAvailable = await checkWorkerAvailability(db, user.userId, job_type);
+  console.error(`[WorkflowJob] Worker available: ${workerAvailable}`);
   
   if (!workerAvailable) {
     return res.status(503).json({
