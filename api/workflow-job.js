@@ -129,16 +129,20 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const user = getAuth(req);
+  console.log(`[WorkflowJob] Auth result: user=${user?.userId || 'null'}`);
   if (!user) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const { action } = req.query;
+  console.log(`[WorkflowJob] Action: ${action}`);
   const db = await getDb();
+  console.log(`[WorkflowJob] DB connected`);
 
   try {
     switch (action) {
       case 'queue':
+        console.log(`[WorkflowJob] Routing to handleQueue`);
         return await handleQueue(req, res, db, user);
       case 'status':
         return await handleStatus(req, res, db, user);
