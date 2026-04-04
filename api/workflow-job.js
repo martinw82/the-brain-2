@@ -77,11 +77,20 @@ async function checkWorkerAvailability(db, user_id, capability) {
     console.log(`[WorkflowJob] Worker ${w.worker_id}: raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
     
     if (typeof caps === 'string') {
-      try { caps = JSON.parse(caps); } catch (e) { caps = []; }
+      try { caps = JSON.parse(caps); } catch (e) { caps = {}; }
     }
     console.log(`[WorkflowJob] Worker ${w.worker_id}: parsed capabilities = ${JSON.stringify(caps)}`);
     
-    if (Array.isArray(caps) && caps.includes(capability)) {
+    // Support both array format: ["cap1", "cap2"] and object format: {"cap1": {...}, "cap2": {...}}
+    let hasCapability = false;
+    if (Array.isArray(caps)) {
+      hasCapability = caps.includes(capability);
+    } else if (caps && typeof caps === 'object') {
+      // Object format - keys are capability names
+      hasCapability = Object.keys(caps).includes(capability) || capability in caps;
+    }
+    
+    if (hasCapability) {
       console.log(`[WorkflowJob] Found matching worker ${w.worker_id} with capability ${capability}`);
       return true;
     }
