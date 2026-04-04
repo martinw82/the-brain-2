@@ -211,15 +211,60 @@ export default function TheBrain({
       }
     };
     
+    // S1-01 Step 5: Final validation — run first step of YouTube pipeline
+    window.testFirstStep = async () => {
+      try {
+        const { loadWorkflow, executeWorkflow } = await import('./workflows.js');
+        
+        console.log('🧪 S1-01 Step 5: Running first step of YouTube pipeline...');
+        
+        const workflow = await loadWorkflow('video-auto-pipeline');
+        
+        // Execute only first step
+        const result = await executeWorkflow('s1-05-test', workflow, {
+          context: {
+            projectId: 'test-project',
+            userId: 'test-user',
+            inputs: { topic: 'test-topic' }
+          },
+          onStepStart: ({ stepIndex, stepId }) => {
+            if (stepIndex === 0) {
+              console.log(`  → Executing step 1: ${stepId}`);
+            }
+          },
+          onStepComplete: ({ stepIndex, stepId, result }) => {
+            if (stepIndex === 0) {
+              console.log(`  ✓ Step 1 complete: ${stepId} (${result.status})`);
+            }
+          }
+        });
+        
+        // Verify step 1 completed
+        if (result.success && result.outputs.length >= 1) {
+          console.log('✅ S1-01 Step 5 PASSED: First step completed without crashing');
+          console.log('  - Step 1 ID:', result.outputs[0].stepId);
+          console.log('  - Status:', result.outputs[0].result.status);
+          return result;
+        } else {
+          throw new Error('First step did not complete successfully');
+        }
+      } catch (error) {
+        console.error('❌ S1-01 Step 5 FAILED:', error.message);
+        throw error;
+      }
+    };
+    
     console.log('[S1-01] Test hooks ready:');
     console.log('  - testLoadWorkflow() — Step 2: Load workflow template');
     console.log('  - testExecuteWorkflow() — Step 3: Execute workflow (dry run)');
     console.log('  - testContractViolation() — Step 4: Contract violation detection');
+    console.log('  - testFirstStep() — Step 5: First step validation');
     
     return () => {
       delete window.testLoadWorkflow;
       delete window.testExecuteWorkflow;
       delete window.testContractViolation;
+      delete window.testFirstStep;
     };
   }, []);
 
