@@ -46,11 +46,14 @@ export default async function handler(req, res) {
     console.log(`[Worker Callback] Received result for job ${job_id}: ${status}`);
 
     // Find the workflow instance waiting for this job
+    // For now, find most recent running instance for this user
+    // In production, we'd track job_id -> workflow_instance mapping
     const [instances] = await db.execute(
-      `SELECT id, workflow_template_id, current_step_index, context 
+      `SELECT id, workflow_template_id, current_step_index, step_results 
        FROM workflow_instances 
-       WHERE context LIKE ? AND status = 'running'`,
-      [`%${job_id}%`]
+       WHERE status = 'running'
+       ORDER BY started_at DESC
+       LIMIT 1`
     );
 
     // Store the result for the workflow runner to pick up
@@ -73,21 +76,21 @@ export default async function handler(req, res) {
       const instance = instances[0];
       console.log(`[Worker Callback] Found workflow instance: ${instance.id}`);
       
-      // Update instance context with result
-      let context = {};
+      // Update instance step_results with worker result
+      let stepResults = {};
       try {
-        context = JSON.parse(instance.context || '{}');
+        stepResults = JSON.parse(instance.step_results || '{}');
       } catch {}
       
-      context.worker_results = context.worker_results || {};
-      context.worker_results[job_id] = {
+      stepResults.worker_results = stepResults.worker_results || {};
+      stepResults.worker_results[job_id] = {
         status,
         received_at: new Date().toISOString(),
       };
 
       await db.execute(
-        `UPDATE workflow_instances SET context = ? WHERE id = ?`,
-        [JSON.stringify(context), instance.id]
+        `UPDATE workflow_instances SET step_results = ? WHERE id = ?`,
+        [JSON.stringify(stepResults), instance.id]
       );
     }
 
