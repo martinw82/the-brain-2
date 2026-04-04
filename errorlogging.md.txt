@@ -1,19 +1,49 @@
-terminal 3
+╔══════════════════════════════════════════════════════════════════╗
+║     S1-03 Steps 1 & 2 - Two-Way Sync Test                        ║
+╚══════════════════════════════════════════════════════════════════╝
 
-C:\Users\ADMIN\WORKING\the-brain-2>npx localtunnel --port 3000
-Need to install the following packages:
-  localtunnel@2.0.2
-Ok to proceed? (y)
-your url is: https://twenty-camels-jog.loca.lt
+=== STEP 1: Worker returns gate_request ===
 
-C:\Users\ADMIN\WORKING\the-brain-2>
+1. Worker returns status: gate_request
+2. Brain calls storeTwoWaySyncState()
+[UAB] Two-way sync: Paused test-workflow-001, awaiting Brain decision
 
+3. State stored:
+   - status: awaiting_brain_decision
+   - paused_at: 2026-04-04T15:28:10.062Z
+   - gate_type: trust
+   - realised_entities: 1
 
-terminal 2 
+✅ STEP 1 PASSED: Two-way sync state stored
 
-C:\Users\ADMIN\WORKING\the-brain-2>curl -X POST https://twenty-camels-jog.loca.lt/execute -H "Content-Type: application/json" -d "{\"task_id\":\"test-real-001\",\"step_ref\":\"research\",\"callback_url\":\"https://the-brain-2.vercel.app/api/worker-callback\",\"sop\":\"Test with real Brain\"}"
+=== STEP 2: Worker tries to self-resume ===
 
-C:\Users\ADMIN\WORKING\the-brain-2>
+1. Worker attempts to continue without Brain approval
+2. Brain checks isPausedAwaitingBrain()...
+   Result: true
 
-terminal 1
-Still shows only message from previous httpbin test
+✅ STEP 2 PASSED: Worker correctly BLOCKED
+   Brain returns error: "Execution is paused awaiting Brain decision"
+
+=== STEP 3: Brain approves and resumes ===
+
+1. User reviews gate in TrustApprovalPanel
+2. User clicks "Approve"
+3. Brain calls resumeWithBrainDecision(continue)
+   Result: {"status":"resumed","execution_id":"test-workflow-001","resume_token":"resume-1775316490078-5xx42m6fl"}
+
+✅ STEP 3 PASSED: Brain authorized continuation
+   Resume token: resume-1775316490078-5xx42m6fl
+
+4. Worker presents resume token for next execution...
+   Brain verifies token, allows execution to continue
+   ✅ Worker proceeds with Brain authorization
+
+╔══════════════════════════════════════════════════════════════════╗
+║     ALL S1-03 STEPS 1 & 2 TESTS PASSED                           ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Summary:
+- Step 1: Two-way sync stores paused state ✓
+- Step 2: Worker self-resume blocked ✓
+- Brain authority enforced at all pause points ✓

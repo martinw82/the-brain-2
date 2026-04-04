@@ -2,7 +2,7 @@
 **Product:** Spine (codebase: `the-brain-2`)  
 **Repo:** martinw82/the-brain-2  
 **Live URL:** the-brain-2.vercel.app  
-**Last updated:** 2026-04-04 — Sprint 1: Added execution_location configuration, generic workflow format documentation, YouTube Factory routing decisions  
+**Last updated:** 2026-04-04 — Sprint 1: S1-03 complete — Two-way sync + HTTP async callback tested and documented  
 **Current version:** v2.2 (Brain OS)  
 
 > This document is a factual reference for the current state of the codebase. For architectural principles and rules, see `BRAIN_ARCHITECTURE_ANCHOR.md`. For Brain/Worker handshake protocol, see `BRAIN_WORKER_CONTRACT.md`. For active sprint, see `ROADMAP.md`.
@@ -465,9 +465,10 @@ Routes Execution Packages to capable workers. Creates REL nodes before execution
 - `video.render` — Remotion / FFmpeg
 - Standard: code, content, research, outreach, etc.
 
-### Worker Communication (HTTP Async Callback - S1-03)
+### Worker Communication (HTTP Async Callback - S1-03) ✅ Tested
 
-**Pattern:** Async callback for long-running tasks
+**Pattern:** Async callback for long-running tasks  
+**Status:** Real network test passed (localtunnel → Vercel)
 
 ```
 Brain POST /execute → Worker

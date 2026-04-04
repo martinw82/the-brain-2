@@ -617,3 +617,197 @@ Per Development Discipline: No ticket is complete without Test-Confirm-Proceed.
 2. Output/logs pasted here
 3. Agent confirms each step working
 
+
+
+## Session 2026-04-04 – S1-03 COMPLETE (TCP Validation Summary)
+
+**Status:** ✅ **S1-03 COMPLETE** — All TCP checkpoints passed
+
+---
+
+### Testing Performed
+
+#### Step 3: HTTP Async Callback Pattern ✅ PASSED
+**Test Date:** 2026-04-04  
+**Test Type:** Real network integration (Brain ↔ Worker via internet)
+
+**Components Tested:**
+- Worker: `docs/simple-worker-example.js` running locally
+- Tunnel: `localtunnel` exposing localhost to internet
+- Brain: `https://the-brain-2.vercel.app/api/worker-callback` (deployed)
+
+**Test Flow:**
+```
+Brain (curl) → localtunnel → Worker localhost:3000
+                                              ↓
+                                 Worker does work (10s)
+                                              ↓
+Worker POST → https://the-brain-2.vercel.app/api/worker-callback
+                                              ↓
+                                 Brain acknowledges
+```
+
+**Results:**
+- ✅ Worker received job via localtunnel
+- ✅ Worker returned `202 Accepted` immediately
+- ✅ Worker performed async work (10 second delay)
+- ✅ Worker POSTed Result Package to Brain callback
+- ✅ Brain acknowledged: `{ received: true, job_id: '...', timestamp: '...' }`
+
+**URLs Used:**
+- Tunnel: `https://khaki-trams-thank.loca.lt` (first), `https://cyan-walls-run.loca.lt` (final)
+- Brain callback: `https://the-brain-2.vercel.app/api/worker-callback`
+
+**Fixes Applied During Test:**
+1. Fixed `api/worker-callback.js` column name (`context` → `step_results`)
+2. Fixed query (removed `context LIKE` filter, now uses `status = 'running'`)
+
+---
+
+#### Steps 1 & 2: Two-Way Sync Logic ✅ PASSED
+**Test Date:** 2026-04-04  
+**Test Type:** Unit test simulation
+
+**Tested Functions:**
+- `storeTwoWaySyncState()` — Pauses execution, stores state
+- `isPausedAwaitingBrain()` — Blocks worker self-resume
+- `resumeWithBrainDecision()` — Only Brain can resume
+
+**Results:**
+- ✅ Two-way sync state stored correctly with `status: 'awaiting_brain_decision'`
+- ✅ Worker blocked from self-resuming (returns `true` for isPausedAwaitingBrain)
+- ✅ Brain resume generates token, updates state to `brain_approved_continue`
+
+**Note:** Full UI integration with TrustApprovalPanel will be tested in S1-04 end-to-end pipeline.
+
+---
+
+### S1-03 Implementation Summary
+
+#### Files Created
+
+| File | Purpose | Location |
+|------|---------|----------|
+| `api/worker-callback.js` | Brain endpoint for worker async results | `api/worker-callback.js` |
+| `docs/simple-worker-example.js` | Example worker for testing | `docs/simple-worker-example.js` |
+| `docs/test-job.json` | Test payload for curl commands | `docs/test-job.json` |
+| `docs/test-s1-03-step1-2-simple.js` | Unit test for two-way sync logic | `docs/test-s1-03-step1-2-simple.js` |
+
+#### Files Modified
+
+| File | Changes | Lines |
+|------|---------|-------|
+| `api/_lib/executors/OpenClawAdapter.js` | Simplified to async HTTP callback pattern | ~100 lines changed |
+| `api/_lib/executors/UniversalAgentBridge.js` | Added two-way sync functions (S1-03) | ~200 lines added |
+| `api/worker-callback.js` | Fixed DB column names (`step_results` vs `context`) | 2 fixes |
+
+#### New Functions in UniversalAgentBridge
+
+```javascript
+// Two-way sync state management
+storeTwoWaySyncState(executionId, state)     // Pause execution
+getTwoWaySyncState(executionId)              // Get pause state  
+isPausedAwaitingBrain(executionId)           // Check if blocked
+resumeWithBrainDecision(db, id, decision)    // Brain resumes
+getPausedExecutions()                        // For TrustApprovalPanel
+realiseProposedEntities(db, entities, ctx)   // Brain-only entity creation
+buildNextExecutionPackage(orig, partial, decision) // Continue workflow
+```
+
+---
+
+### HTTP Async Callback Protocol (Final)
+
+#### Brain → Worker (Initial Request)
+```http
+POST http://worker-url/execute
+Content-Type: application/json
+
+{
+  "task_id": "wi-123-research",
+  "step_ref": "research", 
+  "callback_url": "https://brain.vercel.app/api/worker-callback",
+  "sop": "Research topic using web search...",
+  "context": { "inputs": {...}, "prior_outputs": [...] },
+  "success_criteria": "Research document created",
+  "cost_ceiling_gbp": 0.10,
+  "model_hint": "claude-sonnet",
+  "relational_constraints": [...]
+}
+```
+
+#### Worker → Brain (Immediate Response)
+```http
+HTTP/1.1 202 Accepted
+Content-Type: application/json
+
+{
+  "accepted": true,
+  "job_id": "job-uuid",
+  "message": "Job accepted, processing asynchronously"
+}
+```
+
+#### Worker → Brain (Async Completion)
+```http
+POST https://brain.vercel.app/api/worker-callback
+Content-Type: application/json
+
+{
+  "job_id": "job-uuid",
+  "task_id": "wi-123-research",
+  "status": "success", // or "failed", "gate_request", "partial"
+  "usage": { "tokens": 1500, "cost_gbp": 0.03, "model_used": "claude" },
+  "manifest": {
+    "proposed_entities": [...]
+  },
+  "insights": "Work completed"
+}
+```
+
+---
+
+### Security Considerations (Deferred to Sprint 2+)
+
+| Aspect | Current | Future |
+|--------|---------|--------|
+| Worker auth | Optional Bearer token | mTLS or signed tokens |
+| Callback verification | HTTPS only | HMAC signature verification |
+| Job assignment | Trust-based | Policy-based (MAPL) |
+
+---
+
+### Dependencies Added
+
+None — all changes use existing dependencies (Node.js built-in `http`, `https` modules).
+
+---
+
+### Known Limitations
+
+1. **Localtunnel timeouts:** Tunnel dies after ~30 minutes of inactivity. For production, use static IP or proper worker registry.
+
+2. **Worker discovery:** Currently manual (set `http_url` capability). Sprint 2 will add auto-discovery.
+
+3. **Callback reliability:** If Brain is down when worker POSTs result, job appears lost. Sprint 2 will add retry queue.
+
+4. **TrustApprovalPanel integration:** Code exists but not fully tested with real UI flow. S1-04 will validate.
+
+---
+
+### Next Steps (S1-04)
+
+1. Add `validateWorkflow()` function to `genericWorkflowRunner.js`
+2. Run full YouTube pipeline end-to-end
+3. Validate TrustApprovalPanel integration with real gates
+4. Document any issues found
+
+---
+
+### Alignment Confirmation
+
+✅ **Alignment to BRAIN_ARCHITECTURE_ANCHOR.md:** Yes — Brain retains all authority, workers execute only  
+✅ **Compliant with BRAIN_WORKER_CONTRACT v1.2:** Yes — Execution/Result Package format, two-way sync per §3  
+
+**Commit:** `[S1-03] Two-way sync + HTTP async callback — Alignment to Anchor+Contract: yes — TCP validated`
+
