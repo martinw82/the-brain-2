@@ -130,6 +130,32 @@ export default function TheBrain({
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [keySequence, setKeySequence] = useState([]); // For multi-key shortcuts like 'g then c'
 
+  // S1-01: TEMP TEST HOOK — Remove after Step 2 validation
+  useEffect(() => {
+    // Expose test function globally for S1-01 Step 2 validation
+    window.testLoadWorkflow = async () => {
+      try {
+        const { loadWorkflow } = await import('./workflows.js');
+        const workflow = await loadWorkflow('video-auto-pipeline');
+        console.log('✅ S1-01 Step 2 PASSED: Workflow loaded successfully');
+        console.log('  - ID:', workflow.id);
+        console.log('  - Name:', workflow.name);
+        console.log('  - Steps:', workflow.steps.length);
+        console.log('  - First step:', workflow.steps[0]?.id);
+        console.log('  - Trust gates:', Object.keys(workflow.trust_gates || {}).length);
+        return workflow;
+      } catch (error) {
+        console.error('❌ S1-01 Step 2 FAILED:', error.message);
+        throw error;
+      }
+    };
+    console.log('[S1-01] Test hook ready — run window.testLoadWorkflow() in console');
+    
+    return () => {
+      delete window.testLoadWorkflow;
+    };
+  }, []);
+
   // Hub links
   const [hubLinks, setHubLinks] = useState([]);
   const [newLinkForm, setNewLinkForm] = useState({
