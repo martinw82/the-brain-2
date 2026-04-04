@@ -6,9 +6,13 @@
 import {
   loadWorkflow,
   validateWorkflow,
+  WorkflowError,
   WorkflowNotFoundError,
+  WorkflowLoadError,
   WorkflowParseError,
-  WorkflowValidationError
+  WorkflowValidationError,
+  ContractViolationError,
+  StepExecutionError
 } from './genericWorkflowRunner.js';
 
 // Mock fetch for testing
@@ -157,5 +161,30 @@ describe('validateWorkflow', () => {
     
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
     expect(() => validateWorkflow(workflow)).toThrow('brain');
+  });
+});
+
+describe('Contract Violation Detection (S1-01 Step 4)', () => {
+  test('ContractViolationError class exists with correct properties', () => {
+    const error = new ContractViolationError('Test violation');
+    expect(error.code).toBe('CONTRACT_VIOLATION');
+    expect(error.message).toBe('Test violation');
+    expect(error.name).toBe('ContractViolationError');
+  });
+  
+  test('All error classes have correct codes', () => {
+    const errors = [
+      { cls: WorkflowNotFoundError, code: 'WORKFLOW_NOT_FOUND' },
+      { cls: WorkflowLoadError, code: 'WORKFLOW_LOAD_FAILED' },
+      { cls: WorkflowParseError, code: 'WORKFLOW_PARSE_ERROR' },
+      { cls: WorkflowValidationError, code: 'WORKFLOW_VALIDATION_ERROR' },
+      { cls: ContractViolationError, code: 'CONTRACT_VIOLATION' },
+      { cls: StepExecutionError, code: 'STEP_EXECUTION_FAILED' },
+    ];
+    
+    errors.forEach(({ cls, code }) => {
+      const err = new cls('test');
+      expect(err.code).toBe(code);
+    });
   });
 });

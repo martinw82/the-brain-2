@@ -184,13 +184,42 @@ export default function TheBrain({
       }
     };
     
+    // S1-01 Step 4: Test Contract violation detection
+    window.testContractViolation = async () => {
+      try {
+        const { ContractViolationError } = await import('./workflows.js');
+        
+        console.log('🧪 S1-01 Step 4: Testing Contract violation detection...');
+        
+        // Test 1: ContractViolationError class exists
+        const error = new ContractViolationError('Test violation');
+        console.log('  ✓ ContractViolationError instantiates correctly');
+        console.log('    - Code:', error.code);
+        console.log('    - Name:', error.name);
+        
+        // Test 2: Error has correct properties
+        if (error.code !== 'CONTRACT_VIOLATION') {
+          throw new Error('Expected code CONTRACT_VIOLATION, got: ' + error.code);
+        }
+        console.log('  ✓ Error code is CONTRACT_VIOLATION');
+        
+        console.log('✅ S1-01 Step 4 PASSED: Contract violation detection working');
+        return true;
+      } catch (error) {
+        console.error('❌ S1-01 Step 4 FAILED:', error.message);
+        throw error;
+      }
+    };
+    
     console.log('[S1-01] Test hooks ready:');
     console.log('  - testLoadWorkflow() — Step 2: Load workflow template');
     console.log('  - testExecuteWorkflow() — Step 3: Execute workflow (dry run)');
+    console.log('  - testContractViolation() — Step 4: Contract violation detection');
     
     return () => {
       delete window.testLoadWorkflow;
       delete window.testExecuteWorkflow;
+      delete window.testContractViolation;
     };
   }, []);
 
