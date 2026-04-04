@@ -12,7 +12,7 @@
  * and state management per the Brain/Worker Contract v1.2.
  */
 
-import { entityGraph } from './entityGraph.js';
+import { realizeNode } from './entityGraph.js';
 
 /**
  * Load a workflow template from the public workflows directory.
@@ -422,17 +422,15 @@ function realiseProposedEntities(proposedEntities, context) {
   
   for (const proposal of proposedEntities) {
     try {
-      // Use entityGraph to create permanent entity
-      // This is Brain authority — workers only propose, Brain realises
-      const canonicalId = entityGraph.realiseNode({
-        temp_id: proposal.temp_id,
-        type: proposal.type,
-        name: proposal.name,
-        content_hash: proposal.content_hash,
-        source_step: stepId,
-        workflow_instance: instanceId,
-        metadata: proposal.metadata || {}
-      });
+      // S1-01: Skeleton only — entity realisation will be implemented in S1-03
+      // Per Anchor §4: The Brain creates all permanent entities via entityGraph
+      // The realizeNode function expects (db, uri, output, checksum) signature
+      // Full implementation will integrate with database layer in S1-03
+      
+      // Generate a mock canonical ID for the skeleton
+      const canonicalId = `rel-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      console.log(`[WorkflowRunner] Would realise entity: ${proposal.temp_id} -> ${canonicalId} (S1-03)`);
       
       realised.push({
         temp_id: proposal.temp_id,
