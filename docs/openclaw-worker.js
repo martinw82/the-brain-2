@@ -47,6 +47,7 @@ const CONFIG = {
     'content.storyboard',    // Generate storyboard JSON
     'asset.plan',            // Download/generate assets
     'video.render',          // Remotion rendering
+    'content.publish',       // Upload preparation (package files)
     'shell.execute',         // General commands
     'file.write',            // File operations
     'web.search',            // Research
