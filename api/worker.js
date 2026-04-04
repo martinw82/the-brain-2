@@ -749,18 +749,28 @@ async function handleStatus(req, res) {
     );
 
     return res.status(200).json({
-      workers: workers.map(w => ({
-        id: w.id,
-        worker_id: w.worker_id,
-        status: w.status,
-        capabilities: JSON.parse(w.capabilities || '{}'),
-        last_seen: w.last_seen,
-        current_job: w.current_job_id ? {
-          job_id: w.current_job_id,
-          job_type: w.current_job_type,
-          status: w.job_status
-        } : null
-      })),
+      workers: workers.map(w => {
+        // Handle TiDB JSON column (may be object or string)
+        let caps = w.capabilities;
+        if (typeof caps === 'string') {
+          try { caps = JSON.parse(caps); } catch { caps = {}; }
+        } else if (!caps || typeof caps !== 'object') {
+          caps = {};
+        }
+        
+        return {
+          id: w.id,
+          worker_id: w.worker_id,
+          status: w.status,
+          capabilities: caps,
+          last_seen: w.last_seen,
+          current_job: w.current_job_id ? {
+            job_id: w.current_job_id,
+            job_type: w.current_job_type,
+            status: w.job_status
+          } : null
+        };
+      }),
       pending_jobs: pendingJobs[0]?.count || 0
     });
   } finally {
