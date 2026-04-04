@@ -306,31 +306,54 @@ function buildExecutionPackage(step, context) {
 }
 
 /**
- * Execute a single step (placeholder for S1-03 integration).
- * In S1-03, this will call UniversalAgentBridge.
- * @param {Object} executionPackage - The Execution Package
- * @returns {Promise<Object>} Result Package
+ * Execute a single step via UniversalAgentBridge (S1-03) or legacy fallback.
+ * S1-01: Logs Execution Package for Contract verification, returns mock result.
+ * S1-03: Will call UniversalAgentBridge with the execution package.
+ * 
+ * @param {Object} executionPackage - The Execution Package per Contract v1.2
+ * @param {Object} options - Execution options
+ * @param {boolean} options.dryRun - If true, only log package, don't execute
+ * @returns {Promise<Object>} Result Package per Contract v1.2
  */
-async function executeStep(executionPackage) {
-  // S1-01 Step 3 placeholder — actual implementation in S1-03
-  // This will call UniversalAgentBridge with the execution package
+async function executeStep(executionPackage, options = {}) {
+  const { dryRun = false } = options;
   
-  // For now, return a mock success response
+  // Log Execution Package for Contract verification (S1-01 TCP requirement)
+  console.log('[WorkflowRunner] Execution Package:', {
+    task_id: executionPackage.task_id,
+    step_ref: executionPackage.step_ref,
+    sop_preview: executionPackage.sop?.substring(0, 100) + '...',
+    gate_list: executionPackage.gate_list,
+    relational_constraints: executionPackage.relational_constraints,
+    cost_ceiling_gbp: executionPackage.cost_ceiling_gbp,
+    model_hint: executionPackage.model_hint
+  });
+  
+  if (dryRun) {
+    console.log('[WorkflowRunner] Dry run mode — returning mock result');
+    return {
+      task_id: executionPackage.task_id,
+      status: 'success',
+      usage: { tokens: 0, cost_gbp: 0, model_used: 'dry-run' },
+      completed_steps: 1,
+      next_action: 'continue',
+      manifest: { created_files: [], proposed_entities: [] },
+      insights: 'Dry run — S1-03 will implement actual execution'
+    };
+  }
+  
+  // S1-03: Call UniversalAgentBridge
+  // For now, return success to allow workflow progression testing
+  console.log('[WorkflowRunner] S1-03: UniversalAgentBridge integration pending');
+  
   return {
     task_id: executionPackage.task_id,
     status: 'success',
-    usage: {
-      tokens: 0,
-      cost_gbp: 0,
-      model_used: 'mock'
-    },
+    usage: { tokens: 0, cost_gbp: 0, model_used: 'mock-s1-01' },
     completed_steps: 1,
     next_action: 'continue',
-    manifest: {
-      created_files: [],
-      proposed_entities: []
-    },
-    insights: 'Step executed (mock implementation for S1-01 skeleton)'
+    manifest: { created_files: [], proposed_entities: [] },
+    insights: 'Step executed (S1-01 skeleton, S1-03 for actual execution)'
   };
 }
 

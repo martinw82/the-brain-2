@@ -130,9 +130,9 @@ export default function TheBrain({
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [keySequence, setKeySequence] = useState([]); // For multi-key shortcuts like 'g then c'
 
-  // S1-01: TEMP TEST HOOK — Remove after Step 2 validation
+  // S1-01: TEMP TEST HOOKS — Remove after S1-01 validation complete
   useEffect(() => {
-    // Expose test function globally for S1-01 Step 2 validation
+    // S1-01 Step 2: Test loadWorkflow
     window.testLoadWorkflow = async () => {
       try {
         const { loadWorkflow } = await import('./workflows.js');
@@ -149,10 +149,48 @@ export default function TheBrain({
         throw error;
       }
     };
-    console.log('[S1-01] Test hook ready — run window.testLoadWorkflow() in console');
+    
+    // S1-01 Step 3: Test executeWorkflow (dry run)
+    window.testExecuteWorkflow = async () => {
+      try {
+        const { loadWorkflow, executeWorkflow } = await import('./workflows.js');
+        const workflow = await loadWorkflow('video-auto-pipeline');
+        
+        console.log('🧪 S1-01 Step 3: Testing executeWorkflow (dry run mode)...');
+        
+        const result = await executeWorkflow('test-instance-001', workflow, {
+          context: {
+            projectId: 'test-project',
+            userId: 'test-user',
+            inputs: { topic: 'test-topic', niche: 'test-niche' }
+          },
+          onStepStart: ({ stepIndex, stepId }) => {
+            console.log(`  → Step ${stepIndex + 1} starting: ${stepId}`);
+          },
+          onStepComplete: ({ stepIndex, stepId, result }) => {
+            console.log(`  ✓ Step ${stepIndex + 1} complete: ${stepId} (${result.status})`);
+          }
+        });
+        
+        console.log('✅ S1-01 Step 3 PASSED: executeWorkflow completed');
+        console.log('  - Status:', result.status);
+        console.log('  - Total steps:', result.totalSteps);
+        console.log('  - Outputs:', result.outputs?.length);
+        return result;
+      } catch (error) {
+        console.error('❌ S1-01 Step 3 FAILED:', error.message);
+        console.error(error);
+        throw error;
+      }
+    };
+    
+    console.log('[S1-01] Test hooks ready:');
+    console.log('  - testLoadWorkflow() — Step 2: Load workflow template');
+    console.log('  - testExecuteWorkflow() — Step 3: Execute workflow (dry run)');
     
     return () => {
       delete window.testLoadWorkflow;
+      delete window.testExecuteWorkflow;
     };
   }, []);
 
