@@ -1,6 +1,6 @@
-{
-  "task_id": "test-001",
-  "step_ref": "research",
-  "callback_url": "https://httpbin.org/post",
-  "sop": "Test research SOP"
-}
+ {
+    "task_id": "test-real-001",
+    "step_ref": "research",
+    "callback_url": "https://the-brain-2.vercel.app/api/worker-callback",
+    "sop": "Test with real Brain"
+  }
