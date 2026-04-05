@@ -507,7 +507,7 @@ async function handlePoll(req, res) {
     );
 
     // Fetch pending or already-assigned jobs and filter by worker capability
-    const workerCaps = await getWorkerCapabilities(db, worker_id);
+    const { caps: workerCaps, workerType } = await getWorkerCapabilities(db, worker_id);
     const [allJobs] = await db.execute(
       `SELECT * FROM job_queue
        WHERE user_id = ?
@@ -517,7 +517,7 @@ async function handlePoll(req, res) {
       [user_id, worker_id]
     );
 
-    const job = allJobs.find(j => canWorkerHandleJob(workerCaps, j.job_type));
+    const job = allJobs.find(j => canWorkerHandleJob(workerCaps, workerType, j.job_type));
 
     if (!job) {
       return res.status(200).json({ jobs: [] });
