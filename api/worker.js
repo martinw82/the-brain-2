@@ -451,11 +451,17 @@ async function handleSSE(req, res) {
         );
 
         // Send job to worker
+        // Handle TiDB JSON - payload may already be object
+        let jobPayload = job.payload || {};
+        if (typeof jobPayload === 'string') {
+          try { jobPayload = JSON.parse(jobPayload); } catch { jobPayload = {}; }
+        }
+        
         res.write(`event: job_assigned\n`);
         res.write(`data: ${JSON.stringify({
           job_id: job.id,
           job_type: job.job_type,
-          payload: JSON.parse(job.payload || '{}'),
+          payload: jobPayload,
           project_id: job.project_id,
           created_at: job.created_at
         })}\n\n`);
@@ -556,11 +562,18 @@ async function handlePoll(req, res) {
     );
 
     console.log('[Worker Poll] Returning job to worker');
+    
+    // Handle TiDB JSON - payload may already be object
+    let payload = job.payload || {};
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch { payload = {}; }
+    }
+    
     return res.status(200).json({
       jobs: [{
         job_id: job.id,
         job_type: job.job_type,
-        payload: JSON.parse(job.payload || '{}'),
+        payload,
         project_id: job.project_id,
         created_at: job.created_at
       }]
