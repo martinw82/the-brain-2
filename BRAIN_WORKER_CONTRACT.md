@@ -1,8 +1,45 @@
 # BRAIN_WORKER_CONTRACT.md
-**Version:** 1.2 — April 2026 (Locked)  
+**Version:** 1.3 — April 2026 (Locked)  
 **Status:** Canonical. Changes require explicit architectural review and version bump.
+**Change Note:** Added Worker Types section (1.3) clarifying Dumb vs Smart workers — both use same Contract.
 
-The Brain is the sovereign architectural layer. It owns workflow definitions, relational links, adaptive modes, Trust Ladder, Cost Guard, and all permanent state. Workers are "Dumb Smart" executors — dumb in obedience, smart only in executing instructed multi-step tool logic within declared boundaries.
+The Brain is the sovereign architectural layer. It owns workflow definitions, relational links, adaptive modes, Trust Ladder, Cost Guard, and all permanent state. Workers are executors that obey the Contract — whether they use external AI (dumb) or have built-in AI/tools (smart).
+
+---
+
+## 0. Worker Types (Added v1.3)
+
+The Contract supports two worker implementations. Both use the **same API**, **same registration**, and **same Execution/Result packages**.
+
+### Type A: "Dumb" Worker (External AI)
+- Standalone Node.js/Python process
+- No built-in AI or tools
+- Receives jobs from Brain
+- Calls external AI API (Kilo, OpenAI, etc.) for execution
+- Reports results back
+
+**Use when:** You have a bare machine with no AI assistant running
+
+**Example:** `docs/openclaw-worker.js` — polls Brain, executes via Kilo API
+
+### Type B: "Smart" Worker (Built-in AI)
+- OpenClaw, ClaudeCode, or other AI with tool access
+- Has native tools (file write, web search, exec, etc.)
+- Polls Brain directly
+- Executes using its OWN tools (no external AI API needed)
+- Reports results back
+
+**Use when:** You have OpenClaw/ClaudeCode running on the machine
+
+**Example:** OpenClaw AI polls `GET /api/worker?action=poll` and executes directly
+
+### Key Point
+The **Brain doesn't know or care** which type you use. It:
+1. Checks capability match (does worker advertise `content.storyboard`?)
+2. Sends Execution Package via poll response
+3. Receives Result Package via callback
+
+The worker implementation handles execution differently, but the Contract remains identical.
 
 ---
 

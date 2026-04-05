@@ -249,6 +249,58 @@ the-brain-2/
 
 ---
 
+## 4.5 Worker Types (Dumb vs Smart)
+
+Both worker types use the **same database tables**, **same API endpoints**, and **same Contract**. The Brain does not distinguish between them.
+
+### Type A: "Dumb" Worker (External AI)
+| Aspect | Details |
+|---|---|
+| **What** | Standalone Node.js process, no built-in intelligence |
+| **Execution** | Receives job → calls external AI API (Kilo, OpenAI) → returns result |
+| **Tools** | Whatever the external AI provides |
+| **Registration** | `connection_type: 'polling'` in `worker_connections` |
+| **File** | `docs/openclaw-worker.js` |
+| **Use When** | You have a bare machine with no AI assistant |
+
+**Environment:**
+```bash
+export KILO_API_KEY="xxx"        # External AI provider
+export WORKER_ID="worker-001"
+export BRAIN_URL="https://..."
+export WORKER_TOKEN="jwt-from-ui"
+```
+
+### Type B: "Smart" Worker (Built-in AI)
+| Aspect | Details |
+|---|---|
+| **What** | OpenClaw, ClaudeCode, or other AI with native tool access |
+| **Execution** | Polls Brain → receives job → executes using OWN tools → returns result |
+| **Tools** | Native: file write, web search, exec, browser, etc. |
+| **Registration** | `connection_type: 'polling'` in `worker_connections` |
+| **Use When** | You have OpenClaw/ClaudeCode running on the machine |
+
+**Environment:**
+```bash
+export WORKER_ID="openclaw-worker"
+export BRAIN_URL="https://..."
+export WORKER_TOKEN="jwt-from-ui"
+# NO KILO_API_KEY needed — uses own AI
+```
+
+### From Brain's Perspective
+Both are identical:
+1. Worker registers with capabilities (e.g., `content.storyboard`)
+2. Brain queues job for that capability
+3. Worker polls `GET /api/worker?action=poll`
+4. Brain returns Execution Package
+5. Worker executes (however it wants)
+6. Worker reports result via callback
+
+**Key:** The Brain only validates the Result Package format, not execution method.
+
+---
+
 ## 5. API Endpoints
 
 ### Serverless Functions (7/12 used — 5 slots remain)

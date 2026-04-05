@@ -1,5 +1,55 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-04
+Last updated: 2026-04-05
+
+## Session 2026-04-04/05 – Sprint 1.5 Worker Architecture Clarification
+**CRITICAL DISCOVERY: Worker Types (Dumb vs Smart)**
+
+### The Confusion
+- **Location:** Architecture understanding between Brain, Worker, and Kimi CLI
+- **Expected:** Single "worker" concept — a Node.js script that runs jobs
+- **Actual:** Two completely different worker implementations with same Contract
+- **Impact:** Hours of debugging polling issues when root cause was architecture mismatch
+
+### Discovery
+The system supports **TWO worker types** using identical API/Contract:
+
+| Type | Implementation | AI Source | Use Case |
+|------|---------------|-----------|----------|
+| **"Dumb" Worker** | `docs/openclaw-worker.js` | External API (Kilo) | Bare machine, no AI |
+| **"Smart" Worker** | OpenClaw/ClaudeCode directly | Built-in tools | Machine WITH AI assistant |
+
+### The Realization
+Our Fly.io box has **OpenClaw AI running** — it's a "Smart" worker! It doesn't need:
+- ❌ `docs/openclaw-worker.js` 
+- ❌ Kilo API key
+- ❌ Separate Node.js process
+
+It just needs to:
+- ✅ Poll Brain directly: `GET /api/worker?action=poll`
+- ✅ Execute using its OWN tools (file, web, exec, etc.)
+- ✅ Report results back
+
+### Files Updated
+1. `BRAIN_WORKER_CONTRACT.md` v1.3 — Added Worker Types section
+2. `SYSTEM_REFERENCE.md` — Added section 4.5 documenting both types
+3. `api/worker.js` — Fixed poll to return both `pending` AND `assigned` jobs
+4. `sprints/SPRINT_1_5_SESSION_SUMMARY_2026-04-04.md` — Full session documentation
+5. `docs/ARCHITECTURE_BRAIN_WORKER.md` — Architecture diagram
+
+### Current Worker State (fly-worker)
+- Status: `busy` (stuck job from testing)
+- Type: Should be "Smart" (OpenClaw AI)
+- Issue: Previously configured as "Dumb" (using worker.js)
+- Next Step: Reset worker, have OpenClaw poll directly
+
+### For Future Worker Setup
+**Before setting up a new worker, determine:**
+1. Will this machine have OpenClaw/ClaudeCode running? → **Smart Worker**
+2. Is this a bare automated machine? → **Dumb Worker**
+
+**Documentation:** See `docs/ARCHITECTURE_BRAIN_WORKER.md` for full setup guide.
+
+---
 
 ## Session 2026-04-03 – S1-00 Provider Cascade Finalised
 - Discovered: Provider failures were not classified, causing "All providers failed" with no diagnostic info. Rate limits from all providers (Google 429 quota, OpenRouter 429 upstream, Groq 429 TPM, Moonshot insufficient balance) hit simultaneously.
