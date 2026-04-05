@@ -56,6 +56,43 @@ async function queueJob(db, {
 }
 
 /**
+ * Check if a worker can handle a specific job type.
+ * 
+ * Smart workers: Universal by default (wildcard "*"), only opt-out specific capabilities
+ * Dumb workers: Must explicitly list ALL capabilities they support
+ */
+function canWorkerHandleJob(workerCaps, workerType, jobType) {
+  const caps = workerCaps || {};
+  
+  // Smart workers: Universal by default, opt-out specific capabilities
+  if (workerType === 'smart') {
+    const hasWildcard = caps['*']?.available === true || caps['*'] === true;
+    const explicitlyDisabled = caps[jobType]?.available === false;
+    
+    if (hasWildcard && !explicitlyDisabled) {
+      return true;
+    }
+    
+    // Fallback: check explicit capability (for hybrid mode)
+    const cap = caps[jobType];
+    if (cap === true) return true;
+    if (cap && typeof cap === 'object' && cap.available !== false) return true;
+    
+    return false;
+  }
+  
+  // Dumb workers: Must explicitly list ALL capabilities
+  // shell.execute is universal for backward compatibility
+  if (jobType === 'shell.execute') return true;
+
+  const cap = caps[jobType];
+  if (cap === true) return true;
+  if (cap && typeof cap === 'object' && cap.available !== false) return true;
+
+  return false;
+}
+
+/**
  * Check if a worker is available for a job
  * Uses JavaScript filtering instead of JSON_CONTAINS for TiDB compatibility
  */
@@ -64,7 +101,7 @@ async function checkWorkerAvailability(db, user_id, capability) {
   
   // Get all online OR busy workers for this user (busy workers can still queue jobs)
   const [workers] = await db.execute(
-    `SELECT worker_id, capabilities FROM worker_connections 
+    `SELECT worker_id, capabilities, worker_type FROM worker_connections 
      WHERE user_id = ? AND status IN ('online', 'busy')`,
     [user_id]
   );
@@ -74,21 +111,17 @@ async function checkWorkerAvailability(db, user_id, capability) {
   // Check if any worker has the required capability
   for (const w of workers) {
     let caps = w.capabilities;
-    console.log(`[WorkflowJob] Worker ${w.worker_id}: raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
+    const workerType = w.worker_type || 'dumb';
+    
+    console.log(`[WorkflowJob] Worker ${w.worker_id} (${workerType}): raw capabilities = ${JSON.stringify(caps)} (type: ${typeof caps})`);
     
     if (typeof caps === 'string') {
       try { caps = JSON.parse(caps); } catch (e) { caps = {}; }
     }
     console.log(`[WorkflowJob] Worker ${w.worker_id}: parsed capabilities = ${JSON.stringify(caps)}`);
     
-    // Support both array format: ["cap1", "cap2"] and object format: {"cap1": {...}, "cap2": {...}}
-    let hasCapability = false;
-    if (Array.isArray(caps)) {
-      hasCapability = caps.includes(capability);
-    } else if (caps && typeof caps === 'object') {
-      // Object format - keys are capability names
-      hasCapability = Object.keys(caps).includes(capability) || capability in caps;
-    }
+    // Use smart/dumb worker logic
+    const hasCapability = canWorkerHandleJob(caps, workerType, capability);
     
     if (hasCapability) {
       console.log(`[WorkflowJob] Found matching worker ${w.worker_id} with capability ${capability}`);

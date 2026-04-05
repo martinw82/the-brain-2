@@ -184,7 +184,20 @@ export default function WorkerStatusPanel({ projectId }) {
               </div>
 
               {/* Capability badges */}
-              <div style={{ display: 'flex', gap: 4 }}>
+              <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                {/* Worker type badge */}
+                <span 
+                  title={w.worker_type === 'smart' ? 'Smart Worker (universal)' : 'Dumb Worker (explicit capabilities)'}
+                  style={{ 
+                    fontSize: 10, 
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    background: w.worker_type === 'smart' ? 'rgba(16,185,129,0.2)' : 'rgba(107,114,128,0.2)',
+                    color: w.worker_type === 'smart' ? '#10b981' : '#9ca3af',
+                  }}
+                >
+                  {w.worker_type === 'smart' ? '🧠 smart' : '🤖 dumb'}
+                </span>
                 {w.capabilities?.['video.render']?.available && (
                   <span title="Video rendering" style={{ fontSize: 12 }}>
                     🎬

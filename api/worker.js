@@ -60,6 +60,7 @@ const WORKER_TABLES = [
     worker_id VARCHAR(64) NOT NULL UNIQUE,
     user_id VARCHAR(36) NOT NULL,
     name VARCHAR(255),
+    worker_type ENUM('smart', 'dumb') DEFAULT 'dumb',
     capabilities JSON,
     status ENUM('online', 'offline', 'busy') DEFAULT 'offline',
     version VARCHAR(50),
@@ -73,6 +74,7 @@ const WORKER_TABLES = [
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_user_id (user_id),
     INDEX idx_status (status),
+    INDEX idx_worker_type (worker_type),
     INDEX idx_last_seen (last_seen)
   )`,
   `CREATE TABLE IF NOT EXISTS job_queue (
@@ -131,29 +133,56 @@ async function ensureTablesExist(db) {
 async function getWorkerCapabilities(db, workerId) {
   try {
     const [rows] = await db.execute(
-      'SELECT capabilities FROM worker_connections WHERE worker_id = ?',
+      'SELECT capabilities, worker_type FROM worker_connections WHERE worker_id = ?',
       [workerId]
     );
-    if (rows.length === 0) return {};
-    return typeof rows[0].capabilities === 'string'
+    if (rows.length === 0) return { caps: {}, workerType: 'dumb' };
+    const caps = typeof rows[0].capabilities === 'string'
       ? JSON.parse(rows[0].capabilities)
       : rows[0].capabilities || {};
+    return { caps, workerType: rows[0].worker_type || 'dumb' };
   } catch {
-    return {};
+    return { caps: {}, workerType: 'dumb' };
   }
 }
 
 /**
  * Check if a worker can handle a specific job type.
- * Workers with the job_type key in their capabilities (truthy) match.
- * shell.execute matches any worker (universal capability).
+ * 
+ * Smart workers: Universal by default (wildcard "*"), only opt-out specific capabilities
+ * Dumb workers: Must explicitly list ALL capabilities they support
+ * 
+ * @param {object} workerCaps - Worker's capabilities JSON
+ * @param {string} workerType - 'smart' or 'dumb'
+ * @param {string} jobType - The job capability required
+ * @returns {boolean}
  */
-function canWorkerHandleJob(workerCaps, jobType) {
-  // Universal job types any worker can handle
+function canWorkerHandleJob(workerCaps, workerType, jobType) {
+  // Normalize capabilities
+  const caps = workerCaps || {};
+  
+  // Smart workers: Universal by default, opt-out specific capabilities
+  if (workerType === 'smart') {
+    const hasWildcard = caps['*']?.available === true || caps['*'] === true;
+    const explicitlyDisabled = caps[jobType]?.available === false;
+    
+    if (hasWildcard && !explicitlyDisabled) {
+      return true;
+    }
+    
+    // Fallback: check explicit capability (for hybrid mode)
+    const cap = caps[jobType];
+    if (cap === true) return true;
+    if (cap && typeof cap === 'object' && cap.available !== false) return true;
+    
+    return false;
+  }
+  
+  // Dumb workers: Must explicitly list ALL capabilities
+  // shell.execute is universal for backward compatibility
   if (jobType === 'shell.execute') return true;
 
-  // Check if worker has the capability
-  const cap = workerCaps[jobType];
+  const cap = caps[jobType];
   if (cap === true) return true;
   if (cap && typeof cap === 'object' && cap.available !== false) return true;
 
@@ -231,6 +260,7 @@ async function handleRegister(req, res) {
   const {
     worker_id,
     capabilities = {},
+    worker_type = 'dumb',  // Default to dumb for backward compatibility
     platform = 'unknown',
     hostname = 'unknown',
     supported_protocols = ['sse', 'polling'],
@@ -258,6 +288,7 @@ async function handleRegister(req, res) {
         `UPDATE worker_connections
          SET status = 'online',
              capabilities = ?,
+             worker_type = ?,
              platform = ?,
              supported_protocols = ?,
              metadata = ?,
@@ -266,6 +297,7 @@ async function handleRegister(req, res) {
          WHERE id = ?`,
         [
           JSON.stringify(capabilities),
+          worker_type,
           platform,
           JSON.stringify(supported_protocols),
           JSON.stringify({ hostname, ...metadata }),
@@ -279,13 +311,14 @@ async function handleRegister(req, res) {
       await db.execute(
         `INSERT INTO worker_connections
          (id, worker_id, user_id, connection_type, status, capabilities,
-          platform, supported_protocols, metadata, connected_at, last_seen)
-         VALUES (?, ?, ?, 'sse', 'online', ?, ?, ?, ?, ?, ?)`,
+          worker_type, platform, supported_protocols, metadata, connected_at, last_seen)
+         VALUES (?, ?, ?, 'sse', 'online', ?, ?, ?, ?, ?, ?, ?)`,
         [
           connectionId,
           worker_id,
           user.userId,
           JSON.stringify(capabilities),
+          worker_type,
           platform,
           JSON.stringify(supported_protocols),
           JSON.stringify({ hostname, ...metadata }),
@@ -383,7 +416,7 @@ async function handleSSE(req, res) {
   }, 30000); // 30 second heartbeat
 
   // Load worker capabilities for job filtering
-  const workerCaps = await getWorkerCapabilities(db, worker_id);
+  const { caps: workerCaps, workerType } = await getWorkerCapabilities(db, worker_id);
 
   // Job checking interval
   const jobCheckInterval = setInterval(async () => {
@@ -400,7 +433,7 @@ async function handleSSE(req, res) {
       );
 
       // Find first job this worker can handle
-      const job = jobs.find(j => canWorkerHandleJob(workerCaps, j.job_type));
+      const job = jobs.find(j => canWorkerHandleJob(workerCaps, workerType, j.job_type));
 
       if (job) {
         // Assign job to this worker
@@ -772,6 +805,7 @@ async function handleStatus(req, res) {
           id: w.id,
           worker_id: w.worker_id,
           status: w.status,
+          worker_type: w.worker_type || 'dumb',
           capabilities: caps,
           last_seen: w.last_seen,
           current_job: w.current_job_id ? {
@@ -808,7 +842,7 @@ async function handleList(req, res) {
   const db = await getDb();
   try {
     const [workers] = await db.execute(
-      `SELECT id, worker_id, name, capabilities, status, platform, 
+      `SELECT id, worker_id, name, capabilities, worker_type, status, platform, 
               connection_type, http_url, current_job_id, last_seen, created_at
        FROM worker_connections 
        WHERE user_id = ?
@@ -822,6 +856,7 @@ async function handleList(req, res) {
         worker_id: w.worker_id,
         name: w.name,
         capabilities: parseJson(w.capabilities),
+        worker_type: w.worker_type || 'dumb',
         status: w.status,
         platform: w.platform,
         connection_type: w.connection_type,
@@ -853,6 +888,7 @@ async function handleCreate(req, res) {
     worker_id,
     name,
     capabilities = {},
+    worker_type = 'dumb',
     connection_type = 'polling',
     http_url = null
   } = req.body || {};
@@ -878,9 +914,9 @@ async function handleCreate(req, res) {
 
     await db.execute(
       `INSERT INTO worker_connections 
-       (id, worker_id, user_id, name, capabilities, status, connection_type, http_url, created_at, last_seen)
-       VALUES (?, ?, ?, ?, ?, 'online', ?, ?, NOW(), NOW())`,
-      [id, worker_id, user.userId, name || worker_id, JSON.stringify(capabilities), connection_type, http_url]
+       (id, worker_id, user_id, name, capabilities, worker_type, status, connection_type, http_url, created_at, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, 'online', ?, ?, NOW(), NOW())`,
+      [id, worker_id, user.userId, name || worker_id, JSON.stringify(capabilities), worker_type, connection_type, http_url]
     );
 
     return res.status(201).json({
@@ -890,6 +926,7 @@ async function handleCreate(req, res) {
         worker_id,
         name: name || worker_id,
         capabilities,
+        worker_type,
         status: 'online',
         connection_type,
         http_url
@@ -919,7 +956,7 @@ async function handleUpdate(req, res) {
     return res.status(400).json({ error: 'Worker ID is required' });
   }
 
-  const { name, capabilities, status, connection_type, http_url } = req.body || {};
+  const { name, capabilities, worker_type, status, connection_type, http_url } = req.body || {};
 
   const db = await getDb();
   try {
@@ -934,6 +971,10 @@ async function handleUpdate(req, res) {
     if (capabilities !== undefined) {
       updates.push('capabilities = ?');
       values.push(JSON.stringify(capabilities));
+    }
+    if (worker_type !== undefined) {
+      updates.push('worker_type = ?');
+      values.push(worker_type);
     }
     if (status !== undefined) {
       updates.push('status = ?');

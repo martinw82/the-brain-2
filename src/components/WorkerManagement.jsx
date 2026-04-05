@@ -32,6 +32,7 @@ export default function WorkerManagement() {
   const [formData, setFormData] = useState({
     worker_id: '',
     name: '',
+    worker_type: 'dumb',
     connection_type: 'polling',
     http_url: '',
     capabilities: { ...DEFAULT_CAPABILITIES },
@@ -254,29 +255,76 @@ export default function WorkerManagement() {
                 <div style={{ fontSize: 12, color: C.dim, marginBottom: 8, textTransform: 'uppercase' }}>
                   Capabilities
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {Object.entries(w.capabilities || {}).map(([cap, config]) => (
-                    config.available !== false && (
-                      <span
-                        key={cap}
-                        style={{
-                          padding: '4px 10px',
-                          background: C.blue + '15',
-                          color: C.blue,
-                          borderRadius: 4,
-                          fontSize: 12,
-                        }}
-                      >
-                        {cap}
+                {w.worker_type === 'smart' ? (
+                  // Smart worker: show wildcard and opt-outs
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                      <span style={{
+                        padding: '4px 10px',
+                        background: C.green + '15',
+                        color: C.green,
+                        borderRadius: 4,
+                        fontSize: 12,
+                        fontWeight: 500,
+                      }}>
+                        * (universal)
                       </span>
-                    )
-                  ))}
-                </div>
+                      <span style={{ fontSize: 12, color: C.dim }}>Handles all job types by default</span>
+                    </div>
+                    {Object.entries(w.capabilities || {}).some(([cap, config]) => cap !== '*' && config.available === false) && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                        <span style={{ fontSize: 11, color: C.dim }}>Opt-outs:</span>
+                        {Object.entries(w.capabilities || {})
+                          .filter(([cap, config]) => cap !== '*' && config.available === false)
+                          .map(([cap]) => (
+                            <span
+                              key={cap}
+                              style={{
+                                padding: '4px 10px',
+                                background: C.red + '15',
+                                color: C.red,
+                                borderRadius: 4,
+                                fontSize: 12,
+                                textDecoration: 'line-through',
+                              }}
+                            >
+                              {cap}
+                            </span>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  // Dumb worker: show explicit capabilities
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {Object.entries(w.capabilities || {}).map(([cap, config]) => (
+                      config.available !== false && (
+                        <span
+                          key={cap}
+                          style={{
+                            padding: '4px 10px',
+                            background: C.blue + '15',
+                            color: C.blue,
+                            borderRadius: 4,
+                            fontSize: 12,
+                          }}
+                        >
+                          {cap}
+                        </span>
+                      )
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Connection Info */}
               <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.border}`, display: 'flex', gap: 24, fontSize: 12, color: C.dim }}>
                 <div>Type: <strong style={{ color: C.fg }}>{w.connection_type || 'sse'}</strong></div>
+                <div>Worker Type: 
+                  <strong style={{ color: w.worker_type === 'smart' ? C.green : C.dim }}>
+                    {w.worker_type === 'smart' ? '🧠 Smart' : '🤖 Dumb'}
+                  </strong>
+                </div>
                 {w.http_url && <div>URL: <strong style={{ color: C.fg }}>{w.http_url}</strong></div>}
                 <div>Platform: <strong style={{ color: C.fg }}>{w.platform || 'unknown'}</strong></div>
                 <div>Last seen: <strong style={{ color: C.fg }}>{formatDate(w.last_seen)}</strong></div>
@@ -325,6 +373,22 @@ export default function WorkerManagement() {
                 </select>
               </div>
               <div style={{ marginBottom: 16 }}>
+                <label style={labelStyle}>Worker Type</label>
+                <select
+                  value={formData.worker_type}
+                  onChange={(e) => setFormData({ ...formData, worker_type: e.target.value })}
+                  style={inputStyle}
+                >
+                  <option value="dumb">🤖 Dumb - Explicit capabilities only</option>
+                  <option value="smart">🧠 Smart - Universal with opt-outs</option>
+                </select>
+                <div style={{ fontSize: 11, color: C.dim, marginTop: 4 }}>
+                  {formData.worker_type === 'smart' 
+                    ? 'Smart workers handle ALL job types by default. Only opt-out capabilities you cannot support.'
+                    : 'Dumb workers must explicitly list every capability they support.'}
+                </div>
+              </div>
+              <div style={{ marginBottom: 16 }}>
                 <label style={labelStyle}>HTTP URL (optional)</label>
                 <input
                   type="text"
@@ -335,25 +399,65 @@ export default function WorkerManagement() {
                 />
               </div>
               <div style={{ marginBottom: 20 }}>
-                <label style={labelStyle}>Capabilities</label>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {Object.entries(DEFAULT_CAPABILITIES).map(([cap, config]) => (
-                    <label key={cap} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={formData.capabilities[cap]?.available !== false}
-                        onChange={(e) => setFormData({
-                          ...formData,
-                          capabilities: {
-                            ...formData.capabilities,
-                            [cap]: { ...config, available: e.target.checked }
-                          }
-                        })}
-                      />
-                      <span style={{ fontSize: 14 }}>{cap} <span style={{ color: C.dim }}>({config.description})</span></span>
-                    </label>
-                  ))}
-                </div>
+                <label style={labelStyle}>
+                  {formData.worker_type === 'smart' ? 'Opt-out Capabilities (optional)' : 'Capabilities'}
+                </label>
+                {formData.worker_type === 'smart' ? (
+                  <>
+                    <div style={{ 
+                      padding: '10px 12px', 
+                      background: C.green + '15', 
+                      borderRadius: 6,
+                      marginBottom: 12,
+                      fontSize: 13,
+                      color: C.green,
+                    }}>
+                      ✅ All job types are enabled by default. Uncheck capabilities you cannot support.
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {Object.entries(DEFAULT_CAPABILITIES).map(([cap, config]) => (
+                        <label key={cap} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={formData.capabilities[cap]?.available !== false}
+                            onChange={(e) => setFormData({
+                              ...formData,
+                              capabilities: {
+                                ...formData.capabilities,
+                                [cap]: { ...config, available: e.target.checked }
+                              }
+                            })}
+                          />
+                          <span style={{ fontSize: 14 }}>
+                            {cap} <span style={{ color: C.dim }}>({config.description})</span>
+                            {!formData.capabilities[cap]?.available && (
+                              <span style={{ color: C.red, marginLeft: 8 }}>— opted out</span>
+                            )}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {Object.entries(DEFAULT_CAPABILITIES).map(([cap, config]) => (
+                      <label key={cap} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.capabilities[cap]?.available !== false}
+                          onChange={(e) => setFormData({
+                            ...formData,
+                            capabilities: {
+                              ...formData.capabilities,
+                              [cap]: { ...config, available: e.target.checked }
+                            }
+                          })}
+                        />
+                        <span style={{ fontSize: 14 }}>{cap} <span style={{ color: C.dim }}>({config.description})</span></span>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
                 <button

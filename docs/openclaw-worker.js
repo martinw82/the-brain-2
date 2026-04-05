@@ -47,16 +47,24 @@ const CONFIG = {
   // Where to save files locally
   work_dir: process.env.WORK_DIR || path.join(__dirname, 'brain-work'),
   
-  // Capabilities this worker advertises
-  capabilities: [
-    'content.storyboard',    // Generate storyboard JSON
-    'asset.plan',            // Download/generate assets
-    'video.render',          // Remotion rendering
-    'content.publish',       // Upload preparation (package files)
-    'shell.execute',         // General commands
-    'file.write',            // File operations
-    'web.search',            // Research
-  ],
+  // Worker type: 'smart' = universal by default, only opt-out specific capabilities
+  worker_type: 'smart',
+  
+  // Capabilities - Smart worker pattern:
+  // - "*": true = handles ALL job types by default
+  // - Opt-out specific capabilities by setting them to false
+  capabilities: {
+    '*': { available: true },          // Universal: handle any job type
+    'video.render': { available: false },  // Opt-out: no GPU for rendering
+    'gpu.render': { available: false },    // Opt-out: no GPU
+    'shell.execute': { available: true },  // Explicit enable
+    'file.write': { available: true },
+    'web.search': { available: true },
+    'code.execute': { available: true },
+    'content.storyboard': { available: true },
+    'asset.plan': { available: true },
+    'content.publish': { available: true },
+  },
 };
 
 // Validate config
@@ -365,6 +373,7 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({
       status: 'healthy',
       worker_id: CONFIG.worker_id,
+      worker_type: CONFIG.worker_type,
       capabilities: CONFIG.capabilities,
     }));
     return;
@@ -617,8 +626,9 @@ server.listen(CONFIG.port, () => {
 ║    POST http://localhost:${CONFIG.port}/execute                    ║
 ║    GET  http://localhost:${CONFIG.port}/health                     ║
 ╠══════════════════════════════════════════════════════════════════╣
+║  Type: ${CONFIG.worker_type === 'smart' ? 'Smart (universal)' : 'Dumb (explicit)'.padEnd(51)} ║
 ║  Capabilities:                                                   ║
-║    ${CONFIG.capabilities.join(', ').substring(0, 54).padEnd(54)} ║
+║    ${(CONFIG.worker_type === 'smart' ? '* (universal with opt-outs)' : Object.keys(CONFIG.capabilities).filter(k => k !== '*').join(', ')).substring(0, 54).padEnd(54)} ║
 ╠══════════════════════════════════════════════════════════════════╣
 ║  Polling:                                                        ║
 ║    Brain URL: ${(CONFIG.brain_url || 'not set').padEnd(48)} ║
