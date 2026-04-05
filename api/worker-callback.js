@@ -45,6 +45,19 @@ export default async function handler(req, res) {
 
     console.log(`[Worker Callback] Received result for job ${job_id}: ${status}`);
 
+    // Update job_queue status
+    const jobStatus = status === 'success' ? 'completed' : 'failed';
+    await db.execute(
+      `UPDATE job_queue 
+       SET status = ?, 
+           result = ?, 
+           error_message = ?,
+           completed_at = NOW() 
+       WHERE id = ?`,
+      [jobStatus, result ? JSON.stringify(result) : null, error || null, job_id]
+    );
+    console.log(`[Worker Callback] Updated job ${job_id} status to ${jobStatus}`);
+
     // Find the workflow instance waiting for this job
     // For now, find most recent running instance for this user
     // In production, we'd track job_id -> workflow_instance mapping
