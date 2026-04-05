@@ -139,9 +139,27 @@ async function pollWorkerJob(instanceId, stepId, jobId) {
         // Advance workflow
         const instanceResult = await workflowInstances.get(instanceId);
         if (instanceResult?.instance) {
-          const nextIndex = getNextStep(instanceResult.instance, [], 0);
+          const instance = instanceResult.instance;
+          
+          // Parse steps from template
+          let steps = [];
+          try {
+            steps = typeof instance.template_steps === 'string'
+              ? JSON.parse(instance.template_steps)
+              : instance.template_steps || [];
+          } catch (e) {
+            console.error('[Workflow] Failed to parse template steps:', e);
+          }
+          
+          const currentStepIndex = instance.current_step_index || 0;
+          const nextIndex = getNextStep(instance, steps, currentStepIndex);
+          
+          console.log(`[Workflow] Advancing from step ${currentStepIndex} to ${nextIndex}`);
+          
           if (nextIndex !== null) {
             await executeStep(instanceId, nextIndex);
+          } else {
+            console.log(`[Workflow] No more steps, workflow complete`);
           }
         }
 
