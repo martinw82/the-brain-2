@@ -281,12 +281,15 @@ async function handleStatus(req, res, db, user) {
     return res.status(400).json({ error: 'job_id is required' });
   }
 
+  console.log(`[WorkflowJob] Status check for job: ${job_id}`);
   const status = await getJobStatus(db, job_id, user.userId);
   
   if (!status) {
+    console.log(`[WorkflowJob] Job not found: ${job_id}`);
     return res.status(404).json({ error: 'Job not found' });
   }
 
+  console.log(`[WorkflowJob] Returning status for ${job_id}:`, status.status);
   return res.status(200).json(status);
 }
 

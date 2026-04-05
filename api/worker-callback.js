@@ -39,7 +39,10 @@ export default async function handler(req, res) {
   try {
     const { job_id, task_id, status, result, error, usage, manifest, insights } = req.body || {};
 
+    console.log(`[Worker Callback] Request body:`, JSON.stringify(req.body, null, 2));
+
     if (!job_id || !status) {
+      console.error(`[Worker Callback] Missing required fields: job_id=${job_id}, status=${status}`);
       return res.status(400).json({ error: 'job_id and status are required' });
     }
 
@@ -47,7 +50,9 @@ export default async function handler(req, res) {
 
     // Update job_queue status
     const jobStatus = status === 'success' ? 'completed' : 'failed';
-    await db.execute(
+    console.log(`[Worker Callback] Setting job status to: ${jobStatus}`);
+    
+    const [updateResult] = await db.execute(
       `UPDATE job_queue 
        SET status = ?, 
            result = ?, 
@@ -56,7 +61,7 @@ export default async function handler(req, res) {
        WHERE id = ?`,
       [jobStatus, result ? JSON.stringify(result) : null, error || null, job_id]
     );
-    console.log(`[Worker Callback] Updated job ${job_id} status to ${jobStatus}`);
+    console.log(`[Worker Callback] Updated job ${job_id} status to ${jobStatus}, affected rows:`, updateResult.affectedRows);
 
     // Find the workflow instance waiting for this job
     // For now, find most recent running instance for this user
