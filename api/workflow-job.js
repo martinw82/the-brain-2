@@ -147,12 +147,19 @@ async function getJobStatus(db, job_id, user_id) {
   }
   
   const job = jobs[0];
+  
+  // Handle TiDB JSON - result may already be object
+  let result = job.result;
+  if (result && typeof result === 'string') {
+    try { result = JSON.parse(result); } catch { result = null; }
+  }
+  
   return {
     job_id: job.id,
     job_type: job.job_type,
     status: job.status,
     assigned_to: job.assigned_to || null,
-    result: job.result ? JSON.parse(job.result) : null,
+    result: result,
     error: job.error_message || null,
     created_at: job.created_at,
     started_at: job.started_at,
