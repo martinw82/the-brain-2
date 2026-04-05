@@ -473,13 +473,12 @@ async function handlePoll(req, res) {
       [worker_id]
     );
 
-    // Fetch pending jobs and filter by worker capability
+    // Fetch pending or already-assigned jobs and filter by worker capability
     const workerCaps = await getWorkerCapabilities(db, worker_id);
     const [allJobs] = await db.execute(
       `SELECT * FROM job_queue
        WHERE user_id = ?
-         AND status = 'pending'
-         AND (assigned_to IS NULL OR assigned_to = ?)
+         AND (status = 'pending' OR (status = 'assigned' AND assigned_to = ?))
        ORDER BY priority ASC, created_at ASC
        LIMIT 10`,
       [user_id, worker_id]
