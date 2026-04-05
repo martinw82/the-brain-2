@@ -505,14 +505,21 @@ async function handlePoll(req, res) {
   res.setHeader('Expires', '0');
 
   try {
+    console.log(`[Worker Poll] Starting poll for ${worker_id}, user ${user_id}`);
+    
     // Update last_seen
+    console.log('[Worker Poll] Updating last_seen...');
     await db.execute(
       'UPDATE worker_connections SET last_seen = NOW() WHERE worker_id = ?',
       [worker_id]
     );
 
     // Fetch pending or already-assigned jobs and filter by worker capability
+    console.log('[Worker Poll] Getting worker capabilities...');
     const { caps: workerCaps, workerType } = await getWorkerCapabilities(db, worker_id);
+    console.log(`[Worker Poll] Worker type: ${workerType}, caps:`, Object.keys(workerCaps));
+    
+    console.log('[Worker Poll] Fetching jobs...');
     const [allJobs] = await db.execute(
       `SELECT * FROM job_queue
        WHERE user_id = ?
@@ -521,14 +528,19 @@ async function handlePoll(req, res) {
        LIMIT 10`,
       [user_id, worker_id]
     );
+    console.log(`[Worker Poll] Found ${allJobs.length} jobs`);
 
+    console.log('[Worker Poll] Checking job capabilities...');
     const job = allJobs.find(j => canWorkerHandleJob(workerCaps, workerType, j.job_type));
+    console.log(`[Worker Poll] Matching job:`, job ? job.job_type : 'none');
 
     if (!job) {
+      console.log('[Worker Poll] No matching job, returning empty');
       return res.status(200).json({ jobs: [] });
     }
 
     // Assign job to this worker
+    console.log(`[Worker Poll] Assigning job ${job.id}...`);
     await db.execute(
       `UPDATE job_queue 
        SET status = 'assigned', assigned_to = ?, updated_at = NOW() 
@@ -537,11 +549,13 @@ async function handlePoll(req, res) {
     );
 
     // Update worker status
+    console.log('[Worker Poll] Updating worker status...');
     await db.execute(
       'UPDATE worker_connections SET current_job_id = ?, status = ? WHERE worker_id = ?',
       [job.id, 'busy', worker_id]
     );
 
+    console.log('[Worker Poll] Returning job to worker');
     return res.status(200).json({
       jobs: [{
         job_id: job.id,
@@ -552,8 +566,8 @@ async function handlePoll(req, res) {
       }]
     });
   } catch (e) {
-    console.error('[Worker Poll] Error:', e);
-    return res.status(500).json({ error: e.message });
+    console.error('[Worker Poll] ERROR:', e.message, e.stack);
+    return res.status(500).json({ error: e.message, stack: e.stack });
   } finally {
     await db.end();
   }
