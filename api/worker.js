@@ -546,6 +546,9 @@ async function handlePoll(req, res) {
         created_at: job.created_at
       }]
     });
+  } catch (e) {
+    console.error('[Worker Poll] Error:', e);
+    return res.status(500).json({ error: e.message });
   } finally {
     await db.end();
   }
