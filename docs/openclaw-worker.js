@@ -2,16 +2,16 @@
  * OpenClaw Generic Worker for The Brain
  * 
  * This worker executes ONE step at a time via local AI (Kilo/Claude).
- * It receives an Execution Package, runs the SOP, returns Result Package.
+ * It POLLs Brain for jobs, runs the SOP, returns Result Package.
  * 
  * Setup:
  *   1. Install: npm install @anthropic-ai/sdk (or use fetch for Kilo)
- *   2. Set env vars: KILO_API_KEY, WORKER_ID
+ *   2. Set env vars: KILO_API_KEY, WORKER_ID, BRAIN_URL, WORKER_TOKEN
  *   3. Run: node openclaw-worker.js
- *   4. Register worker in Brain UI with your IP:PORT
+ *   4. Register worker in Brain UI
  * 
  * Flow:
- *   Brain POST /execute → Worker accepts (202)
+ *   Worker POLL Brain /api/worker?action=poll → Get job
  *   Worker executes SOP via AI → Worker POSTs result to callback_url
  */
 
@@ -31,6 +31,11 @@ const CONFIG = {
   // Worker identity
   worker_id: process.env.WORKER_ID || 'openclaw-001',
   port: process.env.PORT || 3000,
+  
+  // Brain connection (for polling)
+  brain_url: process.env.BRAIN_URL,  // e.g., https://the-brain-2.vercel.app
+  worker_token: process.env.WORKER_TOKEN,  // JWT token from Brain worker registration
+  poll_interval: parseInt(process.env.POLL_INTERVAL || '5000'),  // 5 seconds
   
   // AI Provider (Kilo Gateway)
   kilo_api_key: process.env.KILO_API_KEY,
@@ -426,6 +431,178 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+// Track if worker is currently processing a job
+let isProcessing = false;
+let pollTimer = null;
+
+/**
+ * Poll Brain for jobs
+ */
+async function pollForJobs() {
+  if (isProcessing) {
+    console.log('[Poll] Still processing previous job, skipping...');
+    return;
+  }
+  
+  if (!CONFIG.brain_url || !CONFIG.worker_token) {
+    console.log('[Poll] BRAIN_URL or WORKER_TOKEN not set, skipping poll');
+    return;
+  }
+  
+  try {
+    const pollUrl = `${CONFIG.brain_url}/api/worker?action=poll`;
+    console.log(`[Poll] Checking for jobs at ${pollUrl}`);
+    
+    const response = await fetch(pollUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${CONFIG.worker_token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      console.error(`[Poll] HTTP error: ${response.status}`);
+      return;
+    }
+    
+    const data = await response.json();
+    
+    if (!data.jobs || data.jobs.length === 0) {
+      console.log('[Poll] No jobs available');
+      return;
+    }
+    
+    // Process the first job
+    const job = data.jobs[0];
+    console.log(`[Poll] Received job: ${job.job_id} (${job.job_type})`);
+    
+    isProcessing = true;
+    await processJob(job);
+    isProcessing = false;
+    
+  } catch (error) {
+    console.error('[Poll] Error:', error.message);
+  }
+}
+
+/**
+ * Process a job from Brain
+ */
+async function processJob(job) {
+  console.log(`[Job] Processing: ${job.job_id}`);
+  console.log(`[Job] Type: ${job.job_type}`);
+  console.log(`[Job] Payload:`, job.payload);
+  
+  try {
+    // Execute the job (reuse existing execute logic)
+    const execPkg = {
+      step_ref: job.job_id,
+      workflow_instance_id: job.workflow_id,
+      step: {
+        id: job.job_type,
+        sop: job.payload?.sop || 'Execute the requested task',
+        inputs: job.payload || {},
+      },
+      context: {
+        callback_url: job.callback_url || `${CONFIG.brain_url}/api/worker-callback`,
+      },
+    };
+    
+    // Execute via the HTTP handler logic
+    const result = await executeJob(execPkg);
+    
+    // Report result back to Brain
+    await reportResult(job, result);
+    
+    console.log(`[Job] Completed: ${job.job_id}`);
+    
+  } catch (error) {
+    console.error(`[Job] Failed: ${error.message}`);
+    await reportResult(job, { status: 'failed', error: error.message });
+  }
+}
+
+/**
+ * Report job result back to Brain
+ */
+async function reportResult(job, result) {
+  if (!job.callback_url) {
+    console.log('[Result] No callback URL, skipping report');
+    return;
+  }
+  
+  try {
+    const response = await fetch(job.callback_url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${CONFIG.worker_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        job_id: job.job_id,
+        status: result.status || 'completed',
+        result: result,
+        error: result.error || null,
+      }),
+    });
+    
+    if (response.ok) {
+      console.log('[Result] Reported successfully');
+    } else {
+      console.error(`[Result] Failed to report: ${response.status}`);
+    }
+  } catch (error) {
+    console.error(`[Result] Error reporting: ${error.message}`);
+  }
+}
+
+/**
+ * Execute a job (wrapper around existing execute logic)
+ */
+async function executeJob(execPkg) {
+  // Mock request/response objects for the existing handler
+  const mockReq = {
+    method: 'POST',
+    url: '/execute',
+    headers: { 'content-type': 'application/json' },
+    body: execPkg,
+  };
+  
+  return new Promise((resolve, reject) => {
+    const mockRes = {
+      statusCode: 200,
+      headers: {},
+      writeHead(code, headers) { this.statusCode = code; this.headers = headers; },
+      end(data) {
+        try {
+          const result = JSON.parse(data);
+          resolve(result);
+        } catch {
+          resolve({ status: 'completed', data });
+        }
+      },
+    };
+    
+    // Call the execute handler directly
+    handleExecute(mockReq, mockRes).catch(reject);
+  });
+}
+
+// Start polling
+function startPolling() {
+  if (!CONFIG.brain_url || !CONFIG.worker_token) {
+    console.log('[Worker] Polling disabled: Set BRAIN_URL and WORKER_TOKEN to enable');
+    return;
+  }
+  
+  console.log(`[Worker] Starting polling every ${CONFIG.poll_interval}ms`);
+  pollTimer = setInterval(pollForJobs, CONFIG.poll_interval);
+  
+  // Poll immediately on startup
+  pollForJobs();
+}
+
 server.listen(CONFIG.port, () => {
   console.log(`
 ╔══════════════════════════════════════════════════════════════════╗
@@ -443,11 +620,17 @@ server.listen(CONFIG.port, () => {
 ║  Capabilities:                                                   ║
 ║    ${CONFIG.capabilities.join(', ').substring(0, 54).padEnd(54)} ║
 ╠══════════════════════════════════════════════════════════════════╣
-║  To register with Brain:                                         ║
-║    1. Get your IP: ipconfig (Windows) / ifconfig (Mac)          ║
-║    2. In Brain UI → Workers → Add Worker                        ║
-║    3. http_url: http://YOUR_IP:${CONFIG.port}                       ║
-║    4. capabilities: ${JSON.stringify(CONFIG.capabilities).substring(0, 35).padEnd(35)} ║
+║  Polling:                                                        ║
+║    Brain URL: ${(CONFIG.brain_url || 'not set').padEnd(48)} ║
+║    Poll Interval: ${(CONFIG.poll_interval + 'ms').padEnd(44)} ║
+╠══════════════════════════════════════════════════════════════════╣
+║  Environment Variables:                                          ║
+║    KILO_API_KEY=${CONFIG.kilo_api_key ? '✓ set' : '✗ required'}                    ║
+║    BRAIN_URL=${CONFIG.brain_url ? '✓ set' : '✗ required for polling'}           ║
+║    WORKER_TOKEN=${CONFIG.worker_token ? '✓ set' : '✗ required for polling'}     ║
 ╚══════════════════════════════════════════════════════════════════╝
 `);
+
+  // Start polling for jobs
+  startPolling();
 });
