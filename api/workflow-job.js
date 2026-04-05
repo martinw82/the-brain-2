@@ -62,14 +62,14 @@ async function queueJob(db, {
 async function checkWorkerAvailability(db, user_id, capability) {
   console.log(`[WorkflowJob] Checking worker availability: user=${user_id}, capability=${capability}`);
   
-  // Get all online workers for this user
+  // Get all online OR busy workers for this user (busy workers can still queue jobs)
   const [workers] = await db.execute(
     `SELECT worker_id, capabilities FROM worker_connections 
-     WHERE user_id = ? AND status = 'online'`,
+     WHERE user_id = ? AND status IN ('online', 'busy')`,
     [user_id]
   );
   
-  console.log(`[WorkflowJob] Found ${workers.length} online workers for user ${user_id}`);
+  console.log(`[WorkflowJob] Found ${workers.length} online/busy workers for user ${user_id}`);
   
   // Check if any worker has the required capability
   for (const w of workers) {
