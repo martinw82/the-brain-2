@@ -1,5 +1,102 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-05
+Last updated: 2026-04-05 (Sprint 1 Complete - Worker Architecture)
+
+## Session 2026-04-05 – Sprint 1 COMPLETE: Brain-Worker Handshake
+
+### ✅ ACHIEVED: Full End-to-End Workflow Execution
+**Workflow tested:** `video-auto-pipeline` (12 steps, topic: alpha dog)  
+**Result:** ALL 12 steps completed successfully
+
+| Step | Type | Component | Status |
+|------|------|-----------|--------|
+| 1 | Brain | Topic Research | ✅ |
+| 2 | Brain | Script Writing | ✅ |
+| 3 | Trust Gate | Script Review | ✅ |
+| 4 | Brain | Retention Analysis | ✅ |
+| 5 | Worker | Storyboard Generation | ✅ |
+| 6 | Trust Gate | Storyboard Review | ✅ |
+| 7 | Brain | SEO Keywords | ✅ |
+| 8 | Worker | Asset Sourcing | ✅ |
+| 9 | Trust Gate | Asset Review | ✅ |
+| 10 | Brain | Quality Assessment | ✅ |
+| 11 | Trust Gate | Pre-Upload Review | ✅ |
+| 12 | Worker | Upload Prep | ✅ |
+
+### Technical Achievements
+1. **Smart Worker Architecture** - Universal `*` capability pattern working
+2. **Worker Polling** - 5-second poll interval, job assignment, status tracking
+3. **Callback System** - Worker reports results, Brain updates workflow
+4. **TiDB JSON Handling** - Fixed all `JSON.parse([object Object])` issues
+5. **Workflow Continuation** - After worker job completes, workflow advances correctly
+
+### Files Modified (Sprint 1)
+- `api/worker.js` - Poll endpoint, capability matching, smart/dumb logic
+- `api/workflow-job.js` - Queue, status, TiDB JSON fixes
+- `api/worker-callback.js` - Result handling, job_queue updates
+- `src/workflows.js` - Workflow advancement after worker completion
+- `src/components/WorkerManagement.jsx` - Worker type UI
+- `src/components/WorkerStatusPanel.jsx` - Worker type badges
+- `migrations/010_add_worker_type.sql` - Database migration
+- `docs/openclaw-worker.js` - Smart worker reference implementation
+
+---
+
+## Sprint 2 Preparation: Critical Pain Points Identified
+
+### Pain Point 1: Workflow Builder for Worker/Brain Step Options [HIGH PRIORITY]
+**Status:** Current workflow templates hardcode step locations (brain vs worker)
+**Problem:** No UI or API to dynamically assign steps to brain or worker
+**Impact:** Every workflow change requires code changes
+**Sprint 2 Priority:** HIGHEST
+**Solution Direction:** 
+- Step configuration UI: `execution_location: 'brain' | 'worker' | 'auto'`
+- Capability-based routing: Auto-assign to worker if capability matches
+- Override option per step in workflow template editor
+
+### Pain Point 2: Smart vs Dumb Worker Viability Analysis
+**Status:** Smart Worker proven working; Dumb Worker theoretical only
+**Question:** Can Dumb Workers actually work in production?
+**Analysis:**
+| Aspect | Smart Worker | Dumb Worker |
+|--------|-------------|-------------|
+| Implementation | OpenClaw AI on Fly.io | Standalone scripts |
+| AI Source | Built-in (Claude/Kimi) | Must call external API |
+| Setup Complexity | Low (single integrated system) | High (API keys, error handling) |
+| Maintenance | Auto-updates with OpenClaw | Manual updates per capability |
+| Use Case | General purpose | Specialized (GPU rendering, specific API) |
+| Production Viability | ✅ PROVEN | ❓ UNTESTED |
+
+**Sprint 2 Decision:** Focus on Smart Workers; Dumb Workers only for specialized hardware (GPU nodes)
+
+### Pain Point 3: SQL Schema State Documentation [CRITICAL]
+**Status:** 39+ tables, no authoritative documentation
+**Problem:** Schema scattered across migrations, no single source of truth
+**Impact:** Database changes are risky; foreign key relationships unclear
+**Sprint 2 Priority:** CRITICAL
+**Required Deliverable:** `SQL_SCHEMA_STATE.md` documenting:
+- All 39+ tables with descriptions
+- Foreign key relationships
+- Indexes and constraints
+- Enum values (worker_type, job_status, etc.)
+- JSON column structures
+
+### Pain Point 4: Brain-Side Content Generation Still Broken
+**Status:** Provider cascade works but quota exhaustion blocks progress
+**Problem:** Free tier providers exhausted after ~4 steps
+**Impact:** Cannot complete brain-side steps reliably
+**Root Cause:** Provider quota management, not code
+**Sprint 2 Options:**
+1. Paid provider tiers (recommended for production)
+2. Provider health check API (test before workflow)
+3. Better error handling for quota exhaustion
+
+### Pain Point 5: Missing Video Render Step
+**Status:** Workflow stops at upload prep, no actual video generated
+**Gap:** 12-step workflow generates storyboard but no rendered video
+**Sprint 2 Addition:** Step 13: `video.render` with Remotion
+**Requirement:** GPU worker or Smart Worker with render capability
+
+---
 
 ## Session 2026-04-04/05 – Sprint 1.5 Worker Architecture Clarification
 **CRITICAL DISCOVERY: Worker Types (Dumb vs Smart)**

@@ -1,7 +1,12 @@
 # BRAIN_ARCHITECTURE_ANCHOR.md
-**Last updated:** April 2026  
+**Last updated:** April 2026 (Sprint 1 - Worker Architecture Complete)  
 **Status:** Immutable reference. Do not modify without explicit architectural review.  
 **Role:** Every ticket, PR, and session must open with alignment to this document.
+
+**Sprint 1 Achievement:** Brain-Worker Handshake Complete ✅
+- Smart Worker architecture implemented and tested
+- Full 12-step workflow executed end-to-end (YouTube pipeline)
+- Worker polling, job assignment, callback, and workflow continuation working
 
 ---
 
@@ -159,7 +164,56 @@ Before any code change, answer these four questions. If any answer is "no", reje
 
 ---
 
-## 10. What Lives Where (Quick Reference)
+## 10. Worker Types: Smart vs Dumb (Sprint 1 Implementation)
+
+### Smart Workers (Universal Capability Pattern)
+**Default mode for OpenClaw and similar integrated workers.**
+
+- **Universal by default:** `{"*": {"available": true}}` - handles ALL job types
+- **Opt-out pattern:** Only specify capabilities worker CANNOT do: `{"video.render": {"available": false}}`
+- **Auto-upgrading:** When Brain adds new capabilities, Smart Workers automatically support them
+- **Use case:** OpenClaw with built-in AI tools (web search, file write, code execution)
+
+### Dumb Workers (Explicit Capability Pattern)
+**For standalone scripts with limited, fixed capabilities.**
+
+- **Must explicitly list ALL capabilities:** `{"shell.execute": true, "file.write": true}`
+- **No wildcard:** Every capability must be declared
+- **Manual updates required:** When Brain adds new capabilities, Dumb Workers must be updated
+- **Use case:** Specialized GPU render node, specific API integration script
+
+### Database Schema
+```sql
+worker_type ENUM('smart', 'dumb') DEFAULT 'dumb'
+capabilities JSON  -- Object format for both types
+```
+
+### Capability Resolution Logic
+```javascript
+// Smart worker
+if (workerType === 'smart') {
+  const hasWildcard = caps['*']?.available === true;
+  const explicitlyDisabled = caps[jobType]?.available === false;
+  return hasWildcard && !explicitlyDisabled;
+}
+
+// Dumb worker  
+if (workerType === 'dumb') {
+  return caps[jobType]?.available === true || jobType === 'shell.execute';
+}
+```
+
+### Production Finding (April 2026)
+**Smart Workers are the practical choice.** OpenClaw running on Fly.io with `*` wildcard successfully executed:
+- content.storyboard
+- asset.plan  
+- content.publish
+
+All via the same worker instance without explicit capability updates.
+
+---
+
+## 11. What Lives Where (Quick Reference)
 
 | Concern | Lives In |
 |---|---|
@@ -176,6 +230,8 @@ Before any code change, answer these four questions. If any answer is "no", reje
 | Asset generation (images, video, audio) | Worker |
 | Intermediate result reporting | Worker → Brain |
 | Provider selection per step | Worker (Brain passes model hint) |
+| Worker type (smart/dumb) | Worker registration + DB |
+| Capability matching | Brain (poll endpoint) |
 
 ---
 

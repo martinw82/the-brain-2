@@ -1,6 +1,6 @@
 # ROADMAP.md
-**Last updated:** 2026-04-05 — Sprint 1.5 architecture clarified (Dumb vs Smart workers)  
-**Alignment to Anchor + Contract:** All sprints keep workflow definitions and relational linking in the Brain. Workers execute, report, and remain subordinate. **Worker Types clarified:** Both "Dumb" (external AI) and "Smart" (built-in AI) workers use same Contract.
+**Last updated:** 2026-04-06 — Sprint 1.5 COMPLETE (Brain-Worker handshake verified)  
+**Alignment to Anchor + Contract:** All sprints keep workflow definitions and relational linking in the Brain. Workers execute, report, and remain subordinate. **Smart Worker architecture proven in production.**
 
 ---
 
@@ -16,45 +16,45 @@ Make Spine a reliable, observable, and genuinely useful personal AI orchestratio
 |---|---|---|---|
 | 0 | Documentation Lock | ✅ ARCHIVED | `/sprints/SPRINT_0_DOCUMENTATION_LOCK.md` |
 | 1 | Stabilisation + Generic Workflow Engine | ✅ ARCHIVED | `/sprints/SPRINT_1_STABILISATION.md` |
-| 1.5 | Worker Integration & E2E Validation | 🔨 ACTIVE | `/sprints/SPRINT_1_5_WORKER_COMPLETION.md` |
-| 2 | Pipeline Expansion + REL Graph Improvements | ⏳ WAITING | `/sprints/SPRINT_2_PIPELINE_EXPANSION.md` |
+| 1.5 | Worker Integration & E2E Validation | ✅ **ARCHIVED** | `/sprints/SPRINT_1_5_WORKER_COMPLETION.md` |
+| 2 | Pipeline Expansion + REL Graph Improvements | 🔨 **ACTIVE** | `/sprints/SPRINT_2_PIPELINE_EXPANSION.md` |
 | 3 | State Management + Smart Dump | ⏳ WAITING | `/sprints/SPRINT_3_STATE_SMART_DUMP.md` |
 | 4 | Dogfooding + Validation | ⏳ WAITING | `/sprints/SPRINT_4_DOGFOODING.md` |
 
 ---
 
-## Why Sprint 1.5?
+## Sprint 1.5 Completion Summary (2026-04-05)
 
-During Sprint 1 S1-04, discovered that **real worker integration is larger scope than anticipated**:
+**Status:** ✅ ARCHIVED — Brain-Worker handshake complete and tested
 
-- Sprint 1 delivered: Architecture, patterns, dry-run validation
-- Sprint 1 did NOT deliver: Actual HTTP calls from runner to workers, full gate pause/resume flow
+**Delivered:**
+- Smart Worker architecture (OpenClaw AI) proven with universal `*` capabilities
+- Full 12-step YouTube workflow executed end-to-end (Brain ↔ Worker ↔ Brain)
+- HTTP Async Callback pattern validated via real network test
+- Resume token system for gate authority implemented
+- Worker polling at 5-second intervals working
 
-**Sprint 1.5 bridges this gap** before Sprint 2 (which is independent pipeline work).
+**Known Limitations Carried to Sprint 2:**
+- Brain-side AI execution degraded (free provider exhaustion)
+- SQL schema documentation incomplete (16/39+ tables documented)
+- Workflow builder UI missing (Brain/Worker assignment requires JSON editing)
+
+**See:** `/sprints/SPRINT_1_5_WORKER_COMPLETION.md` for full technical details.
 
 ---
 
-## Current Blockers
+## Current Blockers (Sprint 2)
 
-**Sprint 1.5 Status:** Architecture clarified, implementation 80% complete
+### Blocker 1: Brain-Side AI Provider Exhaustion
+**Status:** Active constraint  
+**Impact:** Brain-side steps (research, script writing) fail after ~4 steps due to free tier limits  
+**Workaround:** Move Brain-side steps to Worker execution where possible  
+**Resolution:** Sprint 2 will test Worker-heavy workflow distribution
 
-### Blocker 1: Worker Type Confusion (RESOLVED)
-- **Issue:** Unclear if worker should be "Dumb" (worker.js) or "Smart" (OpenClaw AI)
-- **Resolution:** Documented both types. Fly.io box has OpenClaw = "Smart" worker
-- **Action:** Reset worker registration, have OpenClaw poll directly
-
-### Blocker 2: Stuck Job in Queue
-- **Issue:** Worker shows "busy" with stuck job from testing
-- **Impact:** New jobs may not be picked up
-- **Action:** Click "🔄 Reset" in Worker UI or run SQL cleanup
-
-### Next Steps to Complete Sprint 1.5
-1. Reset fly-worker in Brain UI
-2. Clear job_queue if needed
-3. Have OpenClaw poll and execute one full workflow
-4. Validate end-to-end: Brain → Queue → Poll → Execute → Report → Continue
-
-See: `/sprints/SPRINT_1_5_SESSION_SUMMARY_2026-04-04.md` for full details
+### Blocker 2: SQL Schema Documentation Gap
+**Status:** 23+ tables undocumented  
+**Risk:** Database changes in Sprint 2 are dangerous without full schema visibility  
+**Action:** Complete `SQL_SCHEMA_STATE.md` as first Sprint 2 task
 
 ---
 
@@ -83,21 +83,9 @@ Sprints are declared complete only when the sprint's validation checkpoint passe
 
 ---
 
-## Sprint 1 Completion Summary
+## Next Session Start Ritual (Sprint 2)
 
-**Status:** ✅ ARCHIVED — 2026-04-04
-
-**Delivered:**
-- S1-00: Provider diagnostic layer with 9 error types
-- S1-01: Generic workflow runner skeleton (mock execution)
-- S1-02: YouTube Factory lego format with execution_location
-- S1-03: Two-way sync code + HTTP async callback pattern (TCP validated)
-- S1-04: Validation & dry-run E2E test (12 steps)
-- S1-05: Documentation updates
-
-**Deferred to Sprint 1.5:**
-- Real worker HTTP integration (runner → UAB → worker)
-- Full gate pause/approve/resume flow
-- End-to-end test with actual worker execution
-
-**See:** `/sprints/SPRINT_1_STABILISATION.md` for full details.
+1. Read `DEVELOPMENT_DISCIPLINE.md` — follow session ritual exactly
+2. Read `SPRINT_2_PIPELINE_EXPANSION.md` — confirm current ticket
+3. Read `CURRENT_PAIN_LOG.md` — check for unresolved issues
+4. State alignment: *"Working on Sprint 2 [Ticket ID]. Alignment to Anchor + Contract: yes — [one sentence]."*

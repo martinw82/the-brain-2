@@ -2,11 +2,12 @@
 **Product:** Spine (codebase: `the-brain-2`)  
 **Repo:** martinw82/the-brain-2  
 **Live URL:** the-brain-2.vercel.app  
-**Last updated:** 2026-04-04 — Sprint 1: S1-03 complete — Two-way sync + HTTP async callback tested and documented  
-**Current version:** v2.2 (Brain OS)  
+**Last updated:** 2026-04-06 — Sprint 1.5 COMPLETE: Smart Worker architecture proven in production (OpenClaw end-to-end test passed)  
+**Current version:** v2.2.1 (Brain OS with Worker Integration)  
 
 > This document is a factual reference for the current state of the codebase. For architectural principles and rules, see `BRAIN_ARCHITECTURE_ANCHOR.md`. For Brain/Worker handshake protocol, see `BRAIN_WORKER_CONTRACT.md`. For active sprint, see `ROADMAP.md`.
 
+--- 
 ---
 
 ## 1. Version History
@@ -248,56 +249,74 @@ the-brain-2/
 **Note on table count:** The 39-table figure predates migration 0003. Current live count is likely 42 (39 + worker_connections, job_queue, job_logs) — verify against live DB before citing a specific number.
 
 ---
+## 4.5 Worker Types: Smart vs Dumb (Production Status)
 
-## 4.5 Worker Types (Dumb vs Smart)
+**Last updated:** 2026-04-06  
+**Status:** Smart Worker proven in production. Dumb Worker theoretical only.
 
-Both worker types use the **same database tables**, **same API endpoints**, and **same Contract**. The Brain does not distinguish between them.
+### Type A: "Smart" Worker (Built-in AI) — PRODUCTION PROVEN ✅
 
-### Type A: "Dumb" Worker (External AI)
-| Aspect | Details |
-|---|---|
-| **What** | Standalone Node.js process, no built-in intelligence |
-| **Execution** | Receives job → calls external AI API (Kilo, OpenAI) → returns result |
-| **Tools** | Whatever the external AI provides |
-| **Registration** | `connection_type: 'polling'` in `worker_connections` |
-| **File** | `docs/openclaw-worker.js` |
-| **Use When** | You have a bare machine with no AI assistant |
+**Implementation:** OpenClaw, ClaudeCode, or similar AI with native tool access polling Brain directly.
 
-**Environment:**
-```bash
-export KILO_API_KEY="xxx"        # External AI provider
-export WORKER_ID="worker-001"
-export BRAIN_URL="https://..."
-export WORKER_TOKEN="jwt-from-ui"
-```
+**Your Production Setup:**
+- **Machine:** Fly.io box running OpenClaw AI
+- **Connection:** Polls Brain directly via `GET /api/worker?action=poll`
+- **Execution:** Uses own AI tools (file write, web search, exec, browser) — no external AI API needed
+- **Registration:** `worker_type: 'smart'` in `worker_connections` table
 
-### Type B: "Smart" Worker (Built-in AI)
-| Aspect | Details |
-|---|---|
-| **What** | OpenClaw, ClaudeCode, or other AI with native tool access |
-| **Execution** | Polls Brain → receives job → executes using OWN tools → returns result |
-| **Tools** | Native: file write, web search, exec, browser, etc. |
-| **Registration** | `connection_type: 'polling'` in `worker_connections` |
-| **Use When** | You have OpenClaw/ClaudeCode running on the machine |
+**Capabilities Pattern (Universal + Opt-Out):**
+```json
+{
+  "worker_type": "smart",
+  "capabilities": {
+    "*": { "available": true },
+    "video.render": { "available": false }
+  }
+}
 
-**Environment:**
-```bash
-export WORKER_ID="openclaw-worker"
-export BRAIN_URL="https://..."
-export WORKER_TOKEN="jwt-from-ui"
+Production Finding (April 2026): OpenClaw successfully executed full 12-step YouTube workflow with universal wildcard capabilities. Smart Workers auto-upgrade when Brain adds new capabilities without re-registration.
+Environment Variables (Fly.io Worker):
+bash
+Copy
+export WORKER_ID="fly-worker"
+export BRAIN_URL="https://the-brain-2.vercel.app"
+export WORKER_TOKEN="jwt-from-brain-ui"
+export POLL_INTERVAL=5000
 # NO KILO_API_KEY needed — uses own AI
-```
+Type B: "Dumb" Worker (External AI) — THEORETICAL ONLY ⚠️
+Implementation: Standalone Node.js script calling external AI API.
+Status: Untested in production. Architecture documented but not validated.
+Use Case: Specialized hardware (GPU render nodes) where AI assistant cannot run.
+Requirements if implemented:
+worker_type: 'dumb' in registration
+Explicit capability listing required for every function
+External AI API key (Kilo/OpenAI) required
+Manual updates when Brain adds capabilities
+From Brain's Perspective (Contract v1.3)
+Both worker types are identical:
+Worker registers with capabilities (Smart: {"*": true}, Dumb: explicit list)
+Brain queues job for capability match
+Worker polls GET /api/worker?action=poll or receives HTTP POST
+Brain returns Execution Package per Contract v1.2 §1
+Worker executes (however it wants)
+Worker reports structured Result Package per Contract v1.2 §2
+Key: Brain validates Result Package format, not execution method.
+Current Production Worker State (2026-04-06)
+Table
+Attribute	Value
+Worker ID	fly-worker
+Type	smart
+Status	online (last verified)
+Capabilities	Universal (*) with video.render: false
+Location	Fly.io via Cloudflare tunnel
+Last Test	2026-04-05 — Full 12-step workflow executed
+Database Schema
+sql
+Copy
+worker_type ENUM('smart', 'dumb') DEFAULT 'dumb'
+capabilities JSON  -- Object format for both types
+Migration applied: migrations/010_add_worker_type.sql
 
-### From Brain's Perspective
-Both are identical:
-1. Worker registers with capabilities (e.g., `content.storyboard`)
-2. Brain queues job for that capability
-3. Worker polls `GET /api/worker?action=poll`
-4. Brain returns Execution Package
-5. Worker executes (however it wants)
-6. Worker reports result via callback
-
-**Key:** The Brain only validates the Result Package format, not execution method.
 
 ---
 
