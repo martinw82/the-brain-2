@@ -79,6 +79,16 @@ export default function WorkerManagement() {
     }
   };
 
+  const handleResetWorker = async (id, workerId) => {
+    if (!confirm('Reset worker status to "online" and clear stuck job?')) return;
+    try {
+      await worker.update(id, { status: 'online', current_job_id: null });
+      loadWorkers();
+    } catch (e) {
+      alert('Error resetting worker: ' + e.message);
+    }
+  };
+
   const handleGenerateToken = async (workerId) => {
     try {
       const result = await worker.generateToken(workerId);
@@ -192,6 +202,22 @@ export default function WorkerManagement() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
+                  {w.status === 'busy' && (
+                    <button
+                      onClick={() => handleResetWorker(w.id, w.worker_id)}
+                      style={{
+                        padding: '8px 16px',
+                        background: 'transparent',
+                        border: `1px solid ${C.amber}40`,
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                        fontSize: 13,
+                        color: C.amber,
+                      }}
+                    >
+                      🔄 Reset
+                    </button>
+                  )}
                   <button
                     onClick={() => handleGenerateToken(w.worker_id)}
                     style={{
