@@ -42,11 +42,16 @@ async function queueJob(db, {
   priority = 5
 }) {
   const jobId = crypto.randomUUID();
+  
+  // For TiDB JSON column, pass the object directly - driver handles JSON
+  // or stringify if the driver expects string for JSON columns
+  const payloadValue = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  
   await db.execute(
     `INSERT INTO job_queue
      (id, job_id, workflow_id, task_id, project_id, user_id, job_type, status, priority, payload, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, NOW())`,
-    [jobId, jobId, workflow_id, task_id, project_id, user_id, job_type, priority, JSON.stringify(payload)]
+    [jobId, jobId, workflow_id, task_id, project_id, user_id, job_type, priority, payloadValue]
   );
 
   return {
