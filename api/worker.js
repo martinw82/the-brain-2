@@ -499,6 +499,11 @@ async function handlePoll(req, res) {
   const { worker_id, user_id } = workerAuth;
   const db = await getDb();
 
+  // Prevent caching - poll must always return fresh data
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
   try {
     // Update last_seen
     await db.execute(
