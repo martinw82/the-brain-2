@@ -775,15 +775,37 @@ async function handleStatus(req, res) {
   const db = await getDb();
 
   try {
-    // Get all workers for this user
-    const [workers] = await db.execute(
-      `SELECT wc.*, jq.job_type as current_job_type, jq.status as job_status
-       FROM worker_connections wc
-       LEFT JOIN job_queue jq ON wc.current_job_id = jq.id
-       WHERE wc.user_id = ?
-       ORDER BY wc.last_seen DESC`,
-      [user.userId]
-    );
+    // Get all workers for this user (fallback if worker_type column doesn't exist yet)
+    let workers;
+    try {
+      const [result] = await db.execute(
+        `SELECT wc.*, jq.job_type as current_job_type, jq.status as job_status
+         FROM worker_connections wc
+         LEFT JOIN job_queue jq ON wc.current_job_id = jq.id
+         WHERE wc.user_id = ?
+         ORDER BY wc.last_seen DESC`,
+        [user.userId]
+      );
+      workers = result;
+    } catch (dbErr) {
+      // Fallback: try without worker_type if column missing
+      if (dbErr.message?.includes("worker_type")) {
+        console.log('[Worker API] worker_type column missing, using fallback query');
+        const [result] = await db.execute(
+          `SELECT wc.id, wc.worker_id, wc.name, wc.capabilities, wc.status, wc.platform, 
+                  wc.connection_type, wc.http_url, wc.current_job_id, wc.last_seen, wc.created_at,
+                  jq.job_type as current_job_type, jq.status as job_status
+           FROM worker_connections wc
+           LEFT JOIN job_queue jq ON wc.current_job_id = jq.id
+           WHERE wc.user_id = ?
+           ORDER BY wc.last_seen DESC`,
+          [user.userId]
+        );
+        workers = result;
+      } else {
+        throw dbErr;
+      }
+    }
 
     // Get pending jobs count
     const [pendingJobs] = await db.execute(
@@ -841,14 +863,34 @@ async function handleList(req, res) {
 
   const db = await getDb();
   try {
-    const [workers] = await db.execute(
-      `SELECT id, worker_id, name, capabilities, worker_type, status, platform, 
-              connection_type, http_url, current_job_id, last_seen, created_at
-       FROM worker_connections 
-       WHERE user_id = ?
-       ORDER BY created_at DESC`,
-      [user.userId]
-    );
+    // Try with worker_type, fallback if column doesn't exist
+    let workers;
+    try {
+      const [result] = await db.execute(
+        `SELECT id, worker_id, name, capabilities, worker_type, status, platform, 
+                connection_type, http_url, current_job_id, last_seen, created_at
+         FROM worker_connections 
+         WHERE user_id = ?
+         ORDER BY created_at DESC`,
+        [user.userId]
+      );
+      workers = result;
+    } catch (dbErr) {
+      if (dbErr.message?.includes("worker_type")) {
+        console.log('[Worker API] worker_type column missing, using fallback query');
+        const [result] = await db.execute(
+          `SELECT id, worker_id, name, capabilities, status, platform, 
+                  connection_type, http_url, current_job_id, last_seen, created_at
+           FROM worker_connections 
+           WHERE user_id = ?
+           ORDER BY created_at DESC`,
+          [user.userId]
+        );
+        workers = result;
+      } else {
+        throw dbErr;
+      }
+    }
 
     return res.status(200).json({
       workers: workers.map(w => ({
