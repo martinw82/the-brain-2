@@ -8,12 +8,14 @@
 import { useState, useEffect } from 'react';
 import { worker } from '../api.js';
 import { C, S } from '../utils/constants.js';
+import WorkerManagement from './WorkerManagement.jsx';
 
 export default function WorkerStatusPanel({ projectId }) {
   const [workers, setWorkers] = useState([]);
   const [pendingJobs, setPendingJobs] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showManageModal, setShowManageModal] = useState(false);
 
   useEffect(() => {
     loadWorkerStatus();
@@ -80,19 +82,34 @@ export default function WorkerStatusPanel({ projectId }) {
         }}
       >
         <span style={S.label()}>💻 Desktop Workers</span>
-        {pendingJobs > 0 && (
-          <span
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {pendingJobs > 0 && (
+            <span
+              style={{
+                fontSize: 10,
+                color: C.amber,
+                background: 'rgba(245,158,11,0.1)',
+                padding: '2px 8px',
+                borderRadius: 4,
+              }}
+            >
+              {pendingJobs} pending
+            </span>
+          )}
+          <button
+            onClick={() => setShowManageModal(true)}
             style={{
-              fontSize: 10,
-              color: C.amber,
-              background: 'rgba(245,158,11,0.1)',
-              padding: '2px 8px',
-              borderRadius: 4,
+              fontSize: 11,
+              color: C.blue,
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '2px 6px',
             }}
           >
-            {pendingJobs} pending
-          </span>
-        )}
+            Manage
+          </button>
+        </div>
       </div>
 
       {error ? (
@@ -199,6 +216,57 @@ export default function WorkerStatusPanel({ projectId }) {
           <strong>⏳ Waiting for worker</strong>
           <div style={{ marginTop: 4, color: C.dim }}>
             {pendingJobs} job{pendingJobs > 1 ? 's' : ''} queued
+          </div>
+        </div>
+      )}
+
+      {/* Worker Management Modal */}
+      {showManageModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0,0,0,0.8)',
+            zIndex: 1000,
+            overflow: 'auto',
+          }}
+        >
+          <div style={{ minHeight: '100vh', background: C.bg }}>
+            <div
+              style={{
+                padding: '16px 24px',
+                borderBottom: `1px solid ${C.border}`,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                position: 'sticky',
+                top: 0,
+                background: C.bg,
+                zIndex: 10,
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: 18 }}>Worker Management</h2>
+              <button
+                onClick={() => {
+                  setShowManageModal(false);
+                  loadWorkerStatus(); // Refresh status when closing
+                }}
+                style={{
+                  padding: '8px 16px',
+                  background: 'transparent',
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                  color: C.dim,
+                }}
+              >
+                ✕ Close
+              </button>
+            </div>
+            <WorkerManagement />
           </div>
         </div>
       )}

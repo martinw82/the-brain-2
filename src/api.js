@@ -999,4 +999,16 @@ export const worker = {
   // Submit job result
   submitResult: (jobId, result) =>
     post(`${BASE}/api/worker?action=result`, { job_id: jobId, ...result }),
+
+  // Management endpoints for UI
+  list: () => get(`${BASE}/api/worker?action=list`),
+  
+  create: (data) => post(`${BASE}/api/worker?action=create`, data),
+  
+  update: (id, data) => put(`${BASE}/api/worker?action=update&id=${id}`, data),
+  
+  delete: (id) => del(`${BASE}/api/worker?action=delete&id=${id}`),
+  
+  generateToken: (worker_id) => 
+    post(`${BASE}/api/worker?action=token`, { worker_id }),
 };

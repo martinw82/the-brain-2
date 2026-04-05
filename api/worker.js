@@ -193,8 +193,19 @@ export default async function handler(req, res) {
         return await handleHeartbeat(req, res);
       case 'status':
         return await handleStatus(req, res);
+      // Management endpoints for UI
+      case 'list':
+        return await handleList(req, res);
+      case 'create':
+        return await handleCreate(req, res);
+      case 'update':
+        return await handleUpdate(req, res);
+      case 'delete':
+        return await handleDelete(req, res);
+      case 'token':
+        return await handleGenerateToken(req, res);
       default:
-        return res.status(400).json({ error: 'Unknown action. Use: register, sse, poll, result, heartbeat, status' });
+        return res.status(400).json({ error: 'Unknown action. Use: register, sse, poll, result, heartbeat, status, list, create, update, delete, token' });
     }
   } catch (e) {
     console.error('[Worker API] Error:', e);
@@ -776,4 +787,263 @@ async function handleStatus(req, res) {
   } finally {
     await db.end();
   }
+}
+
+// ═════════════════════════════════════════════════════════════════
+// WORKER MANAGEMENT (for UI)
+// ═════════════════════════════════════════════════════════════════
+
+/**
+ * List all workers for the current user
+ */
+async function handleList(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const user = getAuth(req);
+  if (!user || !user.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const db = await getDb();
+  try {
+    const [workers] = await db.execute(
+      `SELECT id, worker_id, name, capabilities, status, platform, 
+              connection_type, http_url, current_job_id, last_seen, created_at
+       FROM worker_connections 
+       WHERE user_id = ?
+       ORDER BY created_at DESC`,
+      [user.userId]
+    );
+
+    return res.status(200).json({
+      workers: workers.map(w => ({
+        id: w.id,
+        worker_id: w.worker_id,
+        name: w.name,
+        capabilities: parseJson(w.capabilities),
+        status: w.status,
+        platform: w.platform,
+        connection_type: w.connection_type,
+        http_url: w.http_url,
+        current_job_id: w.current_job_id,
+        last_seen: w.last_seen,
+        created_at: w.created_at
+      }))
+    });
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Create a new worker registration
+ */
+async function handleCreate(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const user = getAuth(req);
+  if (!user || !user.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const {
+    worker_id,
+    name,
+    capabilities = {},
+    connection_type = 'polling',
+    http_url = null
+  } = req.body || {};
+
+  if (!worker_id) {
+    return res.status(400).json({ error: 'worker_id is required' });
+  }
+
+  const db = await getDb();
+  try {
+    // Check if worker_id already exists
+    const [existing] = await db.execute(
+      'SELECT id FROM worker_connections WHERE worker_id = ? AND user_id = ?',
+      [worker_id, user.userId]
+    );
+
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'Worker ID already exists' });
+    }
+
+    const id = crypto.randomUUID();
+    const token = generateWorkerToken(worker_id, user.userId);
+
+    await db.execute(
+      `INSERT INTO worker_connections 
+       (id, worker_id, user_id, name, capabilities, status, connection_type, http_url, created_at, last_seen)
+       VALUES (?, ?, ?, ?, ?, 'online', ?, ?, NOW(), NOW())`,
+      [id, worker_id, user.userId, name || worker_id, JSON.stringify(capabilities), connection_type, http_url]
+    );
+
+    return res.status(201).json({
+      success: true,
+      worker: {
+        id,
+        worker_id,
+        name: name || worker_id,
+        capabilities,
+        status: 'online',
+        connection_type,
+        http_url
+      },
+      token  // Return token on creation
+    });
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Update a worker
+ */
+async function handleUpdate(req, res) {
+  if (req.method !== 'PUT') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const user = getAuth(req);
+  if (!user || !user.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const { id } = req.query;
+  if (!id) {
+    return res.status(400).json({ error: 'Worker ID is required' });
+  }
+
+  const { name, capabilities, status, connection_type, http_url } = req.body || {};
+
+  const db = await getDb();
+  try {
+    // Build update query dynamically
+    const updates = [];
+    const values = [];
+
+    if (name !== undefined) {
+      updates.push('name = ?');
+      values.push(name);
+    }
+    if (capabilities !== undefined) {
+      updates.push('capabilities = ?');
+      values.push(JSON.stringify(capabilities));
+    }
+    if (status !== undefined) {
+      updates.push('status = ?');
+      values.push(status);
+    }
+    if (connection_type !== undefined) {
+      updates.push('connection_type = ?');
+      values.push(connection_type);
+    }
+    if (http_url !== undefined) {
+      updates.push('http_url = ?');
+      values.push(http_url);
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ error: 'No fields to update' });
+    }
+
+    updates.push('last_seen = NOW()');
+    values.push(id, user.userId);
+
+    await db.execute(
+      `UPDATE worker_connections SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
+      values
+    );
+
+    return res.status(200).json({ success: true });
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Delete a worker
+ */
+async function handleDelete(req, res) {
+  if (req.method !== 'DELETE') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const user = getAuth(req);
+  if (!user || !user.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const { id } = req.query;
+  if (!id) {
+    return res.status(400).json({ error: 'Worker ID is required' });
+  }
+
+  const db = await getDb();
+  try {
+    await db.execute(
+      'DELETE FROM worker_connections WHERE id = ? AND user_id = ?',
+      [id, user.userId]
+    );
+
+    return res.status(200).json({ success: true });
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Generate a new token for a worker
+ */
+async function handleGenerateToken(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const user = getAuth(req);
+  if (!user || !user.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const { worker_id } = req.body || {};
+  if (!worker_id) {
+    return res.status(400).json({ error: 'worker_id is required' });
+  }
+
+  const db = await getDb();
+  try {
+    // Verify worker belongs to user
+    const [workers] = await db.execute(
+      'SELECT id FROM worker_connections WHERE worker_id = ? AND user_id = ?',
+      [worker_id, user.userId]
+    );
+
+    if (workers.length === 0) {
+      return res.status(404).json({ error: 'Worker not found' });
+    }
+
+    const token = generateWorkerToken(worker_id, user.userId);
+
+    return res.status(200).json({
+      success: true,
+      token,
+      worker_id
+    });
+  } finally {
+    await db.end();
+  }
+}
+
+// Helper to parse JSON safely
+function parseJson(value) {
+  if (typeof value === 'string') {
+    try { return JSON.parse(value); } catch { return {}; }
+  }
+  return value || {};
 }
