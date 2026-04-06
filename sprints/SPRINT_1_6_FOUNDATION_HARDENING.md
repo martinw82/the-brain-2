@@ -200,18 +200,96 @@ Cross-reference with `api/data.js` and other handlers — confirm each JSON colu
 
 ---
 
-## TICKET 1.6-03: REL Foundation Audit ⚠️ PARTIAL (Trust Ladder Fixed, Verify Pending)
+## TICKET 1.6-03: REL Foundation Audit ⚠️ IN PROGRESS
 
 **Priority: HIGH**  
-**Touch:** Read-only queries, then targeted fixes in `entityGraph.js` if needed  
+**Touch:** `workflows.js`, `trustLadder.js`, then REL system unification  
 **Risk:** Low  
 **Alignment:** yes — Brain owns relational realisation per Anchor §4
 
 ### Context
 
-The REL entity graph (`rel_entities`, `rel_entity_links`, `rel_entity_tags`) was built in Sprint 0 and exercised in Sprint 1.5. But we have never confirmed it is actually writing data correctly. Before Sprint 2 adds pruning or a visual explorer, we need to know the foundation is solid.
+The REL entity graph (`rel_entities`, `rel_entity_links`, `rel_entity_tags`) was built in Sprint 0 and exercised in Sprint 1.5. Audit confirmed entity creation works but found trust aggregation broken and TWO disconnected tagging systems.
 
-### Steps
+### Phase 1 — SQL Baseline + Trust Fix ✅ COMPLETE (2026-04-06)
+
+**SQL Baseline Results:**
+- `rel_entities`: 108 file entities, ALL status='complete' ✅
+- `rel_entity_links`: 364 links (129 generated_by, 127 output_from, 108 part_of) ✅
+- Zero orphan entities ✅
+- All tasks have `workflow_instance_id` + `workflow_step_id` populated ✅
+- `trust_events`: 10 rows (gates approved/resumed) ✅
+- `workflow_trust`: **0 rows** ❌ → FIXED
+
+**Trust Ladder Fix (committed `af5e5f6`):**
+- Root cause: `executeWorkflow()` in `workflows.js` never called `initWorkflowTrust()`
+- Fix 1: `workflows.js` — added import + call to `initWorkflowTrust(db, template_id, project_id)`
+- Fix 2: `trustLadder.js` — defensive auto-init in `recordGateDecision()` if row missing
+- Verified: `workflow_trust` now returns row with run_count=1, approval_count=1
+
+### Phase 2 — REL System Unification 🔴 NOT STARTED (Plan Ready)
+
+**Critical Finding:** Codebase has TWO completely disconnected tagging/linking systems:
+
+**System A — User-Facing Tags/Meta (built, NEVER USED — all 0 rows):**
+- `tags` table — user-created tags with name, color, category → 0 rows
+- `entity_tags` table — polymorphic: (entity_type, entity_id) → tag_id → 0 rows
+- `entity_links` table — polymorphic: (source_type/id → target_type/id) → 0 rows
+- `file_metadata` table — per-file: category, status, custom_fields → 0 rows
+- Handler: `api/_lib/handlers/entities.js` — full CRUD for tags, entity-tags, links
+- Handler: `api/_lib/handlers/files.js` — full CRUD for file_metadata
+- UI Hook: `src/hooks/useMetadata.js` — metadata management + AI suggestions
+
+**System B — REL Entity Graph (working, ONLY for workflow outputs):**
+- `rel_entities` — URI-keyed entities → 108 rows
+- `rel_entity_links` — directed edges → 364 rows
+- `rel_entity_tags` — tags on URI entities → 0 rows
+- Functions: `src/entityGraph.js` (8 graph functions), `api/_lib/relTracking.js`
+
+**The Gap:** Nothing connects them. User tags → System A. Workflow outputs → System B.
+
+**Plan — 3 Bridge Points:**
+
+**Bridge 1: ALL project files → REL entities on creation**
+- Create `ensureFileEntity(db, projectId, filePath)` helper in `relTracking.js`
+- Call from: file upload, staging→fixed (`staging.js` moveToFolder), manual create
+- Creates `rel_entities` row + `part_of` link to project
+- Files: `api/_lib/relTracking.js`, `api/_lib/handlers/staging.js`, `api/_lib/handlers/files.js`
+
+**Bridge 2: User tags ↔ REL entity tags (bidirectional)**
+- When user tags via UI → also write to `rel_entity_tags`
+- When workflow tags via `applyFileMetadata()` → also write to `entity_tags` + `tags`
+- Files: `api/_lib/handlers/entities.js`, `api/_lib/relTracking.js`
+
+**Bridge 3: file_metadata → REL entity metadata**
+- When file_metadata saved → also update `rel_entities.metadata` with category/status
+- Files: `api/_lib/handlers/files.js`
+
+**What This Enables:**
+- ALL project files visible in REL graph (brand docs, email lists, style guides, not just workflow outputs)
+- Tags visible in both UI and graph queries
+- Staging items enter REL when sorted into project folders
+- Workflows can query REL for context ("give me all entities tagged brand-voice")
+- `getLineage()`, `getDependencies()`, `queryGraph()` work across ALL project assets
+
+### Phase 2 Verification
+
+```sql
+-- All project files should be REL entities
+SELECT COUNT(*) FROM rel_entities WHERE type='file';
+SELECT COUNT(*) FROM project_files WHERE deleted_at IS NULL;
+-- These counts should match
+
+-- Tags should appear in both systems
+SELECT COUNT(*) FROM entity_tags;
+SELECT COUNT(*) FROM rel_entity_tags;
+```
+
+**Commit:** `[1.6-03] REL unification — bridge user tags/metadata to REL graph, register all project files as entities`
+
+---
+
+### ORIGINAL Steps 1-4 (reference, completed/superseded)
 
 **Step 1 — Query what the Sprint 1.5 workflow actually wrote**
 

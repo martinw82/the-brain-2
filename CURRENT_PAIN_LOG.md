@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-06 (Sprint 1.6-01 — Dead model cleanup, cascade restructured, Groq/Mistral free flags added)
+Last updated: 2026-04-06 (Sprint 1.6-03 — Trust ladder fixed, REL two-system gap identified, unification plan ready)
 
 ---
 
@@ -80,29 +80,26 @@ Last updated: 2026-04-06 (Sprint 1.6-01 — Dead model cleanup, cascade restruct
 **Opened:** 2026-04-05 | **Resolved:** 2026-04-06
 **Result:** All 46 tables documented in `SQL_SCHEMA_STATE.md`. See Observations section for key findings.
 
-### ⚠️ 1.6-03: REL Foundation Audit — Trust Ladder Aggregation Fixed
-**Opened:** 2026-04-06 | **Status:** PARTIAL FIX (verification pending)
+### ⚠️ 1.6-03: REL Foundation Audit — Trust Fixed, Unification In Progress
+**Opened:** 2026-04-06 | **Status:** IN PROGRESS
 
-**Findings from baseline SQL queries:**
+**Phase 1 findings (SQL baseline):**
 - REL entity system: ✅ WORKING (108 entities, 364 links, 0 orphans)
 - Task workflow linkage: ✅ WORKING (all tasks have workflow_instance_id + workflow_step_id)
 - Trust event logging: ✅ WORKING (10 trust_events from video-auto-pipeline gates)
-- **Trust aggregation: ❌ BROKEN (workflow_trust table = 0 rows)**
+- Trust aggregation: ✅ FIXED (was 0 rows, now working — root cause: missing `initWorkflowTrust()` call)
 
-**Root cause:** `executeWorkflow()` in `api/_lib/handlers/workflows.js` creates `workflow_instances` but never called `initWorkflowTrust()` to initialize trust aggregation. Result:
-- When gates were approved, `trust_events` were logged ✅
-- But `workflow_trust` row never existed ❌
-- So `recordGateDecision()` couldn't update aggregate state (run_count, approval_count, current_tier)
-- T1→T2 auto-promotion logic could never fire
+**Phase 2 finding — TWO DISCONNECTED SYSTEMS:**
+- **System A (User-Facing):** `tags`, `entity_tags`, `entity_links`, `file_metadata` — ALL 0 ROWS, never used. Has full CRUD handlers + UI hook + AI suggestion support.
+- **System B (REL Graph):** `rel_entities`, `rel_entity_links`, `rel_entity_tags` — 108/364/0 rows. Only captures workflow output files.
+- **Gap:** Nothing connects them. User tags → System A, workflow outputs → System B.
+- **Impact:** "Everything knows everything" vision impossible without bridging these systems.
 
-**Fixes applied (2026-04-06):**
-1. **workflows.js**: Import `initWorkflowTrust` and call it after creating workflow_instances
-2. **trustLadder.js**: Added defensive auto-initialization in `recordGateDecision()` — if workflow_trust row missing, auto-create it (handles edge cases)
-
-**Verification required:** Run a test workflow with gates. Query `SELECT * FROM workflow_trust;` — should now show rows with:
-- `run_count` incrementing with each step
-- `approval_count` incrementing with approvals
-- `current_tier` potentially escalating T1→T2 when thresholds met
+**Plan (not yet implemented):**
+1. Bridge 1: ALL project files → REL entities on creation (not just workflow outputs)
+2. Bridge 2: User tags ↔ REL entity tags (bidirectional sync)
+3. Bridge 3: file_metadata → REL entity metadata (sync category/status)
+4. See full plan in `SPRINT_1_6_FOUNDATION_HARDENING.md` ticket 1.6-03 Phase 2
 
 ### ✅ Kilo API misleading error messages — Clarified
 **Opened:** 2026-04-03 | **Resolved:** 2026-04-06
