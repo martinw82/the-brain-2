@@ -97,7 +97,8 @@ export default async function handler(req, res) {
       // Update instance step_results with worker result
       let stepResults = {};
       try {
-        stepResults = JSON.parse(instance.step_results || '{}');
+        const raw = instance.step_results || '{}';
+        stepResults = typeof raw === 'string' ? JSON.parse(raw) : raw;
       } catch {}
       
       stepResults.worker_results = stepResults.worker_results || {};

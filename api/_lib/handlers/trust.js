@@ -35,7 +35,7 @@ async function resumeWorkflow(db, instanceId) {
       await db.execute(
         `INSERT INTO trust_events (workflow_id, run_id, gate_name, decision, decided_by, notes)
          VALUES (?, ?, ?, 'resumed', 'system', 'Workflow resumed after approval')`,
-        [instance.workflow_template_id, instanceId, instance.pending_gate ? JSON.parse(instance.pending_gate).step_id : null]
+        [instance.workflow_template_id, instanceId, instance.pending_gate ? (typeof instance.pending_gate === 'string' ? JSON.parse(instance.pending_gate) : instance.pending_gate).step_id : null]
       );
     } catch (eventErr) {
       console.warn('[resumeWorkflow] Failed to record trust event:', eventErr.message);

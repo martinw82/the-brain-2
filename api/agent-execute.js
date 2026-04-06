@@ -668,8 +668,8 @@ export default async function handler(req, res) {
       // DeepSeek removed 2026-04-06 — confirmed out of credits (HTTP 402 on every call)
       { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 5
       { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 6
-      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 7
-      { provider: 'openrouter', model: 'auto' },                          // Position 8
+      { provider: 'openrouter', model: 'openrouter/free' },               // Position 7 — free router
+      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 8 — fallback
     ];
 
     // Resolve agent_id from task if not provided

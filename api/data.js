@@ -347,8 +347,15 @@ const AI_PROVIDERS_FULL = [
     envKey: 'OPENROUTER_API_KEY',
     models: [
       {
+        id: 'openrouter/free',
+        name: 'Free Models Router (auto)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
         id: 'meta-llama/llama-3.3-70b-instruct:free',
-        name: 'Llama 3.2 3B (Free)',
+        name: 'Llama 3.3 70B (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
@@ -390,60 +397,13 @@ const AI_PROVIDERS_FULL = [
     supportsStreaming: true,
     envKey: 'KILOCODE_API_KEY',
     models: [
-      {
-        id: 'kilo-auto/frontier',
-        name: 'Kilo Auto (Frontier)',
-        context: 200000,
-        pricing: { input: 3, output: 15 },
-      },
-      {
-        id: 'kilo-auto/balanced',
-        name: 'Kilo Auto (Balanced)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2 },
-      },
+      // Free models first — these are what Provider Test should baseline
       {
         id: 'kilo-auto/free',
-        name: 'Kilo Auto (Free)',
+        name: 'Kilo Auto Free (minimax-m2.5)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
-      },
-      {
-        id: 'anthropic/claude-opus-4.6',
-        name: 'Claude Opus 4.6 (via Kilo)',
-        context: 200000,
-        pricing: { input: 15, output: 75 },
-      },
-      {
-        id: 'anthropic/claude-sonnet-4.6',
-        name: 'Claude Sonnet 4.6 (via Kilo)',
-        context: 200000,
-        pricing: { input: 3, output: 15 },
-      },
-      {
-        id: 'anthropic/claude-haiku-4.5',
-        name: 'Claude Haiku 4.5 (via Kilo)',
-        context: 200000,
-        pricing: { input: 0.8, output: 4 },
-      },
-      {
-        id: 'openai/gpt-5.2',
-        name: 'GPT-5.2 (via Kilo)',
-        context: 128000,
-        pricing: { input: 2.5, output: 10 },
-      },
-      {
-        id: 'google/gemini-3-pro-preview',
-        name: 'Gemini 3 Pro (via Kilo)',
-        context: 1000000,
-        pricing: { input: 1.25, output: 5 },
-      },
-      {
-        id: 'moonshotai/kimi-k2.5',
-        name: 'Kimi K2.5 (via Kilo)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2 },
       },
       {
         id: 'minimax/minimax-m2.1:free',
@@ -458,6 +418,52 @@ const AI_PROVIDERS_FULL = [
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
+      },
+      {
+        id: 'giga-potato',
+        name: 'Giga Potato (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'corethink:free',
+        name: 'CoreThink (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'arcee-ai/trinity-large-preview:free',
+        name: 'Arcee Trinity (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      // Paid models
+      {
+        id: 'kilo-auto/frontier',
+        name: 'Kilo Auto (Frontier)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
+      },
+      {
+        id: 'kilo-auto/balanced',
+        name: 'Kilo Auto (Balanced)',
+        context: 128000,
+        pricing: { input: 0.5, output: 2 },
+      },
+      {
+        id: 'anthropic/claude-opus-4.6',
+        name: 'Claude Opus 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 15, output: 75 },
+      },
+      {
+        id: 'anthropic/claude-sonnet-4.6',
+        name: 'Claude Sonnet 4.6 (via Kilo)',
+        context: 200000,
+        pricing: { input: 3, output: 15 },
       },
     ],
   },
