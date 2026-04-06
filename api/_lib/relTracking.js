@@ -13,7 +13,10 @@
  * @param {string} params.createdBy - Who created: 'agent:agent-id' or 'worker:worker-id'
  * @returns {string[]} Array of registered brain:// URIs
  */
-export async function registerOutputFiles(db, { files, projectId, taskId, workflowInstanceId, createdBy }) {
+export async function registerOutputFiles(
+  db,
+  { files, projectId, taskId, workflowInstanceId, createdBy }
+) {
   const registeredUris = [];
 
   for (const file of files) {
@@ -25,12 +28,15 @@ export async function registerOutputFiles(db, { files, projectId, taskId, workfl
         `INSERT INTO rel_entities (uri, type, status, scope, metadata)
          VALUES (?, 'file', 'complete', 'project', ?)
          ON DUPLICATE KEY UPDATE status = 'complete', metadata = VALUES(metadata), updated_at = NOW()`,
-        [fileUri, JSON.stringify({
-          content_type: file.content_type || 'text/markdown',
-          asset_class: inferAssetClass(file.path),
-          pipeline_run: workflowInstanceId || null,
-          created_by: createdBy
-        })]
+        [
+          fileUri,
+          JSON.stringify({
+            content_type: file.content_type || 'text/markdown',
+            asset_class: inferAssetClass(file.path),
+            pipeline_run: workflowInstanceId || null,
+            created_by: createdBy,
+          }),
+        ]
       );
 
       // Link: file → task (generated_by)
@@ -103,16 +109,17 @@ export async function applyFileMetadata(db, fileUri, metadata) {
 
       let existing = {};
       if (rows.length > 0 && rows[0].metadata) {
-        existing = typeof rows[0].metadata === 'string'
-          ? JSON.parse(rows[0].metadata)
-          : rows[0].metadata;
+        existing =
+          typeof rows[0].metadata === 'string'
+            ? JSON.parse(rows[0].metadata)
+            : rows[0].metadata;
       }
 
       const merged = {
         ...existing,
         decisions: metadata.decisions || existing.decisions || [],
         metrics: metadata.metrics || existing.metrics || {},
-        review_flags: metadata.review_flags || existing.review_flags || []
+        review_flags: metadata.review_flags || existing.review_flags || [],
       };
 
       await db.execute(
@@ -121,12 +128,15 @@ export async function applyFileMetadata(db, fileUri, metadata) {
       );
     }
   } catch (e) {
-    console.error(`[REL] Metadata application failed for ${fileUri}:`, e.message);
+    console.error(
+      `[REL] Metadata application failed for ${fileUri}:`,
+      e.message
+    );
   }
 }
 
 /**
- * Infer asset class from file path for REL metadata.
+ * Infer memory type from file path for REL metadata.
  */
 function inferAssetClass(filePath) {
   const lower = filePath.toLowerCase();
@@ -139,4 +149,88 @@ function inferAssetClass(filePath) {
   if (lower.match(/\.(mp3|wav|ogg)$/)) return 'audio';
   if (lower.match(/\.(png|jpg|jpeg|webp|svg)$/)) return 'image';
   return 'document';
+}
+
+/**
+ * Infer memory type from file path for REL entity classification.
+ */
+function inferMemoryType(filePath, overrideMemoryType) {
+  if (overrideMemoryType) return overrideMemoryType;
+  if (filePath.includes('PROJECT_OVERVIEW')) return 'semantic';
+  if (filePath.includes('DEVLOG')) return 'episodic';
+  if (filePath.includes('TASKS')) return 'policy';
+  if (filePath.includes('SYSTEM_INDEX')) return 'semantic';
+  if (filePath.startsWith('system/')) return 'policy';
+  if (filePath.startsWith('tools/')) return 'procedural';
+  return 'semantic';
+}
+
+/**
+ * Infer auto-tags from file path.
+ */
+function inferAutoTags(filePath) {
+  if (filePath.includes('PROJECT_OVERVIEW')) return ['guideline', 'core'];
+  if (filePath.includes('DEVLOG')) return ['log'];
+  if (filePath.includes('TASKS')) return ['tracking'];
+  if (filePath.includes('SYSTEM_INDEX')) return ['system', 'index'];
+  if (filePath.startsWith('system/')) return ['config'];
+  if (filePath.startsWith('tools/')) return ['utility'];
+  return [];
+}
+
+/**
+ * Register a file in the REL entity graph.
+ * Called by files.js, staging.js, and projects.js when files are created.
+ *
+ * @param {object} db - Database connection
+ * @param {object} params
+ * @param {string} params.projectId - Project ID
+ * @param {string} params.filePath - File path relative to project (no leading slash)
+ * @param {string} params.type - Entity type (default: 'file')
+ * @param {string} params.memoryType - Override for memory_type classification
+ * @param {object} params.metadata - Additional metadata to store on the entity
+ * @returns {string} The created brain:// URI
+ */
+export async function ensureFileEntity(
+  db,
+  { projectId, filePath, type = 'file', memoryType, metadata = {} }
+) {
+  // Build URI: brain://{projectId}/{filePath} — no leading slash on filePath
+  const uri = `brain://${projectId}/${filePath}`;
+  const projectUri = `brain://project/${projectId}`;
+
+  const resolvedMemoryType = inferMemoryType(filePath, memoryType);
+  const autoTags = inferAutoTags(filePath);
+
+  // Upsert entity — ON DUPLICATE KEY so re-calling is always safe
+  await db.execute(
+    `INSERT INTO rel_entities (uri, type, status, scope, memory_type, metadata)
+     VALUES (?, ?, 'complete', 'project', ?, ?)
+     ON DUPLICATE KEY UPDATE
+       status = 'complete',
+       memory_type = COALESCE(memory_type, VALUES(memory_type)),
+       metadata = VALUES(metadata),
+       updated_at = NOW()`,
+    [uri, type, resolvedMemoryType, JSON.stringify(metadata)]
+  );
+
+  // Create part_of link to project entity
+  await db.execute(
+    `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+     VALUES (?, ?, 'part_of', 1.0)
+     ON DUPLICATE KEY UPDATE confidence = 1.0`,
+    [uri, projectUri]
+  );
+
+  // Apply auto-tags to rel_entity_tags
+  for (const tag of autoTags) {
+    await db.execute(
+      `INSERT INTO rel_entity_tags (uri, tag, inherited)
+       VALUES (?, ?, FALSE)
+       ON DUPLICATE KEY UPDATE inherited = FALSE`,
+      [uri, tag]
+    );
+  }
+
+  return uri;
 }
