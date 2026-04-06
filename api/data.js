@@ -322,6 +322,7 @@ const AI_PROVIDERS_FULL = [
         name: 'Mistral Small',
         context: 32000,
         pricing: { input: 0.2, output: 0.6 },
+        free: true,
       },
       {
         id: 'mistral-medium-latest',
@@ -360,20 +361,8 @@ const AI_PROVIDERS_FULL = [
         pricing: { input: 0, output: 0 },
         free: true,
       },
-      {
-        id: 'nvidia/llama-3.1-nemotron-70b-instruct:free',
-        name: 'Nemotron 70B (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'qwen/qwen3-32b:free',
-        name: 'Qwen3 32B (Free)',
-        context: 1000000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
+      // nvidia/llama-3.1-nemotron-70b-instruct:free removed 2026-04-06 — 404 not found
+      // qwen/qwen3-32b:free removed 2026-04-06 — 404 not found
       {
         id: 'anthropic/claude-3.5-sonnet',
         name: 'Claude 3.5 Sonnet (OR)',
@@ -405,27 +394,9 @@ const AI_PROVIDERS_FULL = [
         pricing: { input: 0, output: 0 },
         free: true,
       },
-      {
-        id: 'minimax/minimax-m2.1:free',
-        name: 'MiniMax M2.1 (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'z-ai/glm-5:free',
-        name: 'GLM-5 (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'giga-potato',
-        name: 'Giga Potato (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
+      // minimax/minimax-m2.1:free removed 2026-04-06 — "free period ended"
+      // z-ai/glm-5:free removed 2026-04-06 — "free period ended"
+      // giga-potato removed 2026-04-06 — "free period ended"
       {
         id: 'corethink:free',
         name: 'CoreThink (Free)',
@@ -483,13 +454,7 @@ const AI_PROVIDERS_FULL = [
         pricing: { input: 0, output: 0 },
         free: true,
       },
-      {
-        id: 'gemini-2.0-flash-thinking-exp',
-        name: 'Gemini 2.0 Flash Thinking',
-        context: 1000000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
+      // gemini-2.0-flash-thinking-exp removed 2026-04-06 — 404 not found
       {
         id: 'gemini-1.5-flash',
         name: 'Gemini 1.5 Flash',
@@ -518,18 +483,21 @@ const AI_PROVIDERS_FULL = [
         name: 'Llama 3.1 8B (Instant)',
         context: 128000,
         pricing: { input: 0.05, output: 0.08 },
+        free: true,
       },
       {
         id: 'llama-3.3-70b-versatile',
         name: 'Llama 3.3 70B',
         context: 128000,
         pricing: { input: 0.59, output: 0.79 },
+        free: true,
       },
       {
         id: 'llama-3.2-3b-preview',
         name: 'Llama 3.2 3B',
         context: 128000,
         pricing: { input: 0.04, output: 0.04 },
+        free: true,
       },
     ],
   },
