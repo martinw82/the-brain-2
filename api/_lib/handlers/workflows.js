@@ -1,5 +1,7 @@
 // api/_lib/handlers/workflows.js — Workflow templates and instances handler
 
+import { initWorkflowTrust } from '../trustLadder.js';
+
 export default async function handleWorkflows(
   req,
   res,
@@ -162,7 +164,7 @@ export default async function handleWorkflows(
 
       await db.execute(
         `INSERT INTO workflow_instances
-         (id, user_id, project_id, workflow_template_id, status, current_step_index, 
+         (id, user_id, project_id, workflow_template_id, status, current_step_index,
           step_results, execution_log, trust_tier, pending_gate, inputs, started_at)
          VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, 1, NULL, ?, NOW())`,
         [
@@ -175,6 +177,9 @@ export default async function handleWorkflows(
           inputsJson,
         ]
       );
+
+      // Initialize workflow trust aggregation (Tier 1 on first run)
+      await initWorkflowTrust(db, template_id, project_id);
 
       return ok(res, {
         success: true,
