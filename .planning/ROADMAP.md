@@ -50,8 +50,14 @@ Plans:
 2. Step outputs persist to database after each completion
 3. Workflow metadata (name, status, created_at, updated_at) stored in DB
 4. Can query all workflow instances and their current state
-   **Plans:** TBD  
+   **Plans:** 3 plans (02-01, 02-02, 02-03)
    **UI hint:** no
+
+Plans:
+
+- [ ] 02-01-PLAN.md — Step output persistence with last_activity_at tracking
+- [ ] 02-02-PLAN.md — Workflow state query interface
+- [ ] 03-PLAN.md — Manual pause/resume and orphan detection
 
 ### Phase 3: Workflow Retry & Timeout
 
@@ -146,7 +152,7 @@ Plans:
 | Phase                       | Plans Complete | Status      | Completed |
 | --------------------------- | -------------- | ----------- | --------- |
 | 1. REL System Unification   | 0/1            | Not started | -         |
-| 2. Workflow State Persist   | 0/1            | Not started | -         |
+| 2. Workflow State Persist   | 3/3            | Ready       | -         |
 | 3. Workflow Retry & Timeout | 0/1            | Not started | -         |
 | 4. DAG Execution Engine     | 0/1            | Not started | -         |
 | 5. Workflow Builder UI      | 0/1            | Not started | -         |
