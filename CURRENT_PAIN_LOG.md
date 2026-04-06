@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-06 (Sprint 1.6-01 — Ghost API root cause identified, cascade cleaned)
+Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 tables documented)
 
 ---
 
@@ -193,3 +193,16 @@ Last updated: 2026-04-06 (Sprint 1.6-01 — Ghost API root cause identified, cas
 ### Brain-side AI reliability is lower than Worker-side
 **Noted:** 2026-04-06
 **Context:** Vercel serverless + free provider limits = unreliable for sustained AI work. Fly.io + OpenClaw + Kilo CLI free balancer = reliable. This informs the execution philosophy: Worker does the work, Brain does the coordination.
+
+### ✅ 1.6-02: Full schema audit complete — 46 tables documented
+**Noted:** 2026-04-06
+**Verified table count:** 46 (was estimated as 39+). All documented in SQL_SCHEMA_STATE.md.
+
+**Key findings:**
+- **Phantom tables in old docs**: `workflows` (real: `workflow_templates`), `agents`, `agent_executions`, `files` (real: `project_files`), `relationships` (real: `entity_links`/`rel_entity_links`). All corrected.
+- **Two REL graph systems**: Legacy (`entities`, `entity_links`, `entity_tags` — all 0 rows) and Active (`rel_entities` 108 rows, `rel_entity_links` 364 rows). REL graph IS populated from Sprint 1.5. Good news for 1.6-03.
+- **workflow_trust aggregation gap**: `trust_events` has 10 rows but `workflow_trust` has 0 rows. Trust Ladder fires and logs events but never writes the aggregate state. T1→T2 promotion logic cannot fire without this. Must investigate in 1.6-03.
+- **worker_capabilities orphan**: A `worker_capabilities` table exists with 0 rows. Capability tracking lives in `worker_connections.capabilities` JSON. `worker_capabilities` appears to be unused/legacy — candidate for archive.
+- **Legacy date convention**: Several tables store dates as VARCHAR(8) YYYYMMDD or VARCHAR(10) YYYY-MM-DD instead of DATETIME. Inconsistent. Sprint 2 should not add new VARCHAR date columns.
+- **Active tables confirmed**: `project_files` (143), `rel_entity_links` (364), `rel_entities` (108), `schema_migrations` (34), `templates` (15), `workflow_templates` (12), `trust_events` (10), `life_areas` (10), `goals` (1).
+- **JSON column note**: TiDB double-parse fix (Sprint 1.5) was applied to `job_queue`. Other JSON columns in the live DB (`rel_entities.metadata`, `workflow_instances.step_results`, `workflow_instances.pending_gate`, `worker_connections.capabilities`, `templates.config`, etc.) need the same type-check verification in their handlers.
