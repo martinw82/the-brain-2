@@ -1,0 +1,185 @@
+# Roadmap: The Brain 2.0
+
+**Created:** 2026-04-06  
+**Granularity:** fine (8-12 phases)  
+**Coverage:** 24/24 v1 requirements mapped ✓
+
+## Phases
+
+- [ ] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph
+- [ ] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing
+- [ ] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling
+- [ ] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support
+- [ ] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface
+- [ ] **Phase 6: AI Provider Stability** - Retry, health checks, cost guardrails
+- [ ] **Phase 7: Entity Context Injection** - REL graph queries injected into AI steps
+- [ ] **Phase 8: Provider Diagnostics UI** - Expanded diagnostics and monitoring
+
+---
+
+## Phase Details
+
+### Phase 1: REL System Unification
+
+**Goal:** All project assets and user tags are discoverable through the REL entity graph  
+**Depends on:** Nothing  
+**Requirements:** REL-01, REL-02, REL-03, REL-04, REL-05  
+**Success Criteria** (what must be TRUE):
+
+1. Any file created in project automatically appears as REL entity with metadata
+2. User-created tags sync bidirectionally to REL entity tags (change in either system reflects in both)
+3. File metadata changes propagate to REL entity metadata automatically
+4. Graph queries return ALL entities matching criteria, not just workflow outputs
+5. Lineage and dependency queries work across all project asset types
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 2: Workflow State Persistence
+
+**Goal:** Workflow instances survive cold starts and Worker restarts  
+**Depends on:** Phase 1  
+**Requirements:** WF-01  
+**Success Criteria** (what must be TRUE):
+
+1. Running workflow resumes from exact step on cold start
+2. Step outputs persist to database after each completion
+3. Workflow metadata (name, status, created_at, updated_at) stored in DB
+4. Can query all workflow instances and their current state
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 3: Workflow Retry & Timeout
+
+**Goal:** Failed workflow steps are handled gracefully with configurable retry and timeout  
+**Depends on:** Phase 2  
+**Requirements:** WF-02, WF-03, WF-04  
+**Success Criteria** (what must be TRUE):
+
+1. Failed steps retry automatically with exponential backoff (configurable)
+2. Permanently failed steps move to dead letter queue after max retries
+3. Long-running steps timeout after configured duration with clear error
+4. Retry count and last error visible in workflow state
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 4: DAG Execution Engine
+
+**Goal:** Workflows support conditional branching and parallel execution  
+**Depends on:** Phase 3  
+**Requirements:** WF-05  
+**Success Criteria** (what must be TRUE):
+
+1. Workflows define edges with conditions (if X then Y else Z)
+2. Parallel branches execute concurrently and merge on completion
+3. Cycle detection prevents infinite loops
+4. Execution path logged for debugging
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 5: Workflow Builder UI
+
+**Goal:** Non-technical users can create and modify workflows visually  
+**Depends on:** Phase 4  
+**Requirements:** WFU-01, WFU-02, WFU-03, WFU-04, WFU-05  
+**Success Criteria** (what must be TRUE):
+
+1. User can drag-drop workflow steps onto canvas
+2. User can reorder steps by dragging
+3. Step properties editable in side panel (name, description, worker_required, execution_location)
+4. Workflows save to database and load from UI
+5. User can import/export workflow JSON for sharing
+   **Plans:** TBD  
+   **UI hint:** yes
+
+### Phase 6: AI Provider Stability
+
+**Goal:** Reliable AI execution with retry logic, health checks, and cost visibility  
+**Depends on:** Phase 4  
+**Requirements:** AI-01, AI-02, AI-03, AI-05  
+**Success Criteria** (what must be TRUE):
+
+1. API failures trigger automatic retry (3 attempts with backoff)
+2. Pre-flight check verifies provider availability before workflow starts
+3. Estimated cost displayed for each AI step before execution
+4. Cost guardrails prevent runaway spending (max per workflow configurable)
+5. Provider cascade automatically falls back if primary fails
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 7: Entity Context Injection
+
+**Goal:** AI steps receive relevant context from REL graph for smarter decisions  
+**Depends on:** Phase 6  
+**Requirements:** ECI-01, ECI-02, ECI-03, ECI-04  
+**Success Criteria** (what must be TRUE):
+
+1. AI step input automatically includes relevant entities from graph query
+2. "What worked before" context available to AI for informed recommendations
+3. Provenance trail shown for how AI reached conclusion (which entities influenced decision)
+4. Query paths exposed for "best assets for X", "why this recommendation"
+   **Plans:** TBD  
+   **UI hint:** no
+
+### Phase 8: Provider Diagnostics UI
+
+**Goal:** Users can monitor AI provider health and diagnose issues  
+**Depends on:** Phase 6  
+**Requirements:** AI-04  
+**Success Criteria** (what must be TRUE):
+
+1. Dashboard shows all configured providers and their current status
+2. Per-model test cards with live API validation
+3. Historical usage stats (calls, costs, failures) visible per provider
+4. Quick actions: test, disable, reorder cascade
+   **Plans:** TBD  
+   **UI hint:** yes
+
+---
+
+## Progress Table
+
+| Phase                       | Plans Complete | Status      | Completed |
+| --------------------------- | -------------- | ----------- | --------- |
+| 1. REL System Unification   | 0/1            | Not started | -         |
+| 2. Workflow State Persist   | 0/1            | Not started | -         |
+| 3. Workflow Retry & Timeout | 0/1            | Not started | -         |
+| 4. DAG Execution Engine     | 0/1            | Not started | -         |
+| 5. Workflow Builder UI      | 0/1            | Not started | -         |
+| 6. AI Provider Stability    | 0/1            | Not started | -         |
+| 7. Entity Context Injection | 0/1            | Not started | -         |
+| 8. Provider Diagnostics UI  | 0/1            | Not started | -         |
+
+---
+
+## Coverage Map
+
+| Requirement | Phase   | Status  |
+| ----------- | ------- | ------- |
+| REL-01      | Phase 1 | Pending |
+| REL-02      | Phase 1 | Pending |
+| REL-03      | Phase 1 | Pending |
+| REL-04      | Phase 1 | Pending |
+| REL-05      | Phase 1 | Pending |
+| WF-01       | Phase 2 | Pending |
+| WF-02       | Phase 3 | Pending |
+| WF-03       | Phase 3 | Pending |
+| WF-04       | Phase 3 | Pending |
+| WF-05       | Phase 4 | Pending |
+| WFU-01      | Phase 5 | Pending |
+| WFU-02      | Phase 5 | Pending |
+| WFU-03      | Phase 5 | Pending |
+| WFU-04      | Phase 5 | Pending |
+| WFU-05      | Phase 5 | Pending |
+| AI-01       | Phase 6 | Pending |
+| AI-02       | Phase 6 | Pending |
+| AI-03       | Phase 6 | Pending |
+| AI-04       | Phase 8 | Pending |
+| AI-05       | Phase 6 | Pending |
+| ECI-01      | Phase 7 | Pending |
+| ECI-02      | Phase 7 | Pending |
+| ECI-03      | Phase 7 | Pending |
+| ECI-04      | Phase 7 | Pending |
+
+---
+
+_Last updated: 2026-04-06_
