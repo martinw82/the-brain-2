@@ -10,6 +10,7 @@ const AgentManager = lazy(() => import('../AgentManager.jsx'));
 const WorkflowRunner = lazy(() => import('../WorkflowRunner.jsx'));
 const GitHubIntegration = lazy(() => import('../GitHubIntegration.jsx'));
 const ProviderTest = lazy(() => import('../ProviderTest.jsx'));
+const WorkflowsPage = lazy(() => import('../../pages/WorkflowsPage.jsx'));
 import { uriToNavigation } from '../../uri.js';
 import { getBehavior, getMode, shouldShow } from '../../modeHelper.js';
 import {
@@ -1607,6 +1608,28 @@ export default function BrainTabsPanel({ ctx }) {
         </div>
       )}
 
+      {mainTab === 'workflow-instances' && (
+        <div>
+          <div
+            style={{
+              padding: '12px 16px',
+              borderBottom: `1px solid ${C.border}`,
+            }}
+          >
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#f1f5f9' }}>
+              Workflow Instances
+            </span>
+          </div>
+          <Suspense
+            fallback={
+              <div style={{ padding: 20, color: '#64748b' }}>Loading...</div>
+            }
+          >
+            <WorkflowsPage />
+          </Suspense>
+        </div>
+      )}
+
       {mainTab === 'integrations' && (
         <Suspense
           fallback={
@@ -1808,7 +1831,7 @@ export default function BrainTabsPanel({ ctx }) {
           onFileClick={(filePath) => {
             // Find the project from the pending gate context
             // For now, open the current hub or first project
-            const projectId = hubId || (projects[0]?.id);
+            const projectId = hubId || projects[0]?.id;
             if (projectId) {
               openHub(projectId, filePath);
             }
@@ -1820,7 +1843,13 @@ export default function BrainTabsPanel({ ctx }) {
       )}
 
       {mainTab === 'provider-test' && (
-        <Suspense fallback={<div style={{ padding: 20, color: '#64748b' }}>Loading provider test...</div>}>
+        <Suspense
+          fallback={
+            <div style={{ padding: 20, color: '#64748b' }}>
+              Loading provider test...
+            </div>
+          }
+        >
           <ProviderTest />
         </Suspense>
       )}
