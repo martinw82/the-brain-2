@@ -991,4 +991,52 @@ export function getNextToolCapableModel(providerKey, currentModelId) {
   return null;
 }
 
+/**
+ * Mask an API key for safe logging: first 8 + last 4 chars visible
+ * @param {string} key - API key
+ * @returns {string} Masked key string
+ */
+export function maskApiKey(key) {
+  if (!key) return '(no key)';
+  if (key.length <= 12) return '***';
+  return `${key.substring(0, 8)}...${key.slice(-4)}`;
+}
+
+/**
+ * Log forensic details for a provider HTTP call.
+ * @param {object} opts
+ * @param {'pre'|'post'} opts.phase - Before or after the fetch
+ * @param {string} opts.provider
+ * @param {string} opts.model
+ * @param {string} [opts.url] - Request URL (pre phase)
+ * @param {string} [opts.apiKey] - API key to mask (pre phase)
+ * @param {string} [opts.requestModel] - model field from request body (pre phase)
+ * @param {number} [opts.status] - HTTP status code (post phase)
+ * @param {string} [opts.bodySnippet] - Response body snippet (post phase)
+ * @param {string} [opts.classification] - Error type or SUCCESS (post phase)
+ * @param {number} [opts.durationMs] - Call duration (post phase)
+ */
+export function logProviderForensic(opts) {
+  const tag = '[Provider Forensic]';
+  if (opts.phase === 'pre') {
+    console.log(`${tag} Attempting: ${opts.provider} / ${opts.model}`);
+    console.log(`${tag} URL: ${opts.url}`);
+    console.log(`${tag} Key prefix: ${maskApiKey(opts.apiKey)}`);
+    if (opts.requestModel) {
+      console.log(`${tag} Request model: ${opts.requestModel}`);
+    }
+  } else if (opts.phase === 'post') {
+    console.log(`${tag} Response status: ${opts.status ?? 'N/A (fetch error)'}`);
+    if (opts.bodySnippet !== undefined) {
+      console.log(`${tag} Response body snippet: ${(opts.bodySnippet || '(empty)').substring(0, 300)}`);
+    }
+    if (opts.classification) {
+      console.log(`${tag} Classified as: ${opts.classification}`);
+    }
+    if (opts.durationMs !== undefined) {
+      console.log(`${tag} Duration: ${opts.durationMs}ms`);
+    }
+  }
+}
+
 export default AI_PROVIDERS;

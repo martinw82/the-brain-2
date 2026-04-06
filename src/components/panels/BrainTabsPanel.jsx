@@ -9,6 +9,7 @@ import { renderAIResponse } from '../URILink.jsx';
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
 const WorkflowRunner = lazy(() => import('../WorkflowRunner.jsx'));
 const GitHubIntegration = lazy(() => import('../GitHubIntegration.jsx'));
+const ProviderTest = lazy(() => import('../ProviderTest.jsx'));
 import { uriToNavigation } from '../../uri.js';
 import { getBehavior, getMode, shouldShow } from '../../modeHelper.js';
 import {
@@ -1816,6 +1817,12 @@ export default function BrainTabsPanel({ ctx }) {
             openHub(projectId, filePath);
           }}
         />
+      )}
+
+      {mainTab === 'provider-test' && (
+        <Suspense fallback={<div style={{ padding: 20, color: '#64748b' }}>Loading provider test...</div>}>
+          <ProviderTest />
+        </Suspense>
       )}
 
       {mainTab === 'export' && (

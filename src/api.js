@@ -509,6 +509,11 @@ export const userAISettings = {
     get(`${BASE}/api/data?resource=user-ai-settings&free_tier=true`),
 };
 
+// ── PROVIDER TEST (Sprint 1.6-01) ──────────────────────────────
+export const providerTest = {
+  test: (params) => post(`${BASE}/api/provider-test`, params),
+};
+
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
 export const integrations = {
   get: (projectId, provider) =>
