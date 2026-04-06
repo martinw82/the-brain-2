@@ -108,6 +108,7 @@ export default async function handleWorkflows(
             step_results: safeJson(instances[0].step_results, {}),
             execution_log: instances[0].execution_log || '',
             inputs: safeJson(instances[0].inputs, {}),
+            last_activity_at: instances[0].last_activity_at,
           },
         });
       }
@@ -129,6 +130,13 @@ export default async function handleWorkflows(
         params.push(req.query.status);
       }
 
+      // Stale detection: find orphaned workflows (status='running' with no recent activity)
+      if (req.query.stale === 'true') {
+        query += ` AND wi.status = 'running' 
+                   AND (wi.last_activity_at IS NULL 
+                        OR wi.last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`;
+      }
+
       query += ' ORDER BY wi.started_at DESC';
 
       const [instances] = await db.execute(query, params);
@@ -139,6 +147,7 @@ export default async function handleWorkflows(
           template_steps: safeJson(i.template_steps, []),
           step_results: safeJson(i.step_results, {}),
           inputs: safeJson(i.inputs, {}),
+          last_activity_at: i.last_activity_at,
         })),
       });
     }
