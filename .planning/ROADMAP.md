@@ -31,8 +31,13 @@
 3. File metadata changes propagate to REL entity metadata automatically
 4. Graph queries return ALL entities matching criteria, not just workflow outputs
 5. Lineage and dependency queries work across all project asset types
-   **Plans:** TBD  
-   **UI hint:** no
+   **Plans:** 1 plan (01-01-PLAN.md)
+
+Plans:
+
+- [ ] 01-01-PLAN.md — REL System Unification: Bridge user files, staging items, and tags to REL entity graph
+
+**UI hint:** no
 
 ### Phase 2: Workflow State Persistence
 
