@@ -80,6 +80,46 @@ This is noted for Phase 7 (Entity Context Injection) — not in Phase 2 scope.
 
 ---
 
+## Area 5: Manual Pause/Resume (from updated Plan 02-03)
+
+| Decision              | Description                                                   |
+| --------------------- | ------------------------------------------------------------- |
+| Manual pause          | User can pause running workflow, state fully preserved        |
+| Manual resume         | User can resume from persisted current_step_index             |
+| Extend resumeWorkflow | Handle paused AND running status (not only awaiting_approval) |
+| Partial output        | Save step output even on failure                              |
+
+**Confirmed in updated plan:** 02-03 adds full pause/resume with state preservation
+
+---
+
+## Area 6: Orphan Detection and Auto-Resume (from updated Plan 02-03)
+
+| Decision            | Description                                   |
+| ------------------- | --------------------------------------------- |
+| Startup orphan scan | On startup, scan for stale workflows          |
+| Auto-resume         | Automatically call resumeWorkflow for orphans |
+| startup.js hook     | New file to run detection on API startup      |
+| Stale threshold     | 5 minutes of no activity                      |
+
+**Confirmed in updated plan:** 02-03 adds startup.js with orphan detection
+
+---
+
+## Area 7: Workflow List UI (from updated Plan 02-04)
+
+| Feature                 | Description                       |
+| ----------------------- | --------------------------------- |
+| WorkflowList.jsx        | Filterable list component         |
+| WorkflowStatusBadge.jsx | Status badge with stale indicator |
+| WorkflowsPage.jsx       | Page wrapper with data fetching   |
+| Filters                 | By status, by project             |
+| Actions                 | Pause/resume buttons inline       |
+
+**Confirmed in updated plan:** 02-04 adds full workflow management UI
+
+---
+
 ## User Requests
 
 1. Robust system — must handle multiple workflow types

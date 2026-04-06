@@ -54,6 +54,35 @@ Workflow instances survive cold starts and Worker restarts. Every workflow step 
 - **Purpose:** Updated after every step completes, enables orphan detection
 - **Table:** ALTER TABLE workflow_instances ADD COLUMN last_activity_at DATETIME
 
+### D-05: Manual Pause/Resume with State Preservation (Plan 02-03)
+
+- **Decision:** Implement manual pause/resume with full execution state preservation
+- Manual pause: Saves current step_index, step_results, and execution context
+- Manual resume: Restarts from persisted current_step_index via trust.js resumeWorkflow
+- Extend resumeWorkflow to handle paused AND running status (not only awaiting_approval)
+- Partial step output saved on failure — workflow can resume from last successful step
+
+### D-06: Orphan Detection and Auto-Resume (Plan 02-03)
+
+- **Decision:** On startup, detect and auto-resume orphaned workflows
+- On-startup hook in `api/_lib/startup.js` runs orphan scan
+- Query: status='running' AND last_activity_at < NOW() - 5 minutes
+- For each orphan: call resumeWorkflow to recover and continue
+- Visual indicator in UI for orphaned workflows (Plan 02-04)
+
+### D-07: Workflow List UI (Plan 02-04)
+
+- **Decision:** Add workflow instance list page with status and actions
+- Components: WorkflowList.jsx, WorkflowStatusBadge.jsx, WorkflowsPage.jsx
+- Features:
+  - Show all workflow instances with current status
+  - Filter by status (running, paused, completed, failed)
+  - Filter by project
+  - Visual indicator for stale/orphaned workflows
+  - Manual pause/resume buttons inline
+- API: GET /api/data?resource=workflow-instances with filters
+- Action: PUT /api/data?resource=workflow-instances&id=xxx&action=pause|resume
+
 </decisions>
 
 <canonical_refs>
