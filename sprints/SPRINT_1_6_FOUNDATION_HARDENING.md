@@ -29,7 +29,7 @@ Agent does not move forward on assumption. Logs are required.
 
 ---
 
-## TICKET 1.6-01: AI Provider Forensics — The Ghost API Problem
+## TICKET 1.6-01: AI Provider Forensics — The Ghost API Problem ✅ COMPLETE
 
 **Priority: BLOCKER**  
 **Touch:** `api/agent-execute.js`, `api/_lib/providers.js`  
@@ -124,7 +124,7 @@ Add entry to `CURRENT_PAIN_LOG.md` with findings.
 
 ---
 
-## TICKET 1.6-02: SQL Schema Audit — Complete Documentation
+## TICKET 1.6-02: SQL Schema Audit — Complete Documentation ✅ COMPLETE
 
 **Priority: HIGH**  
 **Touch:** `SQL_SCHEMA_STATE.md` only  

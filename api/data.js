@@ -389,7 +389,7 @@ const AI_PROVIDERS_FULL = [
       // Free models first — these are what Provider Test should baseline
       {
         id: 'kilo-auto/free',
-        name: 'Kilo Auto Free (minimax-m2.5)',
+        name: 'Kilo Auto Free',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,

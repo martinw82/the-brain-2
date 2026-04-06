@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 tables documented)
+Last updated: 2026-04-06 (Sprint 1.6-01 — Dead model cleanup, cascade restructured, Groq/Mistral free flags added)
 
 ---
 
@@ -56,29 +56,29 @@ Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 table
 ### ✅ 1.6-01: AI Provider Ghost API Problem — Root Cause Identified and Fixed
 **Opened:** 2026-04-05 | **Resolved:** 2026-04-06
 **Root cause:** Providers ARE being hit. The "ghost" appearance was caused by broken configs (out-of-credits, wrong model IDs, rate limits), not phantom routing. Brain never sends requests to the void.
-**Provider Test baseline results (prompt: "who is awake", 2026-04-06):**
-- Mistral ✅ HTTP 200 (confirmed working)
-- Kilo AI ✅ HTTP 200 (confirmed working, `kilo-auto/frontier`)
-- Google Gemini ✅ HTTP 200 (confirmed working)
-- Groq ✅ HTTP 200 (confirmed working)
-- DeepSeek ❌ HTTP 402 — confirmed out of credits. REMOVED from FREE_CASCADE.
-- OpenRouter ❌ HTTP 429 — Venice upstream rate-limited. Real hit, temporary.
-- Together AI ❌ HTTP 400 — non-serverless model. Removed from advertised list.
-- Moonshot — not in providers.js, only in data.js. Removed from advertised list.
-- Anthropic/OpenAI — no keys configured.
-**Fixes applied:**
-- SECURITY: `maskProviderUrl()` added — Google API key was fully visible in logged/returned URLs (`?key=VALUE` → `?key=[MASKED]`). Applied to `logProviderForensic` and all `provider-test.js` responses.
-- DeepSeek removed from FREE_CASCADE (positions renumbered 1-8).
-- Moonshot removed from `api/data.js` advertised list (no implementation in providers.js).
-- Together AI removed from `api/data.js` advertised list (needs serverless model IDs).
-**Working free cascade (confirmed):** Kilo free (pos 1-2) → Mistral (3) → Google Flash Lite (4) → Groq (5) → Google Flash (6) → OpenRouter (7-8)
-**Evidence:** Provider Test page, `[Provider Forensic]` logs in Vercel
 
-### 🔴 1.6-02: SQL Schema incomplete — 23+ tables undocumented
-**Opened:** 2026-04-05 (carried from Sprint 1.5 planning)
-**Status:** 16/39+ tables documented. Actual live count unverified.
-**Risk:** HIGH — Sprint 2 will touch the DB. Undocumented tables = unknown foreign key risks.
-**Sprint:** 1.6-02 — full schema audit
+**Baseline Run 1 (prompt: "who is awake"):**
+- Mistral ✅ HTTP 200 | Kilo AI ✅ HTTP 200 | Google Gemini ✅ HTTP 200 | Groq ✅ HTTP 200
+- DeepSeek ❌ HTTP 402 (out of credits) | OpenRouter ❌ HTTP 429 (rate-limited) | Together AI ❌ HTTP 400 (wrong model) | Moonshot — not implemented
+
+**Baseline Run 2 — Free model deep test (prompt: "wagwan jiggabon"):**
+- Working: `kilo-auto/free` ✅, `corethink:free` ✅, `arcee-ai/trinity-large-preview:free` ✅, `openrouter/free` ✅, `mistral-tiny` ✅, `gemini-2.5-flash` ✅
+- Dead (removed): `minimax/minimax-m2.1:free` (free period ended), `z-ai/glm-5:free` (free period ended), `giga-potato` (free period ended), `nvidia/llama-3.1-nemotron-70b-instruct:free` (404), `qwen/qwen3-32b:free` (404), `gemini-2.0-flash-thinking-exp` (404)
+- Rate-limited (kept as fallback): `meta-llama/llama-3.3-70b-instruct:free` (429 upstream Venice)
+
+**All fixes applied:**
+- SECURITY: `maskProviderUrl()` — Google API key masked in all logs and UI responses
+- DeepSeek, Moonshot, Together AI removed from cascade/advertised list
+- 6 dead free models removed from `api/data.js`
+- `free: true` added to Groq models + `mistral-small-latest` (were invisible in "Free only" test mode)
+- `openrouter/free` added as free auto-router (like `kilo-auto/free`)
+- FREE_CASCADE restructured: `kilo-auto/free` (P1) → `corethink:free` (P2) → Mistral (P3) → Google Flash Lite (P4) → Groq (P5) → Google Flash (P6) → `openrouter/free` (P7) → Llama 3.3 fallback (P8)
+
+**Evidence:** Provider Test page with per-model cards, two baseline runs
+
+### ✅ 1.6-02: SQL Schema Audit — Complete
+**Opened:** 2026-04-05 | **Resolved:** 2026-04-06
+**Result:** All 46 tables documented in `SQL_SCHEMA_STATE.md`. See Observations section for key findings.
 
 ### 🔴 1.6-03: REL entity and task creation unconfirmed
 **Opened:** 2026-04-06
@@ -86,22 +86,18 @@ Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 table
 **Specific concern:** Worker's `proposed_entities` in Result Package → UAB's `realiseProposedEntities()` → `entityGraph.createNode()` / `linkNodes()` chain — never queried to confirm actual DB writes.
 **Sprint:** 1.6-03 — REL foundation audit with SQL queries
 
-### 🔴 Kilo API misleading error messages
-**Opened:** 2026-04-03
-**Status:** Kilo returns "Insufficient credits or quota exhausted" for what may actually be model tier restrictions or rate limits on free models. Cannot distinguish between:
-- Actually out of credits
-- Rate limited on free tier
-- Free model not accessible with current API key tier
-**Sprint:** 1.6-01 — will be investigated as part of provider forensics
+### ✅ Kilo API misleading error messages — Clarified
+**Opened:** 2026-04-03 | **Resolved:** 2026-04-06
+**Finding:** Kilo's "free period ended" messages are accurate — those specific models (`minimax-m2.1:free`, `glm-5:free`, `giga-potato`) genuinely had their free period expire. The `kilo-auto/free` auto-router still works and routes to available free models. `corethink:free` and `arcee-ai/trinity-large-preview:free` also confirmed working.
+**Action taken:** Dead models removed from data.js. `kilo-auto/free` promoted to CASCADE position 1.
 
 ---
 
 ## DEFERRED ITEMS
 
-### 📋 DeepSeek API key verification
-**Deferred:** Carried from Sprint 1.5
-**Status:** DeepSeek appears in logs but unconfirmed if real hits register. Env var set in Vercel. May be a free tier policy change (5M token signup bonus may have expired or changed).
-**Sprint:** 1.6-01 — covered by provider forensics cross-reference
+### ✅ DeepSeek API key verification — Confirmed out of credits
+**Resolved:** 2026-04-06
+**Finding:** DeepSeek returns HTTP 402 "Insufficient Balance" on every call. Confirmed via Provider Test baseline. Removed from FREE_CASCADE. Key still in Vercel env if user tops up credits later.
 
 ### 📋 No pre-flight provider health check before workflow start
 **Deferred:** From Sprint 1.5 pain log
