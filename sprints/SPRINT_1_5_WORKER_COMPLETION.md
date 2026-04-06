@@ -1,5 +1,10 @@
 # SPRINT_1.5_BRAIN_WORKER_COMPLETION.md
-Status: 🔴 ACTIVE
+Status: ✅ ARCHIVED — complete and read-only
+Completed: April 2026
+Duration: TOO MANY DAYS!! 2/3 days of stress this can not happen again, we lost context and didnt keep the logs and files updated, ALMOST caught the drift!!! careful careful in future!!!
+
+
+
 Goal: Complete and stabilise the Brain-Worker handshake so the generic runner reliably delegates to workers with proper two-way sync, error handling, and Contract compliance. No new features.
 Alignment to Anchor + Contract v1.2: Brain owns workflow, relational realisation, gates, and permanent state. Workers execute and report only.
 Depends on: Sprint 1 (generic runner + provider diagnostics). CURRENT_PAIN_LOG.md up to date.
