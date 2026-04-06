@@ -200,7 +200,7 @@ Cross-reference with `api/data.js` and other handlers — confirm each JSON colu
 
 ---
 
-## TICKET 1.6-03: REL Foundation Audit
+## TICKET 1.6-03: REL Foundation Audit ⚠️ PARTIAL (Trust Ladder Fixed, Verify Pending)
 
 **Priority: HIGH**  
 **Touch:** Read-only queries, then targeted fixes in `entityGraph.js` if needed  

@@ -80,11 +80,29 @@ Last updated: 2026-04-06 (Sprint 1.6-01 — Dead model cleanup, cascade restruct
 **Opened:** 2026-04-05 | **Resolved:** 2026-04-06
 **Result:** All 46 tables documented in `SQL_SCHEMA_STATE.md`. See Observations section for key findings.
 
-### 🔴 1.6-03: REL entity and task creation unconfirmed
-**Opened:** 2026-04-06
-**Status:** REL graph code exists and was exercised in Sprint 1.5, but no query evidence confirms `rel_entities`, `rel_entity_links`, or `tasks` are being populated correctly.
-**Specific concern:** Worker's `proposed_entities` in Result Package → UAB's `realiseProposedEntities()` → `entityGraph.createNode()` / `linkNodes()` chain — never queried to confirm actual DB writes.
-**Sprint:** 1.6-03 — REL foundation audit with SQL queries
+### ⚠️ 1.6-03: REL Foundation Audit — Trust Ladder Aggregation Fixed
+**Opened:** 2026-04-06 | **Status:** PARTIAL FIX (verification pending)
+
+**Findings from baseline SQL queries:**
+- REL entity system: ✅ WORKING (108 entities, 364 links, 0 orphans)
+- Task workflow linkage: ✅ WORKING (all tasks have workflow_instance_id + workflow_step_id)
+- Trust event logging: ✅ WORKING (10 trust_events from video-auto-pipeline gates)
+- **Trust aggregation: ❌ BROKEN (workflow_trust table = 0 rows)**
+
+**Root cause:** `executeWorkflow()` in `api/_lib/handlers/workflows.js` creates `workflow_instances` but never called `initWorkflowTrust()` to initialize trust aggregation. Result:
+- When gates were approved, `trust_events` were logged ✅
+- But `workflow_trust` row never existed ❌
+- So `recordGateDecision()` couldn't update aggregate state (run_count, approval_count, current_tier)
+- T1→T2 auto-promotion logic could never fire
+
+**Fixes applied (2026-04-06):**
+1. **workflows.js**: Import `initWorkflowTrust` and call it after creating workflow_instances
+2. **trustLadder.js**: Added defensive auto-initialization in `recordGateDecision()` — if workflow_trust row missing, auto-create it (handles edge cases)
+
+**Verification required:** Run a test workflow with gates. Query `SELECT * FROM workflow_trust;` — should now show rows with:
+- `run_count` incrementing with each step
+- `approval_count` incrementing with approvals
+- `current_tier` potentially escalating T1→T2 when thresholds met
 
 ### ✅ Kilo API misleading error messages — Clarified
 **Opened:** 2026-04-03 | **Resolved:** 2026-04-06
