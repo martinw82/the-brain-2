@@ -255,19 +255,73 @@ export default async function handleWorkflows(
       }
 
       if (updateAction === 'pause') {
+        // 1. Verify user owns the workflow
+        if (instance.user_id !== userId) {
+          return err(res, 'Unauthorized - you do not own this workflow', 403);
+        }
+        // 2. Only allow pause if current status is 'running'
+        if (instance.status !== 'running') {
+          return err(
+            res,
+            "Can only pause workflows with status 'running'",
+            400
+          );
+        }
+        // 3. Set status='paused', update last_activity_at and updated_at
+        // Do NOT clear step_results or current_step_index - these are the resumption anchors
         await db.execute(
-          "UPDATE workflow_instances SET status = 'paused', updated_at = NOW() WHERE id = ?",
+          `UPDATE workflow_instances 
+           SET status = 'paused', last_activity_at = NOW(), updated_at = NOW() 
+           WHERE id = ?`,
           [id]
         );
-        return ok(res, { success: true });
+        // 4. Return the updated instance so caller knows the state
+        const [updated] = await db.execute(
+          'SELECT * FROM workflow_instances WHERE id = ?',
+          [id]
+        );
+        return ok(res, {
+          success: true,
+          instance: {
+            ...updated[0],
+            step_results: safeJson(updated[0].step_results, {}),
+          },
+        });
       }
 
       if (updateAction === 'resume') {
+        // 1. Verify user owns the workflow
+        if (instance.user_id !== userId) {
+          return err(res, 'Unauthorized - you do not own this workflow', 403);
+        }
+        // 2. Only allow resume if current status is 'paused'
+        if (instance.status !== 'paused') {
+          return err(
+            res,
+            "Can only resume workflows with status 'paused'",
+            400
+          );
+        }
+        // 3. Set status='running', update timestamps
+        // Do NOT reset current_step_index - the executor reads it from DB to resume from correct step
         await db.execute(
-          "UPDATE workflow_instances SET status = 'running', updated_at = NOW() WHERE id = ?",
+          `UPDATE workflow_instances 
+           SET status = 'running', last_activity_at = NOW(), updated_at = NOW() 
+           WHERE id = ?`,
           [id]
         );
-        return ok(res, { success: true });
+        // 4. Return the updated instance so caller knows which step it will resume from
+        const [updated] = await db.execute(
+          'SELECT * FROM workflow_instances WHERE id = ?',
+          [id]
+        );
+        return ok(res, {
+          success: true,
+          instance: {
+            ...updated[0],
+            step_results: safeJson(updated[0].step_results, {}),
+          },
+        });
       }
 
       if (updateAction === 'abort') {
