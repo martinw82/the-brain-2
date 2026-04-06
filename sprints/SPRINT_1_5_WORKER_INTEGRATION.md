@@ -1,4 +1,13 @@
 # SPRINT_1_5_WORKER_INTEGRATION.md
+Status: ✅ ARCHIVED — complete and read-only
+Completed: April 2026
+Duration: TOO MANY DAYS!! 2/3 days of stress this can not happen again, we lost context and didnt keep the logs and files updated, ALMOST caught the drift!!! careful careful in future!!!
+
+ALSO
+
+this sprint got deffered/merged/transmographied into the other 1_5 file, this one got archived straight away!
+
+
 **Status:** ⏳ WAITING — To be detailed after Sprint 1 completion  
 **Goal:** Complete full Brain-Worker integration and validate end-to-end gate pause/approve flow  
 **Alignment:** Brain owns all workflow logic and relational realisation. Workers execute and report. Nothing else.  
