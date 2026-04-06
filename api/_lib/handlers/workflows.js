@@ -30,7 +30,10 @@ export default async function handleWorkflows(
         inputs: safeJson(t.inputs, []),
         triggers: safeJson(t.triggers, ['manual']),
       }));
-      console.log(`[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`, JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100));
+      console.log(
+        `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
+        JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
+      );
       return ok(res, {
         templates: parsedTemplates,
       });
@@ -215,11 +218,20 @@ export default async function handleWorkflows(
 
         const newStepIndex = (instance.current_step_index || 0) + 1;
 
+        // Track failure timestamp for partial outputs
+        const hasFailedStatus =
+          step_result.status === 'failed' ||
+          step_result.status === 'failed_with_output';
+        if (hasFailedStatus && step_result.output) {
+          step_result.failed_at = new Date().toISOString();
+        }
+
         await db.execute(
           `UPDATE workflow_instances
            SET current_step_index = ?,
                step_results = ?,
                execution_log = CONCAT(execution_log, ?),
+               last_activity_at = NOW(),
                updated_at = NOW()
            WHERE id = ?`,
           [
@@ -259,20 +271,31 @@ export default async function handleWorkflows(
 
       if (updateAction === 'update') {
         const { updates } = req.body;
-        console.log(`[WorkflowAPI] Update action received for instance ${id}:`, JSON.stringify(updates));
+        console.log(
+          `[WorkflowAPI] Update action received for instance ${id}:`,
+          JSON.stringify(updates)
+        );
         if (!updates || typeof updates !== 'object') {
           return err(res, 'updates object required');
         }
 
         // Build dynamic update query
-        const allowedFields = ['status', 'pending_gate', 'step_results', 'current_step_index', 'execution_log'];
+        const allowedFields = [
+          'status',
+          'pending_gate',
+          'step_results',
+          'current_step_index',
+          'execution_log',
+        ];
         const setClauses = [];
         const values = [];
 
         for (const [key, value] of Object.entries(updates)) {
           if (allowedFields.includes(key)) {
             setClauses.push(`${key} = ?`);
-            values.push(typeof value === 'object' ? JSON.stringify(value) : value);
+            values.push(
+              typeof value === 'object' ? JSON.stringify(value) : value
+            );
           }
         }
 
@@ -291,7 +314,10 @@ export default async function handleWorkflows(
         return ok(res, { success: true });
       }
 
-      console.error(`[WorkflowAPI] Unknown action received: ${updateAction}`, req.body);
+      console.error(
+        `[WorkflowAPI] Unknown action received: ${updateAction}`,
+        req.body
+      );
       return err(res, `Unknown action: ${updateAction}`);
     }
 
@@ -313,7 +339,7 @@ export default async function handleWorkflows(
     // DELETE /api/data?resource=workflow-instances&action=cleanup-stale
     // Cleanup stale workflow instances stuck in awaiting_approval (orphaned approvals)
     if (req.method === 'DELETE' && action === 'cleanup-stale') {
-      // Find instances in awaiting_approval that have a newer running instance 
+      // Find instances in awaiting_approval that have a newer running instance
       // for the same workflow template and project
       const [staleInstances] = await db.execute(
         `SELECT wi.id 
