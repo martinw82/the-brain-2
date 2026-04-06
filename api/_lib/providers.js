@@ -992,6 +992,16 @@ export function getNextToolCapableModel(providerKey, currentModelId) {
 }
 
 /**
+ * Mask API key embedded as a URL query parameter (e.g. Google's ?key=VALUE)
+ * @param {string} url - URL that may contain an embedded API key
+ * @returns {string} URL with key parameter masked
+ */
+export function maskProviderUrl(url) {
+  if (!url) return url;
+  return url.replace(/([?&]key=)[^&]+/, '$1[MASKED]');
+}
+
+/**
  * Mask an API key for safe logging: first 8 + last 4 chars visible
  * @param {string} key - API key
  * @returns {string} Masked key string
@@ -1020,7 +1030,7 @@ export function logProviderForensic(opts) {
   const tag = '[Provider Forensic]';
   if (opts.phase === 'pre') {
     console.log(`${tag} Attempting: ${opts.provider} / ${opts.model}`);
-    console.log(`${tag} URL: ${opts.url}`);
+    console.log(`${tag} URL: ${maskProviderUrl(opts.url)}`);
     console.log(`${tag} Key prefix: ${maskApiKey(opts.apiKey)}`);
     if (opts.requestModel) {
       console.log(`${tag} Request model: ${opts.requestModel}`);

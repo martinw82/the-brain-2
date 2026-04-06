@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-06 (Sprint 1.6 start — Foundation Hardening)
+Last updated: 2026-04-06 (Sprint 1.6-01 — Ghost API root cause identified, cascade cleaned)
 
 ---
 
@@ -53,21 +53,26 @@ Last updated: 2026-04-06 (Sprint 1.6 start — Foundation Hardening)
 
 ## OPEN ITEMS
 
-### 🔴 1.6-01: AI Provider Ghost API Problem — providers report errors but dashboards show no hits
-**Opened:** 2026-04-05 (identified during Sprint 2 planning)
-**Status:** Root cause unknown. Priority: BLOCKER for Sprint 2.
-**Symptoms:**
-- Kilo CLI free balancer → works reliably
-- OpenClaw via Kilo → works reliably
-- Brain (Vercel) → reports quota/rate limit errors after ~4 steps
-- Google Gemini: Brain says "quota hit" but Google Cloud dashboard shows zero or very few API requests
-- DeepSeek: appears in Brain logs but unclear if real hits are registering on DeepSeek platform
-- Kilo: returns "insufficient credits" despite user having credits — likely a model tier or routing issue, not an actual credit problem
-**Possible causes:**
-- Brain may be routing through OpenRouter or Kilo gateway, then receiving that gateway's error message labelled as the underlying provider's error (misleading)
-- Vercel serverless IP ranges may be blocked or rate-limited by some providers
-- Model strings in `providers.js` may not match what the providers actually accept
-**Sprint:** 1.6-01 — forensic HTTP logging, cross-reference with dashboards
+### ✅ 1.6-01: AI Provider Ghost API Problem — Root Cause Identified and Fixed
+**Opened:** 2026-04-05 | **Resolved:** 2026-04-06
+**Root cause:** Providers ARE being hit. The "ghost" appearance was caused by broken configs (out-of-credits, wrong model IDs, rate limits), not phantom routing. Brain never sends requests to the void.
+**Provider Test baseline results (prompt: "who is awake", 2026-04-06):**
+- Mistral ✅ HTTP 200 (confirmed working)
+- Kilo AI ✅ HTTP 200 (confirmed working, `kilo-auto/frontier`)
+- Google Gemini ✅ HTTP 200 (confirmed working)
+- Groq ✅ HTTP 200 (confirmed working)
+- DeepSeek ❌ HTTP 402 — confirmed out of credits. REMOVED from FREE_CASCADE.
+- OpenRouter ❌ HTTP 429 — Venice upstream rate-limited. Real hit, temporary.
+- Together AI ❌ HTTP 400 — non-serverless model. Removed from advertised list.
+- Moonshot — not in providers.js, only in data.js. Removed from advertised list.
+- Anthropic/OpenAI — no keys configured.
+**Fixes applied:**
+- SECURITY: `maskProviderUrl()` added — Google API key was fully visible in logged/returned URLs (`?key=VALUE` → `?key=[MASKED]`). Applied to `logProviderForensic` and all `provider-test.js` responses.
+- DeepSeek removed from FREE_CASCADE (positions renumbered 1-8).
+- Moonshot removed from `api/data.js` advertised list (no implementation in providers.js).
+- Together AI removed from `api/data.js` advertised list (needs serverless model IDs).
+**Working free cascade (confirmed):** Kilo free (pos 1-2) → Mistral (3) → Google Flash Lite (4) → Groq (5) → Google Flash (6) → OpenRouter (7-8)
+**Evidence:** Provider Test page, `[Provider Forensic]` logs in Vercel
 
 ### 🔴 1.6-02: SQL Schema incomplete — 23+ tables undocumented
 **Opened:** 2026-04-05 (carried from Sprint 1.5 planning)
@@ -161,6 +166,16 @@ Last updated: 2026-04-06 (Sprint 1.6 start — Foundation Hardening)
 **Fix applied:** Sprint 1.5 — type-check before JSON.parse in job_queue handler
 **Gap:** The TiDB JSON column list was never queried. Other tables with JSON columns (e.g., `workflow_instances.step_results`, `workflow_instances.pending_gate`, `worker_connections.capabilities`) may have the same issue in other handlers.
 **Verify in:** 1.6-02 — query all JSON columns, cross-reference with handlers
+
+### 📋 Moonshot AI (Kimi) — no implementation in providers.js
+**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)
+**Context:** Moonshot was listed in `api/data.js` provider catalog but has no entry in `api/_lib/providers.js` (AI_PROVIDERS). Removed from data.js advertised list. To add Moonshot support: add an OpenAI-compatible config block to providers.js (it uses the same API format). Moonshot API key env var: `MOONSHOT_API_KEY`.
+**Sprint:** Post Sprint 2, if Moonshot access is needed
+
+### 📋 Together AI — model strings require dedicated endpoints
+**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)
+**Context:** Together AI returned HTTP 400 "Unable to access non-serverless model". Current model strings (`meta-llama/Llama-3.2-3B-Instruct-Turbo`, etc.) require a paid dedicated endpoint. Serverless Together AI models use different IDs. Removed from data.js advertised list until correct serverless model IDs are confirmed.
+**Sprint:** Post Sprint 2, if Together AI is needed for GPU/generation work
 
 ---
 

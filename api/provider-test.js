@@ -4,7 +4,7 @@
 
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
-import AI_PROVIDERS, { maskApiKey, classifyProviderError } from './_lib/providers.js';
+import AI_PROVIDERS, { maskApiKey, maskProviderUrl, classifyProviderError } from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -130,7 +130,7 @@ export default async function handler(req, res) {
       status: 'error',
       httpStatus: null,
       keyPrefix: maskApiKey(apiKey),
-      url: requestUrl,
+      url: maskProviderUrl(requestUrl),
       responseSnippet: fetchError.message,
       errorType: classification.type,
       durationMs,
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
       status: 'error',
       httpStatus: response.status,
       keyPrefix: maskApiKey(apiKey),
-      url: requestUrl,
+      url: maskProviderUrl(requestUrl),
       responseSnippet: responseText.substring(0, 500),
       errorType: classification.type,
       durationMs,
@@ -168,7 +168,7 @@ export default async function handler(req, res) {
       status: 'error',
       httpStatus: response.status,
       keyPrefix: maskApiKey(apiKey),
-      url: requestUrl,
+      url: maskProviderUrl(requestUrl),
       responseSnippet: responseText.substring(0, 500),
       errorType: 'INVALID_JSON',
       durationMs,
@@ -186,7 +186,7 @@ export default async function handler(req, res) {
       status: 'error',
       httpStatus: response.status,
       keyPrefix: maskApiKey(apiKey),
-      url: requestUrl,
+      url: maskProviderUrl(requestUrl),
       responseSnippet: `parseResponse failed: ${parseErr.message}. Raw: ${responseText.substring(0, 300)}`,
       errorType: 'PARSE_ERROR',
       durationMs,

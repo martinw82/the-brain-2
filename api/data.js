@@ -300,49 +300,7 @@ const AI_PROVIDERS_FULL = [
       },
     ],
   },
-  {
-    key: 'moonshot',
-    name: 'Moonshot AI (Kimi)',
-    freeTier: true,
-    pricing: { input: 0, output: 0 },
-    supportsTools: true,
-    supportsStreaming: true,
-    envKey: 'MOONSHOT_API_KEY',
-    models: [
-      {
-        id: 'kimi-k2.5',
-        name: 'Kimi K2.5 (Latest)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2 },
-      },
-      {
-        id: 'kimi-k2',
-        name: 'Kimi K2',
-        context: 128000,
-        pricing: { input: 0.3, output: 1.2 },
-      },
-      {
-        id: 'moonshot-v1-8k',
-        name: 'Kimi 8K (Legacy)',
-        context: 8192,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'moonshot-v1-32k',
-        name: 'Kimi 32K (Legacy)',
-        context: 32768,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'moonshot-v1-128k',
-        name: 'Kimi 128K (Legacy)',
-        context: 128000,
-        pricing: { input: 0.6, output: 0.6 },
-      },
-    ],
-  },
+  // Moonshot removed 2026-04-06 — no implementation in providers.js (agent-execute cannot use it)
   {
     key: 'mistral',
     name: 'Mistral AI',
@@ -569,35 +527,8 @@ const AI_PROVIDERS_FULL = [
       },
     ],
   },
-  {
-    key: 'together',
-    name: 'Together AI',
-    freeTier: false,
-    pricing: { input: 0.18, output: 0.18 },
-    supportsTools: false,
-    supportsStreaming: true,
-    envKey: 'TOGETHER_API_KEY',
-    models: [
-      {
-        id: 'meta-llama/Llama-3.2-3B-Instruct-Turbo',
-        name: 'Llama 3.2 3B',
-        context: 128000,
-        pricing: { input: 0.06, output: 0.06 },
-      },
-      {
-        id: 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo',
-        name: 'Llama 3.1 70B',
-        context: 128000,
-        pricing: { input: 0.54, output: 0.54 },
-      },
-      {
-        id: 'Qwen/Qwen2.5-72B-Instruct-Turbo',
-        name: 'Qwen 2.5 72B',
-        context: 128000,
-        pricing: { input: 0.58, output: 0.78 },
-      },
-    ],
-  },
+  // Together AI removed 2026-04-06 — model strings require dedicated (non-serverless) endpoints
+  // Re-add when correct serverless model IDs are confirmed
 ];
 
 // Check which providers have API keys configured

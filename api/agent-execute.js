@@ -665,11 +665,11 @@ export default async function handler(req, res) {
       { provider: 'kilocode', model: 'kilo-auto/free' },                  // Position 2
       { provider: 'mistral', model: 'mistral-small-latest' },             // Position 3
       { provider: 'google', model: 'gemini-2.5-flash-lite' },             // Position 4
-      { provider: 'deepseek', model: 'deepseek-chat' },                   // Position 5
-      { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 6
-      { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 7
-      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 8
-      { provider: 'openrouter', model: 'auto' },                          // Position 9
+      // DeepSeek removed 2026-04-06 — confirmed out of credits (HTTP 402 on every call)
+      { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 5
+      { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 6
+      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 7
+      { provider: 'openrouter', model: 'auto' },                          // Position 8
     ];
 
     // Resolve agent_id from task if not provided
