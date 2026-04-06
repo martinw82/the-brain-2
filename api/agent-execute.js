@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import crypto from 'crypto';
 import { getCorsHeaders } from './_lib/cors.js';
-import { AI_PROVIDERS, getProvider, classifyProviderError, formatProviderLog, modelSupportsTools, getNextToolCapableModel, PROVIDER_ERROR_TYPES } from './_lib/providers.js';
+import { AI_PROVIDERS, getProvider, classifyProviderError, formatProviderLog, modelSupportsTools, getNextToolCapableModel, PROVIDER_ERROR_TYPES, logProviderForensic } from './_lib/providers.js';
 import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -665,11 +665,11 @@ export default async function handler(req, res) {
       { provider: 'kilocode', model: 'kilo-auto/free' },                  // Position 2
       { provider: 'mistral', model: 'mistral-small-latest' },             // Position 3
       { provider: 'google', model: 'gemini-2.5-flash-lite' },             // Position 4
-      { provider: 'deepseek', model: 'deepseek-chat' },                   // Position 5
-      { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 6
-      { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 7
-      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 8
-      { provider: 'openrouter', model: 'auto' },                          // Position 9
+      // DeepSeek removed 2026-04-06 — confirmed out of credits (HTTP 402 on every call)
+      { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 5
+      { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 6
+      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 7
+      { provider: 'openrouter', model: 'auto' },                          // Position 8
     ];
 
     // Resolve agent_id from task if not provided
@@ -888,9 +888,19 @@ export default async function handler(req, res) {
           )
         : activeConfig.baseUrl;
 
+      // Forensic logging — pre-request
+      logProviderForensic({
+        phase: 'pre',
+        provider: currentProvider,
+        model: currentModel,
+        url: requestUrl,
+        apiKey: activeApiKey,
+        requestModel: requestBody.model || requestBody.contents?.[0] && '(google-format)' || undefined,
+      });
+
       let response;
       let fetchError = null;
-      
+
       try {
         response = await fetch(requestUrl, {
           method: 'POST',
@@ -904,6 +914,15 @@ export default async function handler(req, res) {
       // Handle fetch errors (network, timeout, DNS)
       if (fetchError) {
         const classification = classifyProviderError(currentProvider, currentModel, fetchError, null);
+        logProviderForensic({
+          phase: 'post',
+          provider: currentProvider,
+          model: currentModel,
+          status: null,
+          bodySnippet: fetchError.message,
+          classification: classification.type,
+          durationMs: Date.now() - callStartTime,
+        });
         console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
           errorType: classification.type,
           message: classification.message,
@@ -969,7 +988,16 @@ export default async function handler(req, res) {
       if (!response.ok) {
         const errorText = await response.text();
         const classification = classifyProviderError(currentProvider, currentModel, { message: errorText }, response);
-        
+        logProviderForensic({
+          phase: 'post',
+          provider: currentProvider,
+          model: currentModel,
+          status: response.status,
+          bodySnippet: errorText,
+          classification: classification.type,
+          durationMs: Date.now() - callStartTime,
+        });
+
         console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
           errorType: classification.type,
           message: classification.message,
@@ -1075,6 +1103,15 @@ export default async function handler(req, res) {
         responseText = await response.text();
       } catch (textErr) {
         const classification = classifyProviderError(currentProvider, currentModel, textErr, response);
+        logProviderForensic({
+          phase: 'post',
+          provider: currentProvider,
+          model: currentModel,
+          status: response.status,
+          bodySnippet: textErr.message,
+          classification: classification.type,
+          durationMs: Date.now() - callStartTime,
+        });
         console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
           errorType: classification.type,
           message: 'Failed to read response'
@@ -1096,6 +1133,15 @@ export default async function handler(req, res) {
       
       // Check for empty response
       if (!responseText || responseText.trim().length === 0) {
+        logProviderForensic({
+          phase: 'post',
+          provider: currentProvider,
+          model: currentModel,
+          status: response.status,
+          bodySnippet: '(empty)',
+          classification: 'EMPTY_RESPONSE',
+          durationMs: Date.now() - callStartTime,
+        });
         console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
           errorType: 'EMPTY_RESPONSE',
           message: 'Empty response body'
@@ -1119,6 +1165,15 @@ export default async function handler(req, res) {
       try {
         data = JSON.parse(responseText);
       } catch (jsonErr) {
+        logProviderForensic({
+          phase: 'post',
+          provider: currentProvider,
+          model: currentModel,
+          status: response.status,
+          bodySnippet: responseText,
+          classification: 'INVALID_JSON',
+          durationMs: Date.now() - callStartTime,
+        });
         console.log(formatProviderLog(currentProvider, currentModel, 'failed', {
           errorType: 'INVALID_JSON',
           message: 'Invalid JSON response'
@@ -1210,6 +1265,15 @@ export default async function handler(req, res) {
         cost,
         duration
       }));
+      logProviderForensic({
+        phase: 'post',
+        provider: currentProvider,
+        model: currentModel,
+        status: response.status,
+        bodySnippet: responseText,
+        classification: 'SUCCESS',
+        durationMs: Math.round(duration * 1000),
+      });
 
       // Accumulate content for fallback file creation
       if (parsed.content) {

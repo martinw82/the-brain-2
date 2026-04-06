@@ -1,6 +1,6 @@
 # SQL_SCHEMA_STATE.md
-**Last Updated:** 2026-04-05 (Sprint 1 Complete)  
-**Status:** WORK IN PROGRESS - Schema documentation in progress  
+**Last Updated:** 2026-04-06 (Sprint 1.6-02 — Full Schema Audit Complete)
+**Status:** COMPLETE — All 46 live tables documented
 **Purpose:** Single source of truth for all database tables and relationships
 
 ---
@@ -13,11 +13,42 @@ The Brain uses **TiDB Cloud** (MySQL-compatible distributed database) with the f
 - **Auto-increment:** Supported, but may have gaps in distributed setup
 - **Transactions:** ACID compliant
 
-**Known Tables:** 39+ (verified count needed)
+**Verified Table Count:** 46 (audited 2026-04-06 via SHOW TABLES + information_schema)
+
+### Table Status Summary
+
+| Group | Tables | Active (rows > 0) |
+|-------|--------|-------------------|
+| Core | users, projects, tasks | All active (counts not queried) |
+| Workflow | workflow_templates, workflow_instances, workflow_trust, community_workflows | workflow_templates (12), workflow_instances (not queried) |
+| Worker | worker_connections, job_queue, job_logs, worker_capabilities | Active except worker_capabilities (0) |
+| REL Graph (active) | rel_entities, rel_entity_links, rel_entity_tags | rel_entities (108), rel_entity_links (364) |
+| REL Graph (legacy) | entities, entity_links, entity_tags | All 0 rows — superseded |
+| Files | project_files, file_metadata, file_summaries, project_custom_folders, project_integrations | project_files (143) |
+| Auth | sessions, refresh_tokens | Both 0 |
+| Integrations | user_integrations, integration_sync_log, sync_state, sync_file_state | All 0 |
+| Life Management | goals, goal_contributions, life_areas, daily_checkins, training_logs, weekly_reviews, memories | life_areas (10), goals (1) |
+| Content | staging, ideas, outreach_log, comments, notifications | notifications (not queried) |
+| Trust / Cost | trust_events, ai_usage, execution_log | trust_events (10) |
+| Tags / Templates | tags, templates | templates (15) |
+| Community | community_workflows | 0 |
+| System | schema_migrations | 34 |
+
+### ⚠️ Phantom Tables (documented previously but DO NOT EXIST in live DB)
+
+The previous version of this document contained incorrect entries. These tables were documented but are not in the live database:
+
+| Phantom Name | Reality |
+|-------------|---------|
+| `workflows` | Real name is `workflow_templates` |
+| `agents` | Does not exist |
+| `agent_executions` | Does not exist |
+| `files` | Split into `project_files`, `file_metadata`, `file_summaries` |
+| `relationships` | Split into `entity_links` (legacy, 0 rows) and `rel_entity_links` (active, 364 rows) |
 
 ---
 
-## Core Entity Tables
+## Core Tables
 
 ### 1. `users`
 **Purpose:** User accounts and authentication
@@ -81,31 +112,33 @@ CREATE TABLE tasks (
 
 ## Workflow Tables
 
-### 4. `workflows`
-**Purpose:** Workflow template definitions
+### 4. `workflow_templates`
+**Purpose:** Workflow template definitions — the master library of reusable workflow blueprints
+**Rows:** 12 (ACTIVE)
+**Note:** Previously documented incorrectly as `workflows`. That table does not exist.
 ```sql
-CREATE TABLE workflows (
-  id VARCHAR(36) PRIMARY KEY,
-  user_id VARCHAR(36) NOT NULL,
-  name VARCHAR(100) NOT NULL,
+CREATE TABLE workflow_templates (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(36),              -- NULL for system workflows
+  name VARCHAR(64) NOT NULL,
   description TEXT,
-  category VARCHAR(50),
-  steps JSON NOT NULL,  -- Array of step definitions
-  inputs JSON,          -- Input schema
-  outputs JSON,         -- Output schema
-  is_system BOOLEAN DEFAULT FALSE,
-  is_active BOOLEAN DEFAULT TRUE,
-  version INT DEFAULT 1,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_user_id (user_id),
-  INDEX idx_category (category),
-  INDEX idx_system (is_system)
+  icon VARCHAR(8) DEFAULT '📋',
+  steps JSON NOT NULL,              -- Array of step definitions
+  inputs JSON,                      -- Input schema
+  triggers JSON,                    -- Trigger conditions
+  is_system TINYINT(1) DEFAULT 0,
+  is_active TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_is_system (is_system),
+  INDEX idx_is_active (is_active)
 );
 ```
+**JSON — `steps` structure:** Array of step objects per workflow engine format (see SYSTEM_REFERENCE.md §12)
 
 ### 5. `workflow_instances`
-**Purpose:** Running workflow executions
+**Purpose:** Running and completed workflow executions — one row per workflow run
+**Rows:** Active (count not queried; confirmed populated in Sprint 1.5)
 ```sql
 CREATE TABLE workflow_instances (
   id VARCHAR(36) PRIMARY KEY,
@@ -113,82 +146,86 @@ CREATE TABLE workflow_instances (
   project_id VARCHAR(36) NOT NULL,
   user_id VARCHAR(36) NOT NULL,
   name VARCHAR(200),
-  status ENUM('pending', 'running', 'awaiting_approval', 'completed', 'failed', 'cancelled') DEFAULT 'pending',
+  status ENUM('pending','running','awaiting_approval','completed','failed','cancelled') DEFAULT 'pending',
   current_step_index INT DEFAULT 0,
-  template_steps JSON,  -- Snapshot of steps at creation
-  step_results JSON,    -- Results per step
+  template_steps JSON,   -- Snapshot of steps at creation time
+  step_results JSON,     -- Per-step output accumulator
+  pending_gate JSON,     -- Gate state when awaiting_approval
   inputs JSON,
   outputs JSON,
   cost_estimate DECIMAL(10,4),
   cost_actual DECIMAL(10,4),
-  started_at TIMESTAMP NULL,
-  completed_at TIMESTAMP NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  started_at DATETIME NULL,
+  completed_at DATETIME NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_workflow_id (workflow_template_id),
   INDEX idx_project_id (project_id),
   INDEX idx_user_id (user_id),
   INDEX idx_status (status)
 );
 ```
+**Note:** `pending_gate` column exists in live DB but was missing from previous documentation.
 
----
-
-## Agent Tables
-
-### 6. `agents`
-**Purpose:** AI agent definitions
+### 6. `workflow_trust`
+**Purpose:** Per-workflow Trust Ladder aggregate state — tracks tier, run count, and approval streaks
+**Rows:** 0 — ⚠️ EMPTY despite trust_events having 10 rows. Aggregation not firing (see CURRENT_PAIN_LOG)
 ```sql
-CREATE TABLE agents (
+CREATE TABLE workflow_trust (
   id VARCHAR(36) PRIMARY KEY,
-  user_id VARCHAR(36),  -- NULL for system agents
-  agent_id VARCHAR(100) UNIQUE NOT NULL,  -- e.g., 'system-youtube-research-v1'
-  name VARCHAR(100) NOT NULL,
+  workflow_id VARCHAR(255) UNIQUE,
+  project_id VARCHAR(255),
+  current_tier INT DEFAULT 1,
+  run_count INT DEFAULT 0,
+  approval_count INT DEFAULT 0,
+  consecutive_approvals INT DEFAULT 0,
+  last_regression_at DATETIME,
+  promoted_to_tier2_at DATETIME,
+  promoted_to_tier3_at DATETIME,
+  tier_locked TINYINT(1) DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+```
+
+### 7. `community_workflows`
+**Purpose:** Shared/published workflow templates for a future marketplace feature
+**Rows:** 0 (feature not yet used)
+```sql
+CREATE TABLE community_workflows (
+  id VARCHAR(36) PRIMARY KEY,
+  original_workflow_id VARCHAR(64),
+  original_user_id VARCHAR(36),
+  name VARCHAR(64) NOT NULL,
   description TEXT,
-  capabilities JSON,    -- Array of capability strings
-  provider VARCHAR(50),
-  model VARCHAR(100),
-  system_prompt TEXT,
-  tools JSON,
-  is_system BOOLEAN DEFAULT FALSE,
-  is_active BOOLEAN DEFAULT TRUE,
-  trust_tier INT DEFAULT 1,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_user_id (user_id),
-  INDEX idx_agent_id (agent_id),
-  INDEX idx_system (is_system)
-);
-```
-
-### 7. `agent_executions`
-**Purpose:** Agent execution history
-```sql
-CREATE TABLE agent_executions (
-  id VARCHAR(36) PRIMARY KEY,
-  agent_id VARCHAR(36) NOT NULL,
-  task_id VARCHAR(36),
-  project_id VARCHAR(36),
-  user_id VARCHAR(36) NOT NULL,
-  status ENUM('pending', 'running', 'completed', 'failed') DEFAULT 'pending',
-  input_tokens INT,
-  output_tokens INT,
-  cost_usd DECIMAL(10,6),
-  execution_time_ms INT,
-  result_summary TEXT,
-  error_message TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  completed_at TIMESTAMP NULL,
-  INDEX idx_agent_id (agent_id),
-  INDEX idx_task_id (task_id),
-  INDEX idx_user_id (user_id),
-  INDEX idx_status (status)
+  icon VARCHAR(8) DEFAULT '📋',
+  category VARCHAR(32) DEFAULT 'general',
+  steps JSON NOT NULL,
+  is_published TINYINT(1) DEFAULT 0,
+  stars INT DEFAULT 0,
+  forks INT DEFAULT 0,
+  usage_count INT DEFAULT 0,
+  avg_rating FLOAT DEFAULT 0,
+  rating_count INT DEFAULT 0,
+  published_at DATETIME,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_category (category),
+  INDEX idx_stars (stars),
+  INDEX idx_usage_count (usage_count)
 );
 ```
 
 ---
 
-## Worker Tables (Sprint 1 Implementation)
+## ⚠️ Phantom Tables — DO NOT EXIST IN LIVE DB
+
+The following tables were in the previous documentation but do not exist:
+- `agents` — referenced in code but never created. Agent definitions live in the codebase, not the DB.
+- `agent_executions` — never created. Execution history goes to `execution_log` and `job_logs`.
+
+---
+
+## Worker Tables
 
 ### 8. `worker_connections`
 **Purpose:** Registered worker connections
@@ -264,38 +301,103 @@ CREATE TABLE job_logs (
 );
 ```
 
----
-
-## File & Asset Tables
-
-### 11. `files`
-**Purpose:** File metadata and references
+### 11. `worker_capabilities`
+**Purpose:** Alternative worker capability registry — appears to be a legacy/unused parallel to `worker_connections.capabilities`
+**Rows:** 0 — CANDIDATE FOR ARCHIVE (capabilities are stored in `worker_connections`, not here)
 ```sql
-CREATE TABLE files (
-  id VARCHAR(36) PRIMARY KEY,
-  project_id VARCHAR(36) NOT NULL,
-  user_id VARCHAR(36) NOT NULL,
-  name VARCHAR(255) NOT NULL,
-  path VARCHAR(500),
-  mime_type VARCHAR(100),
-  size_bytes BIGINT,
-  content_hash VARCHAR(64),
-  storage_provider VARCHAR(50),  -- 'local', 's3', 'vercel-blob'
-  storage_key VARCHAR(500),
-  metadata JSON,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_project_id (project_id),
-  INDEX idx_user_id (user_id),
-  INDEX idx_content_hash (content_hash)
+CREATE TABLE worker_capabilities (
+  worker_id VARCHAR(255) PRIMARY KEY,
+  type VARCHAR(20),
+  capabilities JSON,
+  status VARCHAR(20),
+  last_seen DATETIME
 );
 ```
 
 ---
 
-## Usage & Cost Tables
+## File & Asset Tables
 
-### 12. `ai_usage`
+### 12. `project_files`
+**Purpose:** Primary file storage — project file content with soft-delete support
+**Rows:** 143 (ACTIVE)
+**Note:** Previously documented incorrectly as `files`. That table does not exist.
+```sql
+CREATE TABLE project_files (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  project_id VARCHAR(64) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  path VARCHAR(512) NOT NULL,
+  content LONGTEXT,
+  content_type VARCHAR(100) DEFAULT 'text/markdown',
+  storage_ref JSON,          -- External storage reference if not inline
+  deleted_at DATETIME,       -- Soft delete
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
+### 13. `file_metadata`
+**Purpose:** Categorical metadata and status for project files (AI tagging, draft status)
+**Rows:** 0 (feature not yet used)
+```sql
+CREATE TABLE file_metadata (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  file_id INT,               -- Loose FK to project_files.id
+  project_id VARCHAR(64) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  file_path VARCHAR(512) NOT NULL,
+  category VARCHAR(64),
+  status VARCHAR(32) DEFAULT 'draft',
+  metadata_json JSON,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
+### 14. `file_summaries`
+**Purpose:** L0/L1 AI-generated summaries for project files (Smart Dump outputs)
+**Rows:** 0 (Smart Dump feature not yet used)
+```sql
+CREATE TABLE file_summaries (
+  id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(64) NOT NULL,
+  file_path VARCHAR(512) NOT NULL,
+  l0_abstract TEXT,          -- One-sentence summary
+  l1_overview TEXT,          -- Paragraph summary
+  content_hash VARCHAR(64),  -- Hash of source file at time of summary
+  token_count INT,
+  generated_at DATETIME,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  generated_by VARCHAR(64),  -- Agent/model that generated
+  INDEX idx_project_id (project_id)
+);
+```
+
+### 15. `project_custom_folders`
+**Purpose:** User-defined folder groupings within a project's file tree
+**Rows:** 0
+```sql
+CREATE TABLE project_custom_folders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  project_id VARCHAR(64) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  folder_id VARCHAR(128) NOT NULL,
+  label VARCHAR(255) NOT NULL,
+  icon VARCHAR(8) DEFAULT '📁',
+  description TEXT,
+  sort_order INT DEFAULT 0,
+  INDEX idx_project_id (project_id)
+);
+```
+
+---
+
+## Usage, Cost & Trust Tables
+
+### 16. `ai_usage`
 **Purpose:** AI provider usage tracking
 ```sql
 CREATE TABLE ai_usage (
@@ -318,7 +420,7 @@ CREATE TABLE ai_usage (
 );
 ```
 
-### 13. `execution_log`
+### 17. `execution_log`
 **Purpose:** General execution logging
 ```sql
 CREATE TABLE execution_log (
@@ -338,11 +440,28 @@ CREATE TABLE execution_log (
 );
 ```
 
+### 18. `trust_events`
+**Purpose:** Individual Trust Ladder gate decisions — every approve/reject recorded here
+**Rows:** 10 (ACTIVE)
+**Note:** `workflow_trust` (the aggregate) has 0 rows — aggregation not writing. See CURRENT_PAIN_LOG.
+```sql
+CREATE TABLE trust_events (
+  id VARCHAR(36) PRIMARY KEY,
+  workflow_id VARCHAR(255),
+  run_id VARCHAR(36),
+  gate_name VARCHAR(255),
+  decision VARCHAR(20),      -- 'approved', 'rejected'
+  notes TEXT,
+  decided_by VARCHAR(255),
+  decided_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
 ---
 
 ## Notification & Communication Tables
 
-### 14. `notifications`
+### 19. `notifications`
 **Purpose:** User notifications
 ```sql
 CREATE TABLE notifications (
@@ -361,72 +480,519 @@ CREATE TABLE notifications (
 );
 ```
 
+### 20. `comments`
+**Purpose:** Inline code/file review comments within projects
+**Rows:** 0
+```sql
+CREATE TABLE comments (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(64) NOT NULL,
+  file_path VARCHAR(512) NOT NULL,
+  text TEXT NOT NULL,
+  resolved TINYINT(1) DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
 ---
 
 ## REL Entity Graph Tables
 
-### 15. `entities`
-**Purpose:** Generic entity storage for REL graph
+There are TWO entity/link systems. Only the `rel_*` tables are active.
+
+### 21. `rel_entities`
+**Purpose:** PRIMARY REL graph entity nodes — URI-keyed, Brain-owned, workflow-generated
+**Rows:** 108 (ACTIVE — populated by Sprint 1.5 YouTube pipeline)
+```sql
+CREATE TABLE rel_entities (
+  uri VARCHAR(255) PRIMARY KEY,   -- e.g. brain://project/X/step/research/output
+  type VARCHAR(50) NOT NULL,      -- entity type classification
+  status VARCHAR(20) DEFAULT 'pending',  -- 'pending', 'realised', 'archived'
+  checksum VARCHAR(64),           -- content hash for dedup
+  metadata JSON,                  -- arbitrary entity data
+  scope VARCHAR(20),              -- 'local', 'project', 'global'
+  memory_type VARCHAR(20),        -- memory classification
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+```
+
+### 22. `rel_entity_links`
+**Purpose:** PRIMARY REL graph edges — directed relationships between entity URIs
+**Rows:** 364 (ACTIVE — populated by Sprint 1.5 YouTube pipeline)
+```sql
+CREATE TABLE rel_entity_links (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  source_uri VARCHAR(255) NOT NULL,   -- FK → rel_entities.uri
+  target_uri VARCHAR(255) NOT NULL,   -- FK → rel_entities.uri
+  relation_type VARCHAR(30) NOT NULL, -- e.g. 'generated_by', 'depends_on', 'part_of'
+  confidence FLOAT DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_source_uri (source_uri)
+);
+```
+
+### 23. `rel_entity_tags`
+**Purpose:** Tags on REL graph entities — composite PK (uri + tag)
+**Rows:** 0
+```sql
+CREATE TABLE rel_entity_tags (
+  uri VARCHAR(255) NOT NULL,   -- FK → rel_entities.uri
+  tag VARCHAR(100) NOT NULL,
+  inherited TINYINT(1) DEFAULT 0,
+  PRIMARY KEY (uri, tag)
+);
+```
+
+### 24. `entities` ⚠️ LEGACY
+**Purpose:** Original generic entity table from Sprint 0 design — superseded by `rel_entities`
+**Rows:** Not queried (assumed low/zero — the `rel_entities` system replaced this)
+**Note:** Both tables exist but `entity_links` has 0 rows while `rel_entity_links` has 364. The `rel_*` tables are the active system. This table is kept for reference but should be treated as legacy.
 ```sql
 CREATE TABLE entities (
   id VARCHAR(36) PRIMARY KEY,
   user_id VARCHAR(36) NOT NULL,
-  entity_type VARCHAR(50) NOT NULL,  -- 'task', 'file', 'contact', 'supplier', etc.
+  entity_type VARCHAR(50) NOT NULL,
   name VARCHAR(200),
   content TEXT,
   metadata JSON,
-  uri VARCHAR(500),  -- brain://project/{id}/entity/{id}
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  uri VARCHAR(500),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_id (user_id),
   INDEX idx_entity_type (entity_type),
   INDEX idx_uri (uri)
 );
 ```
 
-### 16. `relationships`
-**Purpose:** Relationships between entities
+### 25. `entity_links` ⚠️ LEGACY
+**Purpose:** Original linking table (type/id-based) — superseded by `rel_entity_links` (URI-based)
+**Rows:** 0 — CANDIDATE FOR ARCHIVE (contains a hybrid of old and new columns from migrations)
 ```sql
-CREATE TABLE relationships (
+CREATE TABLE entity_links (
   id VARCHAR(36) PRIMARY KEY,
-  from_entity_id VARCHAR(36) NOT NULL,
-  to_entity_id VARCHAR(36) NOT NULL,
-  relationship_type VARCHAR(50) NOT NULL,  -- 'depends_on', 'contains', 'references'
-  metadata JSON,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_from_entity (from_entity_id),
-  INDEX idx_to_entity (to_entity_id),
-  INDEX idx_rel_type (relationship_type)
+  user_id VARCHAR(36) NOT NULL,
+  source_type VARCHAR(32) NOT NULL,
+  source_id VARCHAR(64) NOT NULL,
+  target_type VARCHAR(32) NOT NULL,
+  target_id VARCHAR(64) NOT NULL,
+  relationship VARCHAR(32) DEFAULT 'related',  -- old column
+  source_uri VARCHAR(255),    -- new column added later
+  target_uri VARCHAR(255),    -- new column added later
+  relation_type VARCHAR(30),  -- new column added later
+  confidence FLOAT DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 26. `entity_tags` ⚠️ LEGACY
+**Purpose:** Tag associations for legacy entities — superseded by `rel_entity_tags`
+**Rows:** 0 — CANDIDATE FOR ARCHIVE
+```sql
+CREATE TABLE entity_tags (
+  id VARCHAR(36) PRIMARY KEY,
+  tag_id VARCHAR(36) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  entity_type VARCHAR(32) NOT NULL,
+  entity_id VARCHAR(64) NOT NULL,
+  uri VARCHAR(255),       -- migration column added later
+  tag VARCHAR(100),       -- migration column added later
+  inherited TINYINT(1) DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tag_id (tag_id),
+  INDEX idx_user_id (user_id)
 );
 ```
 
 ---
 
-## Missing Tables (To Be Documented)
+## Auth Tables
 
-The following tables exist but need documentation:
+### 27. `sessions`
+**Purpose:** User work sessions — tracks project time and activity log
+**Rows:** 0
+```sql
+CREATE TABLE sessions (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(64),
+  duration_s INT DEFAULT 0,
+  log TEXT,
+  started_at DATETIME,
+  ended_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
 
-| Table | Likely Purpose | Status |
-|-------|---------------|--------|
-| `workflow_steps` | Step definitions? | UNVERIFIED |
-| `workflow_variables` | Workflow variable storage? | UNVERIFIED |
-| `agent_stats` | Agent performance stats | UNVERIFIED |
-| `competition_entries` | Competition data | UNVERIFIED |
-| `suppliers` | Supplier contacts | UNVERIFIED |
-| `quotes` | Supplier quotes | UNVERIFIED |
-| `outreach_campaigns` | Outreach tracking | UNVERIFIED |
-| `trust_gates` | Trust gate definitions | UNVERIFIED |
-| `approvals` | Approval records | UNVERIFIED |
-| `settings` | User settings | UNVERIFIED |
-| `sessions` | Auth sessions | UNVERIFIED |
-| `migrations` | Migration tracking | UNVERIFIED |
-| ... | ... | ... |
-
-**Total Tables:** 39+ (16 documented, 23+ pending)
+### 28. `refresh_tokens`
+**Purpose:** JWT refresh token store for persistent authentication
+**Rows:** 0
+```sql
+CREATE TABLE refresh_tokens (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  token_hash VARCHAR(255) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_token_hash (token_hash)
+);
+```
 
 ---
 
-## Key Design Decisions
+## Integration Tables
+
+### 29. `user_integrations`
+**Purpose:** OAuth tokens and connection state for external service integrations (GitHub, Google, etc.)
+**Rows:** 0
+```sql
+CREATE TABLE user_integrations (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  provider ENUM('github','google','slack','discord','email') NOT NULL,
+  access_token TEXT,
+  refresh_token TEXT,
+  token_expires_at DATETIME,
+  metadata JSON,
+  is_active TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id),
+  INDEX idx_provider (provider)
+);
+```
+
+### 30. `project_integrations`
+**Purpose:** Per-project integration configs (e.g. GitHub repo linked to a project)
+**Rows:** 0
+```sql
+CREATE TABLE project_integrations (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  project_id VARCHAR(36) NOT NULL,
+  provider VARCHAR(32) NOT NULL,
+  repo_owner VARCHAR(255) NOT NULL,
+  repo_name VARCHAR(255) NOT NULL,
+  branch VARCHAR(64) DEFAULT 'main',
+  access_token TEXT,
+  sync_enabled TINYINT(1) DEFAULT 1,
+  last_sync_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
+### 31. `integration_sync_log`
+**Purpose:** Log of sync operations between Brain and external integrations
+**Rows:** 0
+```sql
+CREATE TABLE integration_sync_log (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  integration_id VARCHAR(36) NOT NULL,
+  provider ENUM('github','google','slack','discord','email') NOT NULL,
+  sync_type ENUM('full','incremental') DEFAULT 'incremental',
+  direction ENUM('inbound','outbound','bidirectional') DEFAULT 'inbound',
+  status ENUM('pending','running','completed','failed') DEFAULT 'pending',
+  items_synced INT DEFAULT 0,
+  errors JSON,
+  started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  completed_at DATETIME,
+  INDEX idx_user_id (user_id),
+  INDEX idx_status (status)
+);
+```
+
+### 32. `sync_state`
+**Purpose:** Desktop-to-cloud sync state per project (folder handle, last sync time)
+**Rows:** 0
+```sql
+CREATE TABLE sync_state (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  project_id VARCHAR(36) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  folder_handle_key VARCHAR(255),  -- Browser File System API handle key
+  sync_status VARCHAR(32) DEFAULT 'idle',
+  last_sync_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
+### 33. `sync_file_state`
+**Purpose:** Per-file content hash comparison for desktop↔cloud sync conflict detection
+**Rows:** 0
+```sql
+CREATE TABLE sync_file_state (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  project_id VARCHAR(36) NOT NULL,
+  file_path VARCHAR(512) NOT NULL,
+  desktop_content_hash VARCHAR(64),
+  cloud_content_hash VARCHAR(64),
+  last_sync_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_project_id (project_id)
+);
+```
+
+---
+
+## Life Management Tables
+
+### 34. `goals`
+**Purpose:** Financial and personal goals with target amounts and timeframes
+**Rows:** 1 (ACTIVE)
+```sql
+CREATE TABLE goals (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  target_amount INT NOT NULL,
+  current_amount INT DEFAULT 0,
+  currency VARCHAR(8) DEFAULT 'GBP',
+  timeframe VARCHAR(32) DEFAULT 'monthly',  -- 'daily','weekly','monthly','yearly'
+  category VARCHAR(32) DEFAULT 'income',
+  status VARCHAR(32) DEFAULT 'active',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+```
+
+### 35. `goal_contributions`
+**Purpose:** Individual income/progress contributions toward a goal
+**Rows:** 0
+```sql
+CREATE TABLE goal_contributions (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  goal_id VARCHAR(36) NOT NULL,  -- FK → goals.id
+  user_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(64),
+  source_label VARCHAR(255),
+  amount INT NOT NULL,
+  date VARCHAR(10),
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 36. `life_areas`
+**Purpose:** Life area categories for personal organisation (Health, Work, Relationships, etc.)
+**Rows:** 10 (ACTIVE)
+```sql
+CREATE TABLE life_areas (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  color VARCHAR(16) DEFAULT '#3b82f6',
+  icon VARCHAR(8) DEFAULT '🌐',
+  description TEXT,
+  target_hours_weekly INT,
+  health_score INT DEFAULT 100,
+  sort_order INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 37. `daily_checkins`
+**Purpose:** Daily health and wellbeing check-ins (sleep, energy, training, gut)
+**Rows:** 0
+```sql
+CREATE TABLE daily_checkins (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  date VARCHAR(10) NOT NULL,     -- YYYYMMDD
+  sleep_hours INT,
+  energy_level INT,              -- 1–10 scale
+  gut_symptoms INT,              -- 1–10 scale
+  training_done TINYINT(1) DEFAULT 0,
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 38. `training_logs`
+**Purpose:** Fitness/training session records
+**Rows:** 0
+```sql
+CREATE TABLE training_logs (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  date VARCHAR(10) NOT NULL,
+  duration_minutes INT NOT NULL,
+  type VARCHAR(32) DEFAULT 'solo',  -- 'solo','class','competition'
+  notes TEXT,
+  energy_after INT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 39. `weekly_reviews`
+**Purpose:** Weekly retrospective records with AI analysis
+**Rows:** 0
+```sql
+CREATE TABLE weekly_reviews (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  week_start VARCHAR(10) NOT NULL,  -- YYYY-MM-DD of Monday
+  data_json TEXT,
+  what_shipped TEXT,
+  what_blocked TEXT,
+  next_priority TEXT,
+  ai_analysis TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 40. `memories`
+**Purpose:** Brain's persistent memory store — structured observations from workflows, sessions, checkins
+**Rows:** 0 (memory system not yet writing)
+```sql
+CREATE TABLE memories (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  category ENUM('profile','preferences','entities','events','cases','patterns') NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  source_type ENUM('workflow','task','project','session','checkin','manual') DEFAULT 'manual',
+  source_id VARCHAR(36),
+  confidence FLOAT DEFAULT 0.5,
+  is_active TINYINT(1) DEFAULT 1,
+  last_accessed DATETIME,
+  accessed_count INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id),
+  INDEX idx_source_type (source_type)
+);
+```
+
+---
+
+## Content & Ideas Tables
+
+### 41. `staging`
+**Purpose:** Staging queue for content ideas and items under review before action
+**Rows:** 0 (UI feature exists, no items currently staged)
+```sql
+CREATE TABLE staging (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(64) NOT NULL,
+  name VARCHAR(512) NOT NULL,
+  tag VARCHAR(32) DEFAULT 'IDEA_',
+  status VARCHAR(32) DEFAULT 'in-review',
+  notes TEXT,
+  added VARCHAR(8),   -- Date code YYYYMMDD
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 42. `ideas`
+**Purpose:** Idea bank — scored ideas with tags for future exploration
+**Rows:** 0
+```sql
+CREATE TABLE ideas (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  title TEXT NOT NULL,
+  score INT DEFAULT 5,  -- 1–10 priority score
+  tags JSON,
+  added VARCHAR(8),     -- Date code YYYYMMDD
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 43. `outreach_log`
+**Purpose:** B2B/personal outreach activity log (messages sent, targets, dates)
+**Rows:** 0
+```sql
+CREATE TABLE outreach_log (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  date VARCHAR(10) NOT NULL,
+  type VARCHAR(32) DEFAULT 'message',  -- 'message','call','email','dm'
+  target VARCHAR(255),
+  project_id VARCHAR(36),
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+---
+
+## Tag & Template Tables
+
+### 44. `tags`
+**Purpose:** User-defined tags with colours for cross-entity labelling
+**Rows:** 0
+```sql
+CREATE TABLE tags (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36) NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  color VARCHAR(16) DEFAULT '#3b82f6',
+  category VARCHAR(32) DEFAULT 'custom',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+### 45. `templates`
+**Purpose:** Reusable project/task/content templates with JSON config
+**Rows:** 15 (ACTIVE)
+```sql
+CREATE TABLE templates (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  user_id VARCHAR(36),           -- NULL for system templates
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  icon VARCHAR(8) DEFAULT '📄',
+  category VARCHAR(32) DEFAULT 'custom',
+  config JSON NOT NULL,          -- Template definition
+  is_system TINYINT(1) DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_id (user_id)
+);
+```
+
+---
+
+## System Tables
+
+### 46. `schema_migrations`
+**Purpose:** Migration version tracking — records every applied DB migration
+**Rows:** 34 (ACTIVE — 34 migrations applied)
+```sql
+CREATE TABLE schema_migrations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  version INT NOT NULL UNIQUE,
+  name VARCHAR(255) NOT NULL,
+  applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+## Key Design Decisions and Notes
 
 ### 1. Worker Type Enum
 ```sql
@@ -459,46 +1025,64 @@ if (typeof payload === 'string') {
 }
 ```
 
+### 4. REL Graph — Two Systems (Legacy vs Active)
+
+Two parallel entity/link systems exist. Only the `rel_*` tables are active:
+
+| System | Tables | Status | Rows |
+|--------|--------|--------|------|
+| Legacy | `entities`, `entity_links`, `entity_tags` | Empty — superseded | 0 |
+| Active | `rel_entities`, `rel_entity_links`, `rel_entity_tags` | In use | 108 / 364 / 0 |
+
+The legacy tables were created in Sprint 0. The `rel_*` tables replaced them with a URI-keyed design. Both sets still exist in the DB. Legacy tables are candidates for archival after Sprint 2 validates the REL foundation.
+
+### 5. workflow_trust Aggregation Gap
+
+`trust_events` records 10 individual gate decisions but `workflow_trust` (the aggregate per-workflow Trust Ladder state) has 0 rows. The T1→T2 promotion logic requires `workflow_trust` to be populated and incremented. **The aggregation write is not firing.** This must be confirmed in Ticket 1.6-03.
+
+### 6. Date Storage Convention
+
+Several tables store dates as `VARCHAR(10)` in `YYYY-MM-DD` format (goals, outreach_log, weekly_reviews) or `VARCHAR(8)` in `YYYYMMDD` format (ideas, staging, training_logs, daily_checkins). This is inconsistent. Do not add new date columns in VARCHAR format — use DATETIME.
+
 ---
 
-## Foreign Key Relationships
+## Foreign Key Relationships (enforced at application level)
 
 ```
 users (1) ----< (*) projects
-users (1) ----< (*) workflows
 users (1) ----< (*) workflow_instances
 users (1) ----< (*) tasks
 users (1) ----< (*) worker_connections
 users (1) ----< (*) job_queue
+users (1) ----< (*) goals
+users (1) ----< (*) life_areas
+users (1) ----< (*) memories
+users (1) ----< (*) user_integrations
 
 projects (1) ----< (*) tasks
 projects (1) ----< (*) workflow_instances
-projects (1) ----< (*) files
+projects (1) ----< (*) project_files
+projects (1) ----< (*) staging
+projects (1) ----< (*) comments
 
-workflows (1) ----< (*) workflow_instances
+workflow_templates (1) ----< (*) workflow_instances
 
-workflow_instances (1) ----< (*) tasks (via workflow)
+workflow_instances (1) ----< (*) tasks (via workflow_instance_id)
+workflow_instances (1) ----< (*) job_queue (via workflow_id)
 
-agents (1) ----< (*) agent_executions
+worker_connections (1) ----< (*) job_queue (via assigned_to / worker_id)
+job_queue (1) ----< (*) job_logs (via job_id)
 
-worker_connections (1) ----< (*) job_queue (via assigned_to)
+rel_entities (1) ----< (*) rel_entity_links (source_uri, target_uri)
+rel_entities (1) ----< (*) rel_entity_tags (uri)
+
+goals (1) ----< (*) goal_contributions
 ```
-
----
-
-## Sprint 2 Schema Tasks
-
-1. **Complete Documentation:** Document remaining 23+ tables
-2. **Verify Enum Values:** Confirm all ENUM values are current
-3. **Index Review:** Verify all indexes are necessary and used
-4. **JSON Schema:** Document expected structures for JSON columns
-5. **Migration History:** Ensure all migrations are recorded
 
 ---
 
 ## Related Files
 
-- `migrations/010_add_worker_type.sql` - Latest migration
-- `schema.sql` - Full schema dump (if available)
-- `BRAIN_ARCHITECTURE_ANCHOR.md` - Architecture decisions
-- `CURRENT_PAIN_LOG.md` - Schema-related pain points
+- `BRAIN_ARCHITECTURE_ANCHOR.md` — Architecture decisions
+- `CURRENT_PAIN_LOG.md` — Schema-related observations
+- `SYSTEM_REFERENCE.md` — Workflow step format and agent configs

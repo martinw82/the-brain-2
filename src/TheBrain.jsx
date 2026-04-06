@@ -902,6 +902,7 @@ export default function TheBrain({
     { id: 'ai', label: '💬 AI Coach' },
     { id: 'review', label: '📋 Review' },
     { id: 'approvals', label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}` },
+    { id: 'provider-test', label: 'Provider Test' },
     { id: 'export', label: '📤 Export' },
   ];
   const BRAIN_TABS =
