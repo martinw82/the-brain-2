@@ -1,5 +1,5 @@
 // src/components/ProviderTest.jsx — Provider Forensic Test Page (Sprint 1.6-01)
-// Baseline diagnostic: sends test prompts to all providers, shows forensic results.
+// Baseline diagnostic: sends test prompts to all provider+model combos, shows forensic results.
 
 import React, { useState, useEffect } from 'react';
 import { C, S } from '../utils/constants.js';
@@ -39,7 +39,7 @@ function StatusBadge({ status }) {
   );
 }
 
-function ProviderCard({ provider, result, onTestSingle, testing }) {
+function ModelCard({ card, result, onTest, testing }) {
   const r = result || {};
   const status = testing ? 'testing' : (r.status || 'pending');
 
@@ -52,17 +52,17 @@ function ProviderCard({ provider, result, onTestSingle, testing }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <div>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0' }}>
-            {provider.name}
+            {card.providerName}
           </span>
           <span style={{ fontSize: 10, color: C.muted, marginLeft: 8 }}>
-            {provider.key}
+            {card.providerKey}
           </span>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <StatusBadge status={status} />
           <button
             style={{ ...S.btn('ghost'), fontSize: 9, padding: '3px 8px', minHeight: 28 }}
-            onClick={() => onTestSingle(provider.key)}
+            onClick={() => onTest(card)}
             disabled={testing}
           >
             {testing ? '...' : 'Test'}
@@ -72,7 +72,11 @@ function ProviderCard({ provider, result, onTestSingle, testing }) {
 
       {/* Model */}
       <div style={{ fontSize: 10, color: C.muted, marginBottom: 6 }}>
-        Model: <span style={{ color: C.text }}>{r.model || provider.models?.[0]?.id || '—'}</span>
+        Model: <span style={{ color: C.text }}>{card.model.name || card.model.id}</span>
+        {card.model.free && <span style={{ color: C.green, marginLeft: 6 }}>(FREE)</span>}
+      </div>
+      <div style={{ fontSize: 9, color: C.dim, marginBottom: 6, fontFamily: C.mono }}>
+        {card.model.id}
       </div>
 
       {/* Forensic details — only show after test */}
@@ -132,10 +136,11 @@ function ProviderCard({ provider, result, onTestSingle, testing }) {
 export default function ProviderTest() {
   const [providers, setProviders] = useState([]);
   const [results, setResults] = useState({});
-  const [testingProviders, setTestingProviders] = useState(new Set());
+  const [testingCards, setTestingCards] = useState(new Set());
   const [testPrompt, setTestPrompt] = useState('Say hello in one sentence.');
   const [loading, setLoading] = useState(true);
   const [testingAll, setTestingAll] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(true);
 
   // Load provider list on mount
   useEffect(() => {
@@ -147,20 +152,34 @@ export default function ProviderTest() {
     }).catch(() => setLoading(false));
   }, []);
 
-  const testSingleProvider = async (providerKey, model) => {
-    setTestingProviders(prev => new Set([...prev, providerKey]));
+  // Flatten providers × models into individual test cards
+  const allCards = providers.flatMap(p =>
+    (p.models || []).map(m => ({
+      providerKey: p.key,
+      providerName: p.name,
+      model: m,
+      cardKey: `${p.key}:${m.id}`,
+    }))
+  );
+
+  const visibleCards = freeOnly ? allCards.filter(c => c.model.free) : allCards;
+
+  const testSingleCard = async (card) => {
+    const key = card.cardKey;
+    setTestingCards(prev => new Set([...prev, key]));
     try {
       const result = await providerTest.test({
-        provider: providerKey,
-        model: model || undefined,
+        provider: card.providerKey,
+        model: card.model.id,
         prompt: testPrompt,
       });
-      setResults(prev => ({ ...prev, [providerKey]: result }));
+      setResults(prev => ({ ...prev, [key]: result }));
     } catch (err) {
       setResults(prev => ({
         ...prev,
-        [providerKey]: {
-          provider: providerKey,
+        [key]: {
+          provider: card.providerKey,
+          model: card.model.id,
           status: 'error',
           errorType: 'NETWORK_ERROR',
           responseSnippet: err.message,
@@ -168,19 +187,17 @@ export default function ProviderTest() {
         },
       }));
     }
-    setTestingProviders(prev => {
+    setTestingCards(prev => {
       const next = new Set(prev);
-      next.delete(providerKey);
+      next.delete(key);
       return next;
     });
   };
 
-  const testAllProviders = async () => {
+  const testAllCards = async () => {
     setTestingAll(true);
     setResults({});
-
-    // Fire all tests in parallel
-    const promises = providers.map(p => testSingleProvider(p.key, p.models?.[0]?.id));
+    const promises = visibleCards.map(c => testSingleCard(c));
     await Promise.allSettled(promises);
     setTestingAll(false);
   };
@@ -203,7 +220,7 @@ export default function ProviderTest() {
           Provider Test — Baseline Diagnostic
         </h2>
         <p style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-          Sprint 1.6-01: Send a test prompt to each provider. Cross-reference results with provider dashboards.
+          Sprint 1.6-01: Send a test prompt to each provider+model combo. Per-model cards for free endpoint baselining.
         </p>
       </div>
 
@@ -216,12 +233,20 @@ export default function ProviderTest() {
           onChange={e => setTestPrompt(e.target.value)}
           placeholder="Enter test prompt..."
         />
+        <label style={{ fontSize: 10, color: C.muted, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={freeOnly}
+            onChange={e => setFreeOnly(e.target.checked)}
+          />
+          Free only
+        </label>
         <button
           style={{ ...S.btn('primary'), minWidth: 140 }}
-          onClick={testAllProviders}
-          disabled={testingAll || providers.length === 0}
+          onClick={testAllCards}
+          disabled={testingAll || visibleCards.length === 0}
         >
-          {testingAll ? 'Testing...' : `Test All (${providers.length})`}
+          {testingAll ? 'Testing...' : `Test All (${visibleCards.length})`}
         </button>
       </div>
 
@@ -231,33 +256,33 @@ export default function ProviderTest() {
           display: 'flex', gap: 16, marginBottom: 16, padding: '8px 14px',
           background: C.surface, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 11,
         }}>
-          <span style={{ color: C.text }}>Tested: {totalTested}/{providers.length}</span>
+          <span style={{ color: C.text }}>Tested: {totalTested}/{visibleCards.length}</span>
           <span style={{ color: C.green }}>Success: {successCount}</span>
           <span style={{ color: C.red }}>Error: {errorCount}</span>
           <span style={{ color: C.muted }}>No Key: {noKeyCount}</span>
         </div>
       )}
 
-      {/* Provider Cards Grid */}
+      {/* Model Cards Grid */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
         gap: 12,
       }}>
-        {providers.map(p => (
-          <ProviderCard
-            key={p.key}
-            provider={p}
-            result={results[p.key]}
-            testing={testingProviders.has(p.key)}
-            onTestSingle={(key) => testSingleProvider(key, p.models?.[0]?.id)}
+        {visibleCards.map(card => (
+          <ModelCard
+            key={card.cardKey}
+            card={card}
+            result={results[card.cardKey]}
+            testing={testingCards.has(card.cardKey)}
+            onTest={testSingleCard}
           />
         ))}
       </div>
 
-      {providers.length === 0 && (
+      {visibleCards.length === 0 && (
         <div style={{ padding: 40, textAlign: 'center', color: C.muted }}>
-          No providers found. Check API connection.
+          {freeOnly ? 'No free models found. Uncheck "Free only" to see all models.' : 'No providers found. Check API connection.'}
         </div>
       )}
     </div>

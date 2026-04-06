@@ -296,6 +296,14 @@ export const AI_PROVIDERS = {
     pricing: { input: 0.0, output: 0.0 }, // Varies by model
     models: [
       {
+        id: 'openrouter/free',
+        name: 'Free Models Router (auto)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+        tool_calling: true,
+      },
+      {
         id: 'meta-llama/llama-3.3-70b-instruct:free',
         name: 'Llama 3.3 70B (Free)',
         context: 128000,

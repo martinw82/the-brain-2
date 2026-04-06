@@ -661,15 +661,16 @@ export default async function handler(req, res) {
     // Step 1: User-selected provider (if any)
     // Step 2: 9-position free cascade
     const FREE_CASCADE = [
-      { provider: 'kilocode', model: 'minimax/minimax-m2.1:free' },      // Position 1
-      { provider: 'kilocode', model: 'kilo-auto/free' },                  // Position 2
+      { provider: 'kilocode', model: 'kilo-auto/free' },                  // Position 1 — free auto-router
+      { provider: 'kilocode', model: 'corethink:free' },                   // Position 2 — confirmed working
       { provider: 'mistral', model: 'mistral-small-latest' },             // Position 3
       { provider: 'google', model: 'gemini-2.5-flash-lite' },             // Position 4
-      // DeepSeek removed 2026-04-06 — confirmed out of credits (HTTP 402 on every call)
+      // DeepSeek removed 2026-04-06 — confirmed out of credits (HTTP 402)
+      // minimax/minimax-m2.1:free removed 2026-04-06 — "free period ended"
       { provider: 'groq', model: 'llama-3.3-70b-versatile' },             // Position 5
       { provider: 'google', model: 'gemini-2.5-flash' },                  // Position 6
-      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 7
-      { provider: 'openrouter', model: 'auto' },                          // Position 8
+      { provider: 'openrouter', model: 'openrouter/free' },               // Position 7 — free router
+      { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' }, // Position 8 — fallback
     ];
 
     // Resolve agent_id from task if not provided

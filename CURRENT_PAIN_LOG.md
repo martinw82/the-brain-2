@@ -1,5 +1,5 @@
 # CURRENT_PAIN_LOG.md
-Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 tables documented)
+Last updated: 2026-04-06 (Sprint 1.6-03 — Trust ladder fixed, REL two-system gap identified, unification plan ready)
 
 ---
 
@@ -56,52 +56,63 @@ Last updated: 2026-04-06 (Sprint 1.6-02 — Full schema audit complete, 46 table
 ### ✅ 1.6-01: AI Provider Ghost API Problem — Root Cause Identified and Fixed
 **Opened:** 2026-04-05 | **Resolved:** 2026-04-06
 **Root cause:** Providers ARE being hit. The "ghost" appearance was caused by broken configs (out-of-credits, wrong model IDs, rate limits), not phantom routing. Brain never sends requests to the void.
-**Provider Test baseline results (prompt: "who is awake", 2026-04-06):**
-- Mistral ✅ HTTP 200 (confirmed working)
-- Kilo AI ✅ HTTP 200 (confirmed working, `kilo-auto/frontier`)
-- Google Gemini ✅ HTTP 200 (confirmed working)
-- Groq ✅ HTTP 200 (confirmed working)
-- DeepSeek ❌ HTTP 402 — confirmed out of credits. REMOVED from FREE_CASCADE.
-- OpenRouter ❌ HTTP 429 — Venice upstream rate-limited. Real hit, temporary.
-- Together AI ❌ HTTP 400 — non-serverless model. Removed from advertised list.
-- Moonshot — not in providers.js, only in data.js. Removed from advertised list.
-- Anthropic/OpenAI — no keys configured.
-**Fixes applied:**
-- SECURITY: `maskProviderUrl()` added — Google API key was fully visible in logged/returned URLs (`?key=VALUE` → `?key=[MASKED]`). Applied to `logProviderForensic` and all `provider-test.js` responses.
-- DeepSeek removed from FREE_CASCADE (positions renumbered 1-8).
-- Moonshot removed from `api/data.js` advertised list (no implementation in providers.js).
-- Together AI removed from `api/data.js` advertised list (needs serverless model IDs).
-**Working free cascade (confirmed):** Kilo free (pos 1-2) → Mistral (3) → Google Flash Lite (4) → Groq (5) → Google Flash (6) → OpenRouter (7-8)
-**Evidence:** Provider Test page, `[Provider Forensic]` logs in Vercel
 
-### 🔴 1.6-02: SQL Schema incomplete — 23+ tables undocumented
-**Opened:** 2026-04-05 (carried from Sprint 1.5 planning)
-**Status:** 16/39+ tables documented. Actual live count unverified.
-**Risk:** HIGH — Sprint 2 will touch the DB. Undocumented tables = unknown foreign key risks.
-**Sprint:** 1.6-02 — full schema audit
+**Baseline Run 1 (prompt: "who is awake"):**
+- Mistral ✅ HTTP 200 | Kilo AI ✅ HTTP 200 | Google Gemini ✅ HTTP 200 | Groq ✅ HTTP 200
+- DeepSeek ❌ HTTP 402 (out of credits) | OpenRouter ❌ HTTP 429 (rate-limited) | Together AI ❌ HTTP 400 (wrong model) | Moonshot — not implemented
 
-### 🔴 1.6-03: REL entity and task creation unconfirmed
-**Opened:** 2026-04-06
-**Status:** REL graph code exists and was exercised in Sprint 1.5, but no query evidence confirms `rel_entities`, `rel_entity_links`, or `tasks` are being populated correctly.
-**Specific concern:** Worker's `proposed_entities` in Result Package → UAB's `realiseProposedEntities()` → `entityGraph.createNode()` / `linkNodes()` chain — never queried to confirm actual DB writes.
-**Sprint:** 1.6-03 — REL foundation audit with SQL queries
+**Baseline Run 2 — Free model deep test (prompt: "wagwan jiggabon"):**
+- Working: `kilo-auto/free` ✅, `corethink:free` ✅, `arcee-ai/trinity-large-preview:free` ✅, `openrouter/free` ✅, `mistral-tiny` ✅, `gemini-2.5-flash` ✅
+- Dead (removed): `minimax/minimax-m2.1:free` (free period ended), `z-ai/glm-5:free` (free period ended), `giga-potato` (free period ended), `nvidia/llama-3.1-nemotron-70b-instruct:free` (404), `qwen/qwen3-32b:free` (404), `gemini-2.0-flash-thinking-exp` (404)
+- Rate-limited (kept as fallback): `meta-llama/llama-3.3-70b-instruct:free` (429 upstream Venice)
 
-### 🔴 Kilo API misleading error messages
-**Opened:** 2026-04-03
-**Status:** Kilo returns "Insufficient credits or quota exhausted" for what may actually be model tier restrictions or rate limits on free models. Cannot distinguish between:
-- Actually out of credits
-- Rate limited on free tier
-- Free model not accessible with current API key tier
-**Sprint:** 1.6-01 — will be investigated as part of provider forensics
+**All fixes applied:**
+- SECURITY: `maskProviderUrl()` — Google API key masked in all logs and UI responses
+- DeepSeek, Moonshot, Together AI removed from cascade/advertised list
+- 6 dead free models removed from `api/data.js`
+- `free: true` added to Groq models + `mistral-small-latest` (were invisible in "Free only" test mode)
+- `openrouter/free` added as free auto-router (like `kilo-auto/free`)
+- FREE_CASCADE restructured: `kilo-auto/free` (P1) → `corethink:free` (P2) → Mistral (P3) → Google Flash Lite (P4) → Groq (P5) → Google Flash (P6) → `openrouter/free` (P7) → Llama 3.3 fallback (P8)
+
+**Evidence:** Provider Test page with per-model cards, two baseline runs
+
+### ✅ 1.6-02: SQL Schema Audit — Complete
+**Opened:** 2026-04-05 | **Resolved:** 2026-04-06
+**Result:** All 46 tables documented in `SQL_SCHEMA_STATE.md`. See Observations section for key findings.
+
+### ⚠️ 1.6-03: REL Foundation Audit — Trust Fixed, Unification In Progress
+**Opened:** 2026-04-06 | **Status:** IN PROGRESS
+
+**Phase 1 findings (SQL baseline):**
+- REL entity system: ✅ WORKING (108 entities, 364 links, 0 orphans)
+- Task workflow linkage: ✅ WORKING (all tasks have workflow_instance_id + workflow_step_id)
+- Trust event logging: ✅ WORKING (10 trust_events from video-auto-pipeline gates)
+- Trust aggregation: ✅ FIXED (was 0 rows, now working — root cause: missing `initWorkflowTrust()` call)
+
+**Phase 2 finding — TWO DISCONNECTED SYSTEMS:**
+- **System A (User-Facing):** `tags`, `entity_tags`, `entity_links`, `file_metadata` — ALL 0 ROWS, never used. Has full CRUD handlers + UI hook + AI suggestion support.
+- **System B (REL Graph):** `rel_entities`, `rel_entity_links`, `rel_entity_tags` — 108/364/0 rows. Only captures workflow output files.
+- **Gap:** Nothing connects them. User tags → System A, workflow outputs → System B.
+- **Impact:** "Everything knows everything" vision impossible without bridging these systems.
+
+**Plan (not yet implemented):**
+1. Bridge 1: ALL project files → REL entities on creation (not just workflow outputs)
+2. Bridge 2: User tags ↔ REL entity tags (bidirectional sync)
+3. Bridge 3: file_metadata → REL entity metadata (sync category/status)
+4. See full plan in `SPRINT_1_6_FOUNDATION_HARDENING.md` ticket 1.6-03 Phase 2
+
+### ✅ Kilo API misleading error messages — Clarified
+**Opened:** 2026-04-03 | **Resolved:** 2026-04-06
+**Finding:** Kilo's "free period ended" messages are accurate — those specific models (`minimax-m2.1:free`, `glm-5:free`, `giga-potato`) genuinely had their free period expire. The `kilo-auto/free` auto-router still works and routes to available free models. `corethink:free` and `arcee-ai/trinity-large-preview:free` also confirmed working.
+**Action taken:** Dead models removed from data.js. `kilo-auto/free` promoted to CASCADE position 1.
 
 ---
 
 ## DEFERRED ITEMS
 
-### 📋 DeepSeek API key verification
-**Deferred:** Carried from Sprint 1.5
-**Status:** DeepSeek appears in logs but unconfirmed if real hits register. Env var set in Vercel. May be a free tier policy change (5M token signup bonus may have expired or changed).
-**Sprint:** 1.6-01 — covered by provider forensics cross-reference
+### ✅ DeepSeek API key verification — Confirmed out of credits
+**Resolved:** 2026-04-06
+**Finding:** DeepSeek returns HTTP 402 "Insufficient Balance" on every call. Confirmed via Provider Test baseline. Removed from FREE_CASCADE. Key still in Vercel env if user tops up credits later.
 
 ### 📋 No pre-flight provider health check before workflow start
 **Deferred:** From Sprint 1.5 pain log

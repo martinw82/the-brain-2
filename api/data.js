@@ -322,6 +322,7 @@ const AI_PROVIDERS_FULL = [
         name: 'Mistral Small',
         context: 32000,
         pricing: { input: 0.2, output: 0.6 },
+        free: true,
       },
       {
         id: 'mistral-medium-latest',
@@ -347,26 +348,21 @@ const AI_PROVIDERS_FULL = [
     envKey: 'OPENROUTER_API_KEY',
     models: [
       {
+        id: 'openrouter/free',
+        name: 'Free Models Router (auto)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
         id: 'meta-llama/llama-3.3-70b-instruct:free',
-        name: 'Llama 3.2 3B (Free)',
+        name: 'Llama 3.3 70B (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
       },
-      {
-        id: 'nvidia/llama-3.1-nemotron-70b-instruct:free',
-        name: 'Nemotron 70B (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'qwen/qwen3-32b:free',
-        name: 'Qwen3 32B (Free)',
-        context: 1000000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
+      // nvidia/llama-3.1-nemotron-70b-instruct:free removed 2026-04-06 — 404 not found
+      // qwen/qwen3-32b:free removed 2026-04-06 — 404 not found
       {
         id: 'anthropic/claude-3.5-sonnet',
         name: 'Claude 3.5 Sonnet (OR)',
@@ -390,6 +386,32 @@ const AI_PROVIDERS_FULL = [
     supportsStreaming: true,
     envKey: 'KILOCODE_API_KEY',
     models: [
+      // Free models first — these are what Provider Test should baseline
+      {
+        id: 'kilo-auto/free',
+        name: 'Kilo Auto Free',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      // minimax/minimax-m2.1:free removed 2026-04-06 — "free period ended"
+      // z-ai/glm-5:free removed 2026-04-06 — "free period ended"
+      // giga-potato removed 2026-04-06 — "free period ended"
+      {
+        id: 'corethink:free',
+        name: 'CoreThink (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'arcee-ai/trinity-large-preview:free',
+        name: 'Arcee Trinity (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      // Paid models
       {
         id: 'kilo-auto/frontier',
         name: 'Kilo Auto (Frontier)',
@@ -403,13 +425,6 @@ const AI_PROVIDERS_FULL = [
         pricing: { input: 0.5, output: 2 },
       },
       {
-        id: 'kilo-auto/free',
-        name: 'Kilo Auto (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
         id: 'anthropic/claude-opus-4.6',
         name: 'Claude Opus 4.6 (via Kilo)',
         context: 200000,
@@ -420,44 +435,6 @@ const AI_PROVIDERS_FULL = [
         name: 'Claude Sonnet 4.6 (via Kilo)',
         context: 200000,
         pricing: { input: 3, output: 15 },
-      },
-      {
-        id: 'anthropic/claude-haiku-4.5',
-        name: 'Claude Haiku 4.5 (via Kilo)',
-        context: 200000,
-        pricing: { input: 0.8, output: 4 },
-      },
-      {
-        id: 'openai/gpt-5.2',
-        name: 'GPT-5.2 (via Kilo)',
-        context: 128000,
-        pricing: { input: 2.5, output: 10 },
-      },
-      {
-        id: 'google/gemini-3-pro-preview',
-        name: 'Gemini 3 Pro (via Kilo)',
-        context: 1000000,
-        pricing: { input: 1.25, output: 5 },
-      },
-      {
-        id: 'moonshotai/kimi-k2.5',
-        name: 'Kimi K2.5 (via Kilo)',
-        context: 128000,
-        pricing: { input: 0.5, output: 2 },
-      },
-      {
-        id: 'minimax/minimax-m2.1:free',
-        name: 'MiniMax M2.1 (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
-      {
-        id: 'z-ai/glm-5:free',
-        name: 'GLM-5 (Free)',
-        context: 128000,
-        pricing: { input: 0, output: 0 },
-        free: true,
       },
     ],
   },
@@ -477,13 +454,7 @@ const AI_PROVIDERS_FULL = [
         pricing: { input: 0, output: 0 },
         free: true,
       },
-      {
-        id: 'gemini-2.0-flash-thinking-exp',
-        name: 'Gemini 2.0 Flash Thinking',
-        context: 1000000,
-        pricing: { input: 0, output: 0 },
-        free: true,
-      },
+      // gemini-2.0-flash-thinking-exp removed 2026-04-06 — 404 not found
       {
         id: 'gemini-1.5-flash',
         name: 'Gemini 1.5 Flash',
@@ -512,18 +483,21 @@ const AI_PROVIDERS_FULL = [
         name: 'Llama 3.1 8B (Instant)',
         context: 128000,
         pricing: { input: 0.05, output: 0.08 },
+        free: true,
       },
       {
         id: 'llama-3.3-70b-versatile',
         name: 'Llama 3.3 70B',
         context: 128000,
         pricing: { input: 0.59, output: 0.79 },
+        free: true,
       },
       {
         id: 'llama-3.2-3b-preview',
         name: 'Llama 3.2 3B',
         context: 128000,
         pricing: { input: 0.04, output: 0.04 },
+        free: true,
       },
     ],
   },

@@ -77,13 +77,22 @@ export async function recordGateDecision(db, workflowId, runId, gateName, decisi
     [workflowId, runId, gateName, decision, decidedBy, notes]
   );
 
-  // Get current trust state
-  const [rows] = await db.execute(
+  // Get current trust state (or auto-initialize if missing)
+  let [rows] = await db.execute(
     'SELECT * FROM workflow_trust WHERE workflow_id = ?',
     [workflowId]
   );
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    // Defensive: workflow_trust row missing, auto-initialize (should not happen with fixed initWorkflowTrust call)
+    console.warn(`[recordGateDecision] Missing workflow_trust row for ${workflowId}, auto-initializing`);
+    await initWorkflowTrust(db, workflowId, null);
+    [rows] = await db.execute(
+      'SELECT * FROM workflow_trust WHERE workflow_id = ?',
+      [workflowId]
+    );
+    if (rows.length === 0) return null; // Initialization failed
+  }
 
   const trust = rows[0];
 

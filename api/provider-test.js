@@ -4,7 +4,7 @@
 
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
-import AI_PROVIDERS, { maskApiKey, maskProviderUrl, classifyProviderError } from './_lib/providers.js';
+import AI_PROVIDERS, { maskApiKey, maskProviderUrl, classifyProviderError, logProviderForensic } from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -105,6 +105,9 @@ export default async function handler(req, res) {
     ? config.buildUrl(config.baseUrl, model, apiKey)
     : config.baseUrl;
 
+  // Forensic pre-request log
+  logProviderForensic({ phase: 'pre', provider: providerKey, model, url: requestUrl, apiKey });
+
   const startTime = Date.now();
   let response;
   let fetchError = null;
@@ -123,6 +126,7 @@ export default async function handler(req, res) {
 
   // Handle fetch error (network/DNS/timeout)
   if (fetchError) {
+    logProviderForensic({ phase: 'post', provider: providerKey, model, status: null, bodySnippet: fetchError.message, classification: 'FETCH_ERROR', durationMs });
     const classification = classifyProviderError(providerKey, model, fetchError, null);
     return res.status(200).json({
       provider: providerKey,
@@ -142,6 +146,7 @@ export default async function handler(req, res) {
 
   // Handle HTTP error
   if (!response.ok) {
+    logProviderForensic({ phase: 'post', provider: providerKey, model, status: response.status, bodySnippet: responseText, durationMs });
     const classification = classifyProviderError(providerKey, model, { message: responseText }, response);
     return res.status(200).json({
       provider: providerKey,
@@ -194,6 +199,9 @@ export default async function handler(req, res) {
     });
   }
 
+  // Forensic post-request log (success)
+  logProviderForensic({ phase: 'post', provider: providerKey, model, status: response.status, bodySnippet: (parsed.content || '').substring(0, 100), durationMs });
+
   // Success
   return res.status(200).json({
     provider: providerKey,
@@ -201,7 +209,7 @@ export default async function handler(req, res) {
     status: 'success',
     httpStatus: response.status,
     keyPrefix: maskApiKey(apiKey),
-    url: requestUrl,
+    url: maskProviderUrl(requestUrl),
     responseSnippet: (parsed.content || '').substring(0, 500),
     errorType: null,
     durationMs,
