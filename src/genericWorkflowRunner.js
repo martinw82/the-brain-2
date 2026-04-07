@@ -188,6 +188,7 @@ export function validateWorkflow(workflowData) {
 // 03-01: Retry configuration - D-01 (3 attempts), D-02 (1s, 2s, 4s exponential backoff)
 const DEFAULT_MAX_RETRIES = 3;
 const RETRY_DELAYS = [1000, 2000, 4000]; // exponential backoff per D-02
+const DEFAULT_TIMEOUT_SECONDS = 90; // D-08: 90s default timeout
 
 /**
  * Sleep for specified milliseconds (for retry backoff)
@@ -196,6 +197,31 @@ const RETRY_DELAYS = [1000, 2000, 4000]; // exponential backoff per D-02
  */
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Execute a function with timeout.
+ * D-08: Normal tasks timeout after configured duration, long-running use pause/resume
+ * @param {Function} fn - Async function to execute
+ * @param {number} timeoutMs - Timeout in milliseconds
+ * @param {string} stepId - Step ID for error message
+ * @returns {Promise<any>} Result or timeout error
+ */
+function withTimeout(fn, timeoutMs, stepId) {
+  return Promise.race([
+    fn(),
+    new Promise((_, reject) =>
+      setTimeout(
+        () =>
+          reject(
+            new StepTimeoutError(
+              `Step ${stepId} timed out after ${timeoutMs / 1000}s`
+            )
+          ),
+        timeoutMs
+      )
+    ),
+  ]);
 }
 
 /**
@@ -211,17 +237,38 @@ async function executeStepWithRetry(executionPackage, options = {}) {
   const maxRetries = step?.max_retries || DEFAULT_MAX_RETRIES;
   const retryDelayMs = step?.retry_delay_ms || RETRY_DELAYS[0];
 
+  // D-08: Get timeout config - default 90s, but skip timeout for long-running tasks
+  const timeoutSeconds = step?.timeout_seconds || DEFAULT_TIMEOUT_SECONDS;
+  const isLongRunning = step?.is_long_running || false;
+
   let lastError = null;
 
   // Retry loop
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      // Execute the step
-      const result = await executeStep(executionPackage, {
-        db,
-        dryRun,
-        executionState,
-      });
+      // D-08: Wrap step execution with timeout for normal tasks
+      // Long-running tasks use pause/resume system, not timeout
+      let result;
+      if (isLongRunning) {
+        // Skip timeout for long-running tasks (D-08)
+        result = await executeStep(executionPackage, {
+          db,
+          dryRun,
+          executionState,
+        });
+      } else {
+        // Apply timeout for normal tasks (D-08, D-09)
+        result = await withTimeout(
+          () =>
+            executeStep(executionPackage, {
+              db,
+              dryRun,
+              executionState,
+            }),
+          timeoutSeconds * 1000,
+          step?.id || executionPackage.step_ref
+        );
+      }
 
       // Check if step succeeded
       if (result.status === 'success') {
@@ -314,6 +361,14 @@ async function executeStepWithRetry(executionPackage, options = {}) {
     } catch (error) {
       lastError = error.message;
 
+      // D-09: Detect timeout errors specifically
+      const isTimeoutError = error instanceof StepTimeoutError;
+      if (isTimeoutError) {
+        console.log(
+          `[WorkflowRunner] Step ${step?.id} timed out after ${timeoutSeconds}s (attempt ${attempt + 1}/${maxRetries})`
+        );
+      }
+
       // Update error in executionState (D-12)
       if (executionState) {
         executionState.retryState = {
@@ -322,6 +377,7 @@ async function executeStepWithRetry(executionPackage, options = {}) {
           retryCount: attempt,
           maxRetries,
           lastError,
+          isTimeout: isTimeoutError,
         };
       }
 
@@ -925,6 +981,13 @@ export class StepExecutionError extends WorkflowError {
   }
 }
 
+export class StepTimeoutError extends WorkflowError {
+  constructor(message) {
+    super(message);
+    this.code = 'STEP_TIMEOUT';
+  }
+}
+
 // ==================== Default Export ====================
 
 export default {
@@ -938,4 +1001,5 @@ export default {
   WorkflowValidationError,
   ContractViolationError,
   StepExecutionError,
+  StepTimeoutError,
 };
