@@ -14,7 +14,7 @@ import { recordGateDecision } from '../trustLadder.js';
  * @param {string} [resumeType] - Override resume type: 'trust_approval', 'manual_resume', 'orphan_recovery'
  * @returns {Promise<object>} - Result of resumption with resumed_from_step and resumed_via
  */
-async function resumeWorkflow(db, instanceId, resumeType) {
+export async function resumeWorkflow(db, instanceId, resumeType) {
   try {
     // Get current instance
     const [instances] = await db.execute(
