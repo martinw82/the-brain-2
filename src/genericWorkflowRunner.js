@@ -277,11 +277,39 @@ async function executeStepWithRetry(executionPackage, options = {}) {
         continue;
       }
 
-      // No more retries - return final failure
+      // No more retries - create dead letter entry (WF-03: permanently failed steps)
+      if (db && executionState?.instanceId) {
+        try {
+          await db.execute(
+            `INSERT INTO workflow_dead_letter 
+             (workflow_instance_id, step_index, step_id, step_data, error_details, 
+              failure_timestamp, attempt_count, status)
+             VALUES (?, ?, ?, ?, ?, NOW(), ?, 'awaiting_action')`,
+            [
+              executionState.instanceId,
+              stepIndex,
+              step?.id,
+              JSON.stringify(executionPackage),
+              lastError,
+              attempt,
+            ]
+          );
+          console.log(
+            `[WorkflowRunner] Step ${step?.id} moved to dead letter after ${attempt} attempts`
+          );
+        } catch (dlqErr) {
+          console.warn(
+            '[WorkflowRunner] Failed to create dead letter entry:',
+            dlqErr.message
+          );
+        }
+      }
+
       return {
         ...result,
         retryCount: attempt,
         lastError: lastError,
+        status: 'dead_letter', // WF-03: mark as dead letter instead of failed
       };
     } catch (error) {
       lastError = error.message;
@@ -306,10 +334,38 @@ async function executeStepWithRetry(executionPackage, options = {}) {
         continue;
       }
 
+      // All retries exhausted with error - create dead letter entry (WF-03)
+      if (db && executionState?.instanceId) {
+        try {
+          await db.execute(
+            `INSERT INTO workflow_dead_letter 
+             (workflow_instance_id, step_index, step_id, step_data, error_details, 
+              failure_timestamp, attempt_count, status)
+             VALUES (?, ?, ?, ?, ?, NOW(), ?, 'awaiting_action')`,
+            [
+              executionState.instanceId,
+              stepIndex,
+              step?.id,
+              JSON.stringify(executionPackage),
+              lastError,
+              attempt,
+            ]
+          );
+          console.log(
+            `[WorkflowRunner] Step ${step?.id} moved to dead letter after ${attempt} attempts`
+          );
+        } catch (dlqErr) {
+          console.warn(
+            '[WorkflowRunner] Failed to create dead letter entry:',
+            dlqErr.message
+          );
+        }
+      }
+
       // All retries exhausted with error
       return {
         task_id: executionPackage.task_id,
-        status: 'failed',
+        status: 'dead_letter', // WF-03: mark as dead letter instead of failed
         error: lastError,
         retryCount: attempt,
         lastError: lastError,
