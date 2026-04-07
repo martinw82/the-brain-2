@@ -247,7 +247,116 @@ export default async function handleWorkflows(
         }
       }
 
+      // 05-02: Create version record on save
+      try {
+        const [current] = await db.execute(
+          'SELECT version FROM workflow_templates WHERE id = ?',
+          [wfId]
+        );
+        const newVersion = (current[0]?.version || 1) + 1;
+
+        await db.execute(
+          `INSERT INTO workflow_versions 
+           (id, workflow_template_id, version, name, description, icon, steps, inputs, edges, change_summary, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+          [
+            `${wfId}-v${newVersion}`,
+            wfId,
+            newVersion,
+            name,
+            description || '',
+            icon || '📋',
+            JSON.stringify(steps || []),
+            JSON.stringify(inputs || []),
+            JSON.stringify(edges || []),
+            'Saved via Workflow Builder',
+          ]
+        );
+      } catch (vErr) {
+        console.warn('[WorkflowAPI] Could not create version:', vErr.message);
+      }
+
       return ok(res, { success: true, id: wfId });
+    }
+
+    // 05-02: GET /api/data?resource=workflows&action=versions&template_id=xxx — list versions
+    if (req.method === 'GET' && action === 'versions') {
+      const template_id = req.query.template_id;
+      if (!template_id) {
+        return err(res, 'template_id required');
+      }
+
+      try {
+        const [versions] = await db.execute(
+          `SELECT id, workflow_template_id, version, name, description, icon, 
+                  change_summary, created_at
+           FROM workflow_versions 
+           WHERE workflow_template_id = ?
+           ORDER BY version DESC`,
+          [template_id]
+        );
+
+        return ok(res, { versions });
+      } catch (vErr) {
+        console.warn('[WorkflowAPI] Could not load versions:', vErr.message);
+        return ok(res, { versions: [] });
+      }
+    }
+
+    // 05-02: POST /api/data?resource=workflows&action=rollback&template_id=xxx — rollback to version
+    if (req.method === 'POST' && action === 'rollback') {
+      const template_id = req.query.template_id;
+      const { version_id } = req.body;
+
+      if (!template_id || !version_id) {
+        return err(res, 'template_id and version_id required');
+      }
+
+      try {
+        // Get the version to rollback to
+        const [versions] = await db.execute(
+          'SELECT * FROM workflow_versions WHERE id = ? AND workflow_template_id = ?',
+          [version_id, template_id]
+        );
+
+        if (versions.length === 0) {
+          return err(res, 'Version not found', 404);
+        }
+
+        const version = versions[0];
+
+        // Get current version number
+        const [current] = await db.execute(
+          'SELECT version FROM workflow_templates WHERE id = ?',
+          [template_id]
+        );
+        const newVersion = (current[0]?.version || 1) + 1;
+
+        // Update template with version data
+        await db.execute(
+          `UPDATE workflow_templates 
+           SET name = ?, description = ?, icon = ?, steps = ?, inputs = ?, edges = ?, version = ?, updated_at = NOW()
+           WHERE id = ?`,
+          [
+            version.name,
+            version.description,
+            version.icon,
+            version.steps,
+            version.inputs,
+            version.edges,
+            newVersion,
+            template_id,
+          ]
+        );
+
+        return ok(res, {
+          success: true,
+          message: `Rolled back to version ${version.version}`,
+        });
+      } catch (vErr) {
+        console.error('[WorkflowAPI] Rollback failed:', vErr.message);
+        return err(res, 'Rollback failed: ' + vErr.message);
+      }
     }
   }
 

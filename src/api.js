@@ -728,8 +728,15 @@ export const workflows = {
   get: (templateId) =>
     get(`${BASE}/api/data?resource=workflows&template_id=${templateId}`),
 
-  // Create/update template
+  // Create template
   create: (template) => post(`${BASE}/api/data?resource=workflows`, template),
+
+  // Update template
+  update: (templateId, template) =>
+    put(
+      `${BASE}/api/data?resource=workflows&template_id=${templateId}`,
+      template
+    ),
 
   // Delete custom template
   delete: (templateId) =>
@@ -1007,13 +1014,13 @@ export const worker = {
 
   // Management endpoints for UI
   list: () => get(`${BASE}/api/worker?action=list`),
-  
+
   create: (data) => post(`${BASE}/api/worker?action=create`, data),
-  
+
   update: (id, data) => put(`${BASE}/api/worker?action=update&id=${id}`, data),
-  
+
   delete: (id) => del(`${BASE}/api/worker?action=delete&id=${id}`),
-  
-  generateToken: (worker_id) => 
+
+  generateToken: (worker_id) =>
     post(`${BASE}/api/worker?action=token`, { worker_id }),
 };

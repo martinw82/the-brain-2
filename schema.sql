@@ -602,3 +602,21 @@ CREATE TABLE IF NOT EXISTS workflow_instances (
   INDEX idx_workflow_instances_user (user_id),
   INDEX idx_workflow_instances_resume_token (resume_token)
 );
+
+-- ── WORKFLOW VERSIONS ──────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS workflow_versions (
+  id VARCHAR(64) PRIMARY KEY,
+  workflow_template_id VARCHAR(64) NOT NULL,
+  version INT NOT NULL,
+  name VARCHAR(255),
+  description TEXT,
+  icon VARCHAR(8),
+  steps JSON,
+  inputs JSON,
+  edges JSON,
+  change_summary TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (workflow_template_id) REFERENCES workflow_templates(id) ON DELETE CASCADE,
+  INDEX idx_workflow_versions_template (workflow_template_id),
+  INDEX idx_workflow_versions_version (version)
+);

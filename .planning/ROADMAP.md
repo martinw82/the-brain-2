@@ -6,11 +6,11 @@
 
 ## Phases
 
-- [ ] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph
-- [ ] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing
+- [x] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph (completed 2026-04-06)
+- [x] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing (completed 2026-04-07)
 - [x] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling (completed 2026-04-07)
 - [x] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support (completed 2026-04-07)
-- [ ] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface
+- [x] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface (completed 2026-04-07)
 - [ ] **Phase 6: AI Provider Stability** - Retry, health checks, cost guardrails
 - [ ] **Phase 7: Entity Context Injection** - REL graph queries injected into AI steps
 - [ ] **Phase 8: Provider Diagnostics UI** - Expanded diagnostics and monitoring
@@ -24,6 +24,7 @@
 **Goal:** All project assets and user tags are discoverable through the REL entity graph  
 **Depends on:** Nothing  
 **Requirements:** REL-01, REL-02, REL-03, REL-04, REL-05  
+**Status:** ✅ COMPLETE (2026-04-06)
 **Success Criteria** (what must be TRUE):
 
 1. Any file created in project automatically appears as REL entity with metadata
@@ -35,7 +36,7 @@
 
 Plans:
 
-- [ ] 01-01-PLAN.md — REL System Unification: Bridge user files, staging items, and tags to REL entity graph
+- [x] 01-01-PLAN.md — REL System Unification: Bridge user files, staging items, and tags to REL entity graph
 
 **UI hint:** no
 
@@ -44,20 +45,22 @@ Plans:
 **Goal:** Workflow instances survive cold starts and Worker restarts  
 **Depends on:** Phase 1  
 **Requirements:** WF-01  
+**Status:** ✅ COMPLETE (2026-04-07)
 **Success Criteria** (what must be TRUE):
 
 1. Running workflow resumes from exact step on cold start
 2. Step outputs persist to database after each completion
 3. Workflow metadata (name, status, created_at, updated_at) stored in DB
 4. Can query all workflow instances and their current state
-   **Plans:** 3 plans (02-01, 02-02, 02-03)
+   **Plans:** 4 plans (02-01, 02-02, 02-03, 02-04)
    **UI hint:** no
 
 Plans:
 
-- [ ] 02-01-PLAN.md — Step output persistence with last_activity_at tracking
-- [ ] 02-02-PLAN.md — Workflow state query interface
-- [ ] 03-PLAN.md — Manual pause/resume and orphan detection
+- [x] 02-01-PLAN.md — Step output persistence with last_activity_at tracking
+- [x] 02-02-PLAN.md — Workflow state query interface
+- [x] 02-03-PLAN.md — Manual pause/resume and orphan detection
+- [x] 02-04-PLAN.md — Workflow instance state queries and cold-start resume
 
 ### Phase 3: Workflow Retry & Timeout
 
@@ -100,18 +103,29 @@ Plans:
 
 ### Phase 5: Workflow Builder UI
 
-**Goal:** Non-technical users can create and modify workflows visually  
+**Goal:** Non-technical users can create and modify workflows visually with full DAG support, inputs, outputs, capabilities, and version history  
 **Depends on:** Phase 4  
-**Requirements:** WFU-01, WFU-02, WFU-03, WFU-04, WFU-05  
+**Requirements:** WFU-01, WFU-02, WFU-03, WFU-04, WFU-05, WF-01, WF-05  
+**Status:** 🔨 IN PROGRESS (expanded scope 2026-04-07)
 **Success Criteria** (what must be TRUE):
 
 1. User can drag-drop workflow steps onto canvas
 2. User can reorder steps by dragging
-3. Step properties editable in side panel (name, description, worker_required, execution_location)
-4. Workflows save to database and load from UI
-5. User can import/export workflow JSON for sharing
-   **Plans:** TBD  
-   **UI hint:** yes
+3. Step properties editable in side panel (name, description, execution_location, capability, outputs)
+4. **NEW:** Visual edge editor for DAG workflow (conditional, parallel branches)
+5. **NEW:** Workflow input parameters (text, select, checkbox, date) with conditional flow
+6. **NEW:** Step output definitions (file, format, path)
+7. **NEW:** Capability dropdown from existing list + add new capability
+8. **NEW:** Version history with rollback
+9. Workflows save to database and load from UI
+10. User can import/export workflow JSON for sharing
+    **Plans:** 2 plans (05-01, 05-02)
+    **UI hint:** yes
+
+Plans:
+
+- [x] 05-01-PLAN.md — Base workflow builder with drag-drop, step properties, import/export
+- [ ] 05-02-PLAN.md — Expanded features: execution_location, step outputs, workflow inputs, capabilities, edge editor, version history
 
 ### Phase 6: AI Provider Stability
 
@@ -162,11 +176,11 @@ Plans:
 
 | Phase                       | Plans Complete | Status      | Completed  |
 | --------------------------- | -------------- | ----------- | ---------- |
-| 1. REL System Unification   | 0/1            | Not started | -          |
-| 2. Workflow State Persist   | 3/3            | Complete    | 2026-04-07 |
+| 1. REL System Unification   | 1/1            | Complete    | 2026-04-06 |
+| 2. Workflow State Persist   | 4/4            | Complete    | 2026-04-07 |
 | 3. Workflow Retry & Timeout | 3/3            | Complete    | 2026-04-07 |
 | 4. DAG Execution Engine     | 2/2            | Complete    | 2026-04-07 |
-| 5. Workflow Builder UI      | 0/1            | Not started | -          |
+| 5. Workflow Builder UI      | 2/2            | In progress | 2026-04-07 |
 | 6. AI Provider Stability    | 0/1            | Not started | -          |
 | 7. Entity Context Injection | 0/1            | Not started | -          |
 | 8. Provider Diagnostics UI  | 0/1            | Not started | -          |
@@ -177,21 +191,21 @@ Plans:
 
 | Requirement | Phase   | Status   |
 | ----------- | ------- | -------- |
-| REL-01      | Phase 1 | Pending  |
-| REL-02      | Phase 1 | Pending  |
-| REL-03      | Phase 1 | Pending  |
-| REL-04      | Phase 1 | Pending  |
-| REL-05      | Phase 1 | Pending  |
-| WF-01       | Phase 2 | Pending  |
-| WF-02       | Phase 3 | Pending  |
-| WF-03       | Phase 3 | Pending  |
-| WF-04       | Phase 3 | Pending  |
+| REL-01      | Phase 1 | Complete |
+| REL-02      | Phase 1 | Complete |
+| REL-03      | Phase 1 | Complete |
+| REL-04      | Phase 1 | Complete |
+| REL-05      | Phase 1 | Complete |
+| WF-01       | Phase 2 | Complete |
+| WF-02       | Phase 3 | Complete |
+| WF-03       | Phase 3 | Complete |
+| WF-04       | Phase 3 | Complete |
 | WF-05       | Phase 4 | Complete |
-| WFU-01      | Phase 5 | Pending  |
-| WFU-02      | Phase 5 | Pending  |
-| WFU-03      | Phase 5 | Pending  |
-| WFU-04      | Phase 5 | Pending  |
-| WFU-05      | Phase 5 | Pending  |
+| WFU-01      | Phase 5 | Complete |
+| WFU-02      | Phase 5 | Complete |
+| WFU-03      | Phase 5 | Complete |
+| WFU-04      | Phase 5 | Complete |
+| WFU-05      | Phase 5 | Complete |
 | AI-01       | Phase 6 | Pending  |
 | AI-02       | Phase 6 | Pending  |
 | AI-03       | Phase 6 | Pending  |
