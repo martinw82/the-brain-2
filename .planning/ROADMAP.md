@@ -9,7 +9,7 @@
 - [ ] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph
 - [ ] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing
 - [x] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling (completed 2026-04-07)
-- [ ] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support
+- [x] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support (completed 2026-04-07)
 - [ ] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface
 - [ ] **Phase 6: AI Provider Stability** - Retry, health checks, cost guardrails
 - [ ] **Phase 7: Entity Context Injection** - REL graph queries injected into AI steps
@@ -90,8 +90,13 @@ Plans:
 2. Parallel branches execute concurrently and merge on completion
 3. Cycle detection prevents infinite loops
 4. Execution path logged for debugging
-   **Plans:** TBD  
+   **Plans:** 2 plans (04-01, 04-02)  
    **UI hint:** no
+
+Plans:
+
+- [x] 04-01-PLAN.md — DAG schema and API handlers (complete)
+- [x] 04-02-PLAN.md — DAG execution engine in workflow runner (complete)
 
 ### Phase 5: Workflow Builder UI
 
@@ -155,47 +160,47 @@ Plans:
 
 ## Progress Table
 
-| Phase                       | Plans Complete | Status      | Completed |
-| --------------------------- | -------------- | ----------- | --------- |
-| 1. REL System Unification   | 0/1            | Not started | -         |
-| 2. Workflow State Persist   | 3/3            | Ready       | -         |
-| 3. Workflow Retry & Timeout | 3/3 | Complete    | 2026-04-07 |
-| 4. DAG Execution Engine     | 0/1            | Not started | -         |
-| 5. Workflow Builder UI      | 0/1            | Not started | -         |
-| 6. AI Provider Stability    | 0/1            | Not started | -         |
-| 7. Entity Context Injection | 0/1            | Not started | -         |
-| 8. Provider Diagnostics UI  | 0/1            | Not started | -         |
+| Phase                       | Plans Complete | Status      | Completed  |
+| --------------------------- | -------------- | ----------- | ---------- |
+| 1. REL System Unification   | 0/1            | Not started | -          |
+| 2. Workflow State Persist   | 3/3            | Complete    | 2026-04-07 |
+| 3. Workflow Retry & Timeout | 3/3            | Complete    | 2026-04-07 |
+| 4. DAG Execution Engine     | 2/2            | Complete    | 2026-04-07 |
+| 5. Workflow Builder UI      | 0/1            | Not started | -          |
+| 6. AI Provider Stability    | 0/1            | Not started | -          |
+| 7. Entity Context Injection | 0/1            | Not started | -          |
+| 8. Provider Diagnostics UI  | 0/1            | Not started | -          |
 
 ---
 
 ## Coverage Map
 
-| Requirement | Phase   | Status  |
-| ----------- | ------- | ------- |
-| REL-01      | Phase 1 | Pending |
-| REL-02      | Phase 1 | Pending |
-| REL-03      | Phase 1 | Pending |
-| REL-04      | Phase 1 | Pending |
-| REL-05      | Phase 1 | Pending |
-| WF-01       | Phase 2 | Pending |
-| WF-02       | Phase 3 | Pending |
-| WF-03       | Phase 3 | Pending |
-| WF-04       | Phase 3 | Pending |
-| WF-05       | Phase 4 | Pending |
-| WFU-01      | Phase 5 | Pending |
-| WFU-02      | Phase 5 | Pending |
-| WFU-03      | Phase 5 | Pending |
-| WFU-04      | Phase 5 | Pending |
-| WFU-05      | Phase 5 | Pending |
-| AI-01       | Phase 6 | Pending |
-| AI-02       | Phase 6 | Pending |
-| AI-03       | Phase 6 | Pending |
-| AI-04       | Phase 8 | Pending |
-| AI-05       | Phase 6 | Pending |
-| ECI-01      | Phase 7 | Pending |
-| ECI-02      | Phase 7 | Pending |
-| ECI-03      | Phase 7 | Pending |
-| ECI-04      | Phase 7 | Pending |
+| Requirement | Phase   | Status   |
+| ----------- | ------- | -------- |
+| REL-01      | Phase 1 | Pending  |
+| REL-02      | Phase 1 | Pending  |
+| REL-03      | Phase 1 | Pending  |
+| REL-04      | Phase 1 | Pending  |
+| REL-05      | Phase 1 | Pending  |
+| WF-01       | Phase 2 | Pending  |
+| WF-02       | Phase 3 | Pending  |
+| WF-03       | Phase 3 | Pending  |
+| WF-04       | Phase 3 | Pending  |
+| WF-05       | Phase 4 | Complete |
+| WFU-01      | Phase 5 | Pending  |
+| WFU-02      | Phase 5 | Pending  |
+| WFU-03      | Phase 5 | Pending  |
+| WFU-04      | Phase 5 | Pending  |
+| WFU-05      | Phase 5 | Pending  |
+| AI-01       | Phase 6 | Pending  |
+| AI-02       | Phase 6 | Pending  |
+| AI-03       | Phase 6 | Pending  |
+| AI-04       | Phase 8 | Pending  |
+| AI-05       | Phase 6 | Pending  |
+| ECI-01      | Phase 7 | Pending  |
+| ECI-02      | Phase 7 | Pending  |
+| ECI-03      | Phase 7 | Pending  |
+| ECI-04      | Phase 7 | Pending  |
 
 ---
 
