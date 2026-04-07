@@ -15,6 +15,266 @@
 
 import { realizeNode } from './entityGraph.js';
 
+// 04-02: DAG Execution Engine imports and helpers
+// D-01: JSONPath condition evaluation
+let JSONPath = null;
+async function getJSONPath() {
+  if (!JSONPath) {
+    try {
+      JSONPath = (await import('jsonpath-plus')).JSONPath;
+    } catch (e) {
+      console.warn(
+        '[WorkflowRunner] JSONPath not available, using fallback evaluation'
+      );
+    }
+  }
+  return JSONPath;
+}
+
+// D-04: CycleDetectedError for runtime cycle detection
+export class CycleDetectedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'CycleDetectedError';
+    this.code = 'CYCLE_DETECTED';
+  }
+}
+
+/**
+ * Load workflow edges from database
+ * @param {Object} db - Database connection
+ * @param {string} workflowTemplateId - The workflow template ID
+ * @returns {Promise<Array>} Array of edge objects
+ */
+export async function loadWorkflowEdges(db, workflowTemplateId) {
+  if (!db) {
+    console.warn('[WorkflowRunner] No DB, returning empty edges');
+    return [];
+  }
+
+  try {
+    const [edges] = await db.execute(
+      `SELECT from_step_index, to_step_index, condition, edge_type 
+       FROM workflow_edges WHERE workflow_template_id = ?`,
+      [workflowTemplateId]
+    );
+    return edges.map((e) => ({
+      from_step_index: e.from_step_index,
+      to_step_index: e.to_step_index,
+      condition: e.condition
+        ? typeof e.condition === 'string'
+          ? JSON.parse(e.condition)
+          : e.condition
+        : null,
+      edge_type: e.edge_type,
+    }));
+  } catch (err) {
+    console.warn(
+      '[WorkflowRunner] Could not load workflow_edges:',
+      err.message
+    );
+    return [];
+  }
+}
+
+/**
+ * Evaluate a condition against step outputs (D-01: JSONPath)
+ * @param {Object} stepOutputs - Map of step_id to output
+ * @param {Object} condition - { path, operator, value }
+ * @returns {boolean} Result of condition evaluation
+ */
+export function evaluateCondition(stepOutputs, condition) {
+  if (!condition || !condition.path) {
+    return true; // No condition = unconditional edge
+  }
+
+  const { path, operator, value } = condition;
+
+  // Find the step output to evaluate
+  // Path format: "$.step1.output.status" - extract step ID from path
+  const pathMatch = path.match(/^\$\.step(\d+)\.output/);
+  if (!pathMatch) {
+    console.warn('[WorkflowRunner] Invalid condition path format:', path);
+    return false;
+  }
+
+  const stepIndex = parseInt(pathMatch[1], 10) - 1; // step1 = index 0
+  const stepOutput = stepOutputs[stepIndex];
+
+  if (!stepOutput || !stepOutput.result) {
+    return false;
+  }
+
+  // Extract value using JSONPath
+  let extractedValue = null;
+  const jp = JSONPath || getJSONPath();
+  if (jp) {
+    try {
+      const results = jp({ path: path, json: stepOutput.result });
+      extractedValue = results && results.length > 0 ? results[0] : null;
+    } catch (jpErr) {
+      console.warn(
+        '[WorkflowRunner] JSONPath evaluation error:',
+        jpErr.message
+      );
+    }
+  } else {
+    // Fallback: simple property access
+    const props = path.replace(/^\$\./, '').split('.');
+    let obj = stepOutput.result;
+    for (const prop of props) {
+      if (obj && typeof obj === 'object') {
+        obj = obj[prop];
+      } else {
+        obj = undefined;
+        break;
+      }
+    }
+    extractedValue = obj;
+  }
+
+  // Compare with operator
+  switch (operator) {
+    case '==':
+    case '===':
+      return extractedValue == value;
+    case '!=':
+    case '!==':
+      return extractedValue != value;
+    case '>':
+      return Number(extractedValue) > Number(value);
+    case '<':
+      return Number(extractedValue) < Number(value);
+    case 'contains':
+      return String(extractedValue).includes(String(value));
+    case 'exists':
+      return extractedValue !== undefined && extractedValue !== null;
+    default:
+      console.warn('[WorkflowRunner] Unknown operator:', operator);
+      return false;
+  }
+}
+
+/**
+ * Build execution graph from steps and edges
+ * @param {Array} steps - Array of step definitions
+ * @param {Array} edges - Array of edge objects
+ * @returns {Object} Adjacency list
+ */
+export function buildExecutionGraph(steps, edges) {
+  const graph = {};
+  steps.forEach((_, index) => {
+    graph[index] = [];
+  });
+
+  edges.forEach((edge) => {
+    if (graph[edge.from_step_index] !== undefined) {
+      graph[edge.from_step_index].push(edge);
+    }
+  });
+
+  return graph;
+}
+
+/**
+ * Get next steps based on current step and outputs
+ * @param {number} currentStepIndex - Current step index
+ * @param {Array} edges - Array of edges
+ * @param {Object} stepOutputs - Map of step index to output
+ * @returns {Array} Array of next step indices
+ */
+export function getNextSteps(currentStepIndex, edges, stepOutputs) {
+  const outgoingEdges = edges.filter(
+    (e) => e.from_step_index === currentStepIndex
+  );
+  const nextSteps = [];
+
+  for (const edge of outgoingEdges) {
+    // For sequential edges, always include
+    if (edge.edge_type === 'sequential' || !edge.edge_type) {
+      nextSteps.push(edge.to_step_index);
+    }
+    // For conditional edges, evaluate condition
+    else if (edge.edge_type === 'conditional') {
+      if (evaluateCondition(stepOutputs, edge.condition)) {
+        nextSteps.push(edge.to_step_index);
+      }
+    }
+    // parallel_branch and parallel_merge handled separately
+  }
+
+  return nextSteps;
+}
+
+/**
+ * Execute parallel branch steps concurrently (D-02: wait for all)
+ * @param {Object} workflow - Workflow definition
+ * @param {Array} stepIndices - Array of step indices to execute in parallel
+ * @param {Object} options - Execution options
+ * @returns {Promise<Array>} Array of step results
+ */
+export async function executeParallelBranch(workflow, stepIndices, options) {
+  const { db, context, onStepStart, onStepComplete, executionState } = options;
+
+  const stepPromises = stepIndices.map(async (stepIndex) => {
+    const step = workflow.steps[stepIndex];
+
+    if (onStepStart) {
+      await onStepStart({
+        instanceId: executionState?.instanceId,
+        stepIndex,
+        stepId: step.id,
+        totalSteps: workflow.steps.length,
+        branchType: 'parallel',
+      });
+    }
+
+    const executionPackage = buildExecutionPackage(step, {
+      instanceId: executionState?.instanceId,
+      projectId: context?.projectId,
+      userId: context?.userId,
+      inputs: context?.inputs || {},
+      priorOutputs: executionState?.outputs || [],
+      resumeToken: executionState?.resumeToken,
+    });
+
+    const stepResult = await executeStepWithRetry(executionPackage, {
+      db,
+      dryRun: options.dryRun || false,
+      executionState,
+      step,
+      stepIndex,
+    });
+
+    if (onStepComplete) {
+      await onStepComplete({
+        instanceId: executionState?.instanceId,
+        stepIndex,
+        stepId: step.id,
+        result: stepResult,
+        branchType: 'parallel',
+      });
+    }
+
+    return { stepIndex, stepId: step.id, result: stepResult };
+  });
+
+  // D-02: Wait for all - all must complete or branch fails
+  const results = await Promise.all(stepPromises);
+
+  // Check if any failed
+  const failures = results.filter(
+    (r) => r.result.status === 'failed' || r.result.status === 'dead_letter'
+  );
+  if (failures.length > 0) {
+    throw new StepExecutionError(
+      `Parallel branch failed: ${failures.map((f) => f.stepId).join(', ')}`
+    );
+  }
+
+  return results;
+}
+
 // 1.5-01: UAB imports are server-side only
 // These are loaded dynamically only when running in Node.js environment
 let executeViaUAB = null;
@@ -462,6 +722,10 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
   // 1.5-01: Generate resume_token for this workflow instance (Brain authority)
   const workflowResumeToken = `wf-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
+  // 04-02: Load workflow edges for DAG execution (D-03: separate edge table)
+  const workflowEdges = await loadWorkflowEdges(db, workflowData.id);
+  const hasDAG = workflowEdges && workflowEdges.length > 0;
+
   const executionState = {
     instanceId,
     projectId,
@@ -469,23 +733,67 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     currentStepIndex: 0,
     totalSteps: workflowData.steps.length,
     status: 'running',
-    outputs: [],
+    outputs: {},
     errors: [],
     resumeToken: workflowResumeToken, // 1.5-01: Store for validation
     pausedAtStep: null, // 1.5-01: Track if paused at gate
+    executionPath: [], // 04-02: Track execution path for debugging (D-05)
+    executingSteps: new Set(), // 04-02: D-04 runtime cycle detection
+    parallelContext: {}, // 04-02: Parallel branch coordination
   };
 
-  // Execute steps sequentially
-  for (let i = 0; i < workflowData.steps.length; i++) {
-    executionState.currentStepIndex = i;
-    const step = workflowData.steps[i];
+  // 04-02: Build execution graph if DAG present
+  const executionGraph = hasDAG ? buildExecutionGraph(workflowData.steps, workflowEdges) : null;
+
+  // 04-02: Determine next steps based on current state
+  const getNextStepIndices = (currentIndex) => {
+    if (!hasDAG) {
+      // No DAG: simple sequential execution
+      return currentIndex + 1 < workflowData.steps.length ? [currentIndex + 1] : [];
+    }
+    // DAG: use graph traversal with conditions
+    return getNextSteps(currentIndex, workflowEdges, executionState.outputs);
+  };
+
+  // 04-02: Find parallel branch steps
+  const findParallelBranch = (stepIndex) => {
+    if (!hasDAG) return null;
+    const branchEdges = workflowEdges.filter(
+      e => e.from_step_index === stepIndex && e.edge_type === 'parallel_branch'
+    );
+    if (branchEdges.length === 0) return null;
+    // Get all steps in the parallel branch
+    return branchEdges.map(e => e.to_step_index);
+  };
+
+  // 04-02: Find parallel merge point
+  const findMergePoint = (branchSteps) => {
+    if (!hasDAG || !branchSteps || branchSteps.length === 0) return null;
+    // Find an edge with edge_type='parallel_merge' targeting one of the branch ends
+    const mergeEdge = workflowEdges.find(
+      e => e.edge_type === 'parallel_merge' && branchSteps.includes(e.from_step_index)
+    );
+    return mergeEdge ? mergeEdge.to_step_index : null;
+  };
+
+  // 04-02: Execute a single step with DAG support
+  const executeStepDAG = async (stepIndex) => {
+    const step = workflowData.steps[stepIndex];
+
+    // D-04: Runtime cycle detection - check if step already executing
+    if (executionState.executingSteps.has(stepIndex)) {
+      throw new CycleDetectedError(
+        `Step ${stepIndex} (${step.id}) already executing - cycle detected`
+      );
+    }
+    executionState.executingSteps.add(stepIndex);
 
     try {
       // Notify step start
       if (onStepStart) {
         await onStepStart({
           instanceId,
-          stepIndex: i,
+          stepIndex,
           stepId: step.id,
           totalSteps: workflowData.steps.length,
         });
@@ -498,7 +806,7 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         if (onGate) {
           const gateResult = await onGate({
             instanceId,
-            stepIndex: i,
+            stepIndex,
             stepId: step.id,
             gateType: step.gate_type || 'manual_review',
             description: step.description || 'Human review required',
@@ -510,7 +818,7 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
               success: false,
               status: 'paused_at_gate',
               instanceId,
-              stepIndex: i,
+              stepIndex,
               message: `Paused at gate: ${step.id}`,
             };
           }
@@ -519,44 +827,177 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         executionState.status = 'running';
       }
 
-      // 1.5-01: Check if we're resuming from a pause - validate resume_token
-      const {
-        isPausedAwaitingBrain: checkPaused,
-        resumeWithBrainDecision: doResume,
-      } = await getUAB();
-
-      if (
-        executionState.pausedAtStep !== null &&
-        executionState.pausedAtStep === i
-      ) {
-        // We're resuming this step - the resume token was validated when Brain approved
-        console.log(
-          `[WorkflowRunner] Resuming step ${step.id} with validated resume_token`
-        );
-      }
-
       // Build Execution Package per Contract v1.2
-      // 1.5-01: Include resume_token in package
       const executionPackage = buildExecutionPackage(step, {
         instanceId,
         projectId,
         userId,
         inputs,
-        priorOutputs: executionState.outputs,
-        resumeToken: executionState.resumeToken, // 1.5-01: Include for worker validation
+        priorOutputs: Object.values(executionState.outputs).map(o => o.result),
+        resumeToken: executionState.resumeToken,
       });
 
-      // 03-01: Execute step with retry logic
+      // Execute step with retry logic
       const stepResult = await executeStepWithRetry(executionPackage, {
         db,
         dryRun: options.dryRun || false,
         executionState,
         step,
-        stepIndex: i,
+        stepIndex,
       });
 
       // Process Result Package per Contract v1.2
       const processedResult = processResultPackage(stepResult, {
+        instanceId,
+        stepId: step.id,
+        stepIndex,
+      });
+
+      // D-10: Handle worker-initiated pause
+      if (processedResult.pause_type === 'worker' && db) {
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET pause_type = 'worker', pause_reason = ?, last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [
+              processedResult.pause_reason || 'Worker-initiated pause',
+              instanceId,
+            ]
+          );
+        } catch (pauseErr) {
+          console.warn('[WorkflowRunner] Failed to update pause_type in DB:', pauseErr.message);
+        }
+      }
+
+      // Store output (using object for indexed access)
+      executionState.outputs[stepIndex] = {
+        stepId: step.id,
+        stepIndex,
+        result: processedResult,
+        retryCount: stepResult.retryCount || 0,
+        lastError: stepResult.lastError || null,
+      };
+
+      // 04-02: Log execution path (D-05: execution visibility)
+      executionState.executionPath.push({
+        step_index: stepIndex,
+        step_id: step.id,
+        timestamp: new Date().toISOString(),
+        status: processedResult.status,
+      });
+
+      // Notify step complete
+      if (onStepComplete) {
+        await onStepComplete({
+          instanceId,
+          stepIndex,
+          stepId: step.id,
+          result: processedResult,
+        });
+      }
+
+      return { success: true, result: processedResult };
+    } catch (error) {
+      executionState.errors.push({
+        stepIndex,
+        stepId: step.id,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      });
+
+      console.error(`[WorkflowRunner] Step ${stepIndex} (${step.id}) failed:`, error);
+      throw error;
+    } finally {
+      // D-04: Remove from executing steps
+      executionState.executingSteps.delete(stepIndex);
+    }
+  };
+
+  // Main execution loop - DAG traversal
+  let currentStepIndex = 0;
+  let completed = false;
+
+  while (!completed && currentStepIndex < workflowData.steps.length) {
+    // Execute current step
+    const stepResult = await executeStepDAG(currentStepIndex);
+
+    if (!stepResult.success) {
+      // Paused or failed
+      return {
+        success: false,
+        status: stepResult.status,
+        instanceId,
+        failedAtStep: currentStepIndex,
+        executionPath: executionState.executionPath,
+        error: stepResult.message,
+      };
+    }
+
+    // 04-02: Check for parallel branches
+    const parallelSteps = findParallelBranch(currentStepIndex);
+    if (parallelSteps && parallelSteps.length > 0) {
+      console.log(`[WorkflowRunner] Executing parallel branch from step ${currentStepIndex}`);
+
+      // Execute parallel branch (D-02: wait for all)
+      const branchResults = await executeParallelBranch(workflowData, parallelSteps, {
+        db,
+        context,
+        onStepStart,
+        onStepComplete,
+        executionState,
+        dryRun: options.dryRun || false,
+      });
+
+      // Record parallel branch in execution path
+      executionState.executionPath.push({
+        branch_id: `branch-${currentStepIndex}`,
+        steps: parallelSteps,
+        started_at: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
+        status: 'completed',
+      });
+
+      // Find merge point and continue from there
+      const mergePoint = findMergePoint(parallelSteps);
+      if (mergePoint !== null) {
+        currentStepIndex = mergePoint;
+      } else {
+        // No explicit merge - continue to next step after branch
+        currentStepIndex = getNextStepIndices(currentStepIndex)[0] || currentStepIndex + 1;
+      }
+    } else {
+      // 04-02: Get next step based on DAG or sequential
+      const nextSteps = getNextStepIndices(currentStepIndex);
+      if (nextSteps.length > 0) {
+        currentStepIndex = nextSteps[0];
+      } else {
+        completed = true;
+      }
+    }
+  }
+
+  // 04-02: Update execution_path in database (D-05: execution visibility)
+  if (db && instanceId) {
+    try {
+      await db.execute(
+        `UPDATE workflow_instances SET execution_path = ?, parallel_context = ?, updated_at = NOW() WHERE id = ?`,
+        [JSON.stringify(executionState.executionPath), JSON.stringify(executionState.parallelContext), instanceId]
+      );
+    } catch (pathErr) {
+      console.warn('[WorkflowRunner] Failed to update execution_path:', pathErr.message);
+    }
+  }
+
+  return {
+    success: true,
+    status: 'completed',
+    instanceId,
+    totalSteps: workflowData.steps.length,
+    outputs: Object.values(executionState.outputs),
+    executionPath: executionState.executionPath,
+  };
+}
         instanceId,
         stepId: step.id,
         stepIndex: i,
@@ -1026,6 +1467,11 @@ export default {
   loadWorkflow,
   validateWorkflow,
   executeWorkflow,
+  loadWorkflowEdges,
+  evaluateCondition,
+  buildExecutionGraph,
+  getNextSteps,
+  executeParallelBranch,
   WorkflowError,
   WorkflowNotFoundError,
   WorkflowLoadError,
@@ -1034,4 +1480,5 @@ export default {
   ContractViolationError,
   StepExecutionError,
   StepTimeoutError,
+  CycleDetectedError,
 };
