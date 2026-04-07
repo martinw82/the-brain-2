@@ -20,6 +20,26 @@ export async function runOrphanRecovery(db) {
   );
 
   try {
+    // Check if last_activity_at column exists
+    try {
+      await db.execute(
+        'SELECT last_activity_at FROM workflow_instances LIMIT 1'
+      );
+    } catch (colCheckErr) {
+      // Column doesn't exist yet - skip orphan recovery
+      console.log(
+        '[startup] Skipping orphan recovery: last_activity_at column not found (migration needed)'
+      );
+      return {
+        total_found: 0,
+        resumed: 0,
+        failed: 0,
+        skipped: 'column_missing',
+        threshold_minutes: thresholdMinutes,
+        timestamp: new Date().toISOString(),
+      };
+    }
+
     // Query stale workflows: status='running' with stale last_activity_at
     const [staleInstances] = await db.execute(
       `SELECT id, user_id, current_step_index, last_activity_at 

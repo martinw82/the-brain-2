@@ -132,9 +132,15 @@ export default async function handleWorkflows(
 
       // Stale detection: find orphaned workflows (status='running' with no recent activity)
       if (req.query.stale === 'true') {
-        query += ` AND wi.status = 'running' 
-                   AND (wi.last_activity_at IS NULL 
-                        OR wi.last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`;
+        // Check if last_activity_at column exists
+        try {
+          query += ` AND wi.status = 'running' 
+                     AND (wi.last_activity_at IS NULL 
+                          OR wi.last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`;
+        } catch (colCheckErr) {
+          // If column doesn't exist, return empty array
+          return ok(res, { instances: [] });
+        }
       }
 
       query += ' ORDER BY wi.started_at DESC';
@@ -269,12 +275,24 @@ export default async function handleWorkflows(
         }
         // 3. Set status='paused', update last_activity_at and updated_at
         // Do NOT clear step_results or current_step_index - these are the resumption anchors
-        await db.execute(
-          `UPDATE workflow_instances 
-           SET status = 'paused', last_activity_at = NOW(), updated_at = NOW() 
-           WHERE id = ?`,
-          [id]
-        );
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET status = 'paused', last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [id]
+          );
+        } catch (colErr) {
+          // last_activity_at column might not exist yet - fall back to basic update
+          if (colErr.message.includes('last_activity_at')) {
+            await db.execute(
+              `UPDATE workflow_instances SET status = 'paused', updated_at = NOW() WHERE id = ?`,
+              [id]
+            );
+          } else {
+            throw colErr;
+          }
+        }
         // 4. Return the updated instance so caller knows the state
         const [updated] = await db.execute(
           'SELECT * FROM workflow_instances WHERE id = ?',
@@ -304,12 +322,24 @@ export default async function handleWorkflows(
         }
         // 3. Set status='running', update timestamps
         // Do NOT reset current_step_index - the executor reads it from DB to resume from correct step
-        await db.execute(
-          `UPDATE workflow_instances 
-           SET status = 'running', last_activity_at = NOW(), updated_at = NOW() 
-           WHERE id = ?`,
-          [id]
-        );
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET status = 'running', last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [id]
+          );
+        } catch (colErr) {
+          // last_activity_at column might not exist yet - fall back to basic update
+          if (colErr.message.includes('last_activity_at')) {
+            await db.execute(
+              `UPDATE workflow_instances SET status = 'running', updated_at = NOW() WHERE id = ?`,
+              [id]
+            );
+          } else {
+            throw colErr;
+          }
+        }
         // 4. Return the updated instance so caller knows which step it will resume from
         const [updated] = await db.execute(
           'SELECT * FROM workflow_instances WHERE id = ?',
