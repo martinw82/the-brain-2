@@ -743,13 +743,17 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
   };
 
   // 04-02: Build execution graph if DAG present
-  const executionGraph = hasDAG ? buildExecutionGraph(workflowData.steps, workflowEdges) : null;
+  const executionGraph = hasDAG
+    ? buildExecutionGraph(workflowData.steps, workflowEdges)
+    : null;
 
   // 04-02: Determine next steps based on current state
   const getNextStepIndices = (currentIndex) => {
     if (!hasDAG) {
       // No DAG: simple sequential execution
-      return currentIndex + 1 < workflowData.steps.length ? [currentIndex + 1] : [];
+      return currentIndex + 1 < workflowData.steps.length
+        ? [currentIndex + 1]
+        : [];
     }
     // DAG: use graph traversal with conditions
     return getNextSteps(currentIndex, workflowEdges, executionState.outputs);
@@ -759,11 +763,12 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
   const findParallelBranch = (stepIndex) => {
     if (!hasDAG) return null;
     const branchEdges = workflowEdges.filter(
-      e => e.from_step_index === stepIndex && e.edge_type === 'parallel_branch'
+      (e) =>
+        e.from_step_index === stepIndex && e.edge_type === 'parallel_branch'
     );
     if (branchEdges.length === 0) return null;
     // Get all steps in the parallel branch
-    return branchEdges.map(e => e.to_step_index);
+    return branchEdges.map((e) => e.to_step_index);
   };
 
   // 04-02: Find parallel merge point
@@ -771,7 +776,9 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     if (!hasDAG || !branchSteps || branchSteps.length === 0) return null;
     // Find an edge with edge_type='parallel_merge' targeting one of the branch ends
     const mergeEdge = workflowEdges.find(
-      e => e.edge_type === 'parallel_merge' && branchSteps.includes(e.from_step_index)
+      (e) =>
+        e.edge_type === 'parallel_merge' &&
+        branchSteps.includes(e.from_step_index)
     );
     return mergeEdge ? mergeEdge.to_step_index : null;
   };
@@ -833,7 +840,9 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         projectId,
         userId,
         inputs,
-        priorOutputs: Object.values(executionState.outputs).map(o => o.result),
+        priorOutputs: Object.values(executionState.outputs).map(
+          (o) => o.result
+        ),
         resumeToken: executionState.resumeToken,
       });
 
@@ -866,7 +875,10 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
             ]
           );
         } catch (pauseErr) {
-          console.warn('[WorkflowRunner] Failed to update pause_type in DB:', pauseErr.message);
+          console.warn(
+            '[WorkflowRunner] Failed to update pause_type in DB:',
+            pauseErr.message
+          );
         }
       }
 
@@ -906,7 +918,10 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         timestamp: new Date().toISOString(),
       });
 
-      console.error(`[WorkflowRunner] Step ${stepIndex} (${step.id}) failed:`, error);
+      console.error(
+        `[WorkflowRunner] Step ${stepIndex} (${step.id}) failed:`,
+        error
+      );
       throw error;
     } finally {
       // D-04: Remove from executing steps
@@ -937,17 +952,23 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     // 04-02: Check for parallel branches
     const parallelSteps = findParallelBranch(currentStepIndex);
     if (parallelSteps && parallelSteps.length > 0) {
-      console.log(`[WorkflowRunner] Executing parallel branch from step ${currentStepIndex}`);
+      console.log(
+        `[WorkflowRunner] Executing parallel branch from step ${currentStepIndex}`
+      );
 
       // Execute parallel branch (D-02: wait for all)
-      const branchResults = await executeParallelBranch(workflowData, parallelSteps, {
-        db,
-        context,
-        onStepStart,
-        onStepComplete,
-        executionState,
-        dryRun: options.dryRun || false,
-      });
+      const branchResults = await executeParallelBranch(
+        workflowData,
+        parallelSteps,
+        {
+          db,
+          context,
+          onStepStart,
+          onStepComplete,
+          executionState,
+          dryRun: options.dryRun || false,
+        }
+      );
 
       // Record parallel branch in execution path
       executionState.executionPath.push({
@@ -964,7 +985,8 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         currentStepIndex = mergePoint;
       } else {
         // No explicit merge - continue to next step after branch
-        currentStepIndex = getNextStepIndices(currentStepIndex)[0] || currentStepIndex + 1;
+        currentStepIndex =
+          getNextStepIndices(currentStepIndex)[0] || currentStepIndex + 1;
       }
     } else {
       // 04-02: Get next step based on DAG or sequential
@@ -982,10 +1004,17 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     try {
       await db.execute(
         `UPDATE workflow_instances SET execution_path = ?, parallel_context = ?, updated_at = NOW() WHERE id = ?`,
-        [JSON.stringify(executionState.executionPath), JSON.stringify(executionState.parallelContext), instanceId]
+        [
+          JSON.stringify(executionState.executionPath),
+          JSON.stringify(executionState.parallelContext),
+          instanceId,
+        ]
       );
     } catch (pathErr) {
-      console.warn('[WorkflowRunner] Failed to update execution_path:', pathErr.message);
+      console.warn(
+        '[WorkflowRunner] Failed to update execution_path:',
+        pathErr.message
+      );
     }
   }
 
@@ -996,88 +1025,6 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     totalSteps: workflowData.steps.length,
     outputs: Object.values(executionState.outputs),
     executionPath: executionState.executionPath,
-  };
-}
-
-// D-10: Handle worker-initiated pause - update DB with pause_type
-      if (processedResult.pause_type === 'worker' && db) {
-        try {
-          await db.execute(
-            `UPDATE workflow_instances 
-             SET pause_type = 'worker', pause_reason = ?, last_activity_at = NOW(), updated_at = NOW() 
-             WHERE id = ?`,
-            [
-              processedResult.pause_reason || 'Worker-initiated pause',
-              instanceId,
-            ]
-          );
-          console.log(
-            `[WorkflowRunner] Set pause_type='worker' for instance ${instanceId}`
-          );
-        } catch (pauseErr) {
-          console.warn(
-            '[WorkflowRunner] Failed to update pause_type in DB:',
-            pauseErr.message
-          );
-        }
-      }
-
-      // Store output for subsequent steps (includes retry info for visibility per D-12)
-      executionState.outputs.push({
-        stepId: step.id,
-        stepIndex: i,
-        result: processedResult,
-        retryCount: stepResult.retryCount || 0,
-        lastError: stepResult.lastError || null,
-      });
-
-      // Notify step complete
-      if (onStepComplete) {
-        await onStepComplete({
-          instanceId,
-          stepIndex: i,
-          stepId: step.id,
-          result: processedResult,
-        });
-      }
-    } catch (error) {
-      // 03-01: This shouldn't normally happen since executeStepWithRetry handles errors
-      // But if it does, record it in errors with retry info if available
-      const retryInfo = executionState.retryState || {};
-
-      executionState.errors.push({
-        stepIndex: i,
-        stepId: step.id,
-        error: error.message,
-        timestamp: new Date().toISOString(),
-        retryCount: retryInfo.retryCount,
-        lastError: retryInfo.lastError,
-      });
-
-      // Log to pain log for debugging
-      console.error(`[WorkflowRunner] Step ${i} (${step.id}) failed:`, error);
-
-      // Stop execution on error (after all retries exhausted)
-      return {
-        success: false,
-        status: 'failed',
-        instanceId,
-        failedAtStep: i,
-        failedStepId: step.id,
-        error: error.message,
-        retryCount: retryInfo.retryCount || 0,
-        lastError: retryInfo.lastError || error.message,
-        executionState,
-      };
-    }
-  }
-
-  return {
-    success: true,
-    status: 'completed',
-    instanceId,
-    totalSteps: workflowData.steps.length,
-    outputs: executionState.outputs,
   };
 }
 
