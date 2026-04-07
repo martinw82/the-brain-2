@@ -2,6 +2,122 @@
 
 import { initWorkflowTrust } from '../trustLadder.js';
 
+// 04-01: DAG Cycle Detection Functions (D-04: validate at save time)
+/**
+ * Detect cycles in a graph using DFS with recursion stack
+ * @param {Array} nodes - Array of step indices
+ * @param {Array} edges - Array of {from_step_index, to_step_index} objects
+ * @returns {boolean} true if cycle detected
+ */
+function detectCycle(nodes, edges) {
+  // Build adjacency list
+  const adjacency = {};
+  nodes.forEach((node) => {
+    adjacency[node] = [];
+  });
+  edges.forEach((edge) => {
+    if (adjacency[edge.from_step_index] !== undefined) {
+      adjacency[edge.from_step_index].push(edge.to_step_index);
+    }
+  });
+
+  const visited = new Set();
+  const recursionStack = new Set();
+
+  function dfs(node) {
+    visited.add(node);
+    recursionStack.add(node);
+
+    const neighbors = adjacency[node] || [];
+    for (const neighbor of neighbors) {
+      if (!visited.has(neighbor)) {
+        if (dfs(neighbor)) return true;
+      } else if (recursionStack.has(neighbor)) {
+        return true;
+      }
+    }
+
+    recursionStack.delete(node);
+    return false;
+  }
+
+  for (const node of nodes) {
+    if (!visited.has(node)) {
+      if (dfs(node)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Validate DAG structure before saving workflow
+ * @param {Object} workflowDefinition - { steps, edges }
+ * @returns {Object} { valid: boolean, error?: string }
+ */
+function validateDAG(workflowDefinition) {
+  const { steps, edges } = workflowDefinition;
+
+  if (!steps || !Array.isArray(steps) || steps.length === 0) {
+    return { valid: false, error: 'Workflow must have steps array' };
+  }
+
+  // If no edges provided, skip validation (backward compatibility)
+  if (!edges || !Array.isArray(edges) || edges.length === 0) {
+    return { valid: true };
+  }
+
+  // Build node list from step indices
+  const nodes = steps.map((_, index) => index);
+
+  // Validate edge references
+  for (const edge of edges) {
+    if (
+      edge.from_step_index === undefined ||
+      edge.to_step_index === undefined
+    ) {
+      return {
+        valid: false,
+        error: 'Edges must have from_step_index and to_step_index',
+      };
+    }
+    if (edge.from_step_index < 0 || edge.from_step_index >= steps.length) {
+      return {
+        valid: false,
+        error: `Invalid from_step_index: ${edge.from_step_index}`,
+      };
+    }
+    if (edge.to_step_index < 0 || edge.to_step_index >= steps.length) {
+      return {
+        valid: false,
+        error: `Invalid to_step_index: ${edge.to_step_index}`,
+      };
+    }
+    // Validate edge_type if provided
+    if (edge.edge_type) {
+      const validTypes = [
+        'sequential',
+        'conditional',
+        'parallel_branch',
+        'parallel_merge',
+      ];
+      if (!validTypes.includes(edge.edge_type)) {
+        return { valid: false, error: `Invalid edge_type: ${edge.edge_type}` };
+      }
+    }
+  }
+
+  // Check for cycles (D-04: validate at save time)
+  if (detectCycle(nodes, edges)) {
+    console.warn('[WorkflowAPI] Cycle detected in workflow edges');
+    return {
+      valid: false,
+      error: 'Cycle detected in workflow edges - DAG must be acyclic',
+    };
+  }
+
+  return { valid: true };
+}
+
 export default async function handleWorkflows(
   req,
   res,
@@ -30,6 +146,28 @@ export default async function handleWorkflows(
         inputs: safeJson(t.inputs, []),
         triggers: safeJson(t.triggers, ['manual']),
       }));
+
+      // 04-01: Load edges for each template (D-03: load edges with workflow)
+      for (const template of parsedTemplates) {
+        try {
+          const [edges] = await db.execute(
+            `SELECT from_step_index, to_step_index, condition, edge_type 
+             FROM workflow_edges WHERE workflow_template_id = ?`,
+            [template.id]
+          );
+          if (edges.length > 0) {
+            template.edges = edges.map((e) => ({
+              from_step_index: e.from_step_index,
+              to_step_index: e.to_step_index,
+              condition: safeJson(e.condition, null),
+              edge_type: e.edge_type,
+            }));
+          }
+        } catch (edgeErr) {
+          // workflow_edges table might not exist yet - skip edges
+          console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
+        }
+      }
       console.log(
         `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
         JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
@@ -50,7 +188,16 @@ export default async function handleWorkflows(
         inputs,
         triggers,
         is_system,
+        edges,
       } = req.body;
+
+      // 04-01: Validate DAG before saving (D-04: cycle detection at save time)
+      if (edges && Array.isArray(edges)) {
+        const dagValidation = validateDAG({ steps, edges });
+        if (!dagValidation.valid) {
+          return err(res, dagValidation.error, 400);
+        }
+      }
 
       await db.execute(
         `INSERT INTO workflow_templates 
@@ -75,6 +222,30 @@ export default async function handleWorkflows(
           is_system ? 1 : 0,
         ]
       );
+
+      // 04-01: Insert workflow edges (D-03: separate edge table)
+      if (edges && Array.isArray(edges) && edges.length > 0) {
+        // Clear existing edges for this template (upsert behavior)
+        await db.execute(
+          'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
+          [wfId]
+        );
+
+        for (const edge of edges) {
+          await db.execute(
+            `INSERT INTO workflow_edges 
+             (workflow_template_id, from_step_index, to_step_index, condition, edge_type)
+             VALUES (?, ?, ?, ?, ?)`,
+            [
+              wfId,
+              edge.from_step_index,
+              edge.to_step_index,
+              edge.condition ? JSON.stringify(edge.condition) : null,
+              edge.edge_type || 'sequential',
+            ]
+          );
+        }
+      }
 
       return ok(res, { success: true, id: wfId });
     }
