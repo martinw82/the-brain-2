@@ -16,9 +16,9 @@
 ### Workflow Engine
 
 - [ ] **WF-01**: Workflow state persisted to database (survives cold starts)
-- [ ] **WF-02**: Retry logic with exponential backoff for failed steps
-- [ ] **WF-03**: Dead letter queue for permanently failed jobs
-- [ ] **WF-04**: Timeout handling for long-running steps
+- [x] **WF-02**: Retry logic with exponential backoff for failed steps
+- [x] **WF-03**: Dead letter queue for permanently failed jobs
+- [x] **WF-04**: Timeout handling for long-running steps
 - [ ] **WF-05**: DAG execution with conditional edges and parallel branches
 
 ### Workflow Builder UI
@@ -85,9 +85,9 @@
 | REL-04      | Phase 1 | Pending |
 | REL-05      | Phase 1 | Pending |
 | WF-01       | Phase 2 | Pending |
-| WF-02       | Phase 3 | Pending |
-| WF-03       | Phase 3 | Pending |
-| WF-04       | Phase 3 | Pending |
+| WF-02       | Phase 3 | Complete |
+| WF-03       | Phase 3 | Complete |
+| WF-04       | Phase 3 | Complete |
 | WF-05       | Phase 4 | Pending |
 | WFU-01      | Phase 5 | Pending |
 | WFU-02      | Phase 5 | Pending |

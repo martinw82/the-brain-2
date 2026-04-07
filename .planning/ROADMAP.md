@@ -8,7 +8,7 @@
 
 - [ ] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph
 - [ ] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing
-- [ ] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling
+- [x] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling (completed 2026-04-07)
 - [ ] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support
 - [ ] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface
 - [ ] **Phase 6: AI Provider Stability** - Retry, health checks, cost guardrails
@@ -70,14 +70,14 @@ Plans:
 2. Permanently failed steps move to dead letter queue after max retries
 3. Long-running steps timeout after configured duration with clear error
 4. Retry count and last error visible in workflow state
-   **Plans:** 3 plans (03-01, 03-02, 03-03)  
+   **Plans:** 3/3 plans complete
    **UI hint:** no
 
 Plans:
 
-- [ ] 03-01-PLAN.md — Retry logic with exponential backoff
-- [ ] 03-02-PLAN.md — Dead letter queue for permanently failed steps
-- [ ] 03-03-PLAN.md — Timeout handling and two-tier pause system
+- [x] 03-01-PLAN.md — Retry logic with exponential backoff
+- [x] 03-02-PLAN.md — Dead letter queue for permanently failed steps
+- [x] 03-03-PLAN.md — Timeout handling and two-tier pause system
 
 ### Phase 4: DAG Execution Engine
 
@@ -159,7 +159,7 @@ Plans:
 | --------------------------- | -------------- | ----------- | --------- |
 | 1. REL System Unification   | 0/1            | Not started | -         |
 | 2. Workflow State Persist   | 3/3            | Ready       | -         |
-| 3. Workflow Retry & Timeout | 0/1            | Not started | -         |
+| 3. Workflow Retry & Timeout | 3/3 | Complete    | 2026-04-07 |
 | 4. DAG Execution Engine     | 0/1            | Not started | -         |
 | 5. Workflow Builder UI      | 0/1            | Not started | -         |
 | 6. AI Provider Stability    | 0/1            | Not started | -         |
