@@ -998,12 +998,8 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     executionPath: executionState.executionPath,
   };
 }
-        instanceId,
-        stepId: step.id,
-        stepIndex: i,
-      });
 
-      // D-10: Handle worker-initiated pause - update DB with pause_type
+// D-10: Handle worker-initiated pause - update DB with pause_type
       if (processedResult.pause_type === 'worker' && db) {
         try {
           await db.execute(
