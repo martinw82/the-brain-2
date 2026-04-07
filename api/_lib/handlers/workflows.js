@@ -469,5 +469,161 @@ export default async function handleWorkflows(
     }
   }
 
-  return err(res, 'Unknown workflow resource');
+  // ═══════════════════════════════════════════════════════════════
+  // DEAD LETTER QUEUE (D-04, D-05, D-06)
+  // ═══════════════════════════════════════════════════════════════
+
+  if (resource === 'dead-letter-list') {
+    // GET /api/data?resource=dead-letter-list&instance_id=xxx — List dead letter items for a workflow
+    if (req.method === 'GET') {
+      if (!instance_id) {
+        return err(res, 'instance_id required for dead letter list');
+      }
+
+      const [items] = await db.execute(
+        `SELECT id, workflow_instance_id, step_index, step_id, step_data, 
+                error_details, failure_timestamp, attempt_count, status, 
+                retry_action, created_at, updated_at
+         FROM workflow_dead_letter
+         WHERE workflow_instance_id = ?
+         ORDER BY failure_timestamp DESC`,
+        [instance_id]
+      );
+
+      return ok(res, {
+        items: items.map((item) => ({
+          ...item,
+          step_data: safeJson(item.step_data, null),
+        })),
+      });
+    }
+  }
+
+  if (resource === 'dead-letter') {
+    // GET /api/data?resource=dead-letter&id=xxx — Get single item details (D-06: inspect)
+    if (req.method === 'GET' && id) {
+      const [items] = await db.execute(
+        `SELECT * FROM workflow_dead_letter WHERE id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      const item = items[0];
+      return ok(res, {
+        item: {
+          ...item,
+          step_data: safeJson(item.step_data, null),
+        },
+      });
+    }
+
+    // POST /api/data?resource=dead-letter&id=xxx&action=retry — Re-queue for retry (D-06)
+    if (req.method === 'POST' && id && action === 'retry') {
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Update status to requeued
+      await db.execute(
+        `UPDATE workflow_dead_letter 
+         SET status = 'requeued', retry_action = 'retry', updated_at = NOW() 
+         WHERE id = ?`,
+        [id]
+      );
+
+      return ok(res, { success: true, message: 'Item requeued for retry' });
+    }
+
+    // POST /api/data?resource=dead-letter&id=xxx&action=resubmit — Modify and resubmit (D-06)
+    if (req.method === 'POST' && id && action === 'resubmit') {
+      const { modified_step_data } = req.body;
+
+      if (!modified_step_data) {
+        return err(res, 'modified_step_data required for resubmit');
+      }
+
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Validate step_data is valid JSON (T-03-03: validate modified data)
+      const parsedData = safeJson(modified_step_data, null);
+      if (!parsedData) {
+        return err(res, 'modified_step_data must be valid JSON');
+      }
+
+      // Update dead letter with modified data and mark as resubmitted
+      await db.execute(
+        `UPDATE workflow_dead_letter 
+         SET step_data = ?, retry_action = 'resubmit', status = 'requeued', updated_at = NOW() 
+         WHERE id = ?`,
+        [JSON.stringify(modified_step_data), id]
+      );
+
+      return ok(res, {
+        success: true,
+        message: 'Item resubmitted with modified data',
+      });
+    }
+
+    // DELETE /api/data?resource=dead-letter&id=xxx — Remove resolved items
+    if (req.method === 'DELETE' && id) {
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Only allow deletion if status is 'resolved'
+      if (items[0].status !== 'resolved') {
+        return err(res, 'Can only delete resolved items', 400);
+      }
+
+      await db.execute('DELETE FROM workflow_dead_letter WHERE id = ?', [id]);
+
+      return ok(res, { success: true, deleted: id });
+    }
+  }
+
+  return err(res, 'Unknown resource');
 }
