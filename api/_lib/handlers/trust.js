@@ -4,48 +4,101 @@
 import { recordGateDecision } from '../trustLadder.js';
 
 /**
- * Resume a workflow after trust gate approval.
- * Clears the pending gate and sets status back to running.
+ * Resume a workflow after trust gate approval, manual resume, or orphan recovery.
+ * Handles three resume paths:
+ * - 'awaiting_approval': trust gate approval path (existing)
+ * - 'paused': manual resume path (new)
+ * - 'running': orphan recovery path (cold-start recovery)
  * @param {object} db - Database connection
  * @param {string} instanceId - Workflow instance ID
- * @returns {Promise<object>} - Result of resumption
+ * @param {string} [resumeType] - Override resume type: 'trust_approval', 'manual_resume', 'orphan_recovery'
+ * @returns {Promise<object>} - Result of resumption with resumed_from_step and resumed_via
  */
-async function resumeWorkflow(db, instanceId) {
+export async function resumeWorkflow(db, instanceId, resumeType) {
   try {
     // Get current instance
     const [instances] = await db.execute(
       'SELECT * FROM workflow_instances WHERE id = ?',
       [instanceId]
     );
-    if (instances.length === 0) return { error: 'Instance not found' };
+    if (instances.length === 0)
+      return { error: 'Instance not found', success: false };
 
     const instance = instances[0];
-    if (instance.status !== 'awaiting_approval') {
-      return { error: `Instance not awaiting approval (status: ${instance.status})` };
+    const validStatuses = ['awaiting_approval', 'paused', 'running'];
+    const currentStatus = instance.status;
+
+    if (!validStatuses.includes(currentStatus)) {
+      return {
+        error: `Cannot resume instance with status '${currentStatus}'`,
+        success: false,
+      };
     }
 
-    // Clear the gate and resume
+    // Determine resume path based on current status (or override)
+    let resumed_via = resumeType;
+    let statusUpdate = "status = 'running'";
+
+    if (currentStatus === 'awaiting_approval') {
+      // Trust gate approval path - clear the pending gate
+      if (!resumed_via) resumed_via = 'trust_approval';
+      statusUpdate = "status = 'running', pending_gate = NULL";
+    } else if (currentStatus === 'paused') {
+      // Manual resume path - preserve state, just flip status
+      if (!resumed_via) resumed_via = 'manual_resume';
+    } else if (currentStatus === 'running') {
+      // Orphan/cold-start recovery - already running but need to update activity timestamp
+      if (!resumed_via) resumed_via = 'orphan_recovery';
+    }
+
+    // Update status and activity timestamp for ALL resume paths
     await db.execute(
-      `UPDATE workflow_instances SET status = 'running', pending_gate = NULL WHERE id = ?`,
+      `UPDATE workflow_instances SET ${statusUpdate}, last_activity_at = NOW() WHERE id = ?`,
       [instanceId]
     );
 
-    // Record trust event for audit trail
-    try {
-      await db.execute(
-        `INSERT INTO trust_events (workflow_id, run_id, gate_name, decision, decided_by, notes)
-         VALUES (?, ?, ?, 'resumed', 'system', 'Workflow resumed after approval')`,
-        [instance.workflow_template_id, instanceId, instance.pending_gate ? (typeof instance.pending_gate === 'string' ? JSON.parse(instance.pending_gate) : instance.pending_gate).step_id : null]
-      );
-    } catch (eventErr) {
-      console.warn('[resumeWorkflow] Failed to record trust event:', eventErr.message);
-      // Don't fail if just the audit log fails
+    // Record to execution_log for audit trail
+    const logMessage = `Resumed via: ${resumed_via} at step ${instance.current_step_index}\n`;
+    await db.execute(
+      'UPDATE workflow_instances SET execution_log = CONCAT(execution_log, ?) WHERE id = ?',
+      [logMessage, instanceId]
+    );
+
+    // Record trust event for audit trail (only for trust_approval path)
+    if (currentStatus === 'awaiting_approval') {
+      try {
+        await db.execute(
+          `INSERT INTO trust_events (workflow_id, run_id, gate_name, decision, decided_by, notes)
+           VALUES (?, ?, ?, 'resumed', 'system', 'Workflow resumed after approval')`,
+          [
+            instance.workflow_template_id,
+            instanceId,
+            instance.pending_gate
+              ? (typeof instance.pending_gate === 'string'
+                  ? JSON.parse(instance.pending_gate)
+                  : instance.pending_gate
+                ).step_id
+              : null,
+          ]
+        );
+      } catch (eventErr) {
+        console.warn(
+          '[resumeWorkflow] Failed to record trust event:',
+          eventErr.message
+        );
+        // Don't fail if just the audit log fails
+      }
     }
 
-    return { success: true, status: 'resumed' };
+    return {
+      success: true,
+      status: 'resumed',
+      resumed_from_step: instance.current_step_index,
+      resumed_via: resumed_via,
+    };
   } catch (err) {
     console.error('[resumeWorkflow] Error:', err.message);
-    return { error: err.message };
+    return { error: err.message, success: false };
   }
 }
 
@@ -62,8 +115,14 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
           'SELECT id, status, pending_gate FROM workflow_instances WHERE user_id = ?',
           [userId]
         );
-        console.log(`[TrustHandler] Debug: Found ${debugRows.length} instances for user ${userId}:`, 
-          debugRows.map(r => ({ id: r.id, status: r.status, has_gate: !!r.pending_gate })));
+        console.log(
+          `[TrustHandler] Debug: Found ${debugRows.length} instances for user ${userId}:`,
+          debugRows.map((r) => ({
+            id: r.id,
+            status: r.status,
+            has_gate: !!r.pending_gate,
+          }))
+        );
 
         // Query workflow_instances directly for awaiting_approval status
         let query = `
@@ -105,7 +164,8 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
 
     // POST — record a trust gate decision
     if (req.method === 'POST') {
-      const { workflow_id, run_id, gate_name, decision, notes, instance_id } = req.body || {};
+      const { workflow_id, run_id, gate_name, decision, notes, instance_id } =
+        req.body || {};
 
       if (!workflow_id || !gate_name || !decision) {
         return err(res, 'workflow_id, gate_name, and decision are required');
@@ -116,10 +176,20 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
       }
 
       // Get user email for audit trail
-      const [users] = await db.execute('SELECT email FROM users WHERE id = ?', [userId]);
+      const [users] = await db.execute('SELECT email FROM users WHERE id = ?', [
+        userId,
+      ]);
       const email = users[0]?.email || 'unknown';
 
-      const result = await recordGateDecision(db, workflow_id, run_id, gate_name, decision, email, notes);
+      const result = await recordGateDecision(
+        db,
+        workflow_id,
+        run_id,
+        gate_name,
+        decision,
+        email,
+        notes
+      );
 
       // Handle workflow resumption for approval/rejection
       let resumeResult = null;

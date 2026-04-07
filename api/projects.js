@@ -4,9 +4,11 @@
 import mysql from 'mysql2/promise';
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
+import { ensureFileEntity } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is not set');
+if (!JWT_SECRET)
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
 function getDb() {
   return mysql.createConnection({
@@ -392,6 +394,14 @@ export default async function handler(req, res) {
             `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
             [id, auth.userId, path, content || '']
           );
+          // Create REL entity for the file
+          const filePath = path.replace(/^\//, '');
+          await ensureFileEntity(db, {
+            projectId: id,
+            filePath: filePath,
+            type: 'file',
+            metadata: { created_via: 'project_creation' },
+          });
         }
       }
 
@@ -487,6 +497,14 @@ export default async function handler(req, res) {
           throw e;
         }
       }
+      // Create REL entity for the file
+      const filePath = path.replace(/^\//, '');
+      await ensureFileEntity(db, {
+        projectId: projectId,
+        filePath: filePath,
+        type: 'file',
+        metadata: { created_via: 'save_file' },
+      });
       return ok(res, { success: true });
     }
 
@@ -707,6 +725,14 @@ export default async function handler(req, res) {
             `INSERT INTO project_files (project_id, user_id, path, content, deleted_at) VALUES (?, ?, ?, ?, NULL) ON DUPLICATE KEY UPDATE content = VALUES(content), deleted_at = NULL, updated_at = CURRENT_TIMESTAMP`,
             [projectId, auth.userId, file.path, file.content || '']
           );
+          // Create REL entity for the imported file
+          const filePath = file.path.replace(/^\//, '');
+          await ensureFileEntity(db, {
+            projectId: projectId,
+            filePath: filePath,
+            type: 'file',
+            metadata: { created_via: 'import' },
+          });
           fileCount++;
         }
 

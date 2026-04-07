@@ -648,6 +648,30 @@ const migrations = [
     sql: `ALTER TABLE workflow_instances 
           MODIFY COLUMN status ENUM('pending', 'running', 'paused', 'completed', 'failed', 'aborted', 'waiting_for_worker', 'awaiting_approval', 'revision_needed') DEFAULT 'pending';`,
   },
+  {
+    version: 35,
+    name: 'add_entity_metrics_table',
+    sql: `CREATE TABLE IF NOT EXISTS entity_metrics (
+          id VARCHAR(36) NOT NULL,
+          entity_uri VARCHAR(500) NOT NULL,
+          metric_name VARCHAR(100) NOT NULL,
+          metric_value DECIMAL(10, 4) DEFAULT NULL,
+          source VARCHAR(100) DEFAULT NULL,
+          recorded_at DATETIME NOT NULL,
+          metadata JSON DEFAULT NULL,
+          created_by VARCHAR(36) DEFAULT NULL,
+          PRIMARY KEY (id),
+          INDEX idx_entity_uri (entity_uri),
+          INDEX idx_metric_name (metric_name),
+          INDEX idx_recorded_at (recorded_at)
+        );`,
+  },
+  {
+    version: 36,
+    name: 'add_last_activity_at_to_workflow_instances',
+    sql: `ALTER TABLE workflow_instances ADD COLUMN last_activity_at DATETIME DEFAULT NULL;
+          CREATE INDEX idx_workflow_instances_last_activity ON workflow_instances(last_activity_at);`,
+  },
 ];
 
 async function runMigrations() {

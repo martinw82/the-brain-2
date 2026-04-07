@@ -30,7 +30,10 @@ export default async function handleWorkflows(
         inputs: safeJson(t.inputs, []),
         triggers: safeJson(t.triggers, ['manual']),
       }));
-      console.log(`[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`, JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100));
+      console.log(
+        `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
+        JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
+      );
       return ok(res, {
         templates: parsedTemplates,
       });
@@ -105,6 +108,7 @@ export default async function handleWorkflows(
             step_results: safeJson(instances[0].step_results, {}),
             execution_log: instances[0].execution_log || '',
             inputs: safeJson(instances[0].inputs, {}),
+            last_activity_at: instances[0].last_activity_at,
           },
         });
       }
@@ -126,6 +130,19 @@ export default async function handleWorkflows(
         params.push(req.query.status);
       }
 
+      // Stale detection: find orphaned workflows (status='running' with no recent activity)
+      if (req.query.stale === 'true') {
+        // Check if last_activity_at column exists
+        try {
+          query += ` AND wi.status = 'running' 
+                     AND (wi.last_activity_at IS NULL 
+                          OR wi.last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`;
+        } catch (colCheckErr) {
+          // If column doesn't exist, return empty array
+          return ok(res, { instances: [] });
+        }
+      }
+
       query += ' ORDER BY wi.started_at DESC';
 
       const [instances] = await db.execute(query, params);
@@ -136,6 +153,7 @@ export default async function handleWorkflows(
           template_steps: safeJson(i.template_steps, []),
           step_results: safeJson(i.step_results, {}),
           inputs: safeJson(i.inputs, {}),
+          last_activity_at: i.last_activity_at,
         })),
       });
     }
@@ -215,11 +233,20 @@ export default async function handleWorkflows(
 
         const newStepIndex = (instance.current_step_index || 0) + 1;
 
+        // Track failure timestamp for partial outputs
+        const hasFailedStatus =
+          step_result.status === 'failed' ||
+          step_result.status === 'failed_with_output';
+        if (hasFailedStatus && step_result.output) {
+          step_result.failed_at = new Date().toISOString();
+        }
+
         await db.execute(
           `UPDATE workflow_instances
            SET current_step_index = ?,
                step_results = ?,
                execution_log = CONCAT(execution_log, ?),
+               last_activity_at = NOW(),
                updated_at = NOW()
            WHERE id = ?`,
           [
@@ -234,19 +261,97 @@ export default async function handleWorkflows(
       }
 
       if (updateAction === 'pause') {
-        await db.execute(
-          "UPDATE workflow_instances SET status = 'paused', updated_at = NOW() WHERE id = ?",
+        // 1. Verify user owns the workflow
+        if (instance.user_id !== userId) {
+          return err(res, 'Unauthorized - you do not own this workflow', 403);
+        }
+        // 2. Only allow pause if current status is 'running'
+        if (instance.status !== 'running') {
+          return err(
+            res,
+            "Can only pause workflows with status 'running'",
+            400
+          );
+        }
+        // 3. Set status='paused', update last_activity_at and updated_at
+        // Do NOT clear step_results or current_step_index - these are the resumption anchors
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET status = 'paused', last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [id]
+          );
+        } catch (colErr) {
+          // last_activity_at column might not exist yet - fall back to basic update
+          if (colErr.message.includes('last_activity_at')) {
+            await db.execute(
+              `UPDATE workflow_instances SET status = 'paused', updated_at = NOW() WHERE id = ?`,
+              [id]
+            );
+          } else {
+            throw colErr;
+          }
+        }
+        // 4. Return the updated instance so caller knows the state
+        const [updated] = await db.execute(
+          'SELECT * FROM workflow_instances WHERE id = ?',
           [id]
         );
-        return ok(res, { success: true });
+        return ok(res, {
+          success: true,
+          instance: {
+            ...updated[0],
+            step_results: safeJson(updated[0].step_results, {}),
+          },
+        });
       }
 
       if (updateAction === 'resume') {
-        await db.execute(
-          "UPDATE workflow_instances SET status = 'running', updated_at = NOW() WHERE id = ?",
+        // 1. Verify user owns the workflow
+        if (instance.user_id !== userId) {
+          return err(res, 'Unauthorized - you do not own this workflow', 403);
+        }
+        // 2. Only allow resume if current status is 'paused'
+        if (instance.status !== 'paused') {
+          return err(
+            res,
+            "Can only resume workflows with status 'paused'",
+            400
+          );
+        }
+        // 3. Set status='running', update timestamps
+        // Do NOT reset current_step_index - the executor reads it from DB to resume from correct step
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET status = 'running', last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [id]
+          );
+        } catch (colErr) {
+          // last_activity_at column might not exist yet - fall back to basic update
+          if (colErr.message.includes('last_activity_at')) {
+            await db.execute(
+              `UPDATE workflow_instances SET status = 'running', updated_at = NOW() WHERE id = ?`,
+              [id]
+            );
+          } else {
+            throw colErr;
+          }
+        }
+        // 4. Return the updated instance so caller knows which step it will resume from
+        const [updated] = await db.execute(
+          'SELECT * FROM workflow_instances WHERE id = ?',
           [id]
         );
-        return ok(res, { success: true });
+        return ok(res, {
+          success: true,
+          instance: {
+            ...updated[0],
+            step_results: safeJson(updated[0].step_results, {}),
+          },
+        });
       }
 
       if (updateAction === 'abort') {
@@ -259,20 +364,31 @@ export default async function handleWorkflows(
 
       if (updateAction === 'update') {
         const { updates } = req.body;
-        console.log(`[WorkflowAPI] Update action received for instance ${id}:`, JSON.stringify(updates));
+        console.log(
+          `[WorkflowAPI] Update action received for instance ${id}:`,
+          JSON.stringify(updates)
+        );
         if (!updates || typeof updates !== 'object') {
           return err(res, 'updates object required');
         }
 
         // Build dynamic update query
-        const allowedFields = ['status', 'pending_gate', 'step_results', 'current_step_index', 'execution_log'];
+        const allowedFields = [
+          'status',
+          'pending_gate',
+          'step_results',
+          'current_step_index',
+          'execution_log',
+        ];
         const setClauses = [];
         const values = [];
 
         for (const [key, value] of Object.entries(updates)) {
           if (allowedFields.includes(key)) {
             setClauses.push(`${key} = ?`);
-            values.push(typeof value === 'object' ? JSON.stringify(value) : value);
+            values.push(
+              typeof value === 'object' ? JSON.stringify(value) : value
+            );
           }
         }
 
@@ -291,7 +407,10 @@ export default async function handleWorkflows(
         return ok(res, { success: true });
       }
 
-      console.error(`[WorkflowAPI] Unknown action received: ${updateAction}`, req.body);
+      console.error(
+        `[WorkflowAPI] Unknown action received: ${updateAction}`,
+        req.body
+      );
       return err(res, `Unknown action: ${updateAction}`);
     }
 
@@ -313,7 +432,7 @@ export default async function handleWorkflows(
     // DELETE /api/data?resource=workflow-instances&action=cleanup-stale
     // Cleanup stale workflow instances stuck in awaiting_approval (orphaned approvals)
     if (req.method === 'DELETE' && action === 'cleanup-stale') {
-      // Find instances in awaiting_approval that have a newer running instance 
+      // Find instances in awaiting_approval that have a newer running instance
       // for the same workflow template and project
       const [staleInstances] = await db.execute(
         `SELECT wi.id 

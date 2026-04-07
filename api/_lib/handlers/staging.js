@@ -2,8 +2,13 @@
 // Extracted from api/data.js
 
 import crypto from 'crypto';
+import { ensureFileEntity } from '../relTracking.js';
 
-export default async function handleStaging(req, res, { db, userId, ok, err, safeJson }) {
+export default async function handleStaging(
+  req,
+  res,
+  { db, userId, ok, err, safeJson }
+) {
   const { resource, id: resourceId, project_id } = req.query;
 
   // ── STAGING ──────────────────────────────────────────────
@@ -86,12 +91,7 @@ export default async function handleStaging(req, res, { db, userId, ok, err, saf
             const stagingFile = stagingFileRows[0];
             await db.execute(
               'INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?)',
-              [
-                stagingItem.project_id,
-                userId,
-                finalPath,
-                stagingFile.content,
-              ]
+              [stagingItem.project_id, userId, finalPath, stagingFile.content]
             );
             await db.execute(
               'DELETE FROM project_files WHERE project_id = ? AND path = ?',
@@ -104,6 +104,20 @@ export default async function handleStaging(req, res, { db, userId, ok, err, saf
             'UPDATE staging SET folder_path = ?, filed_at = ? WHERE id = ? AND user_id = ?',
             [finalPath, filedAt, resourceId, userId]
           );
+
+          // Create REL entity for the moved file
+          // Strip leading slash if present
+          const filePath = finalPath.replace(/^\//, '');
+          await ensureFileEntity(db, {
+            projectId: stagingItem.project_id,
+            filePath: filePath,
+            type: 'file',
+            metadata: {
+              staging_id: resourceId,
+              filed_at: filedAt,
+              original_name: stagingItem.name,
+            },
+          });
 
           return ok(res, {
             success: true,

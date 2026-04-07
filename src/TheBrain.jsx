@@ -882,7 +882,7 @@ export default function TheBrain({
 
   // ── TAB DEFINITIONS ────────────────────────────────────────
   const [pendingTrustCount, setPendingTrustCount] = useState(0);
-  
+
   const BRAIN_TABS_ALL = [
     { id: 'command', label: '⚡ Command' },
     { id: 'projects', label: '🗂 Projects' },
@@ -893,6 +893,7 @@ export default function TheBrain({
     },
     { id: 'skills', label: '🤖 Skills' },
     { id: 'workflows', label: '⚙️ Workflows' },
+    { id: 'workflow-instances', label: '📋 Instances' },
     { id: 'integrations', label: '🔌 Connect' },
     { id: 'ideas', label: '💡 Ideas' },
     {
@@ -901,7 +902,10 @@ export default function TheBrain({
     },
     { id: 'ai', label: '💬 AI Coach' },
     { id: 'review', label: '📋 Review' },
-    { id: 'approvals', label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}` },
+    {
+      id: 'approvals',
+      label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}`,
+    },
     { id: 'provider-test', label: 'Provider Test' },
     { id: 'export', label: '📤 Export' },
   ];
@@ -1065,7 +1069,7 @@ export default function TheBrain({
   // Only fetch on initial load and when user clicks the Approvals tab
   useEffect(() => {
     if (!token.get()) return;
-    
+
     const fetchTrustGates = async () => {
       try {
         const res = await fetch('/api/data?resource=trust', {
@@ -1080,7 +1084,7 @@ export default function TheBrain({
         // Silent fail - don't spam console
       }
     };
-    
+
     fetchTrustGates();
     // NO POLLING - saves ~2,880 calls/day!
   }, []);

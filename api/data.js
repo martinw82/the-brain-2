@@ -21,10 +21,14 @@ import handleTrust from './_lib/handlers/trust.js';
 import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
+import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
   throw new Error('FATAL: JWT_SECRET environment variable is not set');
+
+// Lazy startup flag - runs orphan recovery once per instance
+let startupRan = false;
 
 function getDb() {
   return mysql.createConnection({
@@ -110,13 +114,17 @@ function checkRateLimit(userId) {
 // ── INPUT SANITIZATION ──────────────────────────────────────
 function sanitizeInput(str) {
   if (typeof str !== 'string') return str;
-  return str
-    .replace(/(--|#|\/\*|\*\/)/g, '')
-    .trim();
+  return str.replace(/(--|#|\/\*|\*\/)/g, '').trim();
 }
 
 // SQL keywords that should not be stripped from action/status fields
-const PRESERVE_KEYWORDS = new Set(['action', 'status', 'decision', 'type', 'role']);
+const PRESERVE_KEYWORDS = new Set([
+  'action',
+  'status',
+  'decision',
+  'type',
+  'role',
+]);
 
 function sanitizeObject(obj) {
   if (!obj || typeof obj !== 'object') return obj;
@@ -729,6 +737,16 @@ export default async function handler(req, res) {
   let db;
   try {
     db = await getDb();
+
+    // Run startup orphan recovery if not yet run (lazy init)
+    // This runs once on first request after cold start
+    if (!startupRan) {
+      startupRan = true;
+      initStartup(db).catch((err) => {
+        console.error('[DATA-API] Startup init failed:', err.message);
+      });
+    }
+
     const context = {
       db,
       userId: auth?.userId || null,
