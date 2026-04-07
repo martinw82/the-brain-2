@@ -225,7 +225,11 @@ async function executeStepWithRetry(executionPackage, options = {}) {
 
       // Check if step succeeded
       if (result.status === 'success') {
-        return result;
+        return {
+          ...result,
+          retryCount: attempt,
+          lastError: null,
+        };
       }
 
       // Step failed - record error for retry
@@ -274,7 +278,11 @@ async function executeStepWithRetry(executionPackage, options = {}) {
       }
 
       // No more retries - return final failure
-      return result;
+      return {
+        ...result,
+        retryCount: attempt,
+        lastError: lastError,
+      };
     } catch (error) {
       lastError = error.message;
 
@@ -303,6 +311,8 @@ async function executeStepWithRetry(executionPackage, options = {}) {
         task_id: executionPackage.task_id,
         status: 'failed',
         error: lastError,
+        retryCount: attempt,
+        lastError: lastError,
         usage: { tokens: 0, cost_gbp: 0, model_used: 'error' },
         completed_steps: 0,
         next_action: 'abort',
@@ -317,6 +327,8 @@ async function executeStepWithRetry(executionPackage, options = {}) {
     task_id: executionPackage.task_id,
     status: 'failed',
     error: lastError || 'Max retries exceeded',
+    retryCount: maxRetries,
+    lastError: lastError || 'Max retries exceeded',
     usage: { tokens: 0, cost_gbp: 0, model_used: 'error' },
     completed_steps: 0,
     next_action: 'abort',
@@ -438,11 +450,13 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         stepIndex: i,
       });
 
-      // Store output for subsequent steps
+      // Store output for subsequent steps (includes retry info for visibility per D-12)
       executionState.outputs.push({
         stepId: step.id,
         stepIndex: i,
         result: processedResult,
+        retryCount: stepResult.retryCount || 0,
+        lastError: stepResult.lastError || null,
       });
 
       // Notify step complete
