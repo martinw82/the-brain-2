@@ -70,8 +70,14 @@ Plans:
 2. Permanently failed steps move to dead letter queue after max retries
 3. Long-running steps timeout after configured duration with clear error
 4. Retry count and last error visible in workflow state
-   **Plans:** TBD  
+   **Plans:** 3 plans (03-01, 03-02, 03-03)  
    **UI hint:** no
+
+Plans:
+
+- [ ] 03-01-PLAN.md — Retry logic with exponential backoff
+- [ ] 03-02-PLAN.md — Dead letter queue for permanently failed steps
+- [ ] 03-03-PLAN.md — Timeout handling and two-tier pause system
 
 ### Phase 4: DAG Execution Engine
 
