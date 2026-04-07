@@ -625,5 +625,116 @@ export default async function handleWorkflows(
     }
   }
 
+  // ═══════════════════════════════════════════════════════════════
+  // MANUAL OVERRIDE ENDPOINTS (D-11)
+  // ═══════════════════════════════════════════════════════════════
+
+  if (resource === 'workflow-instances' && id) {
+    // D-11: POST /api/data?resource=workflow-instances&id=xxx&action=reset-step&step_index=xxx
+    // Reset single step - clear pause_type, reset retry_count, clear last_error
+    if (req.method === 'POST' && action === 'reset-step') {
+      const { step_index } = req.query;
+
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      if (!step_index && step_index !== 0) {
+        return err(res, 'step_index required for reset-step');
+      }
+
+      // Reset the step: clear pause_type, reset retry_count, clear last_error
+      // For workflow_steps table
+      try {
+        await db.execute(
+          `UPDATE workflow_steps 
+           SET retry_count = 0, last_error = NULL, retry_status = NULL 
+           WHERE workflow_instance_id = ? AND step_index = ?`,
+          [id, parseInt(step_index, 10)]
+        );
+      } catch (stepErr) {
+        console.warn(
+          '[WorkflowAPI] workflow_steps table update skipped:',
+          stepErr.message
+        );
+      }
+
+      // For workflow_instances: clear pause_type for this workflow
+      try {
+        await db.execute(
+          `UPDATE workflow_instances 
+           SET pause_type = NULL, pause_reason = NULL, status = 'ready', updated_at = NOW() 
+           WHERE id = ?`,
+          [id]
+        );
+      } catch (pauseErr) {
+        // Columns might not exist - try basic update
+        await db.execute(
+          `UPDATE workflow_instances SET status = 'ready', updated_at = NOW() WHERE id = ?`,
+          [id]
+        );
+      }
+
+      return ok(res, {
+        success: true,
+        message: `Step ${step_index} reset successfully`,
+      });
+    }
+
+    // D-11: POST /api/data?resource=workflow-instances&id=xxx&action=reset
+    // Reset entire workflow - clear all pause_type, reset all retry counts, set status to 'ready'
+    if (req.method === 'POST' && action === 'reset') {
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      // Reset all steps: clear retry counts and errors
+      try {
+        await db.execute(
+          `UPDATE workflow_steps 
+           SET retry_count = 0, last_error = NULL, retry_status = NULL 
+           WHERE workflow_instance_id = ?`,
+          [id]
+        );
+      } catch (stepErr) {
+        console.warn(
+          '[WorkflowAPI] workflow_steps table update skipped:',
+          stepErr.message
+        );
+      }
+
+      // Reset workflow instance: clear pause_type, reset status
+      try {
+        await db.execute(
+          `UPDATE workflow_instances 
+           SET pause_type = NULL, pause_reason = NULL, status = 'ready', 
+               current_step_index = 0, updated_at = NOW() 
+           WHERE id = ?`,
+          [id]
+        );
+      } catch (pauseErr) {
+        // Columns might not exist - try basic update
+        await db.execute(
+          `UPDATE workflow_instances SET status = 'ready', current_step_index = 0, updated_at = NOW() WHERE id = ?`,
+          [id]
+        );
+      }
+
+      return ok(res, { success: true, message: 'Workflow reset successfully' });
+    }
+  }
+
   return err(res, 'Unknown resource');
 }

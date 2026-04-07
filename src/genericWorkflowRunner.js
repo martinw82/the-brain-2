@@ -562,6 +562,29 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         stepIndex: i,
       });
 
+      // D-10: Handle worker-initiated pause - update DB with pause_type
+      if (processedResult.pause_type === 'worker' && db) {
+        try {
+          await db.execute(
+            `UPDATE workflow_instances 
+             SET pause_type = 'worker', pause_reason = ?, last_activity_at = NOW(), updated_at = NOW() 
+             WHERE id = ?`,
+            [
+              processedResult.pause_reason || 'Worker-initiated pause',
+              instanceId,
+            ]
+          );
+          console.log(
+            `[WorkflowRunner] Set pause_type='worker' for instance ${instanceId}`
+          );
+        } catch (pauseErr) {
+          console.warn(
+            '[WorkflowRunner] Failed to update pause_type in DB:',
+            pauseErr.message
+          );
+        }
+      }
+
       // Store output for subsequent steps (includes retry info for visibility per D-12)
       executionState.outputs.push({
         stepId: step.id,
@@ -870,6 +893,15 @@ function processResultPackage(resultPackage, context) {
             'Per Contract v1.2 §3, worker cannot self-resume. Brain must authorize continuation.'
         );
       }
+      // D-10: Track worker-initiated pause
+      // Store pause info for DB update - worker can auto-resume when conditions met
+      console.log(
+        `[WorkflowRunner] Step ${stepId} paused by worker - pause_type will be set to 'worker'`
+      );
+      // Mark for worker-initiated pause handling in DB
+      resultPackage.pause_type = 'worker';
+      resultPackage.pause_reason =
+        resultPackage.pause_reason || 'Worker-initiated pause';
       break;
 
     case 'failed':
