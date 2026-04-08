@@ -32,12 +32,13 @@ This phase delivers reliable AI execution with retry logic, health checks, cost 
 - **D-02:** Dropdown in step properties panel appears when execution_location = "brain"
 - Dropdown shows: "Default Provider" (system default) + all active providers from site/user settings
 - Selected provider stored in step config as `preferred_provider`
+- existing "provider-cascading" system must not be intefered with or changed, any changes are to be built on top of the existing system.
 
 ### Worker Provider Tracking
 
 - **D-03:** Worker task response includes `provider_used` field
 - Stored in execution log for analytics and REL tagging
-- UI displays which provider was used after worker completes
+- UI displays which provider was used after worker completes with graceful fallback if no provider reported
 
 ### Trust Gate Integration
 
@@ -48,7 +49,7 @@ This phase delivers reliable AI execution with retry logic, health checks, cost 
   - Mid-branch approval (branch step 2 of 3 → trustgate → continue step 3 → merge)
   - Final approval (after all branch steps complete → trustgate → merge)
   - Multi-stage (multiple trustgates across branch lifecycle)
-- **D-06:** Failed trustgate branch: log attempt, retry option, or nuke branch
+- **D-06:** Failed trustgate branch: log attempt, retry option, or nuke branch, this should be an otion within the UI if the step is a trustgate, then select "retry X times or nuke", this can be a field for a json no need for drop down menu or whatever.
 
 ### DAG Branch Enhancement
 

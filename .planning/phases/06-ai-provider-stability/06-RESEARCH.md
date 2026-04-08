@@ -196,7 +196,7 @@ UI displays estimated cost per step and total workflow.
 
 **What goes wrong:** Estimated cost differs significantly from actual due to inaccurate token estimation
 **Why it happens:** System prompt + context tokens not accounted for in estimation
-**How to avoid:** Use conservative estimates (multiply by 1.5x) or query provider for pre-flight token count
+**How to avoid:** Use conservative estimates (multiply by 1.5x) or query provider for pre-flight token count, ensure system prompt is properly accounted for
 **Warning signs:** Cost alerts triggering unexpectedly, user complaints about cost overages
 
 ### Pitfall 2: Provider Cascade Bypass
