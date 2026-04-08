@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import StepOutputsEditor from './StepOutputsEditor.jsx';
 import CapabilitySelect from './CapabilitySelect.jsx';
+import { userAISettings } from '../api.js';
 
 const C = {
   bg: '#070b14',
@@ -90,8 +91,69 @@ const EXECUTION_LOCATIONS = [
   },
 ];
 
-export default function StepPropertiesPanel({ step, onUpdate, onDelete }) {
+export default function StepPropertiesPanel({
+  step,
+  onUpdate,
+  onDelete,
+  edges = [],
+}) {
   const [localStep, setLocalStep] = useState(null);
+  const [availableProviders, setAvailableProviders] = useState([]);
+  const [tokenEstimate, setTokenEstimate] = useState({
+    input: 1000,
+    output: 500,
+  });
+
+  // Extract branch paths from parallel_branch edges
+  const branchPaths = edges
+    .filter((e) => e.edge_type === 'parallel_branch')
+    .map((e) => e.branch_name || e.id)
+    .filter((v, i, a) => a.indexOf(v) === i);
+
+  const hasBranches = branchPaths.length > 0;
+
+  // Load available providers for brain steps
+  useEffect(() => {
+    if (localStep?.execution_location === 'brain') {
+      userAISettings
+        .getProviders()
+        .then((data) => {
+          const providers = data?.providers || data || [];
+          setAvailableProviders(Array.isArray(providers) ? providers : []);
+        })
+        .catch(() => setAvailableProviders([]));
+    } else {
+      setAvailableProviders([]);
+    }
+  }, [localStep?.execution_location]);
+
+  // Calculate estimated cost based on selected provider and token estimates
+  const calculateCost = () => {
+    const providerKey = localStep?.preferred_provider;
+    let inputRate = 0;
+    let outputRate = 0;
+
+    // Default rates (free tier average)
+    const defaultRates = { input: 0, output: 0 };
+
+    if (providerKey && providerKey !== 'default') {
+      const provider = availableProviders.find(
+        (p) => (p.key || p.id) === providerKey
+      );
+      if (provider?.pricing) {
+        inputRate = provider.pricing.input || 0;
+        outputRate = provider.pricing.output || 0;
+      } else if (provider?.models?.length > 0) {
+        // Use first model's pricing
+        inputRate = provider.models[0].pricing?.input || 0;
+        outputRate = provider.models[0].pricing?.output || 0;
+      }
+    }
+
+    const inputCost = (tokenEstimate.input * inputRate) / 1000000;
+    const outputCost = (tokenEstimate.output * outputRate) / 1000000;
+    return (inputCost + outputCost).toFixed(4);
+  };
 
   // Sync local state with props
   useEffect(() => {
@@ -257,6 +319,146 @@ export default function StepPropertiesPanel({ step, onUpdate, onDelete }) {
           </div>
         </div>
 
+        {/* Preferred Provider (Brain only) */}
+        {localStep.execution_location === 'brain' && (
+          <div>
+            <label
+              style={{
+                fontSize: 10,
+                color: C.dim,
+                display: 'block',
+                marginBottom: 4,
+              }}
+            >
+              Preferred Provider
+            </label>
+            <select
+              style={S.select()}
+              value={localStep.preferred_provider || 'default'}
+              onChange={(e) =>
+                handleChange('preferred_provider', e.target.value)
+              }
+            >
+              <option value="default">Default (System)</option>
+              {availableProviders.map((p) => (
+                <option key={p.key || p.id || p.name} value={p.key || p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <div style={{ fontSize: 8, color: C.muted, marginTop: 4 }}>
+              Select a specific provider or use system default
+            </div>
+          </div>
+        )}
+
+        {/* Cost Estimation (Brain only) */}
+        {localStep.execution_location === 'brain' && (
+          <div
+            style={{
+              border: `1px solid ${C.border}`,
+              borderRadius: 6,
+              padding: 10,
+              background: C.bg,
+            }}
+          >
+            <div
+              style={{
+                fontSize: 9,
+                color: C.green,
+                marginBottom: 8,
+                letterSpacing: '0.05em',
+              }}
+            >
+              💰 COST ESTIMATE
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 8,
+                marginBottom: 10,
+              }}
+            >
+              <div>
+                <label
+                  style={{
+                    fontSize: 8,
+                    color: C.dim,
+                    display: 'block',
+                    marginBottom: 2,
+                  }}
+                >
+                  Est. Input Tokens
+                </label>
+                <input
+                  type="number"
+                  style={{ ...S.input(), fontSize: 11, padding: '6px 8px' }}
+                  value={tokenEstimate.input}
+                  onChange={(e) =>
+                    setTokenEstimate((prev) => ({
+                      ...prev,
+                      input: parseInt(e.target.value) || 0,
+                    }))
+                  }
+                  min={0}
+                />
+              </div>
+              <div>
+                <label
+                  style={{
+                    fontSize: 8,
+                    color: C.dim,
+                    display: 'block',
+                    marginBottom: 2,
+                  }}
+                >
+                  Est. Output Tokens
+                </label>
+                <input
+                  type="number"
+                  style={{ ...S.input(), fontSize: 11, padding: '6px 8px' }}
+                  value={tokenEstimate.output}
+                  onChange={(e) =>
+                    setTokenEstimate((prev) => ({
+                      ...prev,
+                      output: parseInt(e.target.value) || 0,
+                    }))
+                  }
+                  min={0}
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '8px 10px',
+                background: C.surface,
+                borderRadius: 4,
+              }}
+            >
+              <span style={{ fontSize: 10, color: C.text }}>
+                Estimated Cost:
+              </span>
+              <span style={{ fontSize: 14, color: C.green, fontWeight: 600 }}>
+                ${calculateCost()}
+              </span>
+            </div>
+            <div
+              style={{
+                fontSize: 7,
+                color: C.dim,
+                marginTop: 6,
+                textAlign: 'center',
+              }}
+            >
+              Based on {localStep.preferred_provider || 'default'} rates
+            </div>
+          </div>
+        )}
+
         {/* Capability */}
         <div>
           <label
@@ -356,6 +558,37 @@ export default function StepPropertiesPanel({ step, onUpdate, onDelete }) {
           />
           🛡️ Trust Gate (require approval to continue)
         </label>
+
+        {/* Branch Path (only shown when workflow has parallel branches) */}
+        {hasBranches && (
+          <div>
+            <label
+              style={{
+                fontSize: 10,
+                color: C.dim,
+                display: 'block',
+                marginBottom: 4,
+              }}
+            >
+              Branch Path
+            </label>
+            <select
+              style={S.select()}
+              value={localStep.branch_path || 'main'}
+              onChange={(e) => handleChange('branch_path', e.target.value)}
+            >
+              <option value="main">Main flow</option>
+              {branchPaths.map((path) => (
+                <option key={path} value={path}>
+                  🔀 {path}
+                </option>
+              ))}
+            </select>
+            <div style={{ fontSize: 8, color: C.muted, marginTop: 4 }}>
+              Assign this step to a specific branch path
+            </div>
+          </div>
+        )}
 
         {/* Step Outputs */}
         <div

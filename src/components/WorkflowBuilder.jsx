@@ -332,7 +332,34 @@ export default function WorkflowBuilder({ projectId, project, agents }) {
           flexShrink: 0,
         }}
       >
-        <span style={S.label(C.blue2)}>⚙️ Workflow Builder</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={S.label(C.blue2)}>⚙️ Workflow Builder</span>
+          {templates.length > 0 && (
+            <select
+              style={{
+                padding: '4px 8px',
+                fontSize: 11,
+                background: C.bg,
+                color: C.text,
+                border: `1px solid ${C.border}`,
+                borderRadius: 4,
+                cursor: 'pointer',
+                minWidth: 180,
+              }}
+              value={selectedTemplate?.id || ''}
+              onChange={(e) => {
+                const template = templates.find((t) => t.id === e.target.value);
+                if (template) handleSelectTemplate(template);
+              }}
+            >
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.icon || '🔄'} {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button style={S.btn('ghost')} onClick={loadTemplates}>
             ↻ Refresh
@@ -515,19 +542,22 @@ export default function WorkflowBuilder({ projectId, project, agents }) {
               display: 'flex',
               flexDirection: 'column',
               minWidth: 0,
+              overflow: 'hidden',
             }}
           >
-            <WorkflowCanvas
-              steps={selectedTemplate.steps || []}
-              selectedStepId={selectedStepId}
-              onSelectStep={setSelectedStepId}
-              onReorderSteps={handleReorderSteps}
-              onAddStep={handleAddStep}
-              onDeleteStep={handleDeleteStep}
-            />
+            <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+              <WorkflowCanvas
+                steps={selectedTemplate.steps || []}
+                selectedStepId={selectedStepId}
+                onSelectStep={setSelectedStepId}
+                onReorderSteps={handleReorderSteps}
+                onAddStep={handleAddStep}
+                onDeleteStep={handleDeleteStep}
+              />
+            </div>
 
             {/* Edge Editor */}
-            <div style={{ ...S.card(false), marginTop: 12 }}>
+            <div style={{ ...S.card(false), marginTop: 12, flexShrink: 0 }}>
               <EdgeEditor
                 edges={selectedTemplate.edges || []}
                 steps={selectedTemplate.steps || []}
@@ -537,9 +567,24 @@ export default function WorkflowBuilder({ projectId, project, agents }) {
           </div>
 
           {/* Right: Properties panel */}
-          <div style={{ width: 300, flexShrink: 0 }}>
+          <div
+            style={{
+              width: 300,
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
             {/* Tab navigation */}
-            <div style={{ display: 'flex', gap: 4, marginBottom: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 4,
+                marginBottom: 10,
+                flexShrink: 0,
+              }}
+            >
               <button
                 style={{
                   ...S.btn(
@@ -563,27 +608,30 @@ export default function WorkflowBuilder({ projectId, project, agents }) {
             </div>
 
             {/* Tab content */}
-            {rightPanelTab === 'properties' ? (
-              <StepPropertiesPanel
-                step={selectedStep}
-                onUpdate={(updates) =>
-                  selectedStep && handleUpdateStep(selectedStep.id, updates)
-                }
-                onDelete={() =>
-                  selectedStep && handleDeleteStep(selectedStep.id)
-                }
-              />
-            ) : (
-              <div style={S.card(false)}>
-                <WorkflowVersionHistory
-                  templateId={selectedTemplate?.id}
-                  onRollback={() => {
-                    loadTemplates();
-                    setRefreshKey((k) => k + 1);
-                  }}
+            <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+              {rightPanelTab === 'properties' ? (
+                <StepPropertiesPanel
+                  step={selectedStep}
+                  edges={selectedTemplate?.edges || []}
+                  onUpdate={(updates) =>
+                    selectedStep && handleUpdateStep(selectedStep.id, updates)
+                  }
+                  onDelete={() =>
+                    selectedStep && handleDeleteStep(selectedStep.id)
+                  }
                 />
-              </div>
-            )}
+              ) : (
+                <div style={S.card(false)}>
+                  <WorkflowVersionHistory
+                    templateId={selectedTemplate?.id}
+                    onRollback={() => {
+                      loadTemplates();
+                      setRefreshKey((k) => k + 1);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (
