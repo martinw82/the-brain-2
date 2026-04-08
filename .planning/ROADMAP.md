@@ -190,8 +190,12 @@ Plans:
 2. Per-model test cards with live API validation
 3. Historical usage stats (calls, costs, failures) visible per provider
 4. Quick actions: test, disable, reorder cascade
-   **Plans:** TBD  
+   **Plans:** 1 plan (08-01)
    **UI hint:** yes
+
+Plans:
+
+- [x] 08-01-PLAN.md — Provider Diagnostics UI dashboard with Overview, Test, History tabs
 
 ---
 
@@ -206,7 +210,7 @@ Plans:
 | 5. Workflow Builder UI      | 2/2            | Complete    | 2026-04-08 |
 | 6. AI Provider Stability    | 0/3            | In progress | -          |
 | 7. Entity Context Injection | 0/1            | Not started | -          |
-| 8. Provider Diagnostics UI  | 0/1            | Not started | -          |
+| 8. Provider Diagnostics UI  | 1/1            | Planned     | -          |
 
 ---
 
