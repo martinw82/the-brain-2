@@ -1,6 +1,12 @@
 // api/_lib/handlers/workflows.js — Workflow templates and instances handler
 
 import { initWorkflowTrust } from '../trustLadder.js';
+import {
+  AI_PROVIDERS,
+  checkProviderHealth,
+  getFreeTierProviders,
+} from '../providers.js';
+import { checkBudget } from '../costGuard.js';
 
 // 04-01: DAG Cycle Detection Functions (D-04: validate at save time)
 /**
@@ -457,6 +463,74 @@ export default async function handleWorkflows(
       }
 
       const template = templates[0];
+
+      // 06-03: Pre-flight health check - verify at least one provider is available
+      const freeProviders = getFreeTierProviders();
+      const availableProviders = [];
+
+      for (const p of freeProviders) {
+        const health = await checkProviderHealth(p.key, {});
+        if (health.available) {
+          availableProviders.push({
+            key: p.key,
+            name: p.name,
+            latency: health.latency,
+          });
+        }
+      }
+
+      // Also check user-configured providers if they exist
+      try {
+        const [userSettings] = await db.execute(
+          `SELECT value FROM user_settings WHERE user_id = ? AND setting_name = 'ai_settings'`,
+          [userId]
+        );
+        if (userSettings.length > 0) {
+          const aiSettings = safeJson(userSettings[0].value, {});
+          if (aiSettings.provider) {
+            const health = await checkProviderHealth(aiSettings.provider, {
+              apiKey: aiSettings.apiKey,
+            });
+            if (
+              health.available &&
+              !availableProviders.find((p) => p.key === aiSettings.provider)
+            ) {
+              const providerInfo = AI_PROVIDERS[aiSettings.provider];
+              availableProviders.push({
+                key: aiSettings.provider,
+                name: providerInfo?.name || aiSettings.provider,
+                latency: health.latency,
+              });
+            }
+          }
+        }
+      } catch (settingsErr) {
+        // Ignore settings errors - user may not have AI settings configured
+      }
+
+      // If no providers available, return error with guidance
+      if (availableProviders.length === 0) {
+        return err(
+          res,
+          'No AI providers available. Please check configuration in AI Settings.',
+          503
+        );
+      }
+
+      console.log(
+        `[WorkflowAPI] Pre-flight check: ${availableProviders.length} providers available:`,
+        availableProviders.map((p) => p.name).join(', ')
+      );
+
+      // 06-03: Check budget before starting workflow
+      const budgetStatus = await checkBudget(db);
+      if (!budgetStatus.allowed) {
+        console.warn(
+          `[WorkflowAPI] Budget exceeded: ${budgetStatus.spend_gbp} GBP / ${budgetStatus.budget_gbp} GBP`
+        );
+        // Allow but warn - budget enforcement happens at execution time
+      }
+
       const instanceId = `wi-${Date.now()}`;
       const inputsJson = JSON.stringify(inputs || {});
 
