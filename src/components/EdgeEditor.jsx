@@ -88,6 +88,12 @@ const EDGE_TYPES = [
     icon: '⫸',
     description: 'Wait for branches',
   },
+  {
+    value: 'trustgate',
+    label: 'Trust Gate',
+    icon: '🛡',
+    description: 'Require human approval to continue',
+  },
 ];
 
 const OPERATORS = [
