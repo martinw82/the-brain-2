@@ -31,18 +31,18 @@
 
 ### AI Provider System
 
-- [ ] **AI-01**: Retry logic for API failures (3 attempts with backoff)
-- [ ] **AI-02**: Pre-flight health checks before workflow execution
-- [ ] **AI-03**: Estimated cost calculation for workflow steps
-- [ ] **AI-04**: Provider diagnostics UI (expanded from existing Provider Test page)
-- [ ] **AI-05**: Cost guardrails visible before execution
+- [x] **AI-01**: Retry logic for API failures (3 attempts with backoff)
+- [x] **AI-02**: Pre-flight health checks before workflow execution
+- [x] **AI-03**: Estimated cost calculation for workflow steps
+- [x] **AI-04**: Provider diagnostics UI (expanded from existing Provider Test page)
+- [x] **AI-05**: Cost guardrails visible before execution
 
 ### Entity Context Injection
 
-- [ ] **ECI-01**: REL graph queries injected into AI step inputs
-- [ ] **ECI-02**: "What worked before" context available to AI
-- [ ] **ECI-03**: Provenance trail shown for AI recommendations
-- [ ] **ECI-04**: Query paths for "best assets for this audience", "why this decision"
+- [x] **ECI-01**: REL graph queries injected into AI step inputs
+- [x] **ECI-02**: "What worked before" context available to AI
+- [x] **ECI-03**: Provenance trail shown for AI recommendations
+- [x] **ECI-04**: Query paths for "best assets for this audience", "why this decision"
 
 ## v2 Requirements
 
@@ -94,15 +94,15 @@
 | WFU-03      | Phase 5 | Complete |
 | WFU-04      | Phase 5 | Complete |
 | WFU-05      | Phase 5 | Complete |
-| AI-01       | Phase 6 | Pending  |
-| AI-02       | Phase 6 | Pending  |
-| AI-03       | Phase 6 | Pending  |
-| AI-04       | Phase 8 | Pending  |
-| AI-05       | Phase 6 | Pending  |
-| ECI-01      | Phase 7 | Pending  |
-| ECI-02      | Phase 7 | Pending  |
-| ECI-03      | Phase 7 | Pending  |
-| ECI-04      | Phase 7 | Pending  |
+| AI-01       | Phase 6 | Complete |
+| AI-02       | Phase 6 | Complete |
+| AI-03       | Phase 6 | Complete |
+| AI-04       | Phase 8 | Complete |
+| AI-05       | Phase 6 | Complete |
+| ECI-01      | Phase 7 | Complete |
+| ECI-02      | Phase 7 | Complete |
+| ECI-03      | Phase 7 | Complete |
+| ECI-04      | Phase 7 | Complete |
 
 **Coverage:**
 

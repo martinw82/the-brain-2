@@ -6,14 +6,20 @@
 
 ## Phases
 
-- [x] **Phase 1: REL System Unification** - Bridge user tags and project assets to REL graph (completed 2026-04-06)
-- [x] **Phase 2: Workflow State Persistence** - Database-backed workflow state with checkpointing (completed 2026-04-07)
-- [x] **Phase 3: Workflow Retry & Timeout** - Retry logic, dead letters, timeout handling (completed 2026-04-07)
-- [x] **Phase 4: DAG Execution Engine** - Conditional edges and parallel branch support (completed 2026-04-07)
-- [x] **Phase 5: Workflow Builder UI** - Visual drag-drop workflow definition interface (completed 2026-04-08)
-- [ ] **Phase 6: AI Provider Stability** - Retry, health checks, cost guardrails
-- [ ] **Phase 7: Entity Context Injection** - REL graph queries injected into AI steps
-- [ ] **Phase 8: Provider Diagnostics UI** - Expanded diagnostics and monitoring
+- [x] **Phase 1: REL System Unification** — Bridge user tags and project assets to REL graph ✅ (completed 2026-04-06)
+- [x] **Phase 2: Workflow State Persistence** — Database-backed workflow state with checkpointing ✅ (completed 2026-04-07)
+- [x] **Phase 3: Workflow Retry & Timeout** — Retry logic, dead letters, timeout handling ✅ (completed 2026-04-07)
+- [x] **Phase 4: DAG Execution Engine** — Conditional edges and parallel branch support ✅ (completed 2026-04-07)
+- [x] **Phase 5: Workflow Builder UI** — Visual drag-drop workflow definition interface ✅ (completed 2026-04-08)
+- [x] **Phase 6: AI Provider Stability** — Retry, health checks, cost guardrails ✅ (completed 2026-04-08)
+- [x] **Phase 7: Entity Context Injection** — REL graph queries injected into AI steps ✅ (completed 2026-04-08)
+- [x] **Phase 8: Provider Diagnostics UI** — Expanded diagnostics and monitoring ✅ (completed 2026-04-08)
+
+---
+
+### 🔧 v1.1 Tuning & Bug Fixes
+
+_Next: Fine-tune and debug known issues before production-ready phases_
 
 ---
 
@@ -137,7 +143,7 @@ Plans:
 **Goal:** Reliable AI execution with retry logic, health checks, cost visibility, and granular provider tracking  
 **Depends on:** Phase 4  
 **Requirements:** AI-01, AI-02, AI-03, AI-05  
-**Status:** 🔨 IN PROGRESS  
+**Status:** ✅ COMPLETE (2026-04-08)
 **Success Criteria** (what must be TRUE):
 
 1. API failures trigger automatic retry (3 attempts with backoff)
@@ -150,7 +156,7 @@ Plans:
 8. **Worker responses** include provider_used field for accountability
 9. **DAG branch enhancement:** Steps can be assigned to specific branch paths
 10. **Trust Gate integration:** Branch selection can be routed through trust gate for human choice
-    **Plans:** 3 plans (06-01, 06-02, 06-03)
+    **Plans:** 3/3 plans complete ✅
     **UI hint:** yes
 
 **Plans:**
@@ -159,23 +165,22 @@ Plans:
 - [x] 06-02-PLAN.md — Trustgate edge type, provider_used tracking, branch failure handling
 - [x] 06-03-PLAN.md — Pre-flight health checks, cost guardrails, provider cascade fallback
 
-**Future Sprint Note:** Visual DAG canvas (drawing edge lines between nodes) deferred to future phase
-
 ### Phase 7: Entity Context Injection
 
 **Goal:** AI steps receive relevant context from REL graph for smarter decisions  
 **Depends on:** Phase 6  
 **Requirements:** ECI-01, ECI-02, ECI-03, ECI-04  
+**Status:** ✅ COMPLETE (2026-04-08)
 **Success Criteria** (what must be TRUE):
 
 1. AI step input automatically includes relevant entities from graph query
 2. "What worked before" context available to AI for informed recommendations
 3. Provenance trail shown for how AI reached conclusion (which entities influenced decision)
 4. Query paths exposed for "best assets for X", "why this recommendation"
-   **Plans:** 1 plan (07-01)  
-    **UI hint:** no
+   **Plans:** 1/1 plan complete ✅
+   **UI hint:** no
 
-Plans:
+**Plans:**
 
 - [x] 07-01-PLAN.md — Entity Context Injection: REL graph queries injected into AI steps
 
@@ -190,7 +195,7 @@ Plans:
 2. Per-model test cards with live API validation
 3. Historical usage stats (calls, costs, failures) visible per provider
 4. Quick actions: test, disable, reorder cascade
-   **Plans:** 1 plan (08-01)
+   **Plans:** 1/1 plans complete
    **UI hint:** yes
 
 Plans:
@@ -201,16 +206,16 @@ Plans:
 
 ## Progress Table
 
-| Phase                       | Plans Complete | Status      | Completed  |
-| --------------------------- | -------------- | ----------- | ---------- |
-| 1. REL System Unification   | 1/1            | Complete    | 2026-04-06 |
-| 2. Workflow State Persist   | 4/4            | Complete    | 2026-04-07 |
-| 3. Workflow Retry & Timeout | 3/3            | Complete    | 2026-04-07 |
-| 4. DAG Execution Engine     | 2/2            | Complete    | 2026-04-07 |
-| 5. Workflow Builder UI      | 2/2            | Complete    | 2026-04-08 |
-| 6. AI Provider Stability    | 0/3            | In progress | -          |
-| 7. Entity Context Injection | 0/1            | Not started | -          |
-| 8. Provider Diagnostics UI  | 1/1            | Planned     | -          |
+| Phase                       | Plans Complete | Status   | Completed  |
+| --------------------------- | -------------- | -------- | ---------- |
+| 1. REL System Unification   | 1/1            | Complete | 2026-04-06 |
+| 2. Workflow State Persist   | 4/4            | Complete | 2026-04-07 |
+| 3. Workflow Retry & Timeout | 3/3            | Complete | 2026-04-07 |
+| 4. DAG Execution Engine     | 2/2            | Complete | 2026-04-07 |
+| 5. Workflow Builder UI      | 2/2            | Complete | 2026-04-08 |
+| 6. AI Provider Stability    | 3/3            | Complete | 2026-04-08 |
+| 7. Entity Context Injection | 1/1            | Complete | 2026-04-08 |
+| 8. Provider Diagnostics UI  | 1/1            | Complete | 2026-04-08 |
 
 ---
 
@@ -233,15 +238,15 @@ Plans:
 | WFU-03      | Phase 5 | Complete |
 | WFU-04      | Phase 5 | Complete |
 | WFU-05      | Phase 5 | Complete |
-| AI-01       | Phase 6 | Pending  |
-| AI-02       | Phase 6 | Pending  |
-| AI-03       | Phase 6 | Pending  |
-| AI-04       | Phase 8 | Pending  |
-| AI-05       | Phase 6 | Pending  |
-| ECI-01      | Phase 7 | Pending  |
-| ECI-02      | Phase 7 | Pending  |
-| ECI-03      | Phase 7 | Pending  |
-| ECI-04      | Phase 7 | Pending  |
+| AI-01       | Phase 6 | Complete |
+| AI-02       | Phase 6 | Complete |
+| AI-03       | Phase 6 | Complete |
+| AI-04       | Phase 8 | Complete |
+| AI-05       | Phase 6 | Complete |
+| ECI-01      | Phase 7 | Complete |
+| ECI-02      | Phase 7 | Complete |
+| ECI-03      | Phase 7 | Complete |
+| ECI-04      | Phase 7 | Complete |
 
 ---
 
