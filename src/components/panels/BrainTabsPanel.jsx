@@ -11,6 +11,7 @@ const WorkflowRunner = lazy(() => import('../WorkflowRunner.jsx'));
 const WorkflowBuilder = lazy(() => import('../WorkflowBuilder.jsx'));
 const GitHubIntegration = lazy(() => import('../GitHubIntegration.jsx'));
 const ProviderTest = lazy(() => import('../ProviderTest.jsx'));
+const ProviderDiagnostics = lazy(() => import('../ProviderDiagnostics.jsx'));
 const WorkflowsPage = lazy(() => import('../../pages/WorkflowsPage.jsx'));
 import { uriToNavigation } from '../../uri.js';
 import { getBehavior, getMode, shouldShow } from '../../modeHelper.js';
@@ -1870,6 +1871,18 @@ export default function BrainTabsPanel({ ctx }) {
           }
         >
           <ProviderTest />
+        </Suspense>
+      )}
+
+      {mainTab === 'diagnostics' && (
+        <Suspense
+          fallback={
+            <div style={{ padding: 20, color: '#64748b' }}>
+              Loading diagnostics...
+            </div>
+          }
+        >
+          <ProviderDiagnostics />
         </Suspense>
       )}
 

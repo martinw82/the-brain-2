@@ -908,6 +908,7 @@ export default function TheBrain({
       label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}`,
     },
     { id: 'provider-test', label: 'Provider Test' },
+    { id: 'diagnostics', label: 'Diagnostics' },
     { id: 'export', label: '📤 Export' },
   ];
   const BRAIN_TABS =

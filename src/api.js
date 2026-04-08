@@ -514,6 +514,24 @@ export const providerTest = {
   test: (params) => post(`${BASE}/api/provider-test`, params),
 };
 
+// ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────
+export const providerDiagnostics = {
+  getAll: () => get(`${BASE}/api/provider-diagnostics`),
+  test: (providerId, modelId) =>
+    post(`${BASE}/api/provider-diagnostics/test`, { providerId, modelId }),
+  toggle: (providerId, enabled) =>
+    post(`${BASE}/api/provider-diagnostics/toggle`, { providerId, enabled }),
+  reorder: (providerIds) =>
+    post(`${BASE}/api/provider-diagnostics/reorder`, { providerIds }),
+  getHistory: (providerId, startDate, endDate) => {
+    const params = new URLSearchParams();
+    if (providerId) params.append('providerId', providerId);
+    if (startDate) params.append('startDate', startDate);
+    if (endDate) params.append('endDate', endDate);
+    return get(`${BASE}/api/provider-diagnostics/history?${params}`);
+  },
+};
+
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
 export const integrations = {
   get: (projectId, provider) =>
