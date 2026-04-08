@@ -172,8 +172,12 @@ Plans:
 2. "What worked before" context available to AI for informed recommendations
 3. Provenance trail shown for how AI reached conclusion (which entities influenced decision)
 4. Query paths exposed for "best assets for X", "why this recommendation"
-   **Plans:** TBD  
-   **UI hint:** no
+   **Plans:** 1 plan (07-01)  
+    **UI hint:** no
+
+Plans:
+
+- [x] 07-01-PLAN.md — Entity Context Injection: REL graph queries injected into AI steps
 
 ### Phase 8: Provider Diagnostics UI
 
