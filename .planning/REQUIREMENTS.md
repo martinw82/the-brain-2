@@ -7,27 +7,27 @@
 
 ### REL System Unification
 
-- [ ] **REL-01**: All project files registered as REL entities on creation (Bridge 1)
-- [ ] **REL-02**: User tags ↔ REL entity tags synchronized bidirectionally (Bridge 2)
-- [ ] **REL-03**: file_metadata updates propagate to rel_entities.metadata (Bridge 3)
-- [ ] **REL-04**: Entity graph queryable for context ("all entities tagged X")
-- [ ] **REL-05**: getLineage(), getDependencies(), queryGraph() work across ALL project assets (not just workflow outputs)
+- [x] **REL-01**: All project files registered as REL entities on creation (Bridge 1)
+- [x] **REL-02**: User tags ↔ REL entity tags synchronized bidirectionally (Bridge 2)
+- [x] **REL-03**: file_metadata updates propagate to rel_entities.metadata (Bridge 3)
+- [x] **REL-04**: Entity graph queryable for context ("all entities tagged X")
+- [x] **REL-05**: getLineage(), getDependencies(), queryGraph() work across ALL project assets (not just workflow outputs)
 
 ### Workflow Engine
 
-- [ ] **WF-01**: Workflow state persisted to database (survives cold starts)
+- [x] **WF-01**: Workflow state persisted to database (survives cold starts)
 - [x] **WF-02**: Retry logic with exponential backoff for failed steps
 - [x] **WF-03**: Dead letter queue for permanently failed jobs
 - [x] **WF-04**: Timeout handling for long-running steps
-- [ ] **WF-05**: DAG execution with conditional edges and parallel branches
+- [x] **WF-05**: DAG execution with conditional edges and parallel branches
 
 ### Workflow Builder UI
 
-- [ ] **WFU-01**: Visual drag-drop workflow builder interface
-- [ ] **WFU-02**: Add/remove/reorder workflow steps visually
-- [ ] **WFU-03**: Set step properties (name, description, worker_required, execution_location)
-- [ ] **WFU-04**: Save and load workflow templates from UI
-- [ ] **WFU-05**: Import/export workflow JSON
+- [x] **WFU-01**: Visual drag-drop workflow builder interface
+- [x] **WFU-02**: Add/remove/reorder workflow steps visually
+- [x] **WFU-03**: Set step properties (name, description, worker_required, execution_location)
+- [x] **WFU-04**: Save and load workflow templates from UI
+- [x] **WFU-05**: Import/export workflow JSON
 
 ### AI Provider System
 
@@ -77,32 +77,32 @@
 
 ## Traceability
 
-| Requirement | Phase   | Status  |
-| ----------- | ------- | ------- |
-| REL-01      | Phase 1 | Pending |
-| REL-02      | Phase 1 | Pending |
-| REL-03      | Phase 1 | Pending |
-| REL-04      | Phase 1 | Pending |
-| REL-05      | Phase 1 | Pending |
-| WF-01       | Phase 2 | Pending |
+| Requirement | Phase   | Status   |
+| ----------- | ------- | -------- |
+| REL-01      | Phase 1 | Complete |
+| REL-02      | Phase 1 | Complete |
+| REL-03      | Phase 1 | Complete |
+| REL-04      | Phase 1 | Complete |
+| REL-05      | Phase 1 | Complete |
+| WF-01       | Phase 2 | Complete |
 | WF-02       | Phase 3 | Complete |
 | WF-03       | Phase 3 | Complete |
 | WF-04       | Phase 3 | Complete |
-| WF-05       | Phase 4 | Pending |
-| WFU-01      | Phase 5 | Pending |
-| WFU-02      | Phase 5 | Pending |
-| WFU-03      | Phase 5 | Pending |
-| WFU-04      | Phase 5 | Pending |
-| WFU-05      | Phase 5 | Pending |
-| AI-01       | Phase 6 | Pending |
-| AI-02       | Phase 6 | Pending |
-| AI-03       | Phase 6 | Pending |
-| AI-04       | Phase 8 | Pending |
-| AI-05       | Phase 6 | Pending |
-| ECI-01      | Phase 7 | Pending |
-| ECI-02      | Phase 7 | Pending |
-| ECI-03      | Phase 7 | Pending |
-| ECI-04      | Phase 7 | Pending |
+| WF-05       | Phase 4 | Complete |
+| WFU-01      | Phase 5 | Complete |
+| WFU-02      | Phase 5 | Complete |
+| WFU-03      | Phase 5 | Complete |
+| WFU-04      | Phase 5 | Complete |
+| WFU-05      | Phase 5 | Complete |
+| AI-01       | Phase 6 | Pending  |
+| AI-02       | Phase 6 | Pending  |
+| AI-03       | Phase 6 | Pending  |
+| AI-04       | Phase 8 | Pending  |
+| AI-05       | Phase 6 | Pending  |
+| ECI-01      | Phase 7 | Pending  |
+| ECI-02      | Phase 7 | Pending  |
+| ECI-03      | Phase 7 | Pending  |
+| ECI-04      | Phase 7 | Pending  |
 
 **Coverage:**
 
@@ -113,4 +113,4 @@
 ---
 
 _Requirements defined: 2026-04-06_
-_Last updated: 2026-04-06 after roadmap creation_
+_Last updated: 2026-04-08 after Phase 5 completion, Phase 6 ready_
