@@ -181,7 +181,7 @@ export function buildExecutionGraph(steps, edges) {
  * @param {number} currentStepIndex - Current step index
  * @param {Array} edges - Array of edges
  * @param {Object} stepOutputs - Map of step index to output
- * @returns {Array} Array of next step indices
+ * @returns {Array} Array of next step indices or special objects for trustgate
  */
 export function getNextSteps(currentStepIndex, edges, stepOutputs) {
   const outgoingEdges = edges.filter(
@@ -199,6 +199,14 @@ export function getNextSteps(currentStepIndex, edges, stepOutputs) {
       if (evaluateCondition(stepOutputs, edge.condition)) {
         nextSteps.push(edge.to_step_index);
       }
+    }
+    // Trustgate edge - return special indicator for human approval
+    else if (edge.edge_type === 'trustgate') {
+      nextSteps.push({
+        type: 'trustgate',
+        to_step_index: edge.to_step_index,
+        edge: edge,
+      });
     }
     // parallel_branch and parallel_merge handled separately
   }
@@ -991,8 +999,97 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
     } else {
       // 04-02: Get next step based on DAG or sequential
       const nextSteps = getNextStepIndices(currentStepIndex);
+
+      // Handle trustgate edges - pause for human approval
+      const trustgateEdge = nextSteps.find(
+        (ns) => typeof ns === 'object' && ns.type === 'trustgate'
+      );
+      if (trustgateEdge) {
+        // Invoke onGate callback for human approval
+        if (onGate) {
+          executionState.status = 'awaiting_approval';
+
+          const gateResult = await onGate({
+            instanceId,
+            stepIndex: currentStepIndex,
+            stepId: workflowData.steps[currentStepIndex].id,
+            gateType: 'trustgate_edge',
+            description: 'Human approval required to continue to next step',
+          });
+
+          if (!gateResult || !gateResult.approved) {
+            // Gate rejected - check on_failure config
+            const step = workflowData.steps[currentStepIndex];
+            const onFailure = step.on_failure || {};
+
+            if (onFailure.on_failure === 'nuke') {
+              // Abandon branch - complete workflow
+              console.log(
+                `[WorkflowRunner] Trustgate rejected, nuking branch path`
+              );
+              return {
+                success: false,
+                status: 'branch_nuked',
+                instanceId,
+                failedAtStep: currentStepIndex,
+                executionPath: executionState.executionPath,
+                message: 'Branch abandoned at trustgate',
+              };
+            } else if (onFailure.on_failure === 'retry') {
+              // Retry branch X times
+              const maxRetries = onFailure.retry_count || 3;
+              const retryDelayMs = onFailure.retry_delay_ms || 5000;
+
+              console.log(
+                `[WorkflowRunner] Trustgate rejected, retrying branch (${maxRetries} attempts)`
+              );
+
+              // Log retry event
+              executionState.executionPath.push({
+                step_index: currentStepIndex,
+                event: 'trustgate_rejected_retry',
+                retry_config: { maxRetries, retryDelayMs },
+                timestamp: new Date().toISOString(),
+              });
+
+              executionState.status = 'running';
+              // Continue execution - will retry from current step
+              continue;
+            }
+
+            // Default: pause at gate
+            executionState.status = 'paused';
+            return {
+              success: false,
+              status: 'paused_at_trustgate',
+              instanceId,
+              failedAtStep: currentStepIndex,
+              executionPath: executionState.executionPath,
+              message: `Paused at trustgate edge: step ${workflowData.steps[currentStepIndex].id}`,
+            };
+          }
+
+          // Gate approved - continue to next step
+          executionState.status = 'running';
+
+          // Log approval event
+          executionState.executionPath.push({
+            step_index: currentStepIndex,
+            event: 'trustgate_approved',
+            timestamp: new Date().toISOString(),
+          });
+        }
+
+        // Move to the trustgate's target step
+        currentStepIndex = trustgateEdge.to_step_index;
+        continue;
+      }
+
       if (nextSteps.length > 0) {
-        currentStepIndex = nextSteps[0];
+        // Handle both numeric indices and trustgate objects
+        const nextStep = nextSteps[0];
+        currentStepIndex =
+          typeof nextStep === 'object' ? nextStep.to_step_index : nextStep;
       } else {
         completed = true;
       }
