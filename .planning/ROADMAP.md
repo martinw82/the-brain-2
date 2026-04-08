@@ -137,7 +137,7 @@ Plans:
 **Goal:** Reliable AI execution with retry logic, health checks, cost visibility, and granular provider tracking  
 **Depends on:** Phase 4  
 **Requirements:** AI-01, AI-02, AI-03, AI-05  
-**Status:** 🔨 IN PROGRESS
+**Status:** 🔨 IN PROGRESS  
 **Success Criteria** (what must be TRUE):
 
 1. API failures trigger automatic retry (3 attempts with backoff)
@@ -150,8 +150,14 @@ Plans:
 8. **Worker responses** include provider_used field for accountability
 9. **DAG branch enhancement:** Steps can be assigned to specific branch paths
 10. **Trust Gate integration:** Branch selection can be routed through trust gate for human choice
-    **Plans:** TBD  
+    **Plans:** 3 plans (06-01, 06-02, 06-03)
     **UI hint:** yes
+
+**Plans:**
+
+- [x] 06-01-PLAN.md — Cost estimation UI, provider dropdown for brain steps, branch path selector
+- [x] 06-02-PLAN.md — Trustgate edge type, provider_used tracking, branch failure handling
+- [x] 06-03-PLAN.md — Pre-flight health checks, cost guardrails, provider cascade fallback
 
 **Future Sprint Note:** Visual DAG canvas (drawing edge lines between nodes) deferred to future phase
 
@@ -194,7 +200,7 @@ Plans:
 | 3. Workflow Retry & Timeout | 3/3            | Complete    | 2026-04-07 |
 | 4. DAG Execution Engine     | 2/2            | Complete    | 2026-04-07 |
 | 5. Workflow Builder UI      | 2/2            | Complete    | 2026-04-08 |
-| 6. AI Provider Stability    | 0/1            | Not started | -          |
+| 6. AI Provider Stability    | 0/3            | In progress | -          |
 | 7. Entity Context Injection | 0/1            | Not started | -          |
 | 8. Provider Diagnostics UI  | 0/1            | Not started | -          |
 
