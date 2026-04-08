@@ -459,6 +459,206 @@ export default function StepPropertiesPanel({
           </div>
         )}
 
+        {/* REL Context Configuration (Brain only) */}
+        {localStep.execution_location === 'brain' && (
+          <div
+            style={{
+              border: `1px solid ${C.purple}40`,
+              borderRadius: 6,
+              padding: 12,
+              background: C.bg,
+              marginTop: 8,
+            }}
+          >
+            <div
+              style={{
+                fontSize: 9,
+                color: C.purple,
+                marginBottom: 10,
+                letterSpacing: '0.05em',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              🔗 REL CONTEXT
+              <span
+                style={{
+                  fontSize: 7,
+                  background: C.purple + '30',
+                  padding: '2px 6px',
+                  borderRadius: 3,
+                }}
+              >
+                ECI-01
+              </span>
+            </div>
+
+            {/* Enable toggle */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: 12,
+              }}
+            >
+              <input
+                type="checkbox"
+                style={{ ...S.checkbox(), width: 16, height: 16 }}
+                checked={!!localStep.rel_context_enabled}
+                onChange={(e) =>
+                  handleChange('rel_context_enabled', e.target.checked)
+                }
+              />
+              <label
+                style={{
+                  fontSize: 11,
+                  color: C.text,
+                  marginLeft: 8,
+                  cursor: 'pointer',
+                }}
+              >
+                Enable REL Context Injection
+              </label>
+            </div>
+
+            {localStep.rel_context_enabled && (
+              <div>
+                {/* Tags input */}
+                <div style={{ marginBottom: 10 }}>
+                  <label
+                    style={{
+                      fontSize: 8,
+                      color: C.dim,
+                      display: 'block',
+                      marginBottom: 4,
+                    }}
+                  >
+                    Query Tags (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    style={{ ...S.input(), fontSize: 11 }}
+                    placeholder="input_type, target_audience, project_type"
+                    value={
+                      localStep.rel_context_template?.tags?.join(', ') || ''
+                    }
+                    onChange={(e) =>
+                      handleChange('rel_context_template', {
+                        ...(localStep.rel_context_template || {}),
+                        tags: e.target.value
+                          .split(',')
+                          .map((t) => t.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                  />
+                </div>
+
+                {/* Related entities limit */}
+                <div style={{ marginBottom: 10 }}>
+                  <label
+                    style={{
+                      fontSize: 8,
+                      color: C.dim,
+                      display: 'block',
+                      marginBottom: 4,
+                    }}
+                  >
+                    Max Related Entities
+                  </label>
+                  <input
+                    type="number"
+                    style={{ ...S.input(), fontSize: 11, width: 80 }}
+                    min={0}
+                    max={50}
+                    value={
+                      localStep.rel_context_template?.related_entities || 5
+                    }
+                    onChange={(e) =>
+                      handleChange('rel_context_template', {
+                        ...(localStep.rel_context_template || {}),
+                        related_entities: parseInt(e.target.value) || 5,
+                      })
+                    }
+                  />
+                </div>
+
+                {/* Options */}
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <label
+                    style={{
+                      fontSize: 10,
+                      color: C.text,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      style={{ ...S.checkbox() }}
+                      checked={
+                        localStep.rel_context_template?.include_lineage !==
+                        false
+                      }
+                      onChange={(e) =>
+                        handleChange('rel_context_template', {
+                          ...(localStep.rel_context_template || {}),
+                          include_lineage: e.target.checked,
+                        })
+                      }
+                    />
+                    Include Lineage
+                  </label>
+                  <label
+                    style={{
+                      fontSize: 10,
+                      color: C.text,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      style={{ ...S.checkbox() }}
+                      checked={
+                        localStep.rel_context_template?.include_metadata !==
+                        false
+                      }
+                      onChange={(e) =>
+                        handleChange('rel_context_template', {
+                          ...(localStep.rel_context_template || {}),
+                          include_metadata: e.target.checked,
+                        })
+                      }
+                    />
+                    Include Metadata
+                  </label>
+                </div>
+
+                {/* Tooltip */}
+                <div
+                  style={{
+                    fontSize: 8,
+                    color: C.dim,
+                    marginTop: 10,
+                    padding: 8,
+                    background: C.surface,
+                    borderRadius: 4,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  💡 Use tags to query entities with specific labels. The REL
+                  graph will return matching entities, their relationships, and
+                  lineage for AI context.
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Capability */}
         <div>
           <label

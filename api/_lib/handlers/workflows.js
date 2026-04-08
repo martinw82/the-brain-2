@@ -1088,6 +1088,56 @@ export default async function handleWorkflows(
 
       return ok(res, { success: true, message: 'Workflow reset successfully' });
     }
+
+    // ECI-03: GET /api/data?resource=workflow-instances&id=xxx&action=provenance&step_index=xxx
+    // Get provenance data for a specific step
+    if (req.method === 'GET' && action === 'provenance') {
+      const { step_index } = req.query;
+
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      const instance = instances[0];
+      let stepOutputs = instance.step_outputs;
+
+      if (typeof stepOutputs === 'string') {
+        try {
+          stepOutputs = JSON.parse(stepOutputs);
+        } catch {
+          stepOutputs = {};
+        }
+      }
+
+      // Find the step by index or get all
+      let provenanceData = {};
+
+      if (step_index !== undefined) {
+        const idx = parseInt(step_index, 10);
+        const stepKey = Object.keys(stepOutputs).find((_, i) => i === idx);
+        if (stepKey && stepOutputs[stepKey]?.rel_context) {
+          provenanceData = {
+            step_index: idx,
+            rel_context: stepOutputs[stepKey].rel_context,
+          };
+        }
+      } else {
+        // Return all steps with rel_context
+        for (const [key, value] of Object.entries(stepOutputs)) {
+          if (value?.rel_context) {
+            provenanceData[key] = value.rel_context;
+          }
+        }
+      }
+
+      return ok(res, { provenance: provenanceData });
+    }
   }
 
   return err(res, 'Unknown resource');

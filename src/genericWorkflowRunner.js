@@ -854,6 +854,60 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         resumeToken: executionState.resumeToken,
       });
 
+      // ECI-01: Inject REL context for brain/AI steps
+      let relContext = null;
+      const isBrainStep =
+        step.execution_location === 'brain' || step.type === 'brain';
+      if (isBrainStep && db && step.rel_context_template) {
+        try {
+          const { getContextForStep, getSuccessfulWorkflowPatterns } =
+            await import('./entityGraph.js');
+
+          // Get main context from REL graph
+          const contextData = await getContextForStep(db, step, inputs);
+
+          // Get "what worked before" patterns (ECI-02)
+          let whatWorkedBefore = null;
+          if (step.capability) {
+            const patterns = await getSuccessfulWorkflowPatterns(
+              db,
+              step.capability,
+              5
+            );
+            if (patterns.length > 0) {
+              whatWorkedBefore = patterns.map((p) => ({
+                workflow_id: p.workflow_id,
+                success_rate: p.success_rate,
+              }));
+            }
+          }
+
+          relContext = {
+            entities: contextData.json,
+            natural_summary: contextData.summary,
+            provenance: {
+              query_template: step.rel_context_template,
+              entities_retrieved: contextData.provenance.entities_retrieved,
+              query_paths: contextData.provenance.query_paths,
+            },
+            what_worked_before: whatWorkedBefore,
+          };
+
+          // Attach to execution package
+          executionPackage.rel_context = relContext;
+
+          console.log('[WorkflowRunner] Injected REL context:', {
+            entities: contextData.provenance.entities_retrieved,
+            has_what_worked_before: !!whatWorkedBefore,
+          });
+        } catch (err) {
+          console.warn(
+            '[WorkflowRunner] Failed to inject REL context:',
+            err.message
+          );
+        }
+      }
+
       // Execute step with retry logic
       const stepResult = await executeStepWithRetry(executionPackage, {
         db,
@@ -897,6 +951,8 @@ export async function executeWorkflow(instanceId, workflowData, options = {}) {
         result: processedResult,
         retryCount: stepResult.retryCount || 0,
         lastError: stepResult.lastError || null,
+        // ECI-03: Store provenance data with step output
+        rel_context: relContext,
       };
 
       // 04-02: Log execution path (D-05: execution visibility)
