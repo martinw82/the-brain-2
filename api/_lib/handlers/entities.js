@@ -30,12 +30,29 @@ export default async function handleEntities(
       }
     }
     if (req.method === 'POST') {
-      const { id, name, color, icon, description, target_hours_weekly } =
-        req.body || {};
+      const {
+        id,
+        name,
+        color,
+        icon,
+        description,
+        target_hours_weekly,
+        sort_order,
+      } = req.body || {};
       if (!name) return err(res, 'name required');
+
+      // Check for duplicate name for this user
+      const [existing] = await db.execute(
+        'SELECT id FROM life_areas WHERE user_id = ? AND name = ?',
+        [userId, name]
+      );
+      if (existing.length > 0) {
+        return ok(res, { success: true, id: existing[0].id, duplicate: true });
+      }
+
       const newId = id || crypto.randomUUID();
       await db.execute(
-        'INSERT INTO life_areas (id, user_id, name, color, icon, description, target_hours_weekly) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO life_areas (id, user_id, name, color, icon, description, target_hours_weekly, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
           newId,
           userId,
@@ -44,6 +61,7 @@ export default async function handleEntities(
           icon || '🌐',
           description || '',
           target_hours_weekly || null,
+          sort_order || 0,
         ]
       );
       return ok(res, { success: true, id: newId }, 201);

@@ -72,8 +72,21 @@ export default function useDataSync(deps) {
           sort_order: 5,
         },
       ];
-      Promise.all(defaults.map((d) => areasApi.create(d))).then(() => {
-        areasApi.list().then((data) => setAreas(data.areas || []));
+      // Fetch existing areas first to avoid duplicates
+      areasApi.list().then((data) => {
+        const existingNames = (data.areas || []).map((a) => a.name);
+        const toCreate = defaults.filter(
+          (d) => !existingNames.includes(d.name)
+        );
+        if (toCreate.length > 0) {
+          Promise.all(toCreate.map((d) => areasApi.create(d))).then(() => {
+            areasApi
+              .list()
+              .then((refreshed) => setAreas(refreshed.areas || []));
+          });
+        } else {
+          setAreas(data.areas || []);
+        }
       });
     }
     if (goals.length === 0 && user) {
