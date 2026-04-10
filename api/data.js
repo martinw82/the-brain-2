@@ -165,6 +165,7 @@ const HANDLERS = {
   'smart-dump': handleEntities,
   synthesis: handleEntities,
   temporal: handleEntities,
+  vector: handleEntities,
   areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,

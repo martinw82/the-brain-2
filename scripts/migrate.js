@@ -695,6 +695,18 @@ const migrations = [
           ADD COLUMN stale_since DATETIME DEFAULT NULL;
           CREATE INDEX idx_rel_entities_temporal ON rel_entities(temporal_type, stale_since);`,
   },
+  {
+    version: 39,
+    name: 'add_entity_embeddings',
+    sql: `CREATE TABLE IF NOT EXISTS rel_entity_embeddings (
+          uri VARCHAR(255) PRIMARY KEY,
+          embedding JSON,
+          model VARCHAR(50) DEFAULT 'text-embedding-3-small',
+          tokens INTEGER DEFAULT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
+        );`,
+  },
 ];
 
 async function runMigrations() {

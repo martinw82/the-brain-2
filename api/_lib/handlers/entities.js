@@ -903,5 +903,69 @@ export default async function handleEntities(
     }
   }
 
+  // ── VECTOR SEARCH ─────────────────────────────────────────────────
+  if (resource === 'vector') {
+    // GET: search, status, enable check
+    // Query: /api/data?resource=vector&q=...&mode=hybrid|semantic|sql
+    // Query: /api/data?resource=vector&status=uri
+
+    if (req.method === 'GET') {
+      const { q, mode, status, uri } = req.query;
+      const {
+        isVectorEnabled,
+        hybridSearch,
+        semanticSearch,
+        getEmbeddingStatus,
+      } = await import('../../src/vectorSearch.js');
+
+      if (q) {
+        const searchMode = mode || 'hybrid';
+        let results;
+
+        if (searchMode === 'semantic') {
+          results = await semanticSearch(db, q);
+        } else if (searchMode === 'sql') {
+          const [rows] = await db.execute(
+            `SELECT * FROM rel_entities WHERE l0_summary LIKE ? AND status != 'orphaned' ORDER BY created_at DESC LIMIT 50`,
+            [`%${q}%`]
+          );
+          results = { method: 'sql', results: rows };
+        } else {
+          results = await hybridSearch(db, q);
+        }
+
+        return ok(res, {
+          ...results,
+          vector_enabled: isVectorEnabled(),
+        });
+      }
+
+      if (status && uri) {
+        const s = await getEmbeddingStatus(db, uri);
+        return ok(res, s);
+      }
+
+      return ok(res, { enabled: isVectorEnabled() });
+    }
+
+    // POST: generate embedding for entity
+    // Body: { uri, text }
+    if (req.method === 'POST') {
+      const { uri, text } = req.body || {};
+
+      if (!uri) return err(res, 'uri required');
+      if (!text) return err(res, 'text required');
+
+      if (!isVectorEnabled()) {
+        return err(res, 'Vector embeddings disabled (set ENABLE_VECTOR=true)');
+      }
+
+      const { storeEmbedding } = await import('../../src/vectorSearch.js');
+      const result = await storeEmbedding(db, uri, text);
+
+      return ok(res, result);
+    }
+  }
+
   return null; // Not handled
 }

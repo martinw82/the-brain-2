@@ -47,7 +47,11 @@
 - **D-15:** Conflict: Hybrid (rule-based + LLM optional)
 - **D-16:** Check at ingestion time (Smart Dump + Fast Capture)
 
-### 09-05: Vector Depth (pending discuss)
+### 09-05: Vector Depth
+
+- **D-17:** Separate table for embeddings (upgradeable)
+- **D-18:** Hybrid query: vector → SQL fallback
+- **D-19:** ENABLE_VECTOR=false default
 
 ### 09-06: Verification (pending discuss)
 
