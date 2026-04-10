@@ -672,6 +672,17 @@ const migrations = [
     sql: `ALTER TABLE workflow_instances ADD COLUMN last_activity_at DATETIME DEFAULT NULL;
           CREATE INDEX idx_workflow_instances_last_activity ON workflow_instances(last_activity_at);`,
   },
+  {
+    version: 37,
+    name: 'add_rel_entity_summaries',
+    sql: `ALTER TABLE rel_entities 
+          ADD COLUMN l0_summary TEXT DEFAULT NULL,
+          ADD COLUMN l1_operational TEXT DEFAULT NULL,
+          ADD COLUMN l2_full TEXT DEFAULT NULL,
+          ADD COLUMN status_detail VARCHAR(50) DEFAULT 'pending_synthesis';
+          CREATE INDEX idx_rel_entities_status_detail ON rel_entities(status_detail);
+          CREATE INDEX idx_rel_entities_created_summary ON rel_entities(created_at, l0_summary(100));`,
+  },
 ];
 
 async function runMigrations() {

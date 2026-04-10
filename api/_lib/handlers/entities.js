@@ -598,6 +598,180 @@ export default async function handleEntities(
     }
   }
 
+  // ── REL CAPTURE ─────────────────────────────────────────────────
+  if (resource === 'rel') {
+    // Fast Capture API: POST /api/data?resource=rel
+    // Input: { text, type?, tags? }
+    // Output: Entity with status (pending_synthesis if uncertain)
+
+    if (req.method === 'POST') {
+      const { text, type, tags, metadata } = req.body || {};
+      if (!text) return err(res, 'text required');
+
+      // Auto-analyze: determine confidence and status
+      // Simple heuristic: short text = high confidence, long text = uncertain
+      const textLength = text.trim().length;
+      const isConfident =
+        textLength > 10 && textLength < 500 && type && type.length > 0;
+      const status = isConfident ? 'complete' : 'pending_synthesis';
+      const statusDetail = isConfident ? 'auto_captured' : 'pending_synthesis';
+
+      // Generate URI
+      const uri = `brain://rel/${crypto.randomUUID()}`;
+
+      // Insert into rel_entities
+      await db.execute(
+        `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, l0_summary)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          uri,
+          type || 'Note',
+          status,
+          statusDetail,
+          metadata ? JSON.stringify(metadata) : null,
+          text.substring(0, 200), // l0_summary = first 200 chars
+        ]
+      );
+
+      // Add tags if provided
+      if (tags && Array.isArray(tags)) {
+        for (const tag of tags) {
+          await db.execute(
+            'INSERT IGNORE INTO rel_entity_tags (uri, tag) VALUES (?, ?)',
+            [uri, tag]
+          );
+        }
+      }
+
+      return ok(
+        res,
+        {
+          uri,
+          status,
+          status_detail: statusDetail,
+          message: isConfident
+            ? 'Auto-captured successfully'
+            : 'Requires synthesis - added to review queue',
+        },
+        201
+      );
+    }
+
+    // GET: Query rel entities
+    if (req.method === 'GET') {
+      const { status, type, tag, q, limit = 50 } = req.query;
+      let query = 'SELECT * FROM rel_entities WHERE 1=1';
+      const params = [];
+
+      if (status) {
+        query += ' AND status = ?';
+        params.push(status);
+      }
+      if (type) {
+        query += ' AND type = ?';
+        params.push(type);
+      }
+      if (q) {
+        query += ' AND (l0_summary LIKE ? OR metadata LIKE ?)';
+        params.push(`%${q}%`, `%${q}%`);
+      }
+
+      query += ' ORDER BY created_at DESC LIMIT ?';
+      params.push(parseInt(limit));
+
+      const [rows] = await db.execute(query, params);
+      return ok(res, { entities: rows, count: rows.length });
+    }
+  }
+
+  // ── SMART DUMP ─────────────────────────────────────────────────
+  if (resource === 'smart-dump') {
+    // Dual-mode smart dump: structural + distiller with cost guard
+
+    // POST: Run smart dump
+    // Input: { projectId, mode: 'structural'|'distiller'|'both', content?, directoryTree?, options? }
+    if (req.method === 'POST') {
+      const {
+        projectId,
+        mode,
+        content,
+        directoryTree,
+        options = {},
+      } = req.body || {};
+
+      if (!projectId) return err(res, 'projectId required');
+      if (!mode && !content && !directoryTree) {
+        return err(res, 'mode or content required');
+      }
+
+      // Estimate import for cost guard
+      const { preFlightEstimate } = await import('../../src/smartDump.js');
+
+      const results = { structural: null, distiller: null };
+
+      // Structural mode
+      if (mode === 'structural' || mode === 'both') {
+        if (!directoryTree)
+          return err(res, 'directoryTree required for structural mode');
+        const { structuralDump } = await import('../../src/smartDump.js');
+        results.structural = await structuralDump(
+          db,
+          projectId,
+          directoryTree,
+          options
+        );
+      }
+
+      // Distiller mode
+      if (mode === 'distiller' || mode === 'both') {
+        if (!content) return err(res, 'content required for distiller mode');
+
+        // Pre-flight check (required per D-03)
+        const estimate = preFlightEstimate(content, options);
+        if (!estimate.withinBudget) {
+          return err(
+            res,
+            `EXCEEDS BUDGET: ${estimate.message}. Set options.tokenBudget higher or reduce content.`
+          );
+        }
+
+        // Return estimate - user must confirm to proceed
+        if (!options.confirmed) {
+          return ok(res, {
+            requires_confirmation: true,
+            estimate,
+            message: 'Call again with { confirmed: true } to execute',
+          });
+        }
+
+        const { distillerDump } = await import('../../src/smartDump.js');
+        results.distiller = await distillerDump(db, content, options);
+      }
+
+      return ok(res, { success: true, mode, results });
+    }
+
+    // GET: Pre-flight estimate only
+    // Query: /api/data?resource=smart-dump&estimate=true&content=...
+    if (req.method === 'GET') {
+      const { content, max_chunk_size, token_budget, model } = req.query;
+
+      if (!content) return err(res, 'content required for estimate');
+
+      const { preFlightEstimate } = await import('../../src/smartDump.js');
+      const estimate = preFlightEstimate(content, {
+        maxChunkSize: max_chunk_size ? parseInt(max_chunk_size) : undefined,
+        tokenBudget: token_budget ? parseInt(token_budget) : undefined,
+        model,
+      });
+
+      return ok(res, {
+        estimate,
+        requires_confirmation: !estimate.withinBudget,
+      });
+    }
+  }
+
   // ── SEARCH ────────────────────────────────────────────────────
   if (resource === 'search') {
     if (req.method === 'GET') {
@@ -619,6 +793,62 @@ export default async function handleEntities(
       query += ' LIMIT 50';
       const [rows] = await db.execute(query, params);
       return ok(res, { results: rows });
+    }
+  }
+
+  // ── SYNTHESIS WORKER ─────────────────────────────────────────────────
+  if (resource === 'synthesis') {
+    // GET: pending count or run worker
+    // Query: /api/data?resource=synthesis&status=pending
+    // Query: /api/data?resource=synthesis&run=true
+
+    if (req.method === 'GET') {
+      const { status, run, dry_run, batch_size } = req.query;
+
+      // Get pending count
+      if (status === 'pending') {
+        const [rows] = await db.execute(
+          `SELECT COUNT(*) as count FROM rel_entities WHERE status = 'pending_synthesis'`
+        );
+        return ok(res, { pending: rows[0].count });
+      }
+
+      // Run synthesis worker
+      if (run === 'true') {
+        const { runSynthesisWorker } =
+          await import('../../src/synthesisWorker.js');
+        const results = await runSynthesisWorker(db, {
+          batchSize: batch_size ? parseInt(batch_size) : undefined,
+          dryRun: dry_run === 'true',
+        });
+        return ok(res, {
+          success: true,
+          processed: results.processed.length,
+          errors: results.errors.length,
+          skipped: results.skipped,
+        });
+      }
+
+      return err(res, 'use: ?status=pending or ?run=true');
+    }
+
+    // POST: bulk actions
+    // Body: { action: 'bulk_approve' | 'dismiss_low', trust_source?: 'manual' }
+    if (req.method === 'POST') {
+      const { action, trust_source } = req.body || {};
+      const { bulkApproveTrusted, dismissLowImportance } =
+        await import('../../src/synthesisWorker.js');
+
+      let result;
+      if (action === 'bulk_approve') {
+        result = await bulkApproveTrusted(db, trust_source || 'manual');
+      } else if (action === 'dismiss_low') {
+        result = await dismissLowImportance(db);
+      } else {
+        return err(res, 'action required: bulk_approve or dismiss_low');
+      }
+
+      return ok(res, { success: true, ...result });
     }
   }
 

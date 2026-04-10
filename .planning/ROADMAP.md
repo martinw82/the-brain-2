@@ -204,6 +204,36 @@ Plans:
 
 ---
 
+## Phase 9: REL Hardening & Memory Architecture
+
+**Goal:** Hardened REL system with smart data ingestion, synthesis workers, temporal governance, and visualization
+**Depends on:** Phase 8
+**Requirements:** NEW (REL-06, REL-07, REL-08, REL-09, REL-10, REL-11, REL-12)
+**Status:** 📋 PENDING
+**Success Criteria** (what must be TRUE):
+
+1. **L0/L1/L2 Foundation:** Entity metadata stores hierarchical summaries (l0_summary, l1_operational, l2_full); Fast Capture API (POST /api/rel/capture) creates pending entities
+2. **Dual-Mode Smart Dump:** Structural processor maps directories to part_of links; Distiller processor does sliding window synthesis; Pre-flight cost estimation before LLM calls
+3. **Synthesis Worker:** Background worker generates L0/L1 proposals for pending_synthesis items; UI shows 3-action review (Approve, Edit, Discard)
+4. **Temporal Governance:** valid_from/valid_until on entity links; stale status based on age/trust; conflict detection for contradictions
+5. **Optional Vector Depth:** Embedding generation for l0_summary (default OFF); graceful fallback to SQL/keyword search
+6. **Smoke Tests:** Raw source → L2 → L1 → L0 trace; manual edit survival; valid_until hiding
+7. **REL Explorer:** Force-graph visualization with depth limits, hide stale/low-importance toggles
+   **Plans:** 7 plans (09-01 through 09-07)
+   **UI hint:** yes
+
+**Plans:**
+
+- [ ] 09-01-PLAN.md — L0/L1/L2 Foundation & Fast Capture API
+- [ ] 09-02-PLAN.md — Dual-Mode Smart Dump (Structural + Distiller) with Pre-flight Cost Estimate
+- [ ] 09-03-PLAN.md — Synthesis Worker & "Needs Your Brain" Review UI
+- [ ] 09-04-PLAN.md — Temporal Governance & Conflict Detection
+- [ ] 09-05-PLAN.md — Optional Vector Depth (Background Only)
+- [ ] 09-06-PLAN.md — Verification & Seed Data Ingestion
+- [ ] 09-07-PLAN.md — REL Explorer Visualization
+
+---
+
 ## Progress Table
 
 | Phase                       | Plans Complete | Status   | Completed  |
@@ -216,6 +246,7 @@ Plans:
 | 6. AI Provider Stability    | 3/3            | Complete | 2026-04-08 |
 | 7. Entity Context Injection | 1/1            | Complete | 2026-04-08 |
 | 8. Provider Diagnostics UI  | 1/1            | Complete | 2026-04-08 |
+| 9. REL Hardening & Memory   | 0/7            | Pending  | -          |
 
 ---
 
@@ -247,7 +278,14 @@ Plans:
 | ECI-02      | Phase 7 | Complete |
 | ECI-03      | Phase 7 | Complete |
 | ECI-04      | Phase 7 | Complete |
+| REL-06      | Phase 9 | Pending  |
+| REL-07      | Phase 9 | Pending  |
+| REL-08      | Phase 9 | Pending  |
+| REL-09      | Phase 9 | Pending  |
+| REL-10      | Phase 9 | Pending  |
+| REL-11      | Phase 9 | Pending  |
+| REL-12      | Phase 9 | Pending  |
 
 ---
 
-_Last updated: 2026-04-08_
+_Last updated: 2026-04-10_
