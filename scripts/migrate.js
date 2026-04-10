@@ -683,6 +683,18 @@ const migrations = [
           CREATE INDEX idx_rel_entities_status_detail ON rel_entities(status_detail);
           CREATE INDEX idx_rel_entities_created_summary ON rel_entities(created_at, l0_summary(100));`,
   },
+  {
+    version: 38,
+    name: 'add_temporal_governance',
+    sql: `ALTER TABLE rel_entity_links 
+          ADD COLUMN valid_from DATETIME DEFAULT NULL,
+          ADD COLUMN valid_until DATETIME DEFAULT NULL;
+          CREATE INDEX idx_rel_links_temporal ON rel_entity_links(valid_from, valid_until);
+          ALTER TABLE rel_entities 
+          ADD COLUMN temporal_type VARCHAR(20) DEFAULT NULL,
+          ADD COLUMN stale_since DATETIME DEFAULT NULL;
+          CREATE INDEX idx_rel_entities_temporal ON rel_entities(temporal_type, stale_since);`,
+  },
 ];
 
 async function runMigrations() {

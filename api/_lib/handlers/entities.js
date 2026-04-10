@@ -852,5 +852,56 @@ export default async function handleEntities(
     }
   }
 
+  // ── TEMPORAL GOVERNANCE ─────────────────────────────────────────────────
+  if (resource === 'temporal') {
+    // GET: staleness check, conflicts
+    // Query: /api/data?resource=temporal&check=stale
+    // Query: /api/data?resource=temporal&check=conflicts&uri=...
+
+    if (req.method === 'GET') {
+      const { check, uri, threshold_days } = req.query;
+      const {
+        isTimeSensitive,
+        flagStaleEntities,
+        checkConflicts,
+        detectRuleConflicts,
+      } = await import('../../src/temporalGovernance.js');
+
+      if (check === 'stale') {
+        const result = await flagStaleEntities(db, {
+          thresholdDays: threshold_days ? parseInt(threshold_days) : undefined,
+        });
+        return ok(res, { ...result });
+      }
+
+      if (check === 'conflicts' && uri) {
+        const conflicts = await detectRuleConflicts(db, uri);
+        return ok(res, { conflicts, count: conflicts.length });
+      }
+
+      if (check === 'sensitive' && uri) {
+        const isSensitive = isTimeSensitive(uri);
+        return ok(res, { isTimeSensitive });
+      }
+
+      return err(res, 'use: ?check=stale or ?check=conflicts&uri=');
+    }
+
+    // POST: resolve conflicts, set temporal bounds
+    // Body: { action: 'resolve_conflict' | 'set_bounds', uri, targetUri, validFrom, validUntil }
+    if (req.method === 'POST') {
+      const { action, uri, targetUri, validFrom, validUntil } = req.body || {};
+      const { setTemporalBounds } =
+        await import('../../src/temporalGovernance.js');
+
+      if (action === 'set_bounds' && uri && targetUri) {
+        await setTemporalBounds(db, uri, targetUri, validFrom, validUntil);
+        return ok(res, { success: true });
+      }
+
+      return err(res, 'use: action=set_bounds');
+    }
+  }
+
   return null; // Not handled
 }

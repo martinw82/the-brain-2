@@ -40,7 +40,12 @@
 - **D-11:** Trusted: Manual entry = auto-approve; Smart Dump = review
 - **D-12:** Types: Core enums + Tags (no DB change) - extends folders approach
 
-### 09-04: Temporal Governance (pending discuss)
+### 09-04: Temporal Governance
+
+- **D-13:** valid_from, valid_until nullable in rel_entity_links (NULL = always)
+- **D-14:** Stale: type-based (time-sensitive vs eternal)
+- **D-15:** Conflict: Hybrid (rule-based + LLM optional)
+- **D-16:** Check at ingestion time (Smart Dump + Fast Capture)
 
 ### 09-05: Vector Depth (pending discuss)
 

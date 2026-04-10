@@ -164,6 +164,7 @@ const HANDLERS = {
   rel: handleEntities,
   'smart-dump': handleEntities,
   synthesis: handleEntities,
+  temporal: handleEntities,
   areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,
