@@ -55,7 +55,12 @@
 
 ### 09-06: Verification (pending discuss)
 
-### 09-07: REL Explorer (pending discuss)
+### 09-07: REL Explorer
+
+- **D-20:** react-force-graph integration
+- **D-21:** Depth: configurable (default 2)
+- **D-22:** Filters: stale toggle + visual states (green/yellow/orange/red)
+- **D-23:** Visual states: active, stale, no-summary, low-importance
 
 </decisions>
 
