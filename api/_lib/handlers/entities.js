@@ -967,5 +967,36 @@ export default async function handleEntities(
     }
   }
 
+  // ── REL EXPLORER ─────────────────────────────────────────────────
+  if (resource === 'rel-explorer') {
+    // GET: graph data, stats
+    // Query: /api/data?resource=rel-explorer&uri=...&depth=2
+    // Query: /api/data?resource=rel-explorer&stats=true
+
+    if (req.method === 'GET') {
+      const { uri, depth, hide_stale, limit, stats } = req.query;
+      const { getGraphData, getGraphStats, NODE_COLORS } =
+        await import('../../src/relExplorer.js');
+
+      if (stats === 'true') {
+        const graphStats = await getGraphStats(db);
+        return ok(res, { ...graphStats, colors: NODE_COLORS });
+      }
+
+      const data = await getGraphData(db, {
+        focalUri: uri || null,
+        depth: depth ? parseInt(depth) : 2,
+        hideStale: hide_stale !== 'false',
+        limit: limit ? parseInt(limit) : 100,
+      });
+
+      return ok(res, {
+        ...data,
+        colors: NODE_COLORS,
+        depth: depth ? parseInt(depth) : 2,
+      });
+    }
+  }
+
   return null; // Not handled
 }

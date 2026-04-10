@@ -166,6 +166,7 @@ const HANDLERS = {
   synthesis: handleEntities,
   temporal: handleEntities,
   vector: handleEntities,
+  'rel-explorer': handleEntities,
   areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,
