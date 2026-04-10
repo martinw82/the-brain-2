@@ -8,8 +8,10 @@ import { renderAIResponse } from '../URILink.jsx';
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
 const WorkflowRunner = lazy(() => import('../WorkflowRunner.jsx'));
+const WorkflowBuilder = lazy(() => import('../WorkflowBuilder.jsx'));
 const GitHubIntegration = lazy(() => import('../GitHubIntegration.jsx'));
 const ProviderTest = lazy(() => import('../ProviderTest.jsx'));
+const ProviderDiagnostics = lazy(() => import('../ProviderDiagnostics.jsx'));
 const WorkflowsPage = lazy(() => import('../../pages/WorkflowsPage.jsx'));
 import { uriToNavigation } from '../../uri.js';
 import { getBehavior, getMode, shouldShow } from '../../modeHelper.js';
@@ -1630,6 +1632,24 @@ export default function BrainTabsPanel({ ctx }) {
         </div>
       )}
 
+      {mainTab === 'workflow-builder' && (
+        <div style={{ height: 'calc(100vh - 200px)' }}>
+          <Suspense
+            fallback={
+              <div style={{ padding: 20, color: '#64748b' }}>
+                Loading workflow builder...
+              </div>
+            }
+          >
+            <WorkflowBuilder
+              projectId={focusId}
+              project={projects.find((p) => p.id === focusId)}
+              agents={[]}
+            />
+          </Suspense>
+        </div>
+      )}
+
       {mainTab === 'integrations' && (
         <Suspense
           fallback={
@@ -1851,6 +1871,18 @@ export default function BrainTabsPanel({ ctx }) {
           }
         >
           <ProviderTest />
+        </Suspense>
+      )}
+
+      {mainTab === 'diagnostics' && (
+        <Suspense
+          fallback={
+            <div style={{ padding: 20, color: '#64748b' }}>
+              Loading diagnostics...
+            </div>
+          }
+        >
+          <ProviderDiagnostics />
         </Suspense>
       )}
 

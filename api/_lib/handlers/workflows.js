@@ -1,6 +1,128 @@
 // api/_lib/handlers/workflows.js — Workflow templates and instances handler
 
 import { initWorkflowTrust } from '../trustLadder.js';
+import {
+  AI_PROVIDERS,
+  checkProviderHealth,
+  getFreeTierProviders,
+} from '../providers.js';
+import { checkBudget } from '../costGuard.js';
+
+// 04-01: DAG Cycle Detection Functions (D-04: validate at save time)
+/**
+ * Detect cycles in a graph using DFS with recursion stack
+ * @param {Array} nodes - Array of step indices
+ * @param {Array} edges - Array of {from_step_index, to_step_index} objects
+ * @returns {boolean} true if cycle detected
+ */
+function detectCycle(nodes, edges) {
+  // Build adjacency list
+  const adjacency = {};
+  nodes.forEach((node) => {
+    adjacency[node] = [];
+  });
+  edges.forEach((edge) => {
+    if (adjacency[edge.from_step_index] !== undefined) {
+      adjacency[edge.from_step_index].push(edge.to_step_index);
+    }
+  });
+
+  const visited = new Set();
+  const recursionStack = new Set();
+
+  function dfs(node) {
+    visited.add(node);
+    recursionStack.add(node);
+
+    const neighbors = adjacency[node] || [];
+    for (const neighbor of neighbors) {
+      if (!visited.has(neighbor)) {
+        if (dfs(neighbor)) return true;
+      } else if (recursionStack.has(neighbor)) {
+        return true;
+      }
+    }
+
+    recursionStack.delete(node);
+    return false;
+  }
+
+  for (const node of nodes) {
+    if (!visited.has(node)) {
+      if (dfs(node)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Validate DAG structure before saving workflow
+ * @param {Object} workflowDefinition - { steps, edges }
+ * @returns {Object} { valid: boolean, error?: string }
+ */
+function validateDAG(workflowDefinition) {
+  const { steps, edges } = workflowDefinition;
+
+  if (!steps || !Array.isArray(steps) || steps.length === 0) {
+    return { valid: false, error: 'Workflow must have steps array' };
+  }
+
+  // If no edges provided, skip validation (backward compatibility)
+  if (!edges || !Array.isArray(edges) || edges.length === 0) {
+    return { valid: true };
+  }
+
+  // Build node list from step indices
+  const nodes = steps.map((_, index) => index);
+
+  // Validate edge references
+  for (const edge of edges) {
+    if (
+      edge.from_step_index === undefined ||
+      edge.to_step_index === undefined
+    ) {
+      return {
+        valid: false,
+        error: 'Edges must have from_step_index and to_step_index',
+      };
+    }
+    if (edge.from_step_index < 0 || edge.from_step_index >= steps.length) {
+      return {
+        valid: false,
+        error: `Invalid from_step_index: ${edge.from_step_index}`,
+      };
+    }
+    if (edge.to_step_index < 0 || edge.to_step_index >= steps.length) {
+      return {
+        valid: false,
+        error: `Invalid to_step_index: ${edge.to_step_index}`,
+      };
+    }
+    // Validate edge_type if provided
+    if (edge.edge_type) {
+      const validTypes = [
+        'sequential',
+        'conditional',
+        'parallel_branch',
+        'parallel_merge',
+      ];
+      if (!validTypes.includes(edge.edge_type)) {
+        return { valid: false, error: `Invalid edge_type: ${edge.edge_type}` };
+      }
+    }
+  }
+
+  // Check for cycles (D-04: validate at save time)
+  if (detectCycle(nodes, edges)) {
+    console.warn('[WorkflowAPI] Cycle detected in workflow edges');
+    return {
+      valid: false,
+      error: 'Cycle detected in workflow edges - DAG must be acyclic',
+    };
+  }
+
+  return { valid: true };
+}
 
 export default async function handleWorkflows(
   req,
@@ -30,6 +152,28 @@ export default async function handleWorkflows(
         inputs: safeJson(t.inputs, []),
         triggers: safeJson(t.triggers, ['manual']),
       }));
+
+      // 04-01: Load edges for each template (D-03: load edges with workflow)
+      for (const template of parsedTemplates) {
+        try {
+          const [edges] = await db.execute(
+            `SELECT from_step_index, to_step_index, condition, edge_type 
+             FROM workflow_edges WHERE workflow_template_id = ?`,
+            [template.id]
+          );
+          if (edges.length > 0) {
+            template.edges = edges.map((e) => ({
+              from_step_index: e.from_step_index,
+              to_step_index: e.to_step_index,
+              condition: safeJson(e.condition, null),
+              edge_type: e.edge_type,
+            }));
+          }
+        } catch (edgeErr) {
+          // workflow_edges table might not exist yet - skip edges
+          console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
+        }
+      }
       console.log(
         `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
         JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
@@ -50,7 +194,16 @@ export default async function handleWorkflows(
         inputs,
         triggers,
         is_system,
+        edges,
       } = req.body;
+
+      // 04-01: Validate DAG before saving (D-04: cycle detection at save time)
+      if (edges && Array.isArray(edges)) {
+        const dagValidation = validateDAG({ steps, edges });
+        if (!dagValidation.valid) {
+          return err(res, dagValidation.error, 400);
+        }
+      }
 
       await db.execute(
         `INSERT INTO workflow_templates 
@@ -76,7 +229,140 @@ export default async function handleWorkflows(
         ]
       );
 
+      // 04-01: Insert workflow edges (D-03: separate edge table)
+      if (edges && Array.isArray(edges) && edges.length > 0) {
+        // Clear existing edges for this template (upsert behavior)
+        await db.execute(
+          'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
+          [wfId]
+        );
+
+        for (const edge of edges) {
+          await db.execute(
+            `INSERT INTO workflow_edges 
+             (workflow_template_id, from_step_index, to_step_index, condition, edge_type)
+             VALUES (?, ?, ?, ?, ?)`,
+            [
+              wfId,
+              edge.from_step_index,
+              edge.to_step_index,
+              edge.condition ? JSON.stringify(edge.condition) : null,
+              edge.edge_type || 'sequential',
+            ]
+          );
+        }
+      }
+
+      // 05-02: Create version record on save
+      try {
+        const [current] = await db.execute(
+          'SELECT version FROM workflow_templates WHERE id = ?',
+          [wfId]
+        );
+        const newVersion = (current[0]?.version || 1) + 1;
+
+        await db.execute(
+          `INSERT INTO workflow_versions 
+           (id, workflow_template_id, version, name, description, icon, steps, inputs, edges, change_summary, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+          [
+            `${wfId}-v${newVersion}`,
+            wfId,
+            newVersion,
+            name,
+            description || '',
+            icon || '📋',
+            JSON.stringify(steps || []),
+            JSON.stringify(inputs || []),
+            JSON.stringify(edges || []),
+            'Saved via Workflow Builder',
+          ]
+        );
+      } catch (vErr) {
+        console.warn('[WorkflowAPI] Could not create version:', vErr.message);
+      }
+
       return ok(res, { success: true, id: wfId });
+    }
+
+    // 05-02: GET /api/data?resource=workflows&action=versions&template_id=xxx — list versions
+    if (req.method === 'GET' && action === 'versions') {
+      const template_id = req.query.template_id;
+      if (!template_id) {
+        return err(res, 'template_id required');
+      }
+
+      try {
+        const [versions] = await db.execute(
+          `SELECT id, workflow_template_id, version, name, description, icon, 
+                  change_summary, created_at
+           FROM workflow_versions 
+           WHERE workflow_template_id = ?
+           ORDER BY version DESC`,
+          [template_id]
+        );
+
+        return ok(res, { versions });
+      } catch (vErr) {
+        console.warn('[WorkflowAPI] Could not load versions:', vErr.message);
+        return ok(res, { versions: [] });
+      }
+    }
+
+    // 05-02: POST /api/data?resource=workflows&action=rollback&template_id=xxx — rollback to version
+    if (req.method === 'POST' && action === 'rollback') {
+      const template_id = req.query.template_id;
+      const { version_id } = req.body;
+
+      if (!template_id || !version_id) {
+        return err(res, 'template_id and version_id required');
+      }
+
+      try {
+        // Get the version to rollback to
+        const [versions] = await db.execute(
+          'SELECT * FROM workflow_versions WHERE id = ? AND workflow_template_id = ?',
+          [version_id, template_id]
+        );
+
+        if (versions.length === 0) {
+          return err(res, 'Version not found', 404);
+        }
+
+        const version = versions[0];
+
+        // Get current version number
+        const [current] = await db.execute(
+          'SELECT version FROM workflow_templates WHERE id = ?',
+          [template_id]
+        );
+        const newVersion = (current[0]?.version || 1) + 1;
+
+        // Update template with version data
+        await db.execute(
+          `UPDATE workflow_templates 
+           SET name = ?, description = ?, icon = ?, steps = ?, inputs = ?, edges = ?, version = ?, updated_at = NOW()
+           WHERE id = ?`,
+          [
+            version.name,
+            version.description,
+            version.icon,
+            version.steps,
+            version.inputs,
+            version.edges,
+            newVersion,
+            template_id,
+          ]
+        );
+
+        return ok(res, {
+          success: true,
+          message: `Rolled back to version ${version.version}`,
+        });
+      } catch (vErr) {
+        console.error('[WorkflowAPI] Rollback failed:', vErr.message);
+        return err(res, 'Rollback failed: ' + vErr.message);
+      }
     }
   }
 
@@ -177,6 +463,74 @@ export default async function handleWorkflows(
       }
 
       const template = templates[0];
+
+      // 06-03: Pre-flight health check - verify at least one provider is available
+      const freeProviders = getFreeTierProviders();
+      const availableProviders = [];
+
+      for (const p of freeProviders) {
+        const health = await checkProviderHealth(p.key, {});
+        if (health.available) {
+          availableProviders.push({
+            key: p.key,
+            name: p.name,
+            latency: health.latency,
+          });
+        }
+      }
+
+      // Also check user-configured providers if they exist
+      try {
+        const [userSettings] = await db.execute(
+          `SELECT value FROM user_settings WHERE user_id = ? AND setting_name = 'ai_settings'`,
+          [userId]
+        );
+        if (userSettings.length > 0) {
+          const aiSettings = safeJson(userSettings[0].value, {});
+          if (aiSettings.provider) {
+            const health = await checkProviderHealth(aiSettings.provider, {
+              apiKey: aiSettings.apiKey,
+            });
+            if (
+              health.available &&
+              !availableProviders.find((p) => p.key === aiSettings.provider)
+            ) {
+              const providerInfo = AI_PROVIDERS[aiSettings.provider];
+              availableProviders.push({
+                key: aiSettings.provider,
+                name: providerInfo?.name || aiSettings.provider,
+                latency: health.latency,
+              });
+            }
+          }
+        }
+      } catch (settingsErr) {
+        // Ignore settings errors - user may not have AI settings configured
+      }
+
+      // If no providers available, return error with guidance
+      if (availableProviders.length === 0) {
+        return err(
+          res,
+          'No AI providers available. Please check configuration in AI Settings.',
+          503
+        );
+      }
+
+      console.log(
+        `[WorkflowAPI] Pre-flight check: ${availableProviders.length} providers available:`,
+        availableProviders.map((p) => p.name).join(', ')
+      );
+
+      // 06-03: Check budget before starting workflow
+      const budgetStatus = await checkBudget(db);
+      if (!budgetStatus.allowed) {
+        console.warn(
+          `[WorkflowAPI] Budget exceeded: ${budgetStatus.spend_gbp} GBP / ${budgetStatus.budget_gbp} GBP`
+        );
+        // Allow but warn - budget enforcement happens at execution time
+      }
+
       const instanceId = `wi-${Date.now()}`;
       const inputsJson = JSON.stringify(inputs || {});
 
@@ -469,5 +823,322 @@ export default async function handleWorkflows(
     }
   }
 
-  return err(res, 'Unknown workflow resource');
+  // ═══════════════════════════════════════════════════════════════
+  // DEAD LETTER QUEUE (D-04, D-05, D-06)
+  // ═══════════════════════════════════════════════════════════════
+
+  if (resource === 'dead-letter-list') {
+    // GET /api/data?resource=dead-letter-list&instance_id=xxx — List dead letter items for a workflow
+    if (req.method === 'GET') {
+      if (!instance_id) {
+        return err(res, 'instance_id required for dead letter list');
+      }
+
+      const [items] = await db.execute(
+        `SELECT id, workflow_instance_id, step_index, step_id, step_data, 
+                error_details, failure_timestamp, attempt_count, status, 
+                retry_action, created_at, updated_at
+         FROM workflow_dead_letter
+         WHERE workflow_instance_id = ?
+         ORDER BY failure_timestamp DESC`,
+        [instance_id]
+      );
+
+      return ok(res, {
+        items: items.map((item) => ({
+          ...item,
+          step_data: safeJson(item.step_data, null),
+        })),
+      });
+    }
+  }
+
+  if (resource === 'dead-letter') {
+    // GET /api/data?resource=dead-letter&id=xxx — Get single item details (D-06: inspect)
+    if (req.method === 'GET' && id) {
+      const [items] = await db.execute(
+        `SELECT * FROM workflow_dead_letter WHERE id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      const item = items[0];
+      return ok(res, {
+        item: {
+          ...item,
+          step_data: safeJson(item.step_data, null),
+        },
+      });
+    }
+
+    // POST /api/data?resource=dead-letter&id=xxx&action=retry — Re-queue for retry (D-06)
+    if (req.method === 'POST' && id && action === 'retry') {
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Update status to requeued
+      await db.execute(
+        `UPDATE workflow_dead_letter 
+         SET status = 'requeued', retry_action = 'retry', updated_at = NOW() 
+         WHERE id = ?`,
+        [id]
+      );
+
+      return ok(res, { success: true, message: 'Item requeued for retry' });
+    }
+
+    // POST /api/data?resource=dead-letter&id=xxx&action=resubmit — Modify and resubmit (D-06)
+    if (req.method === 'POST' && id && action === 'resubmit') {
+      const { modified_step_data } = req.body;
+
+      if (!modified_step_data) {
+        return err(res, 'modified_step_data required for resubmit');
+      }
+
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Validate step_data is valid JSON (T-03-03: validate modified data)
+      const parsedData = safeJson(modified_step_data, null);
+      if (!parsedData) {
+        return err(res, 'modified_step_data must be valid JSON');
+      }
+
+      // Update dead letter with modified data and mark as resubmitted
+      await db.execute(
+        `UPDATE workflow_dead_letter 
+         SET step_data = ?, retry_action = 'resubmit', status = 'requeued', updated_at = NOW() 
+         WHERE id = ?`,
+        [JSON.stringify(modified_step_data), id]
+      );
+
+      return ok(res, {
+        success: true,
+        message: 'Item resubmitted with modified data',
+      });
+    }
+
+    // DELETE /api/data?resource=dead-letter&id=xxx — Remove resolved items
+    if (req.method === 'DELETE' && id) {
+      // Verify ownership via workflow instance
+      const [items] = await db.execute(
+        `SELECT dl.*, wi.user_id 
+         FROM workflow_dead_letter dl
+         JOIN workflow_instances wi ON dl.workflow_instance_id = wi.id
+         WHERE dl.id = ?`,
+        [id]
+      );
+
+      if (items.length === 0) {
+        return err(res, 'Dead letter item not found', 404);
+      }
+
+      if (items[0].user_id !== userId) {
+        return err(res, 'Unauthorized', 403);
+      }
+
+      // Only allow deletion if status is 'resolved'
+      if (items[0].status !== 'resolved') {
+        return err(res, 'Can only delete resolved items', 400);
+      }
+
+      await db.execute('DELETE FROM workflow_dead_letter WHERE id = ?', [id]);
+
+      return ok(res, { success: true, deleted: id });
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // MANUAL OVERRIDE ENDPOINTS (D-11)
+  // ═══════════════════════════════════════════════════════════════
+
+  if (resource === 'workflow-instances' && id) {
+    // D-11: POST /api/data?resource=workflow-instances&id=xxx&action=reset-step&step_index=xxx
+    // Reset single step - clear pause_type, reset retry_count, clear last_error
+    if (req.method === 'POST' && action === 'reset-step') {
+      const { step_index } = req.query;
+
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      if (!step_index && step_index !== 0) {
+        return err(res, 'step_index required for reset-step');
+      }
+
+      // Reset the step: clear pause_type, reset retry_count, clear last_error
+      // For workflow_steps table
+      try {
+        await db.execute(
+          `UPDATE workflow_steps 
+           SET retry_count = 0, last_error = NULL, retry_status = NULL 
+           WHERE workflow_instance_id = ? AND step_index = ?`,
+          [id, parseInt(step_index, 10)]
+        );
+      } catch (stepErr) {
+        console.warn(
+          '[WorkflowAPI] workflow_steps table update skipped:',
+          stepErr.message
+        );
+      }
+
+      // For workflow_instances: clear pause_type for this workflow
+      try {
+        await db.execute(
+          `UPDATE workflow_instances 
+           SET pause_type = NULL, pause_reason = NULL, status = 'ready', updated_at = NOW() 
+           WHERE id = ?`,
+          [id]
+        );
+      } catch (pauseErr) {
+        // Columns might not exist - try basic update
+        await db.execute(
+          `UPDATE workflow_instances SET status = 'ready', updated_at = NOW() WHERE id = ?`,
+          [id]
+        );
+      }
+
+      return ok(res, {
+        success: true,
+        message: `Step ${step_index} reset successfully`,
+      });
+    }
+
+    // D-11: POST /api/data?resource=workflow-instances&id=xxx&action=reset
+    // Reset entire workflow - clear all pause_type, reset all retry counts, set status to 'ready'
+    if (req.method === 'POST' && action === 'reset') {
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      // Reset all steps: clear retry counts and errors
+      try {
+        await db.execute(
+          `UPDATE workflow_steps 
+           SET retry_count = 0, last_error = NULL, retry_status = NULL 
+           WHERE workflow_instance_id = ?`,
+          [id]
+        );
+      } catch (stepErr) {
+        console.warn(
+          '[WorkflowAPI] workflow_steps table update skipped:',
+          stepErr.message
+        );
+      }
+
+      // Reset workflow instance: clear pause_type, reset status
+      try {
+        await db.execute(
+          `UPDATE workflow_instances 
+           SET pause_type = NULL, pause_reason = NULL, status = 'ready', 
+               current_step_index = 0, updated_at = NOW() 
+           WHERE id = ?`,
+          [id]
+        );
+      } catch (pauseErr) {
+        // Columns might not exist - try basic update
+        await db.execute(
+          `UPDATE workflow_instances SET status = 'ready', current_step_index = 0, updated_at = NOW() WHERE id = ?`,
+          [id]
+        );
+      }
+
+      return ok(res, { success: true, message: 'Workflow reset successfully' });
+    }
+
+    // ECI-03: GET /api/data?resource=workflow-instances&id=xxx&action=provenance&step_index=xxx
+    // Get provenance data for a specific step
+    if (req.method === 'GET' && action === 'provenance') {
+      const { step_index } = req.query;
+
+      // Verify user owns the workflow
+      const [instances] = await db.execute(
+        'SELECT * FROM workflow_instances WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+
+      if (instances.length === 0) {
+        return err(res, 'Instance not found', 404);
+      }
+
+      const instance = instances[0];
+      let stepOutputs = instance.step_outputs;
+
+      if (typeof stepOutputs === 'string') {
+        try {
+          stepOutputs = JSON.parse(stepOutputs);
+        } catch {
+          stepOutputs = {};
+        }
+      }
+
+      // Find the step by index or get all
+      let provenanceData = {};
+
+      if (step_index !== undefined) {
+        const idx = parseInt(step_index, 10);
+        const stepKey = Object.keys(stepOutputs).find((_, i) => i === idx);
+        if (stepKey && stepOutputs[stepKey]?.rel_context) {
+          provenanceData = {
+            step_index: idx,
+            rel_context: stepOutputs[stepKey].rel_context,
+          };
+        }
+      } else {
+        // Return all steps with rel_context
+        for (const [key, value] of Object.entries(stepOutputs)) {
+          if (value?.rel_context) {
+            provenanceData[key] = value.rel_context;
+          }
+        }
+      }
+
+      return ok(res, { provenance: provenanceData });
+    }
+  }
+
+  return err(res, 'Unknown resource');
 }

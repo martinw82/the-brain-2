@@ -428,6 +428,233 @@ export async function queryGraph(db, filters = {}) {
   return rows;
 }
 
+/**
+ * Get all entities with a specific tag.
+ *
+ * @param {object} db - mysql2 pool or connection
+ * @param {string} tag - Tag to search for
+ * @returns {Promise<object[]>} - Array of entities with the tag
+ */
+export async function getEntitiesByTag(db, tag) {
+  if (!db || !tag) {
+    return [];
+  }
+
+  const [rows] = await db.execute(
+    `SELECT e.* FROM rel_entities e
+     JOIN rel_entity_tags t ON e.uri = t.uri
+     WHERE t.tag = ?
+     ORDER BY e.updated_at DESC`,
+    [tag]
+  );
+
+  return rows;
+}
+
+/**
+ * Query graph with pagination limits.
+ *
+ * @param {object} db - mysql2 pool or connection
+ * @param {object} filters - Query filters (see queryGraph)
+ * @param {number} [limit=50] - Max results
+ * @param {number} [offset=0] - Offset for pagination
+ * @returns {Promise<object[]>} - Matching entities
+ */
+export async function queryGraphWithLimit(
+  db,
+  filters = {},
+  limit = 50,
+  offset = 0
+) {
+  const queryFilters = { ...filters, limit, offset };
+  return queryGraph(db, queryFilters);
+}
+
+/**
+ * Generate natural language summary from entities.
+ *
+ * @param {object[]} entities - Array of entity objects
+ * @returns {string} - Natural language summary
+ */
+function generateEntitySummary(entities) {
+  if (!entities || entities.length === 0) {
+    return 'No relevant entities found.';
+  }
+
+  const byType = {};
+  for (const e of entities) {
+    const type = e.type || 'unknown';
+    if (!byType[type]) byType[type] = [];
+    byType[type].push(e);
+  }
+
+  const parts = [];
+  for (const [type, ents] of Object.entries(byType)) {
+    const names = ents.slice(0, 3).map((e) => {
+      const uri = e.uri || '';
+      const name = uri.split('/').pop() || type;
+      return name;
+    });
+    const suffix = ents.length > 3 ? ` (+${ents.length - 3} more)` : '';
+    parts.push(`${ents.length} ${type}(s): ${names.join(', ')}${suffix}`);
+  }
+
+  return parts.join('. ');
+}
+
+/**
+ * Get relevant REL context for a workflow step based on its configuration.
+ *
+ * @param {object} db - mysql2 pool or connection
+ * @param {object} step - Step definition with rel_context_template
+ * @param {object} workflowInputs - Workflow input parameters
+ * @returns {Promise<object>} - Context object with JSON + NL summary
+ */
+export async function getContextForStep(db, step, workflowInputs = {}) {
+  const template = step.rel_context_template;
+
+  if (!template || !db) {
+    return {
+      json: {},
+      summary: 'No REL context configured for this step.',
+      provenance: {
+        query_template: null,
+        entities_retrieved: 0,
+        query_paths: [],
+      },
+    };
+  }
+
+  const entities = [];
+  const queryPaths = [];
+
+  if (template.tags && Array.isArray(template.tags)) {
+    for (const tag of template.tags) {
+      const tagged = await getEntitiesByTag(db, tag);
+      if (tagged.length > 0) {
+        entities.push(...tagged);
+        queryPaths.push({ type: 'tag', value: tag, count: tagged.length });
+      }
+    }
+  }
+
+  if (template.related_entities > 0) {
+    const related = await queryGraph(db, {
+      limit: template.related_entities,
+      status: 'complete',
+    });
+    if (related.length > 0) {
+      entities.push(...related);
+      queryPaths.push({ type: 'related', count: related.length });
+    }
+  }
+
+  const uniqueEntities = entities.filter(
+    (e, i, arr) => arr.findIndex((x) => x.uri === e.uri) === i
+  );
+
+  const entityJson = uniqueEntities.map((e) => ({
+    uri: e.uri,
+    type: e.type,
+    status: e.status,
+    scope: e.scope,
+    metadata: e.metadata,
+  }));
+
+  const json = {
+    entities: entityJson,
+    tags_requested: template.tags || [],
+    include_lineage: template.include_lineage || false,
+    include_metadata: template.include_metadata || true,
+  };
+
+  const summary = generateEntitySummary(uniqueEntities);
+
+  return {
+    json,
+    summary: summary || 'No relevant entities found.',
+    provenance: {
+      query_template: template,
+      entities_retrieved: uniqueEntities.length,
+      query_paths: queryPaths,
+    },
+  };
+}
+
+/**
+ * Get successful workflow patterns for a capability.
+ * Returns patterns from completed workflows with matching capability.
+ *
+ * @param {object} db - mysql2 pool or connection
+ * @param {string} capability - Capability to match
+ * @param {number} [limit=5] - Max patterns to return
+ * @returns {Promise<object[]>} - Array of successful patterns
+ */
+export async function getSuccessfulWorkflowPatterns(db, capability, limit = 5) {
+  if (!db || !capability) {
+    return [];
+  }
+
+  const [rows] = await db.execute(
+    `SELECT wi.id, wi.status, wi.current_step_index, wi.step_outputs,
+            w.capability
+     FROM workflow_instances wi
+     JOIN workflow_templates w ON wi.workflow_template_id = w.id
+     WHERE w.capability = ? AND wi.status = 'complete'
+     ORDER BY wi.updated_at DESC
+     LIMIT ?`,
+    [capability, limit]
+  );
+
+  return rows.map((row) => ({
+    workflow_id: row.id,
+    capability: row.capability,
+    success_rate: 1.0,
+    step_outputs: row.step_outputs,
+  }));
+}
+
+/**
+ * Get step provenance data - which entities influenced an AI decision.
+ *
+ * @param {object} db - mysql2 pool or connection
+ * @param {string} stepInstanceId - Step instance ID
+ * @returns {Promise<object>} - Provenance data
+ */
+export async function getStepProvenance(db, stepInstanceId) {
+  if (!db || !stepInstanceId) {
+    return null;
+  }
+
+  const [rows] = await db.execute(
+    `SELECT step_outputs FROM workflow_instances 
+     WHERE id = ?`,
+    [stepInstanceId]
+  );
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  let outputs = rows[0].step_outputs;
+  if (typeof outputs === 'string') {
+    try {
+      outputs = JSON.parse(outputs);
+    } catch {
+      outputs = {};
+    }
+  }
+
+  const stepOutput = outputs[stepInstanceId] || {};
+  const provenance = stepOutput.rel_context?.provenance || {};
+
+  return {
+    query_paths: provenance.query_paths || [],
+    entities_influenced: provenance.entities_retrieved || 0,
+    decision_factors: stepOutput.rel_context?.entities || [],
+  };
+}
+
 // Constants exported for validation in other modules
 export {
   ENTITY_TYPES,
@@ -447,6 +674,11 @@ export default {
   getLineage,
   pruneOrphans,
   queryGraph,
+  getEntitiesByTag,
+  queryGraphWithLimit,
+  getContextForStep,
+  getSuccessfulWorkflowPatterns,
+  getStepProvenance,
   ENTITY_TYPES,
   ENTITY_STATUSES,
   ENTITY_SCOPES,

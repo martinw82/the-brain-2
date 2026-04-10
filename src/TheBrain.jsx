@@ -894,6 +894,7 @@ export default function TheBrain({
     { id: 'skills', label: '🤖 Skills' },
     { id: 'workflows', label: '⚙️ Workflows' },
     { id: 'workflow-instances', label: '📋 Instances' },
+    { id: 'workflow-builder', label: '🔨 Builder' },
     { id: 'integrations', label: '🔌 Connect' },
     { id: 'ideas', label: '💡 Ideas' },
     {
@@ -907,6 +908,7 @@ export default function TheBrain({
       label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}`,
     },
     { id: 'provider-test', label: 'Provider Test' },
+    { id: 'diagnostics', label: 'Diagnostics' },
     { id: 'export', label: '📤 Export' },
   ];
   const BRAIN_TABS =

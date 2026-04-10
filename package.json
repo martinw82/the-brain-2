@@ -32,6 +32,7 @@
     "bcryptjs": "^2.4.3",
     "dompurify": "^3.3.3",
     "dotenv": "^17.3.1",
+    "jsonpath-plus": "^10.0.0",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "3.11.3",
     "react": "^18.3.1",

@@ -37,21 +37,47 @@ export default async function handler(req, res) {
   const db = await getDb();
 
   try {
-    const { job_id, task_id, status, result, error, usage, manifest, insights } = req.body || {};
+    const {
+      job_id,
+      task_id,
+      status,
+      result,
+      error,
+      usage,
+      manifest,
+      insights,
+    } = req.body || {};
 
-    console.log(`[Worker Callback] Request body:`, JSON.stringify(req.body, null, 2));
+    console.log(
+      `[Worker Callback] Request body:`,
+      JSON.stringify(req.body, null, 2)
+    );
 
     if (!job_id || !status) {
-      console.error(`[Worker Callback] Missing required fields: job_id=${job_id}, status=${status}`);
+      console.error(
+        `[Worker Callback] Missing required fields: job_id=${job_id}, status=${status}`
+      );
       return res.status(400).json({ error: 'job_id and status are required' });
     }
 
-    console.log(`[Worker Callback] Received result for job ${job_id}: ${status}`);
+    console.log(
+      `[Worker Callback] Received result for job ${job_id}: ${status}`
+    );
+
+    // D-03: Extract provider_used from worker response
+    // The worker should include provider_used in the result object
+    const provider_used =
+      result?.provider_used || result?.provider || usage?.model_used || null;
+    const model_used = result?.model || usage?.model_used || null;
+
+    console.log(
+      `[Worker Callback] Provider tracking: provider_used=${provider_used}, model=${model_used}`
+    );
 
     // Update job_queue status
     const jobStatus = status === 'success' ? 'completed' : 'failed';
     console.log(`[Worker Callback] Setting job status to: ${jobStatus}`);
-    
+
     const [updateResult] = await db.execute(
       `UPDATE job_queue 
        SET status = ?, 
@@ -61,7 +87,10 @@ export default async function handler(req, res) {
        WHERE id = ?`,
       [jobStatus, result ? JSON.stringify(result) : null, error || null, job_id]
     );
-    console.log(`[Worker Callback] Updated job ${job_id} status to ${jobStatus}, affected rows:`, updateResult.affectedRows);
+    console.log(
+      `[Worker Callback] Updated job ${job_id} status to ${jobStatus}, affected rows:`,
+      updateResult.affectedRows
+    );
 
     // Find the workflow instance waiting for this job
     // For now, find most recent running instance for this user
@@ -76,7 +105,8 @@ export default async function handler(req, res) {
 
     // Store the result for the workflow runner to pick up
     // Using a simple in-memory store for now (can use Redis/DB for production)
-    global.WORKER_CALLBACK_RESULTS = global.WORKER_CALLBACK_RESULTS || new Map();
+    global.WORKER_CALLBACK_RESULTS =
+      global.WORKER_CALLBACK_RESULTS || new Map();
     global.WORKER_CALLBACK_RESULTS.set(job_id, {
       job_id,
       task_id,
@@ -93,17 +123,19 @@ export default async function handler(req, res) {
     if (instances.length > 0) {
       const instance = instances[0];
       console.log(`[Worker Callback] Found workflow instance: ${instance.id}`);
-      
+
       // Update instance step_results with worker result
       let stepResults = {};
       try {
         const raw = instance.step_results || '{}';
         stepResults = typeof raw === 'string' ? JSON.parse(raw) : raw;
       } catch {}
-      
+
       stepResults.worker_results = stepResults.worker_results || {};
       stepResults.worker_results[job_id] = {
         status,
+        provider_used,
+        model_used,
         received_at: new Date().toISOString(),
       };
 
@@ -113,7 +145,7 @@ export default async function handler(req, res) {
       );
     }
 
-    // Log the callback
+    // Log the callback with provider tracking (D-03)
     await db.execute(
       `INSERT INTO execution_log (run_id, workflow_id, worker_id, provider, cost_usd, tokens_used, duration_ms, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -121,7 +153,7 @@ export default async function handler(req, res) {
         job_id,
         instances[0]?.workflow_template_id || null,
         'worker-callback',
-        usage?.model_used || 'unknown',
+        provider_used || 'unknown',
         usage?.cost_gbp || 0,
         usage?.tokens || 0,
         0,
@@ -134,7 +166,6 @@ export default async function handler(req, res) {
       job_id,
       timestamp: new Date().toISOString(),
     });
-
   } catch (e) {
     console.error('[Worker Callback] Error:', e);
     return res.status(500).json({ error: e.message });

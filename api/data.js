@@ -742,9 +742,8 @@ export default async function handler(req, res) {
     // This runs once on first request after cold start
     if (!startupRan) {
       startupRan = true;
-      initStartup(db).catch((err) => {
-        console.error('[DATA-API] Startup init failed:', err.message);
-      });
+      // initStartup is fire-and-forget, don't chain .catch() on it (it returns undefined)
+      initStartup(db);
     }
 
     const context = {
@@ -769,10 +768,15 @@ export default async function handler(req, res) {
   } catch (e) {
     console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
     console.error(e.stack);
-    return err(res, `Server error: ${e.message}`, 500, {
+    // Include more context in error response for debugging
+    const extraDetails = {
       code: e.code,
       stack: e.stack?.split('\n').slice(0, 5).join('\n'),
-    });
+      resource,
+      method: req.method,
+      userId: auth?.userId || 'anonymous',
+    };
+    return err(res, `Server error: ${e.message}`, 500, extraDetails);
   } finally {
     if (db) {
       try {

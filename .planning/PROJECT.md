@@ -1,6 +1,6 @@
 # Project: The Brain 2.0
 
-**Last updated:** 2026-04-06 after initialization
+**Last updated:** 2026-04-08 after Phase 6 completion
 
 ## What This Is
 
@@ -60,14 +60,20 @@ This is a **brownfield project** — code already exists and has been actively d
 - ✅ Trust ladder system with gates
 - ✅ Provider cascade system (multiple AI providers)
 - ✅ Provider Test UI with per-model cards
+- ✅ Workflow retry with exponential backoff (Phase 3)
+- ✅ Dead letter queue for failed steps (Phase 3)
+- ✅ Timeout handling for long-running steps (Phase 3)
 
 ### Active
 
 - [ ] REL System Unification — bridge user tags/metadata to REL graph
-- [ ] AI Provider Stability — permanent fix for free tier exhaustion
 - [ ] Workflow Builder UI — visual workflow definition
 - [ ] Full SQL schema documentation
 - [ ] Performance improvements for memory retrieval
+
+### Validated (Phase 6)
+
+- ✅ AI Provider Stability — permanent fix for free tier exhaustion (2026-04-08)
 
 ### Out of Scope
 

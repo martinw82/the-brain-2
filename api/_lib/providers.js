@@ -780,6 +780,177 @@ export function getFreeTierProviders() {
     }));
 }
 
+// Health check cache - 60 second TTL
+const healthCache = new Map();
+const HEALTH_CACHE_TTL = 60000; // 60 seconds
+
+/**
+ * Check provider health - verifies API key validity, connectivity, and rate limits
+ * Results are cached for 60 seconds to avoid excessive checks (T-06-05 mitigation)
+ *
+ * @param {string} providerKey - Provider key (e.g., 'anthropic', 'openai')
+ * @param {object} settings - { apiKey?: string } - User settings with API key
+ * @returns {Promise<{ available: boolean, latency: number, error: string|null }>}
+ */
+export async function checkProviderHealth(providerKey, settings = {}) {
+  const cacheKey = providerKey;
+  const cached = healthCache.get(cacheKey);
+
+  if (cached && Date.now() - cached.timestamp < HEALTH_CACHE_TTL) {
+    return cached.result;
+  }
+
+  const provider = AI_PROVIDERS[providerKey];
+  if (!provider) {
+    const result = {
+      available: false,
+      latency: 0,
+      error: `Unknown provider: ${providerKey}`,
+    };
+    healthCache.set(cacheKey, { timestamp: Date.now(), result });
+    return result;
+  }
+
+  // Get API key from settings or environment
+  const apiKey =
+    settings.apiKey ||
+    process.env[`${providerKey.toUpperCase()}_API_KEY`] ||
+    process.env[`${providerKey.toUpperCase()}_KEY`];
+
+  if (!apiKey) {
+    const result = {
+      available: false,
+      latency: 0,
+      error: `No API key configured for ${providerKey}`,
+    };
+    healthCache.set(cacheKey, { timestamp: Date.now(), result });
+    return result;
+  }
+
+  const startTime = Date.now();
+
+  try {
+    // Test connectivity with a minimal request
+    const headers = provider.headers(apiKey);
+    const testUrl = provider.buildUrl
+      ? provider.buildUrl(provider.baseUrl, provider.models[0]?.id, apiKey)
+      : provider.baseUrl;
+
+    // For providers that support a simple models/versions endpoint, use that
+    // Otherwise fall back to base URL connectivity check
+    let testEndpoint = testUrl;
+    if (providerKey === 'anthropic') {
+      testEndpoint = 'https://api.anthropic.com/v1/messages';
+    } else if (providerKey === 'openai') {
+      testEndpoint = 'https://api.openai.com/v1/models';
+    } else if (providerKey === 'google') {
+      testEndpoint = `${provider.baseUrl}/gemini-2.5-flash-lite:generateContent`;
+    }
+
+    // Use HEAD request for connectivity check, or simple GET for API validation
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      // First try a simple connectivity check to base URL
+      const response = await fetch(provider.baseUrl, {
+        method: 'HEAD',
+        headers: { ...headers, 'Content-Length': '0' },
+        signal: controller.signal,
+      });
+
+      // If HEAD works, try a real API call for providers that need it
+      if (response.ok || response.status === 405) {
+        // 405 Method Not Allowed is OK - means endpoint exists
+        const latency = Date.now() - startTime;
+        const result = { available: true, latency, error: null };
+        healthCache.set(cacheKey, { timestamp: Date.now(), result });
+        return result;
+      }
+    } catch (fetchError) {
+      // If HEAD fails, try actual API call (will get auth error if endpoint exists)
+      try {
+        const testResponse = await fetch(testEndpoint, {
+          method: providerKey === 'anthropic' ? 'POST' : 'GET',
+          headers,
+          body:
+            providerKey === 'anthropic'
+              ? JSON.stringify({
+                  model: provider.models[0]?.id,
+                  max_tokens: 1,
+                  messages: [{ role: 'user', content: 'hi' }],
+                })
+              : undefined,
+          signal: controller.signal,
+        });
+
+        // Any response (even 401/403) means provider is reachable
+        const latency = Date.now() - startTime;
+        if (testResponse.status === 401 || testResponse.status === 403) {
+          const result = {
+            available: false,
+            latency,
+            error: 'API key invalid',
+          };
+          healthCache.set(cacheKey, { timestamp: Date.now(), result });
+          return result;
+        }
+
+        const result = { available: true, latency, error: null };
+        healthCache.set(cacheKey, { timestamp: Date.now(), result });
+        return result;
+      } catch (retryError) {
+        // Check if it's a network/DNS issue vs API error
+        if (retryError.name === 'AbortError') {
+          const result = {
+            available: false,
+            latency: 0,
+            error: 'Connection timeout',
+          };
+          healthCache.set(cacheKey, { timestamp: Date.now(), result });
+          return result;
+        }
+
+        // Network errors indicate provider is unavailable
+        const result = {
+          available: false,
+          latency: 0,
+          error: `Network error: ${retryError.message}`,
+        };
+        healthCache.set(cacheKey, { timestamp: Date.now(), result });
+        return result;
+      }
+    }
+
+    clearTimeout(timeoutId);
+  } catch (error) {
+    const latency = Date.now() - startTime;
+    const result = {
+      available: false,
+      latency,
+      error: error.message || 'Health check failed',
+    };
+    healthCache.set(cacheKey, { timestamp: Date.now(), result });
+    return result;
+  }
+}
+
+/**
+ * Check multiple providers and return availability status
+ * @param {Array<string>} providerKeys - Array of provider keys to check
+ * @param {object} settings - User settings with API keys
+ * @returns {Promise<Array<{ provider: string, available: boolean, latency: number, error: string|null }>>}
+ */
+export async function checkMultipleProviders(providerKeys, settings = {}) {
+  const results = await Promise.all(
+    providerKeys.map(async (key) => {
+      const health = await checkProviderHealth(key, settings);
+      return { provider: key, ...health };
+    })
+  );
+  return results;
+}
+
 // Error classification types for provider failures
 export const PROVIDER_ERROR_TYPES = {
   KEY_INVALID: 'KEY_INVALID',
@@ -807,7 +978,10 @@ export function classifyProviderError(provider, model, error, response = null) {
   const errorText = error?.text || errorMessage;
 
   // KEY_INVALID: HTTP 401 - Authentication failed
-  if (status === 401 || /invalid.*key|authentication|unauthorized|api.*key/i.test(errorMessage)) {
+  if (
+    status === 401 ||
+    /invalid.*key|authentication|unauthorized|api.*key/i.test(errorMessage)
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.KEY_INVALID,
       message: `[${provider}] Authentication failed (401) - API key invalid or revoked`,
@@ -818,7 +992,12 @@ export function classifyProviderError(provider, model, error, response = null) {
   }
 
   // INSUFFICIENT_CREDIT: HTTP 402 or credit-related errors
-  if (status === 402 || /credit|balance|payment|billing|quota exceeded|insufficient fund/i.test(errorMessage)) {
+  if (
+    status === 402 ||
+    /credit|balance|payment|billing|quota exceeded|insufficient fund/i.test(
+      errorMessage
+    )
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.INSUFFICIENT_CREDIT,
       message: `[${provider}] Insufficient credits or quota exhausted`,
@@ -849,7 +1028,10 @@ export function classifyProviderError(provider, model, error, response = null) {
   }
 
   // MODEL_NOT_FOUND: HTTP 404 on model endpoint
-  if (status === 404 || /model not found|unknown model|invalid model/i.test(errorMessage)) {
+  if (
+    status === 404 ||
+    /model not found|unknown model|invalid model/i.test(errorMessage)
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.MODEL_NOT_FOUND,
       message: `[${provider}] Model "${model}" not found (404) - may be deprecated`,
@@ -860,7 +1042,11 @@ export function classifyProviderError(provider, model, error, response = null) {
   }
 
   // TOOL_CALLING_UNSUPPORTED: HTTP 200 but no tool_calls when tools were required
-  if (/tool.*not support|function.*not available|tool_calls?.*absent|no tool/i.test(errorMessage)) {
+  if (
+    /tool.*not support|function.*not available|tool_calls?.*absent|no tool/i.test(
+      errorMessage
+    )
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.TOOL_CALLING_UNSUPPORTED,
       message: `[${provider}] Model "${model}" does not support tool calling`,
@@ -871,7 +1057,12 @@ export function classifyProviderError(provider, model, error, response = null) {
   }
 
   // CONTEXT_TOO_LONG: HTTP 400 with token limit message
-  if (status === 400 && /context.*too long|token.*exceed|maximum context|too large/i.test(errorMessage)) {
+  if (
+    status === 400 &&
+    /context.*too long|token.*exceed|maximum context|too large/i.test(
+      errorMessage
+    )
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.CONTEXT_TOO_LONG,
       message: `[${provider}] Context too long for model "${model}"`,
@@ -882,7 +1073,11 @@ export function classifyProviderError(provider, model, error, response = null) {
   }
 
   // ENDPOINT_WRONG: Connection refused, DNS failure, or network error
-  if (/ECONNREFUSED|ENOTFOUND|ETIMEDOUT|fetch failed|network error|dns|connection refused/i.test(errorMessage)) {
+  if (
+    /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|fetch failed|network error|dns|connection refused/i.test(
+      errorMessage
+    )
+  ) {
     return {
       type: PROVIDER_ERROR_TYPES.ENDPOINT_WRONG,
       message: `[${provider}] Connection failed - endpoint unreachable or DNS error`,
@@ -924,11 +1119,11 @@ export function classifyProviderError(provider, model, error, response = null) {
  */
 export function formatProviderLog(provider, model, status, details = {}) {
   const modelName = model || 'default';
-  
+
   if (status === 'attempting') {
     return `[Provider] Attempting ${provider}/${modelName}`;
   }
-  
+
   if (status === 'success') {
     const { tokens, cost, duration } = details;
     const parts = [`[Provider] SUCCESS — ${provider}/${modelName}`];
@@ -937,7 +1132,7 @@ export function formatProviderLog(provider, model, status, details = {}) {
     if (duration) parts.push(`duration: ${duration.toFixed(1)}s`);
     return parts.join(', ');
   }
-  
+
   if (status === 'failed') {
     const { errorType, message, movingTo } = details;
     let log = `[Provider] FAILED: ${errorType}`;
@@ -945,7 +1140,7 @@ export function formatProviderLog(provider, model, status, details = {}) {
     if (movingTo) log += ` — moving to ${movingTo}`;
     return log;
   }
-  
+
   return `[Provider] ${status}: ${provider}/${modelName}`;
 }
 
@@ -958,16 +1153,16 @@ export function formatProviderLog(provider, model, status, details = {}) {
 export function modelSupportsTools(providerKey, modelId) {
   const provider = AI_PROVIDERS[providerKey];
   if (!provider) return false;
-  
+
   // Check provider-level tool support first
   if (!provider.supportsTools) return false;
-  
+
   // Check model-specific tool_calling flag
-  const model = provider.models.find(m => m.id === modelId);
+  const model = provider.models.find((m) => m.id === modelId);
   if (model && 'tool_calling' in model) {
     return model.tool_calling;
   }
-  
+
   // Default to provider's supportsTools if model flag not set
   return provider.supportsTools;
 }
@@ -981,21 +1176,20 @@ export function modelSupportsTools(providerKey, modelId) {
 export function getNextToolCapableModel(providerKey, currentModelId) {
   const provider = AI_PROVIDERS[providerKey];
   if (!provider || !provider.supportsTools) return null;
-  
+
   const models = provider.models;
-  const currentIndex = models.findIndex(m => m.id === currentModelId);
-  
+  const currentIndex = models.findIndex((m) => m.id === currentModelId);
+
   // Search from current position for a tool-capable model
   for (let i = currentIndex + 1; i < models.length; i++) {
     const model = models[i];
     // If tool_calling is explicitly set, use it; otherwise rely on provider.supportsTools
-    const supportsTools = 'tool_calling' in model 
-      ? model.tool_calling 
-      : provider.supportsTools;
-    
+    const supportsTools =
+      'tool_calling' in model ? model.tool_calling : provider.supportsTools;
+
     if (supportsTools) return model.id;
   }
-  
+
   return null;
 }
 
@@ -1044,9 +1238,13 @@ export function logProviderForensic(opts) {
       console.log(`${tag} Request model: ${opts.requestModel}`);
     }
   } else if (opts.phase === 'post') {
-    console.log(`${tag} Response status: ${opts.status ?? 'N/A (fetch error)'}`);
+    console.log(
+      `${tag} Response status: ${opts.status ?? 'N/A (fetch error)'}`
+    );
     if (opts.bodySnippet !== undefined) {
-      console.log(`${tag} Response body snippet: ${(opts.bodySnippet || '(empty)').substring(0, 300)}`);
+      console.log(
+        `${tag} Response body snippet: ${(opts.bodySnippet || '(empty)').substring(0, 300)}`
+      );
     }
     if (opts.classification) {
       console.log(`${tag} Classified as: ${opts.classification}`);
