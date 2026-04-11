@@ -140,11 +140,11 @@ export async function runSynthesisWorker(db, options = {}) {
       const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
-if (needsLLM) {
+      if (needsLLM) {
         // Use provided aiCall function, or fallback to API
         let llmResult = null;
         let providerUsed = null;
-        
+
         const synthesizePrompt = `You are a synthesis engine. Extract summaries from this note. 
 Respond ONLY with valid JSON like: {"l0":"summary","l1":"action","l2":"analysis"}
 
@@ -160,12 +160,12 @@ ${synthesisText.substring(0, 3000)}`;
             console.log('[Synthesis] aiCall failed:', e.message);
           }
         }
-        
+
         // Fallback to API call if aiCall not available
         if (!llmResult) {
           try {
-            const baseUrl = process.env.VERCEL_URL 
-              ? `https://${process.env.VERCEL_URL}` 
+            const baseUrl = process.env.VERCEL_URL
+              ? `https://${process.env.VERCEL_URL}`
               : 'http://localhost:3000';
 
             const response = await fetch(`${baseUrl}/api/agents`, {
@@ -180,13 +180,14 @@ ${synthesisText.substring(0, 3000)}`;
 
             if (response.ok) {
               const data = await response.json();
-            llmResult = data.content || data.response || '';
-            providerUsed = data.provider || 'kilo/free';
-          } else {
-            console.log('[Synthesis] /api/agents failed:', response.status);
+              llmResult = data.content || data.response || '';
+              providerUsed = data.provider || 'kilo/free';
+            } else {
+              console.log('[Synthesis] /api/agents failed:', response.status);
+            }
+          } catch (e) {
+            console.log('[Synthesis] /api/agents error:', e.message);
           }
-        } catch (e) {
-          console.log('[Synthesis] /api/agents error:', e.message);
         }
 
         if (llmResult) {
