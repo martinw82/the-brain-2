@@ -516,6 +516,7 @@ export const providerTest = {
 
 // ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────
 export const providerDiagnostics = {
+  synthesizeTest: (prompt) => req('POST', '/api/provider-diagnostics/synthesize', { prompt }),
   getAll: () => get(`${BASE}/api/provider-diagnostics`),
   test: (providerId, modelId) =>
     post(`${BASE}/api/provider-diagnostics/test`, { providerId, modelId }),
