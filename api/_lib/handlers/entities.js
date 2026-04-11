@@ -705,7 +705,7 @@ export default async function handleEntities(
       }
 
       // Estimate import for cost guard
-      const { preFlightEstimate } = await import('../../src/smartDump.js');
+      const { preFlightEstimate } = await import('../../../src/smartDump.js');
 
       const results = { structural: null, distiller: null };
 
@@ -713,7 +713,7 @@ export default async function handleEntities(
       if (mode === 'structural' || mode === 'both') {
         if (!directoryTree)
           return err(res, 'directoryTree required for structural mode');
-        const { structuralDump } = await import('../../src/smartDump.js');
+        const { structuralDump } = await import('../../../src/smartDump.js');
         results.structural = await structuralDump(
           db,
           projectId,
@@ -744,7 +744,7 @@ export default async function handleEntities(
           });
         }
 
-        const { distillerDump } = await import('../../src/smartDump.js');
+        const { distillerDump } = await import('../../../src/smartDump.js');
         results.distiller = await distillerDump(db, content, options);
       }
 
@@ -758,7 +758,7 @@ export default async function handleEntities(
 
       if (!content) return err(res, 'content required for estimate');
 
-      const { preFlightEstimate } = await import('../../src/smartDump.js');
+      const { preFlightEstimate } = await import('../../../src/smartDump.js');
       const estimate = preFlightEstimate(content, {
         maxChunkSize: max_chunk_size ? parseInt(max_chunk_size) : undefined,
         tokenBudget: token_budget ? parseInt(token_budget) : undefined,
