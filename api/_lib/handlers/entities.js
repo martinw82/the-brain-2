@@ -815,7 +815,7 @@ export default async function handleEntities(
         return ok(res, { pending: rows[0].count });
       }
 
-// Run synthesis worker
+      // Run synthesis worker
       if (run === 'true') {
         const { runSynthesisWorker } =
           await import('../../../src/synthesisWorker.js');
@@ -830,9 +830,51 @@ export default async function handleEntities(
           skipped: results.skipped,
         });
       }
-            } catch {}
-            return null;
-          },
+
+      return err(res, 'use: ?status=pending or ?run=true');
+      }
+
+      // Internal synthesis with server LLM (bypasses user auth)
+      // For server-side workers that need direct LLM access
+      if (run === 'internal') {
+        const { runSynthesisWorker } = await import('../../../src/synthesisWorker.js');
+        
+        // Create server-side LLM caller using env keys
+        const aiCall = async (prompt) => {
+          const { getProvider, AI_PROVIDERS } = await import('../providers.js');
+          
+          // Try providers in order until one works
+          const providers = ['anthropic', 'deepseek', 'moonshot', 'mistral'];
+          for (const key of providers) {
+            try {
+              const apiKey = process.env[key.toUpperCase() + '_API_KEY'];
+              if (!apiKey) continue;
+              
+              const provider = AI_PROVIDERS[key];
+              if (!provider) continue;
+              
+              const body = provider.formatRequest('You are a helpful assistant.', prompt, { max_tokens: 500 });
+              const resp = await fetch(provider.baseUrl, {
+                method: 'POST',
+                headers: provider.headers(apiKey),
+                body: JSON.stringify(body),
+              });
+              
+              if (resp.ok) {
+                const data = await resp.json();
+                return provider.parseResponse(data);
+              }
+            } catch (e) {
+              console.log(`[Internal Synth] ${key} failed: ${e.message}`);
+            }
+          }
+          return null;
+        };
+        
+        const results = await runSynthesisWorker(db, {
+          batchSize: batch_size ? parseInt(batch_size) : undefined,
+          dryRun: dry_run === 'true',
+          aiCall,
         });
         return ok(res, {
           success: true,
@@ -841,8 +883,6 @@ export default async function handleEntities(
           skipped: results.skipped,
         });
       }
-
-      return err(res, 'use: ?status=pending or ?run=true');
     }
 
     // POST: bulk actions

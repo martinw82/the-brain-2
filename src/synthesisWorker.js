@@ -112,6 +112,7 @@ function lightExtract(text) {
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = options.batchSize || DEFAULT_BATCH_SIZE;
   const dryRun = options.dryRun === true;
+  const aiCall = options.aiCall; // Optional LLM caller function
 
   // Fetch pending items
   const limitVal = Math.max(1, Math.min(100, batchSize || 50));
@@ -139,34 +140,46 @@ export async function runSynthesisWorker(db, options = {}) {
       const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
-      if (needsLLM) {
-        // Use the established /api/agents endpoint
+if (needsLLM) {
+        // Use provided aiCall function, or fallback to API
         let llmResult = null;
         let providerUsed = null;
-
+        
         const synthesizePrompt = `You are a synthesis engine. Extract summaries from this note. 
 Respond ONLY with valid JSON like: {"l0":"summary","l1":"action","l2":"analysis"}
 
 Note content:
 ${synthesisText.substring(0, 3000)}`;
 
-        try {
-          const baseUrl = process.env.VERCEL_URL
-            ? `https://${process.env.VERCEL_URL}`
-            : 'http://localhost:3000';
+        // Try provided aiCall first (server-side)
+        if (aiCall) {
+          try {
+            llmResult = await aiCall(synthesizePrompt);
+            providerUsed = 'internal';
+          } catch (e) {
+            console.log('[Synthesis] aiCall failed:', e.message);
+          }
+        }
+        
+        // Fallback to API call if aiCall not available
+        if (!llmResult) {
+          try {
+            const baseUrl = process.env.VERCEL_URL 
+              ? `https://${process.env.VERCEL_URL}` 
+              : 'http://localhost:3000';
 
-          const response = await fetch(`${baseUrl}/api/agents`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'execute',
-              prompt: synthesizePrompt,
-              mode: 'fast',
-            }),
-          });
+            const response = await fetch(`${baseUrl}/api/agents`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'execute',
+                prompt: synthesizePrompt,
+                mode: 'fast',
+              }),
+            });
 
-          if (response.ok) {
-            const data = await response.json();
+            if (response.ok) {
+              const data = await response.json();
             llmResult = data.content || data.response || '';
             providerUsed = data.provider || 'kilo/free';
           } else {
