@@ -1,9 +1,11 @@
 // api/provider-diagnostics.js — Provider Diagnostics API Endpoints
 // Provides diagnostics, testing, and management for AI providers
+// Added: POST /synthesize — server-side LLM cascade test for Synthesis tab (diagnostics only)
+//        Real synthesis (user files) still uses handleEntities → user's saved settings
 
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
-import AI_PROVIDERS, { checkProviderHealth } from './_lib/providers.js';
+import AI_PROVIDERS, { checkProviderHealth, maskApiKey, maskProviderUrl, classifyProviderError, logProviderForensic } from './_lib/providers.js';
 import {
   getProviderStats,
   getAllProvidersStats,
@@ -28,6 +30,26 @@ const ENV_API_KEYS = {
   together: process.env.TOGETHER_API_KEY,
 };
 
+// ── FREE CASCADE ORDER — matches documented cascade in PROVIDER_CONFIG.md ──
+// Attempt free tier first, paid only as last resort
+const FREE_CASCADE = [
+  { provider: 'kilocode', model: 'kilo-auto/free' },
+  { provider: 'kilocode', model: 'corethink:free' },
+  { provider: 'mistral',  model: 'mistral-small-latest' },
+  { provider: 'google',   model: 'gemini-2.5-flash-lite' },
+  { provider: 'groq',     model: 'llama-3.3-70b-versatile' },
+  { provider: 'google',   model: 'gemini-2.5-flash' },
+  { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+  { provider: 'openrouter', model: 'auto' },
+];
+
+// Paid fallback — only reached if ALL free tier fails
+const PAID_CASCADE = [
+  { provider: 'kilocode',  model: 'kilo-auto/balanced' },
+  { provider: 'anthropic', model: 'claude-3-5-haiku-20241022' },
+  { provider: 'openai',    model: 'gpt-4o-mini' },
+];
+
 function getAuth(req) {
   const h = req.headers['authorization'] || '';
   if (!h.startsWith('Bearer ')) return null;
@@ -38,49 +60,25 @@ function getAuth(req) {
   }
 }
 
-function calculateCost(provider, modelId) {
-  const p = AI_PROVIDERS[provider];
-  if (!p) return 0;
-  const model = p.models.find((m) => m.id === modelId);
-  if (!model) return 0;
-  return (model.pricing?.input || 0) + (model.pricing?.output || 0);
-}
-
+// ── SINGLE PROVIDER TEST (for Overview/Test tabs) ──────────────
 async function testProvider(providerKey, modelId) {
   const config = AI_PROVIDERS[providerKey];
-  if (!config) {
-    return {
-      success: false,
-      latency: 0,
-      error: `Unknown provider: ${providerKey}`,
-    };
-  }
+  if (!config) return { success: false, latency: 0, error: `Unknown provider: ${providerKey}` };
 
   const apiKey = ENV_API_KEYS[providerKey];
   const model = modelId || config.models[0]?.id;
   const testPrompt = 'Say hello in one sentence.';
 
-  if (!apiKey) {
-    return { success: false, latency: 0, error: 'No API key configured' };
-  }
+  if (!apiKey) return { success: false, latency: 0, error: 'No API key configured' };
 
   const messages = [{ role: 'user', content: testPrompt }];
   const settings = { model };
 
   let requestBody;
   try {
-    requestBody = config.formatRequest(
-      'You are a test assistant.',
-      messages,
-      settings,
-      null
-    );
+    requestBody = config.formatRequest('You are a test assistant.', messages, settings, null);
   } catch (fmtErr) {
-    return {
-      success: false,
-      latency: 0,
-      error: `Request format error: ${fmtErr.message}`,
-    };
+    return { success: false, latency: 0, error: `Request format error: ${fmtErr.message}` };
   }
 
   const requestUrl = config.buildUrl
@@ -88,32 +86,22 @@ async function testProvider(providerKey, modelId) {
     : config.baseUrl;
 
   const startTime = Date.now();
-
   try {
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: config.headers(apiKey),
       body: JSON.stringify(requestBody),
     });
-
     const latency = Date.now() - startTime;
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => 'Unknown error');
-      return {
-        success: false,
-        latency,
-        error: `HTTP ${response.status}: ${errorText.substring(0, 100)}`,
-      };
+      return { success: false, latency, error: `HTTP ${response.status}: ${errorText.substring(0, 100)}` };
     }
 
     const data = await response.json().catch(() => ({}));
     const parsed = config.parseResponse(data);
-
-    if (parsed.content || parsed.toolCalls) {
-      return { success: true, latency, error: null };
-    }
-
+    if (parsed.content || parsed.toolCalls) return { success: true, latency, error: null };
     return { success: false, latency, error: 'No content in response' };
   } catch (err) {
     const latency = Date.now() - startTime;
@@ -121,6 +109,131 @@ async function testProvider(providerKey, modelId) {
   }
 }
 
+// ── SYNTHESIS CASCADE — tries free tier then paid, logs every attempt ──
+// NOTE: This is ONLY for the Diagnostics "Test LLM Cascade" button.
+//       Real user synthesis uses handleEntities → user's saved provider settings.
+async function runSynthesisCascade(prompt) {
+  const log = [];
+  const timestamp = () => new Date().toISOString();
+
+  log.push(`[${timestamp()}] Synthesis LLM cascade starting`);
+  log.push(`[INFO] Prompt length: ${prompt.length} chars`);
+  log.push(`[INFO] Free tier cascade: ${FREE_CASCADE.length} options`);
+  log.push(`[INFO] Paid fallback: ${PAID_CASCADE.length} options`);
+  log.push('');
+
+  const fullCascade = [
+    ...FREE_CASCADE.map(c => ({ ...c, tier: 'free' })),
+    ...PAID_CASCADE.map(c => ({ ...c, tier: 'paid' })),
+  ];
+
+  let lastError = null;
+
+  for (const { provider: providerKey, model, tier } of fullCascade) {
+    const config = AI_PROVIDERS[providerKey];
+    if (!config) {
+      log.push(`  [SKIP] ${providerKey}/${model} — provider not in registry`);
+      continue;
+    }
+
+    const apiKey = ENV_API_KEYS[providerKey];
+    if (!apiKey) {
+      log.push(`  [SKIP] ${providerKey}/${model} — no API key (${tier})`);
+      continue;
+    }
+
+    log.push(`  [TRY] ${providerKey}/${model} (${tier})`);
+
+    const messages = [{ role: 'user', content: prompt }];
+    const settings = { model, max_tokens: 500 };
+
+    let requestBody;
+    try {
+      requestBody = config.formatRequest(
+        'You are a helpful summarisation assistant. Be concise.',
+        messages,
+        settings,
+        null
+      );
+    } catch (fmtErr) {
+      log.push(`    [FORMAT_ERROR] ${fmtErr.message}`);
+      lastError = fmtErr.message;
+      continue;
+    }
+
+    const requestUrl = config.buildUrl
+      ? config.buildUrl(config.baseUrl, model, apiKey)
+      : config.baseUrl;
+
+    const startTime = Date.now();
+    try {
+      const response = await fetch(requestUrl, {
+        method: 'POST',
+        headers: config.headers(apiKey),
+        body: JSON.stringify(requestBody),
+      });
+      const latency = Date.now() - startTime;
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => 'Unknown error');
+        const snippet = errorText.substring(0, 150);
+        log.push(`    [HTTP_${response.status}] ${snippet} (${latency}ms)`);
+        lastError = `HTTP ${response.status}: ${snippet}`;
+        continue;
+      }
+
+      const data = await response.json().catch(() => ({}));
+      let parsed;
+      try {
+        parsed = config.parseResponse(data);
+      } catch (parseErr) {
+        log.push(`    [PARSE_ERROR] ${parseErr.message} (${latency}ms)`);
+        lastError = parseErr.message;
+        continue;
+      }
+
+      if (!parsed.content) {
+        log.push(`    [EMPTY_RESPONSE] No content returned (${latency}ms)`);
+        lastError = 'Empty response';
+        continue;
+      }
+
+      log.push(`    ✓ SUCCESS ${latency}ms — "${parsed.content.substring(0, 80)}..."`);
+
+      return {
+        success: true,
+        provider: providerKey,
+        model,
+        tier,
+        latency,
+        response: parsed.content,
+        tokens: parsed.usage ? {
+          input: parsed.usage.input_tokens || 0,
+          output: parsed.usage.output_tokens || 0,
+        } : null,
+        log,
+      };
+
+    } catch (fetchErr) {
+      const latency = Date.now() - startTime;
+      log.push(`    [FETCH_ERROR] ${fetchErr.message} (${latency}ms)`);
+      lastError = fetchErr.message;
+      continue;
+    }
+  }
+
+  log.push('');
+  log.push(`✗ ALL ${fullCascade.length} providers failed`);
+  log.push(`  Last error: ${lastError}`);
+
+  return {
+    success: false,
+    lastError,
+    log,
+  };
+}
+
+// ── MAIN HANDLER ───────────────────────────────────────────────
 export default async function handler(req, res) {
   const CORS = getCorsHeaders(req);
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
@@ -136,41 +249,38 @@ export default async function handler(req, res) {
   if (method === 'GET' && pathname === '/api/provider-diagnostics') {
     return handleGetDiagnostics(req, res);
   }
-
   if (method === 'GET' && pathname === '/api/provider-diagnostics/history') {
     return handleGetHistory(req, res);
   }
-
   if (method === 'POST' && pathname === '/api/provider-diagnostics/test') {
     return handleTestProvider(req, res);
   }
-
   if (method === 'POST' && pathname === '/api/provider-diagnostics/toggle') {
     return handleToggleProvider(req, res);
   }
-
   if (method === 'POST' && pathname === '/api/provider-diagnostics/reorder') {
     return handleReorderProviders(req, res);
+  }
+  // NEW: Synthesis cascade test — diagnostics only, uses server-side env keys
+  if (method === 'POST' && pathname === '/api/provider-diagnostics/synthesize') {
+    return handleSynthesizeTest(req, res);
   }
 
   return res.status(404).json({ error: 'Not found' });
 }
 
+// ── HANDLERS ───────────────────────────────────────────────────
+
 async function handleGetDiagnostics(req, res) {
   const providers = [];
-
   for (const [key, config] of Object.entries(AI_PROVIDERS)) {
     const stats = getProviderStats(key);
     const hasApiKey = !!ENV_API_KEYS[key];
 
     let status = 'unknown';
-    if (!hasApiKey) {
-      status = 'no_key';
-    } else if (!config.freeTier && stats.lastTest) {
-      status = stats.lastTest.success ? 'healthy' : 'down';
-    } else if (config.freeTier) {
-      status = 'available';
-    }
+    if (!hasApiKey) status = 'no_key';
+    else if (stats.lastTest) status = stats.lastTest.success ? 'healthy' : 'down';
+    else if (config.freeTier) status = 'available';
 
     providers.push({
       id: key,
@@ -190,104 +300,87 @@ async function handleGetDiagnostics(req, res) {
       lastTest: stats.lastTest,
     });
   }
-
   return res.status(200).json({ providers });
 }
 
 async function handleTestProvider(req, res) {
   const { providerId, modelId } = req.body || {};
-
-  if (!providerId) {
-    return res.status(400).json({ error: 'Missing providerId' });
-  }
+  if (!providerId) return res.status(400).json({ error: 'Missing providerId' });
 
   const result = await testProvider(providerId, modelId);
   recordLastTest(providerId, result);
-
   return res.status(200).json(result);
 }
 
 async function handleToggleProvider(req, res) {
   const { providerId, enabled } = req.body || {};
-
-  if (!providerId) {
-    return res.status(400).json({ error: 'Missing providerId' });
-  }
-
-  if (typeof enabled !== 'boolean') {
-    return res.status(400).json({ error: 'Missing or invalid enabled field' });
-  }
+  if (!providerId) return res.status(400).json({ error: 'Missing providerId' });
+  if (typeof enabled !== 'boolean') return res.status(400).json({ error: 'Missing or invalid enabled field' });
 
   updateProviderStatus(providerId, enabled);
-
-  return res.status(200).json({
-    success: true,
-    providerId,
-    enabled,
-  });
+  return res.status(200).json({ success: true, providerId, enabled });
 }
 
 async function handleReorderProviders(req, res) {
   const { providerIds } = req.body || {};
+  if (!Array.isArray(providerIds)) return res.status(400).json({ error: 'Missing providerIds array' });
 
-  if (!Array.isArray(providerIds)) {
-    return res.status(400).json({ error: 'Missing providerIds array' });
-  }
-
-  providerIds.forEach((providerId, index) => {
-    updateProviderOrder(providerId, index);
-  });
-
-  return res.status(200).json({
-    success: true,
-    order: providerIds,
-  });
+  providerIds.forEach((providerId, index) => updateProviderOrder(providerId, index));
+  return res.status(200).json({ success: true, order: providerIds });
 }
 
 async function handleGetHistory(req, res) {
   const { providerId, startDate, endDate } = req.query || {};
-
   const history = [];
 
   if (providerId) {
     const stats = getProviderStats(providerId);
-    history.push(
-      ...stats.recentCalls.map((c) => ({
+    history.push(...stats.recentCalls.map(c => ({
+      date: c.timestamp,
+      providerId,
+      calls: 1,
+      cost: c.cost || 0,
+      failures: c.success ? 0 : 1,
+    })));
+  } else {
+    for (const [key] of Object.entries(AI_PROVIDERS)) {
+      const stats = getProviderStats(key);
+      history.push(...stats.recentCalls.map(c => ({
         date: c.timestamp,
-        providerId,
+        providerId: key,
         calls: 1,
         cost: c.cost || 0,
         failures: c.success ? 0 : 1,
-      }))
-    );
-  } else {
-    for (const [key, config] of Object.entries(AI_PROVIDERS)) {
-      const stats = getProviderStats(key);
-      history.push(
-        ...stats.recentCalls.map((c) => ({
-          date: c.timestamp,
-          providerId: key,
-          calls: 1,
-          cost: c.cost || 0,
-          failures: c.success ? 0 : 1,
-        }))
-      );
+      })));
     }
   }
 
   let filtered = history;
-
-  if (startDate) {
-    const start = new Date(startDate);
-    filtered = filtered.filter((h) => new Date(h.date) >= start);
-  }
-
-  if (endDate) {
-    const end = new Date(endDate);
-    filtered = filtered.filter((h) => new Date(h.date) <= end);
-  }
-
+  if (startDate) filtered = filtered.filter(h => new Date(h.date) >= new Date(startDate));
+  if (endDate) filtered = filtered.filter(h => new Date(h.date) <= new Date(endDate));
   filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
   return res.status(200).json({ history: filtered });
+}
+
+// DIAGNOSTICS-ONLY: Server-side LLM cascade test for Synthesis tab
+// Does NOT affect real synthesis flow (handleEntities → user settings)
+async function handleSynthesizeTest(req, res) {
+  const { prompt } = req.body || {};
+
+  if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
+    return res.status(400).json({ error: 'Missing or empty prompt' });
+  }
+
+  if (prompt.length > 2000) {
+    return res.status(400).json({ error: 'Prompt too long (max 2000 chars for diagnostics)' });
+  }
+
+  console.log(`[SynthesizeTest] Starting cascade for prompt: "${prompt.substring(0, 60)}..."`);
+
+  const result = await runSynthesisCascade(prompt.trim());
+
+  console.log(`[SynthesizeTest] Result: success=${result.success}, provider=${result.provider || 'none'}`);
+
+  return res.status(200).json(result);
 }
