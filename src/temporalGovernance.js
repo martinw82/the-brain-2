@@ -192,8 +192,8 @@ export async function queryWithTemporal(db, filters = {}) {
     params.push(filters.type);
   }
 
-  query += ' ORDER BY re.created_at DESC LIMIT ?';
-  params.push(filters.limit || 50);
+  const limitVal = Math.max(1, Math.min(100, filters.limit || 50));
+  query += ` ORDER BY re.created_at DESC LIMIT ${limitVal}`;
 
   const [rows] = await db.execute(query, params);
   return rows;

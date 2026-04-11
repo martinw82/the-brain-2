@@ -122,7 +122,7 @@ export async function getGraphData(db, options = {}) {
     });
   } else {
     // Get all entities (limited for performance)
-    const limit = options.limit || 100;
+    const limitVal = Math.max(1, Math.min(100, options.limit || 100));
 
     const [nodeRows] = await db.execute(
       `SELECT re.*, GROUP_CONCAT(ret.tag) as tags
@@ -131,14 +131,12 @@ export async function getGraphData(db, options = {}) {
        WHERE re.status != 'orphaned'
        GROUP BY re.uri
        ORDER BY re.created_at DESC
-       LIMIT ?`,
-      [limit]
+       LIMIT ${limitVal}`
     );
 
     const [linkRows] = await db.execute(
       `SELECT * FROM rel_entity_links 
-       LIMIT ?`,
-      [limit]
+       LIMIT ${limitVal}`
     );
 
     nodes = nodeRows.map((n) => {

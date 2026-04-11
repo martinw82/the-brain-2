@@ -417,12 +417,12 @@ export async function queryGraph(db, filters = {}) {
 
   const where =
     conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const limit = Math.min(filters.limit || 50, 200);
-  const offset = filters.offset || 0;
+  const limitVal = Math.max(1, Math.min(200, filters.limit || 50));
+  const offsetVal = Math.max(0, filters.offset || 0);
 
   const [rows] = await db.execute(
-    `SELECT * FROM rel_entities ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+    `SELECT * FROM rel_entities ${where} ORDER BY updated_at DESC LIMIT ${limitVal} OFFSET ${offsetVal}`,
+    params
   );
 
   return rows;
@@ -595,6 +595,7 @@ export async function getSuccessfulWorkflowPatterns(db, capability, limit = 5) {
     return [];
   }
 
+  const limitVal = Math.max(1, Math.min(50, limit || 5));
   const [rows] = await db.execute(
     `SELECT wi.id, wi.status, wi.current_step_index, wi.step_outputs,
             w.capability
@@ -602,8 +603,8 @@ export async function getSuccessfulWorkflowPatterns(db, capability, limit = 5) {
      JOIN workflow_templates w ON wi.workflow_template_id = w.id
      WHERE w.capability = ? AND wi.status = 'complete'
      ORDER BY wi.updated_at DESC
-     LIMIT ?`,
-    [capability, limit]
+     LIMIT ${limitVal}`,
+    [capability]
   );
 
   return rows.map((row) => ({
