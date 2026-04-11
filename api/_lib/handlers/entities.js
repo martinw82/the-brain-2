@@ -815,13 +815,24 @@ export default async function handleEntities(
         return ok(res, { pending: rows[0].count });
       }
 
-      // Run synthesis worker
+// Run synthesis worker
       if (run === 'true') {
         const { runSynthesisWorker } =
           await import('../../../src/synthesisWorker.js');
         const results = await runSynthesisWorker(db, {
           batchSize: batch_size ? parseInt(batch_size) : undefined,
           dryRun: dry_run === 'true',
+        });
+        return ok(res, {
+          success: true,
+          processed: results.processed.length,
+          errors: results.errors.length,
+          skipped: results.skipped,
+        });
+      }
+            } catch {}
+            return null;
+          },
         });
         return ok(res, {
           success: true,
