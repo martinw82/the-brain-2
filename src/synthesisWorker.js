@@ -7,6 +7,7 @@
  */
 
 import { createNode } from './entityGraph.js';
+import { AI_PROVIDERS } from '../api/_lib/providers.js';
 
 // Configuration
 const DEFAULT_INTERVAL_MINUTES =
@@ -138,10 +139,57 @@ export async function runSynthesisWorker(db, options = {}) {
       let summary, l1, source;
 
       if (needsLLM) {
-        // Would call LLM in production - placeholder
-        summary = `[LLM: ${confidence} confidence] ${text.substring(0, 180)}...`;
-        l1 = text.substring(0, 100);
-        source = 'llm_synthesis';
+        // Call LLM via established provider system
+        try {
+          const provider = 'anthropic'; // Default provider
+          const providerConfig = AI_PROVIDERS[provider];
+          const apiKey = process.env[provider.toUpperCase() + '_API_KEY'];
+
+          const systemPrompt = `You are a synthesis engine that extracts structured summaries from notes.
+- l0_summary: 1-2 sentence summary (under 200 chars)
+- l1_operational: Key takeaway or action item (under 100 chars)
+- l2_full: Full analysis if needed
+
+Respond in JSON: { "l0": "...", "l1": "...", "l2": "..." }`;
+
+          const userPrompt = `Extract summaries from:\n\n${text.substring(0, 4000)}`;
+
+          const body = providerConfig.formatRequest(systemPrompt, userPrompt, {
+            max_tokens: 500,
+            temperature: 0.3,
+          });
+
+          const response = await fetch(providerConfig.baseUrl, {
+            method: 'POST',
+            headers: providerConfig.headers(apiKey),
+            body: JSON.stringify(body),
+          });
+
+          const data = await response.json();
+          const result = providerConfig.parseResponse(data);
+
+          // Parse the JSON response from LLM
+          try {
+            const parsed = JSON.parse(result);
+            summary = parsed.l0 || text.substring(0, 200);
+            l1 = parsed.l1 || text.substring(0, 100);
+          } catch {
+            // Fallback: use raw result
+            summary = result.substring(0, 200);
+            l1 = text.substring(0, 100);
+          }
+          source = 'llm_synthesis';
+        } catch (llmErr) {
+          // Fallback to light extraction on LLM failure
+          const extracted = lightExtract(text);
+          summary = extracted.l0_summary;
+          l1 = extracted.l1_operational;
+          source = 'llm_fallback';
+          console.warn(
+            '[Synthesis] LLM failed, using fallback:',
+            llmErr.message
+          );
+        }
       } else {
         const extracted = lightExtract(text);
         summary = extracted.l0_summary;
