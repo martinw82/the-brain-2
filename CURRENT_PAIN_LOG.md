@@ -1,6 +1,6 @@
 # CURRENT_PAIN_LOG.md
 
-Last updated: 2026-04-07 (Phase 1-2 complete, bootstrap 500 errors logged)
+Last updated: 2026-04-11 (Phase 9 testing complete, Synthesis LLM issue documented)
 
 ---
 
@@ -61,6 +61,38 @@ Last updated: 2026-04-07 (Phase 1-2 complete, bootstrap 500 errors logged)
 ---
 
 ## OPEN ITEMS
+
+### 🔴 09-03: Synthesis Worker LLM Integration — Server Auth Issue
+
+**Opened:** 2026-04-11 | **Status:** OPEN
+
+**Problem:**
+
+- Synthesis worker attempts to call `/api/agents` for LLM synthesis but fails silently from server context (no browser cookies)
+- Falls back to light extraction which produces basic L1 summaries but doesn't use actual LLM
+- UI shows "5 skipped" with no visibility into what happened
+
+**Why it's confusing:**
+
+- User clicks "Run Synthesis" with 5 pending entities
+- Result shows "Processed: 0, Skipped: 5" - no indication of failure
+- Entities that should be processed are skipped because the `/api/agents` call fails silently
+
+**Technical root cause:**
+
+- Server-side synthesis runs in Vercel serverless context
+- `/api/agents` endpoint requires browser authentication (cookies)
+- No server-to-server auth path exists
+
+**Fixes needed:**
+
+1. Add verbose logging to Synthesis UI showing: what was sent to LLM, what failed, fallback used
+2. Create internal synthesis endpoint with server-side env API keys, OR
+3. Add auth header passing to synthesis worker
+
+**Evidence:** Phase 9 testing session 2026-04-11
+
+---
 
 ### ✅ 1.6-01: AI Provider Ghost API Problem — Root Cause Identified and Fixed
 
