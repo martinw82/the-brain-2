@@ -705,7 +705,8 @@ export default async function handleEntities(
       }
 
       // Estimate import for cost guard
-      const { preFlightEstimate } = await import('../../../src/smartDump.js');
+      const { preFlightEstimate } =
+        await import('../../../../src/smartDump.js');
 
       const results = { structural: null, distiller: null };
 
@@ -713,7 +714,7 @@ export default async function handleEntities(
       if (mode === 'structural' || mode === 'both') {
         if (!directoryTree)
           return err(res, 'directoryTree required for structural mode');
-        const { structuralDump } = await import('../../../src/smartDump.js');
+        const { structuralDump } = await import('../../../../src/smartDump.js');
         results.structural = await structuralDump(
           db,
           projectId,
@@ -744,7 +745,7 @@ export default async function handleEntities(
           });
         }
 
-        const { distillerDump } = await import('../../../src/smartDump.js');
+        const { distillerDump } = await import('../../../../src/smartDump.js');
         results.distiller = await distillerDump(db, content, options);
       }
 
@@ -758,7 +759,8 @@ export default async function handleEntities(
 
       if (!content) return err(res, 'content required for estimate');
 
-      const { preFlightEstimate } = await import('../../../src/smartDump.js');
+      const { preFlightEstimate } =
+        await import('../../../../src/smartDump.js');
       const estimate = preFlightEstimate(content, {
         maxChunkSize: max_chunk_size ? parseInt(max_chunk_size) : undefined,
         tokenBudget: token_budget ? parseInt(token_budget) : undefined,
@@ -816,7 +818,7 @@ export default async function handleEntities(
       // Run synthesis worker
       if (run === 'true') {
         const { runSynthesisWorker } =
-          await import('../../src/synthesisWorker.js');
+          await import('../../../src/synthesisWorker.js');
         const results = await runSynthesisWorker(db, {
           batchSize: batch_size ? parseInt(batch_size) : undefined,
           dryRun: dry_run === 'true',
@@ -837,7 +839,7 @@ export default async function handleEntities(
     if (req.method === 'POST') {
       const { action, trust_source } = req.body || {};
       const { bulkApproveTrusted, dismissLowImportance } =
-        await import('../../src/synthesisWorker.js');
+        await import('../../../src/synthesisWorker.js');
 
       let result;
       if (action === 'bulk_approve') {
@@ -865,7 +867,7 @@ export default async function handleEntities(
         flagStaleEntities,
         checkConflicts,
         detectRuleConflicts,
-      } = await import('../../src/temporalGovernance.js');
+      } = await import('../../../src/temporalGovernance.js');
 
       if (check === 'stale') {
         const result = await flagStaleEntities(db, {
@@ -892,7 +894,7 @@ export default async function handleEntities(
     if (req.method === 'POST') {
       const { action, uri, targetUri, validFrom, validUntil } = req.body || {};
       const { setTemporalBounds } =
-        await import('../../src/temporalGovernance.js');
+        await import('../../../src/temporalGovernance.js');
 
       if (action === 'set_bounds' && uri && targetUri) {
         await setTemporalBounds(db, uri, targetUri, validFrom, validUntil);
@@ -916,7 +918,7 @@ export default async function handleEntities(
         hybridSearch,
         semanticSearch,
         getEmbeddingStatus,
-      } = await import('../../src/vectorSearch.js');
+      } = await import('../../../src/vectorSearch.js');
 
       if (q) {
         const searchMode = mode || 'hybrid';
@@ -960,7 +962,7 @@ export default async function handleEntities(
         return err(res, 'Vector embeddings disabled (set ENABLE_VECTOR=true)');
       }
 
-      const { storeEmbedding } = await import('../../src/vectorSearch.js');
+      const { storeEmbedding } = await import('../../../src/vectorSearch.js');
       const result = await storeEmbedding(db, uri, text);
 
       return ok(res, result);
@@ -976,7 +978,7 @@ export default async function handleEntities(
     if (req.method === 'GET') {
       const { uri, depth, hide_stale, limit, stats } = req.query;
       const { getGraphData, getGraphStats, NODE_COLORS } =
-        await import('../../src/relExplorer.js');
+        await import('../../../src/relExplorer.js');
 
       if (stats === 'true') {
         const graphStats = await getGraphStats(db);
