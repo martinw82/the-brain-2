@@ -3,7 +3,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { C, S } from '../utils/constants.js';
-import { providerDiagnostics, userAISettings, providerTest } from '../api.js';
+import {
+  providerDiagnostics,
+  userAISettings,
+  providerTest,
+  dataApi,
+} from '../api.js';
 
 const STATUS_COLORS = {
   healthy: C.green,
@@ -707,6 +712,11 @@ export default function ProviderDiagnostics() {
           label="History"
           onClick={() => setActiveTab('history')}
         />
+        <TabButton
+          active={activeTab === 'synthesis'}
+          label="Synthesis"
+          onClick={() => setActiveTab('synthesis')}
+        />
       </div>
 
       {activeTab === 'overview' && (
@@ -725,6 +735,138 @@ export default function ProviderDiagnostics() {
       )}
 
       {activeTab === 'history' && <HistoryTab loading={loading} />}
+
+      {activeTab === 'synthesis' && <SynthesisTab />}
+    </div>
+  );
+}
+
+function SynthesisTab() {
+  const [pending, setPending] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadPending();
+  }, []);
+
+  const loadPending = async () => {
+    setLoading(true);
+    try {
+      const r = await dataApi.getData('synthesis', { status: 'pending' });
+      setPending(r.pending || 0);
+    } catch (e) {
+      console.error(e);
+    }
+    setLoading(false);
+  };
+
+  const runSynthesis = async () => {
+    setRunning(true);
+    setResult(null);
+    try {
+      const r = await dataApi.getData('synthesis', { run: 'true' });
+      setResult(r);
+      await loadPending();
+    } catch (e) {
+      setResult({ error: e.message });
+    }
+    setRunning(false);
+  };
+
+  return (
+    <div>
+      <div style={{ marginBottom: 16 }}>
+        <h3
+          style={{
+            fontSize: 16,
+            fontWeight: 700,
+            color: '#e2e8f0',
+            margin: 0,
+            fontFamily: C.mono,
+          }}
+        >
+          Synthesis Worker
+        </h3>
+        <p
+          style={{
+            fontSize: 10,
+            color: C.muted,
+            marginTop: 4,
+            fontFamily: C.mono,
+          }}
+        >
+          Process pending entities with LLM to generate L0/L1/L2 summaries
+        </p>
+      </div>
+
+      <div
+        style={{
+          background: C.surface,
+          border: `1px solid ${C.border}`,
+          borderRadius: 8,
+          padding: 16,
+          marginBottom: 16,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div>
+            <div
+              style={{
+                fontSize: 24,
+                fontWeight: 700,
+                color: '#e2e8f0',
+                fontFamily: C.mono,
+              }}
+            >
+              {loading ? '...' : pending}
+            </div>
+            <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
+              Pending Synthesis
+            </div>
+          </div>
+          <button
+            onClick={runSynthesis}
+            disabled={running || pending === 0}
+            style={{
+              ...S.btn('primary'),
+              minWidth: 160,
+            }}
+          >
+            {running ? 'Running...' : 'Run Synthesis'}
+          </button>
+        </div>
+      </div>
+
+      {result && (
+        <div
+          style={{
+            background: result.error ? `${C.red}18` : `${C.green}18`,
+            border: `1px solid ${result.error ? C.red : C.green}`,
+            borderRadius: 8,
+            padding: 14,
+            fontFamily: C.mono,
+            fontSize: 11,
+          }}
+        >
+          {result.error ? (
+            <span style={{ color: C.red }}>✗ Error: {result.error}</span>
+          ) : (
+            <span style={{ color: C.green }}>
+              ✓ Processed: {result.processed}, Skipped: {result.skipped},
+              Errors: {result.errors}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div style={{ marginTop: 24 }}>
+        <p style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
+          Note: Synthesis requires LLM API keys. If no keys are available, it
+          falls back to light extraction.
+        </p>
+      </div>
     </div>
   );
 }

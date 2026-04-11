@@ -1042,3 +1042,13 @@ export const worker = {
   generateToken: (worker_id) =>
     post(`${BASE}/api/worker?action=token`, { worker_id }),
 };
+
+// ── DATA API (generic) ───────────────────────────────────────────
+export const dataApi = {
+  getData: (resource, params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return get(`${BASE}/api/data?resource=${resource}&${qs}`);
+  },
+  postData: (resource, data) =>
+    post(`${BASE}/api/data?resource=${resource}`, data),
+};
