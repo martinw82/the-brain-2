@@ -112,6 +112,7 @@ function lightExtract(text) {
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = options.batchSize || DEFAULT_BATCH_SIZE;
   const dryRun = options.dryRun === true;
+  const aiCall = options.aiCall; // Server-side LLM function
 
   // Fetch pending items
   const limitVal = Math.max(1, Math.min(100, batchSize || 50));
@@ -129,22 +130,79 @@ export async function runSynthesisWorker(db, options = {}) {
       const text = entity.l0_summary || entity.metadata || '';
       const { needsLLM, confidence } = analyzeContentComplexity(text);
 
-      // Skip if already has good summary
-      if (entity.l0_summary && entity.l0_summary.length > 50) {
+      // Skip if already has L1 (fully synthesized)
+      if (entity.l1_operational && entity.l1_operational.length > 10) {
         results.skipped++;
         continue;
       }
 
       let summary, l1, source;
+      const synthesisText = entity.l2_full || entity.l0_summary || text;
 
-      if (needsLLM) {
-        // Would call LLM in production - placeholder
-        summary = `[LLM: ${confidence} confidence] ${text.substring(0, 180)}...`;
-        l1 = text.substring(0, 100);
-        source = 'llm_synthesis';
+      if (needsLLM && aiCall) {
+        // Use provided aiCall function (server-side LLM)
+        let llmResult = null;
+        try {
+          const prompt = `Extract JSON: {"l0":"summary","l1":"action"} from:\n${synthesisText.substring(0, 3000)}`;
+          llmResult = await aiCall(prompt);
+        } catch (e) {
+          console.log('[Synthesis] aiCall failed:', e.message);
+        }
+
+        if (llmResult) {
+          try {
+            const parsed = JSON.parse(llmResult);
+            summary = parsed.l0 || synthesisText.substring(0, 200);
+            l1 = parsed.l1 || synthesisText.substring(0, 100);
+          } catch {
+            summary = llmResult.substring(0, 200);
+            l1 = synthesisText.substring(0, 100);
+          }
+          source = 'llm_synthesis';
+        } else {
+          const extracted = lightExtract(synthesisText);
+          summary = extracted.l0_summary;
+          l1 = extracted.l1_operational;
+          source = 'llm_fallback';
+        }
+      } else if (needsLLM) {
+        // Try /api/agents with browser auth
+        try {
+          const baseUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+          const prompt = `Extract JSON: {"l0":"summary","l1":"action"} from:\n${synthesisText.substring(0, 3000)}`;
+          const resp = await fetch(`${baseUrl}/api/agents`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'execute', prompt, mode: 'fast' }),
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const result = data.content || data.response || '';
+            try {
+              const parsed = JSON.parse(result);
+              summary = parsed.l0 || synthesisText.substring(0, 200);
+              l1 = parsed.l1 || synthesisText.substring(0, 100);
+            } catch {
+              summary = result.substring(0, 200);
+              l1 = synthesisText.substring(0, 100);
+            }
+            source = 'llm_synthesis';
+          } else {
+            throw new Error(`API returned ${resp.status}`);
+          }
+        } catch (e) {
+          console.log('[Synthesis] /api/agents failed:', e.message);
+          const extracted = lightExtract(synthesisText);
+          summary = extracted.l0_summary;
+          l1 = extracted.l1_operational;
+          source = 'llm_fallback';
+        }
       } else {
-        const extracted = lightExtract(text);
+        const extracted = lightExtract(synthesisText);
         summary = extracted.l0_summary;
+        l1 = extracted.l1_operational;
+        source = 'light_extraction';
+      }
         l1 = extracted.l1_operational;
         source = 'light_extraction';
       }

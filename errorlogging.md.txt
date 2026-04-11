@@ -1,194 +1,67 @@
-error on login screen.  second login attempt logs in successfully.
-
-⚠ Server error: Cannot read properties of undefined (reading 'catch')
-
-
-
-
-CONSOLE LOGs
-
 contentScript.js:2 i18next: languageChanged en-GB
 contentScript.js:2 i18next: initialized {debug: true, initImmediate: true, ns: Array(1), defaultNS: Array(1), fallbackLng: Array(1), …}
-(index):1 Loading the script 'https://vercel.live/_next-live/feedback/feedback.js' violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
-favicon.ico:1  GET https://the-brain-2-90qc711wl-martins-projects-b55ac126.vercel.app/favicon.ico 404 (Not Found)
-inlineForm.html?abine17272669doNotRemove:13 Unchecked runtime.lastError: You do not have a background page.
-(index):1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
-inlineForm.html?abine17272669doNotRemove:1 Error in event handler: Error: invalid arguments to extensionAdapter.sendMessageToTab
-    at e.sendMessageToTab (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:65501)
-    at e.handleMessage (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:106817)
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:103083
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:78040
-inlineForm.html?abine17272669doNotRemove:1 Error in event handler: Error: invalid arguments to extensionAdapter.sendMessageToTab
-    at e.sendMessageToTab (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:65501)
-    at e.handleMessage (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:106817)
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:103083
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:78040
-index-BEbhgrwM.js:54 [Workflow] Seeded/updated 14 system workflow(s)
-background_worker.js:1480 The spoc connection is not registered
-(anonymous) @ background_worker.js:1480
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-h @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-n @ background_worker.js:69
-s @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:69
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-c @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-f @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-f @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-G @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-d @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-W @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3282
-(anonymous) @ background_worker.js:3286
-Promise.then
-T @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-i @ background_worker.js:3286
-s @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-p @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-p @ background_worker.js:3286
-a @ background_worker.js:3286
-Promise.then
-p @ background_worker.js:3286
-a @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-(anonymous) @ background_worker.js:3286
-Promise.then
-(anonymous) @ background_worker.js:3286
-o @ background_worker.js:12
-e @ background_worker.js:12
-(anonymous) @ background_worker.js:12
-(anonymous) @ background.js:12
-o @ background.js:12
-r @ background.js:12
-(anonymous) @ background.js:12
-inlineForm.html?abine17272669doNotRemove:1 Error in event handler: Error: invalid arguments to extensionAdapter.sendMessageToTab
-    at e.sendMessageToTab (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:65501)
-    at e.handleMessage (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:106817)
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:103083
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:78040
-inlineForm.html?abine17272669doNotRemove:1 Error in event handler: Error: invalid arguments to extensionAdapter.sendMessageToTab
-    at e.sendMessageToTab (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:65501)
-    at e.handleMessage (chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:106817)
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:103083
-    at chrome-extension://caljgklbbfbcjjanaijlacgncafpegll/js/content/app/inlineForm/index.js:80:78040
+index-cS7DJDQO.js:54 [Workflow] Seeded/updated 14 system workflow(s)
 
+
+
+-------------------------------------------
+Copied 50 logs from Vercel Dashboard
+- Project: the-brain-2 (prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC)
+- Team: martins-projects-b55ac126 (team_AZmpQCilVgKhorcfKvwiSo2Y)
+- Search query: (no search query applied)
+- Search timestamps: 2026-04-11T14:13:00.000Z to 2026-04-11T14:43:00.000Z
+- Dashboard URL: https://vercel.com/martins-projects-b55ac126/the-brain-2/logs?page=5&refreshedAt=1775918526050
+- Format: JSONL
+- Documentation: https://vercel.com/docs/logs/runtime
+-------------------------------------------
+
+{"requestId":"j6vqb-1775918513721-bfe47b543802","timestamp":1775918513721,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","environment":"production","branch":"main"}
+{"requestId":"bmwks-1775918513632-251f015b01e6","timestamp":1775918513632,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","environment":"production","branch":"main"}
+{"requestId":"ndhz6-1775918508729-8f84e4eb107f","timestamp":1775918508729,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"jrgxg-1775918508639-4163818c661a","timestamp":1775918508639,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"ndhz6-1775918503728-4f382c4ab0c4","timestamp":1775918503728,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918503635-ed9df1667706","timestamp":1775918503635,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918498716-5be0534c7857","timestamp":1775918498716,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918498639-9f5a47d17405","timestamp":1775918498639,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918496154-aaf4861c76d3","timestamp":1775918496154,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&status=pending [Object: null prototype] { resource: 'synthesis', status: 'pending' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
+{"requestId":"dqcqn-1775918495337-1757860cef36","timestamp":1775918495337,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&run=true [Object: null prototype] { resource: 'synthesis', run: 'true' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"BYPASS"}
+{"requestId":"bmwks-1775918493743-abae37e174c6","timestamp":1775918493743,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"v7mfn-1775918493641-0ac77cf750f7","timestamp":1775918493641,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"l49nn-1775918492767-e0b4d5bc1c13","timestamp":1775918492767,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&status=pending [Object: null prototype] { resource: 'synthesis', status: 'pending' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"BYPASS"}
+{"requestId":"l49nn-1775918488718-44ed7fd47778","timestamp":1775918488718,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918488633-90b1bd8d81e5","timestamp":1775918488633,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"nqptc-1775918483725-95723b736674","timestamp":1775918483725,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"bmwks-1775918483629-8f1654751e59","timestamp":1775918483629,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"dqcqn-1775918478713-53659aedf7a6","timestamp":1775918478713,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"v7mfn-1775918478636-d01b04a03821","timestamp":1775918478636,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p48zj-1775918473721-194130313d19","timestamp":1775918473721,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"v7mfn-1775918473632-5247ccaf26bf","timestamp":1775918473632,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"l49nn-1775918468719-91a181ffd540","timestamp":1775918468719,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"j6vqb-1775918468626-7f3111657404","timestamp":1775918468626,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"qfghf-1775918463712-f7fe08599b62","timestamp":1775918463712,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"j6vqb-1775918463639-0820b0bd2f6c","timestamp":1775918463639,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p48zj-1775918458716-a41ee65ca2bc","timestamp":1775918458716,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"9k5hl-1775918458641-25e8706911aa","timestamp":1775918458641,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"7z8kr-1775918456465-4f5750eff844","timestamp":1775918456465,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/provider-diagnostics","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
+{"requestId":"bvl5w-1775918453728-a6a8c794e862","timestamp":1775918453728,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"lblxd-1775918453645-5a514acdce8d","timestamp":1775918453645,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"lblxd-1775918448725-f3c6f16924cc","timestamp":1775918448725,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"9k5hl-1775918448639-84f266d8ac1f","timestamp":1775918448639,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p57dz-1775918443773-0595b56e413b","timestamp":1775918443773,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p48zj-1775918443773-dbfa5bc34fe5","timestamp":1775918443773,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"v577m-1775918438719-0c34db91e315","timestamp":1775918438719,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p48zj-1775918438639-06c7d0db26ea","timestamp":1775918438639,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"cpq5b-1775918433713-83afc53e5320","timestamp":1775918433713,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p48zj-1775918433636-1cb54272a0dc","timestamp":1775918433636,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"7mmsd-1775918428728-6eece49a46d7","timestamp":1775918428728,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"whklc-1775918428635-4af07d38df12","timestamp":1775918428635,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"rk46l-1775918423715-8ef88effee0c","timestamp":1775918423715,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"7mmsd-1775918423644-b8799833a5f3","timestamp":1775918423644,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"whklc-1775918418720-325de25a7867","timestamp":1775918418720,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"prrrt-1775918418626-779b8ce80e1f","timestamp":1775918418626,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"wlqx9-1775918413718-85a5258a0b99","timestamp":1775918413718,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p57dz-1775918413627-f8b8c1d931da","timestamp":1775918413627,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"6w9rs-1775918408729-60182d76dda0","timestamp":1775918408729,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"c9pnd-1775918408631-e35d7f72609e","timestamp":1775918408631,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"x9wqm-1775918403719-84b7a7d9ac11","timestamp":1775918403719,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
+{"requestId":"p57dz-1775918403626-2f7b301be11b","timestamp":1775918403626,"deploymentId":"dpl_E56Rvya9sGKSFJX8L2EaV3pEdzuz","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
