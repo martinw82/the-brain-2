@@ -221,6 +221,28 @@ export default async function handleEntities(
       const { id, name, description, icon, category, config, is_system } =
         req.body || {};
       if (!name || !config) return err(res, 'name and config required');
+
+      // Check if template with same name already exists
+      const [existing] = await db.execute(
+        'SELECT id FROM templates WHERE name = ? AND (user_id = ? OR user_id IS NULL) ORDER BY created_at DESC LIMIT 1',
+        [name, userId]
+      );
+
+      if (existing.length > 0) {
+        // Update existing instead of creating duplicate
+        await db.execute(
+          'UPDATE templates SET description = ?, icon = ?, category = ?, config = ?, updated_at = NOW() WHERE id = ?',
+          [
+            description || '',
+            icon || '📄',
+            category || 'custom',
+            JSON.stringify(config),
+            existing[0].id,
+          ]
+        );
+        return ok(res, { success: true, id: existing[0].id, updated: true });
+      }
+
       const newId = id || crypto.randomUUID();
       await db.execute(
         'INSERT INTO templates (id, user_id, name, description, icon, category, config, is_system) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
