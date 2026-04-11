@@ -839,11 +839,11 @@ function SynthesisTab() {
         </div>
       </div>
 
-      {result && (
+{result && (
         <div
           style={{
-            background: result.error ? `${C.red}18` : `${C.green}18`,
-            border: `1px solid ${result.error ? C.red : C.green}`,
+            background: result.error ? `${C.red}18` : `${C.amber}18`,
+            border: `1px solid ${result.error ? C.red : C.amber}`,
             borderRadius: 8,
             padding: 14,
             fontFamily: C.mono,
@@ -853,11 +853,17 @@ function SynthesisTab() {
           {result.error ? (
             <span style={{ color: C.red }}>✗ Error: {result.error}</span>
           ) : (
-            <span style={{ color: C.green }}>
-              ✓ Processed: {result.processed}, Skipped: {result.skipped},
-              Errors: {result.errors}
-            </span>
+            <div>
+              <div style={{ color: result.processed > 0 ? C.green : C.muted }}>
+                ✓ Processed: {result.processed}, Skipped: {result.skipped}
+              </div>
+              <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>
+                Uses browser LLM if available, falls back to light extraction
+              </div>
+            </div>
           )}
+        </div>
+      )}
         </div>
       )}
 
