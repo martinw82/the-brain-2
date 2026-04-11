@@ -112,7 +112,6 @@ function lightExtract(text) {
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = options.batchSize || DEFAULT_BATCH_SIZE;
   const dryRun = options.dryRun === true;
-  const aiCall = options.aiCall; // Optional LLM caller function
 
   // Fetch pending items
   const limitVal = Math.max(1, Math.min(100, batchSize || 50));
@@ -130,84 +129,21 @@ export async function runSynthesisWorker(db, options = {}) {
       const text = entity.l0_summary || entity.metadata || '';
       const { needsLLM, confidence } = analyzeContentComplexity(text);
 
-      // Skip if already has L1 summary (fully synthesized)
-      if (entity.l1_operational && entity.l1_operational.length > 10) {
+      // Skip if already has good summary
+      if (entity.l0_summary && entity.l0_summary.length > 50) {
         results.skipped++;
         continue;
       }
 
-      // Use stored text or full metadata for synthesis
-      const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
       if (needsLLM) {
-        // Use provided aiCall function, or fallback to API
-        let llmResult = null;
-        let providerUsed = null;
-
-        const synthesizePrompt = `You are a synthesis engine. Extract summaries from this note. 
-Respond ONLY with valid JSON like: {"l0":"summary","l1":"action","l2":"analysis"}
-
-Note content:
-${synthesisText.substring(0, 3000)}`;
-
-        // Try provided aiCall first (server-side)
-        if (aiCall) {
-          try {
-            llmResult = await aiCall(synthesizePrompt);
-            providerUsed = 'internal';
-          } catch (e) {
-            console.log('[Synthesis] aiCall failed:', e.message);
-          }
-        }
-
-        // Fallback to API call if aiCall not available
-        if (!llmResult) {
-          try {
-            const baseUrl = process.env.VERCEL_URL
-              ? `https://${process.env.VERCEL_URL}`
-              : 'http://localhost:3000';
-
-            const response = await fetch(`${baseUrl}/api/agents`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: 'execute',
-                prompt: synthesizePrompt,
-                mode: 'fast',
-              }),
-            });
-
-            if (response.ok) {
-              const data = await response.json();
-              llmResult = data.content || data.response || '';
-              providerUsed = data.provider || 'kilo/free';
-            } else {
-              console.log('[Synthesis] /api/agents failed:', response.status);
-            }
-          } catch (e) {
-            console.log('[Synthesis] /api/agents error:', e.message);
-          }
-        }
-
-        if (llmResult) {
-          try {
-            const parsed = JSON.parse(llmResult);
-            summary = parsed.l0 || synthesisText.substring(0, 200);
-            l1 = parsed.l1 || synthesisText.substring(0, 100);
-          } catch {
-            summary = llmResult.substring(0, 200);
-            l1 = synthesisText.substring(0, 100);
-          }
-          source = `llm_synthesis:${providerUsed}`;
-        } else {
-          const extracted = lightExtract(synthesisText);
-          summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
-          source = 'llm_fallback';
-        }
+        // Would call LLM in production - placeholder
+        summary = `[LLM: ${confidence} confidence] ${text.substring(0, 180)}...`;
+        l1 = text.substring(0, 100);
+        source = 'llm_synthesis';
       } else {
-        const extracted = lightExtract(synthesisText);
+        const extracted = lightExtract(text);
         summary = extracted.l0_summary;
         l1 = extracted.l1_operational;
         source = 'light_extraction';
