@@ -114,12 +114,12 @@ export async function runSynthesisWorker(db, options = {}) {
   const dryRun = options.dryRun === true;
 
   // Fetch pending items
+  const limitVal = Math.max(1, Math.min(100, batchSize || 50));
   const [rows] = await db.execute(
     `SELECT * FROM rel_entities 
      WHERE status = 'pending_synthesis' 
      ORDER BY created_at ASC 
-     LIMIT ?`,
-    [batchSize]
+     LIMIT ${limitVal}`
   );
 
   const results = { processed: [], errors: [], skipped: 0 };
