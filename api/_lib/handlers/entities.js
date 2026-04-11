@@ -676,8 +676,8 @@ export default async function handleEntities(
         params.push(`%${q}%`, `%${q}%`);
       }
 
-      query += ' ORDER BY created_at DESC LIMIT ?';
-      params.push(parseInt(limit));
+      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
+      query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
 
       const [rows] = await db.execute(query, params);
       return ok(res, { entities: rows, count: rows.length });
