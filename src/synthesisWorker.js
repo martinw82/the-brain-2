@@ -141,33 +141,62 @@ export async function runSynthesisWorker(db, options = {}) {
 
       if (needsLLM) {
         // Call LLM via providers system (with cascade)
+        let llmResult = null;
+        let providerUsed = null;
         try {
-          const { getFreeTierProviders, AI_PROVIDERS } = await import('../../api/_lib/providers.js');
+          const { getFreeTierProviders, AI_PROVIDERS } =
+            await import('../../api/_lib/providers.js');
           const freeProviders = getFreeTierProviders();
-          
-          let result = null;
-          let usedProvider = null;
-          
+
           for (const p of freeProviders) {
             try {
               const pc = AI_PROVIDERS[p.key];
               const apiKey = process.env[p.key.toUpperCase() + '_API_KEY'];
               if (!apiKey) continue;
-              
-              const systemPrompt = 'You are a synthesis engine. Respond ONLY with JSON: {"l0": "...", "l1": "...", "l2": "..."}';
-              const body = pc.formatRequest(systemPrompt, synthesisText.substring(0, 4000), { max_tokens: 500, temperature: 0.3 });
-              const response = await fetch(pc.baseUrl, { method: 'POST', headers: pc.headers(apiKey), body: JSON.stringify(body) });
-              
+
+              const systemPrompt =
+                'You are a synthesis engine. Respond ONLY with JSON: {"l0": "...", "l1": "...", "l2": "..."}';
+              const body = pc.formatRequest(
+                systemPrompt,
+                synthesisText.substring(0, 4000),
+                { max_tokens: 500, temperature: 0.3 }
+              );
+              const response = await fetch(pc.baseUrl, {
+                method: 'POST',
+                headers: pc.headers(apiKey),
+                body: JSON.stringify(body),
+              });
+
               if (response.ok) {
                 const data = await response.json();
-                result = pc.parseResponse(data);
-                usedProvider = p.key;
+                llmResult = pc.parseResponse(data);
+                providerUsed = p.key;
                 break;
               }
             } catch (e) {
               console.log(`[Synthesis] ${p.key} failed: ${e.message}`);
             }
-}
+          }
+        } catch (e) {
+          console.warn('[Synthesis] LLM error:', e.message);
+        }
+
+        if (llmResult) {
+          try {
+            const parsed = JSON.parse(llmResult);
+            summary = parsed.l0 || synthesisText.substring(0, 200);
+            l1 = parsed.l1 || synthesisText.substring(0, 100);
+          } catch {
+            summary = llmResult.substring(0, 200);
+            l1 = synthesisText.substring(0, 100);
+          }
+          source = `llm_synthesis:${providerUsed}`;
+        } else {
+          const extracted = lightExtract(synthesisText);
+          summary = extracted.l0_summary;
+          l1 = extracted.l1_operational;
+          source = 'llm_fallback';
+        }
       } else {
         const extracted = lightExtract(synthesisText);
         summary = extracted.l0_summary;
