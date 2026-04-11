@@ -672,6 +672,41 @@ const migrations = [
     sql: `ALTER TABLE workflow_instances ADD COLUMN last_activity_at DATETIME DEFAULT NULL;
           CREATE INDEX idx_workflow_instances_last_activity ON workflow_instances(last_activity_at);`,
   },
+  {
+    version: 37,
+    name: 'add_rel_entity_summaries',
+    sql: `ALTER TABLE rel_entities 
+          ADD COLUMN l0_summary TEXT DEFAULT NULL,
+          ADD COLUMN l1_operational TEXT DEFAULT NULL,
+          ADD COLUMN l2_full TEXT DEFAULT NULL,
+          ADD COLUMN status_detail VARCHAR(50) DEFAULT 'pending_synthesis';
+          CREATE INDEX idx_rel_entities_status_detail ON rel_entities(status_detail);
+          CREATE INDEX idx_rel_entities_created_summary ON rel_entities(created_at, l0_summary(100));`,
+  },
+  {
+    version: 38,
+    name: 'add_temporal_governance',
+    sql: `ALTER TABLE rel_entity_links 
+          ADD COLUMN valid_from DATETIME DEFAULT NULL,
+          ADD COLUMN valid_until DATETIME DEFAULT NULL;
+          CREATE INDEX idx_rel_links_temporal ON rel_entity_links(valid_from, valid_until);
+          ALTER TABLE rel_entities 
+          ADD COLUMN temporal_type VARCHAR(20) DEFAULT NULL,
+          ADD COLUMN stale_since DATETIME DEFAULT NULL;
+          CREATE INDEX idx_rel_entities_temporal ON rel_entities(temporal_type, stale_since);`,
+  },
+  {
+    version: 39,
+    name: 'add_entity_embeddings',
+    sql: `CREATE TABLE IF NOT EXISTS rel_entity_embeddings (
+          uri VARCHAR(255) PRIMARY KEY,
+          embedding JSON,
+          model VARCHAR(50) DEFAULT 'text-embedding-3-small',
+          tokens INTEGER DEFAULT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
+        );`,
+  },
 ];
 
 async function runMigrations() {
