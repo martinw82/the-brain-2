@@ -130,12 +130,14 @@ export async function runSynthesisWorker(db, options = {}) {
       const text = entity.l0_summary || entity.metadata || '';
       const { needsLLM, confidence } = analyzeContentComplexity(text);
 
-      // Skip if already has good summary
-      if (entity.l0_summary && entity.l0_summary.length > 50) {
+      // Skip if already has L1 summary (fully synthesized)
+      if (entity.l1_operational && entity.l1_operational.length > 10) {
         results.skipped++;
         continue;
       }
 
+      // Use stored text or full metadata for synthesis
+      const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
       if (needsLLM) {
