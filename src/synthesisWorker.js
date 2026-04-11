@@ -168,7 +168,9 @@ export async function runSynthesisWorker(db, options = {}) {
       } else if (needsLLM) {
         // Try /api/agents with browser auth
         try {
-          const baseUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
+          const baseUrl = process.env.VERCEL_URL
+            ? `https://${process.env.VERCEL_URL}`
+            : 'http://localhost:3000';
           const prompt = `Extract JSON: {"l0":"summary","l1":"action"} from:\n${synthesisText.substring(0, 3000)}`;
           const resp = await fetch(`${baseUrl}/api/agents`, {
             method: 'POST',
@@ -200,9 +202,6 @@ export async function runSynthesisWorker(db, options = {}) {
       } else {
         const extracted = lightExtract(synthesisText);
         summary = extracted.l0_summary;
-        l1 = extracted.l1_operational;
-        source = 'light_extraction';
-      }
         l1 = extracted.l1_operational;
         source = 'light_extraction';
       }
