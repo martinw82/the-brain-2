@@ -839,7 +839,7 @@ function SynthesisTab() {
         </div>
       </div>
 
-{result && (
+      {result && (
         <div
           style={{
             background: result.error ? `${C.red}18` : `${C.amber}18`,
@@ -853,24 +853,20 @@ function SynthesisTab() {
           {result.error ? (
             <span style={{ color: C.red }}>✗ Error: {result.error}</span>
           ) : (
-            <div>
-              <div style={{ color: result.processed > 0 ? C.green : C.muted }}>
-                ✓ Processed: {result.processed}, Skipped: {result.skipped}
-              </div>
+            <div style={{ color: result.processed > 0 ? C.green : C.muted }}>
+              ✓ Processed: {result.processed}, Skipped: {result.skipped}
               <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>
-                Uses browser LLM if available, falls back to light extraction
+                Uses browser LLM or falls back to light extraction
               </div>
             </div>
           )}
         </div>
       )}
-        </div>
-      )}
 
       <div style={{ marginTop: 24 }}>
         <p style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
-          Note: Synthesis requires LLM API keys. If no keys are available, it
-          falls back to light extraction.
+          Note: Uses browser LLM if available, otherwise falls back to light
+          extraction
         </p>
       </div>
     </div>
