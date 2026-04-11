@@ -139,11 +139,11 @@ export async function runSynthesisWorker(db, options = {}) {
       const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
-if (needsLLM) {
-        // Use the established /api/agents endpoint which handles provider cascade
+      if (needsLLM) {
+        // Use the established /api/agents endpoint
         let llmResult = null;
         let providerUsed = null;
-        
+
         const synthesizePrompt = `You are a synthesis engine. Extract summaries from this note. 
 Respond ONLY with valid JSON like: {"l0":"summary","l1":"action","l2":"analysis"}
 
@@ -151,12 +151,10 @@ Note content:
 ${synthesisText.substring(0, 3000)}`;
 
         try {
-          // Use the site's base URL
-          const baseUrl = process.env.VERCEL_URL 
-            ? `https://${process.env.VERCEL_URL}` 
+          const baseUrl = process.env.VERCEL_URL
+            ? `https://${process.env.VERCEL_URL}`
             : 'http://localhost:3000';
 
-          // Call the established /api/agents endpoint
           const response = await fetch(`${baseUrl}/api/agents`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -171,37 +169,11 @@ ${synthesisText.substring(0, 3000)}`;
             const data = await response.json();
             llmResult = data.content || data.response || '';
             providerUsed = data.provider || 'kilo/free';
-            console.log('[Synthesis] LLM success, provider:', providerUsed);
           } else {
             console.log('[Synthesis] /api/agents failed:', response.status);
           }
         } catch (e) {
           console.log('[Synthesis] /api/agents error:', e.message);
-        }
-
-        if (llmResult) {
-          try {
-            const parsed = JSON.parse(llmResult);
-            summary = parsed.l0 || synthesisText.substring(0, 200);
-            l1 = parsed.l1 || synthesisText.substring(0, 100);
-          } catch {
-            summary = llmResult.substring(0, 200);
-            l1 = synthesisText.substring(0, 100);
-          }
-          source = `llm_synthesis:${providerUsed}`;
-        } else {
-          const extracted = lightExtract(synthesisText);
-          summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
-          source = 'llm_fallback';
-        }
-      }
-            } catch (e) {
-              console.log(`[Synthesis] ${p.key} failed: ${e.message}`);
-            }
-          }
-        } catch (e) {
-          console.warn('[Synthesis] LLM error:', e.message);
         }
 
         if (llmResult) {
