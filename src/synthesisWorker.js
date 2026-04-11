@@ -139,38 +139,25 @@ export async function runSynthesisWorker(db, options = {}) {
       const synthesisText = entity.l2_full || entity.l0_summary || text;
       let summary, l1, source;
 
-if (needsLLM) {
+      if (needsLLM) {
         // Call LLM via providers system (with cascade)
-        // Uses environment keys from providers.js which respects user settings on frontend
         try {
-          const { getFreeTierProviders } = await import('../../api/_lib/providers.js');
+          const { getFreeTierProviders, AI_PROVIDERS } = await import('../../api/_lib/providers.js');
           const freeProviders = getFreeTierProviders();
           
           let result = null;
           let usedProvider = null;
           
-          // Try free providers in cascade
           for (const p of freeProviders) {
             try {
-              const providerConfig = await import('../../api/_lib/providers.js');
-              const pc = providerConfig.AI_PROVIDERS[p.key];
+              const pc = AI_PROVIDERS[p.key];
               const apiKey = process.env[p.key.toUpperCase() + '_API_KEY'];
-              
               if (!apiKey) continue;
               
-              const systemPrompt = `You are a synthesis engine. Respond ONLY with JSON: {"l0": "...", "l1": "...", "l2": "..."}`;
-
-              const body = pc.formatRequest(systemPrompt, text.substring(0, 4000), {
-                max_tokens: 500,
-                temperature: 0.3,
-              });
-
-              const response = await fetch(pc.baseUrl, {
-                method: 'POST',
-                headers: pc.headers(apiKey),
-                body: JSON.stringify(body),
-              });
-
+              const systemPrompt = 'You are a synthesis engine. Respond ONLY with JSON: {"l0": "...", "l1": "...", "l2": "..."}';
+              const body = pc.formatRequest(systemPrompt, synthesisText.substring(0, 4000), { max_tokens: 500, temperature: 0.3 });
+              const response = await fetch(pc.baseUrl, { method: 'POST', headers: pc.headers(apiKey), body: JSON.stringify(body) });
+              
               if (response.ok) {
                 const data = await response.json();
                 result = pc.parseResponse(data);
@@ -178,45 +165,11 @@ if (needsLLM) {
                 break;
               }
             } catch (e) {
-              console.log(`[Synthesis] Provider ${p.key} failed: ${e.message}`);
+              console.log(`[Synthesis] ${p.key} failed: ${e.message}`);
             }
-          }
-
-          if (result) {
-            try {
-              const parsed = JSON.parse(result);
-              summary = parsed.l0 || text.substring(0, 200);
-              l1 = parsed.l1 || text.substring(0, 100);
-            } catch {
-              summary = result.substring(0, 200);
-              l1 = text.substring(0, 100);
-            }
-            source = `llm_synthesis:${usedProvider}`;
-          } else {
-            throw new Error('No free provider succeeded');
-          }
-        } catch (llmErr) {
-          const extracted = lightExtract(text);
-          summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
-          source = 'llm_fallback';
-          console.warn('[Synthesis] LLM failed:', llmErr.message);
-        }
-      }
-          source = 'llm_synthesis';
-        } catch (llmErr) {
-          // Fallback to light extraction on LLM failure
-          const extracted = lightExtract(text);
-          summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
-          source = 'llm_fallback';
-          console.warn(
-            '[Synthesis] LLM failed, using fallback:',
-            llmErr.message
-          );
-        }
+}
       } else {
-        const extracted = lightExtract(text);
+        const extracted = lightExtract(synthesisText);
         summary = extracted.l0_summary;
         l1 = extracted.l1_operational;
         source = 'light_extraction';
