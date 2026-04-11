@@ -62,6 +62,31 @@ Last updated: 2026-04-11 (Phase 9 testing complete, Synthesis LLM issue document
 
 ## OPEN ITEMS
 
+### 🔴 Template Duplication Bug
+
+**Opened:** 2026-04-11 | **Status:** FIXED (code), DATA STILL DUPLICATED
+
+**Problem:**
+
+- Templates table has massive duplicates: 46 rows = only 5 unique templates!
+- "BUIDL Framework" appears 10 times, "Blank" 10 times, etc.
+
+**Root cause (FIXED):**
+
+- POST to `/api/data?resource=templates` always inserts without checking if template with same name exists
+- No duplicate checking on create
+
+**Fix applied (2026-04-11):**
+
+- Code now checks for existing template by name before inserting
+- If exists, updates instead of creating duplicate
+
+**Data cleanup needed:**
+
+- Run SQL to keep only most recent per template name
+
+---
+
 ### 🔴 09-03: Synthesis Worker LLM Integration — Server Auth Issue
 
 **Opened:** 2026-04-11 | **Status:** OPEN
