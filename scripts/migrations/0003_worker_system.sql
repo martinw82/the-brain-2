@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS job_queue (
   id              VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
   workflow_id     VARCHAR(255) DEFAULT NULL,
   task_id         VARCHAR(36) DEFAULT NULL,
-  project_id      VARCHAR(36) NOT NULL,
+  project_id      VARCHAR(64) NOT NULL,
   user_id         VARCHAR(36) NOT NULL,
   job_type        VARCHAR(50) NOT NULL, -- video.render, shell.execute, file.process
   status          VARCHAR(20) DEFAULT 'pending', -- pending, assigned, running, completed, failed, cancelled

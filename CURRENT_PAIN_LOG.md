@@ -1,6 +1,6 @@
 # CURRENT_PAIN_LOG.md
 
-Last updated: 2026-04-12 (Workflow input form fix documented)
+Last updated: 2026-04-12 (Workflow input form + worker job queue fixes documented)
 
 ---
 
@@ -115,6 +115,42 @@ Last updated: 2026-04-12 (Workflow input form fix documented)
 
 - `api/_lib/handlers/workflows.js` — Lines ~149-176 (reload inputs), ~208-230 (upsert fix)
 - `src/components/WorkflowRunner.jsx` — Lines ~178-196 (debug logging)
+
+**Database fix needed:**
+
+```sql
+ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
+```
+
+---
+
+### 🔴 04-13: Worker Job Queue - Data too long for project_id
+
+**Opened:** 2026-04-12 | **Status:** DATA FIX NEEDED (schema code fixed)
+
+**Problem:**
+
+- Workflow runs through steps 1-4 successfully (Research, Script, Script Review Gate, Retention)
+- Fails at step 5 (Storyboard requiring worker) with: "Data too long for column 'project_id'"
+- Project ID: `martins-first-content-project-mnuvt2x1` (35 chars) exceeds VARCHAR(36) limit
+
+**Root cause:**
+
+- `job_queue` table column `project_id VARCHAR(36)` is too small
+- Project IDs are in the 30-40 character range
+- All other tables use VARCHAR(64) for project_id
+
+**Schema fix applied (2026-04-12):**
+
+- Updated `scripts/migrations/0003_worker_system.sql`: project_id → VARCHAR(64)
+
+**Database fix needed:**
+
+```sql
+ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
+```
+
+---
 
 **Evidence:**
 
