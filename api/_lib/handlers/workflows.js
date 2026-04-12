@@ -146,37 +146,40 @@ export default async function handleWorkflows(
         [userId]
       );
 
-      const parsedTemplates = templates.map((t) => {
-        // FIX: If system workflow has empty inputs, try to reload from JSON file
-        let inputs = safeJson(t.inputs, []);
-        if (t.is_system && (!inputs || inputs.length === 0)) {
-          console.log('[WorkflowAPI] System workflow', t.id, 'has empty inputs, attempting reload');
-          try {
-            const response = await fetch('/agents/workflows/' + t.id + '.json');
-            if (response.ok) {
-              const data = await response.json();
-              const wf = data.workflows?.[0];
-              if (wf?.inputs) {
-                inputs = wf.inputs;
-                // Update database with correct inputs
-                await db.execute(
-                  'UPDATE workflow_templates SET inputs = ? WHERE id = ? AND is_system = 1',
-                  [JSON.stringify(inputs), t.id]
-                );
-                console.log('[WorkflowAPI] Reloaded inputs for', t.id, ':', inputs.length, 'fields');
+      const parsedTemplates = await Promise.all(
+        templates.map(async (t) => {
+          let inputs = safeJson(t.inputs, []);
+          if (t.is_system === 1 && (!inputs || inputs.length === 0)) {
+            try {
+              const response = await fetch(
+                '/agents/workflows/' + t.id + '.json'
+              );
+              if (response.ok) {
+                const data = await response.json();
+                const wf = data.workflows?.[0];
+                if (wf?.inputs) {
+                  inputs = wf.inputs;
+                  await db.execute(
+                    'UPDATE workflow_templates SET inputs = ? WHERE id = ? AND is_system = 1',
+                    [JSON.stringify(inputs), t.id]
+                  );
+                }
               }
+            } catch (reloadErr) {
+              console.warn(
+                '[WorkflowAPI] Failed to reload inputs:',
+                reloadErr.message
+              );
             }
-          } catch (reloadErr) {
-            console.warn('[WorkflowAPI] Failed to reload inputs for', t.id, ':', reloadErr.message);
           }
-        }
-        return {
-          ...t,
-          steps: safeJson(t.steps, []),
-          inputs: inputs,
-          triggers: safeJson(t.triggers, ['manual']),
-        };
-      });
+          return {
+            ...t,
+            steps: safeJson(t.steps, []),
+            inputs,
+            triggers: safeJson(t.triggers, ['manual']),
+          };
+        })
+      );
 
       // 04-01: Load edges for each template (D-03: load edges with workflow)
       for (const template of parsedTemplates) {
