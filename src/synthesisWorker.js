@@ -1,75 +1,231 @@
 /**
  * Synthesis Worker - Generates L0/L1 summaries for pending entities
- * Phase 09-03
+ * Phase 09-03 — Fixed: skip logic, built-in server-side LLM cascade
  *
- * Runs periodically to process items with status: pending_synthesis
- * Hybrid logic: simple = light extraction, complex = LLM
+ * Fixes:
+ * - Skip condition was checking l1_operational existence (wrong — light extraction
+ *   populates it, then real LLM never runs). Now skips only on status_detail='llm_synthesis'
+ * - aiCall was never passed from handleEntities, falling through to /api/agents (broken).
+ *   Now has built-in cascade using server-side env keys — same cascade as diagnostics test.
  */
 
 import { createNode } from './entityGraph.js';
 
-// Configuration
-const DEFAULT_INTERVAL_MINUTES =
-  parseInt(process.env.SYNTHESIS_INTERVAL_MINUTES) || 15;
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
+// ── SERVER-SIDE LLM CASCADE ────────────────────────────────────
+// Mirrors FREE_CASCADE in provider-diagnostics.js
+// Used when no external aiCall is provided (the normal case for handleEntities)
+
+const ENV_API_KEYS = {
+  kilocode: () => process.env.KILOCODE_API_KEY,
+  mistral:  () => process.env.MISTRAL_API_KEY,
+  google:   () => process.env.GOOGLE_API_KEY,
+  groq:     () => process.env.GROQ_API_KEY,
+  openrouter: () => process.env.OPENROUTER_API_KEY,
+  anthropic: () => process.env.ANTHROPIC_API_KEY,
+  openai:   () => process.env.OPENAI_API_KEY,
+};
+
+const CASCADE_OPTIONS = [
+  // Free tier first
+  { provider: 'kilocode',   model: 'kilo-auto/free' },
+  { provider: 'kilocode',   model: 'corethink:free' },
+  { provider: 'mistral',    model: 'mistral-small-latest' },
+  { provider: 'google',     model: 'gemini-2.5-flash-lite' },
+  { provider: 'groq',       model: 'llama-3.3-70b-versatile' },
+  { provider: 'google',     model: 'gemini-2.5-flash' },
+  { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+  // Paid fallback — only if all free fail
+  { provider: 'kilocode',   model: 'kilo-auto/balanced' },
+  { provider: 'anthropic',  model: 'claude-3-5-haiku-20241022' },
+  { provider: 'openai',     model: 'gpt-4o-mini' },
+];
+
+// Provider configs — minimal set needed for synthesis (text-only, no tools)
+const PROVIDER_CONFIGS = {
+  kilocode: {
+    baseUrl: 'https://api.kilo.ai/api/gateway/chat/completions',
+    headers: (key) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent },
+      ],
+      max_tokens: 500,
+      temperature: 0.3,
+    }),
+    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
+  },
+  mistral: {
+    baseUrl: 'https://api.mistral.ai/v1/chat/completions',
+    headers: (key) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent },
+      ],
+      max_tokens: 500,
+    }),
+    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
+  },
+  google: {
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
+    headers: () => ({ 'Content-Type': 'application/json' }),
+    buildUrl: (base, model, key) => `${base}/${model}:generateContent?key=${key}`,
+    formatBody: (model, systemPrompt, userContent) => ({
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: userContent }] }],
+      generationConfig: { maxOutputTokens: 500, temperature: 0.3 },
+    }),
+    parseContent: (data) => data?.candidates?.[0]?.content?.parts?.[0]?.text || null,
+  },
+  groq: {
+    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    headers: (key) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent },
+      ],
+      max_tokens: 500,
+    }),
+    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
+  },
+  openrouter: {
+    baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+    headers: (key) => ({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${key}`,
+      'HTTP-Referer': 'https://the-brain-2.vercel.app',
+    }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent },
+      ],
+      max_tokens: 500,
+    }),
+    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
+  },
+  anthropic: {
+    baseUrl: 'https://api.anthropic.com/v1/messages',
+    headers: (key) => ({
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+    }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userContent }],
+      max_tokens: 500,
+    }),
+    parseContent: (data) => data?.content?.[0]?.text || null,
+  },
+  openai: {
+    baseUrl: 'https://api.openai.com/v1/chat/completions',
+    headers: (key) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }),
+    buildUrl: (base) => base,
+    formatBody: (model, systemPrompt, userContent) => ({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent },
+      ],
+      max_tokens: 500,
+    }),
+    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
+  },
+};
+
+const SYNTHESIS_SYSTEM_PROMPT =
+  'You are a concise summarisation assistant. Extract structured summaries from content. ' +
+  'Always respond with valid JSON only, no markdown, no explanation.';
+
 /**
- * Determine if content needs full LLM synthesis or simple extraction
- * @param {string} text - Content to analyze
- * @returns {object} - { needsLLM: boolean, confidence: string, reason: string }
+ * Built-in cascade LLM call — tries free providers first, paid as fallback.
+ * Returns the text response string, or null if all fail.
  */
+async function cascadeLLMCall(userPrompt) {
+  for (const { provider, model } of CASCADE_OPTIONS) {
+    const config = PROVIDER_CONFIGS[provider];
+    if (!config) continue;
+
+    const apiKey = ENV_API_KEYS[provider]?.();
+    if (!apiKey) {
+      console.log(`[Synthesis] Skip ${provider}/${model} — no API key`);
+      continue;
+    }
+
+    const url = config.buildUrl(config.baseUrl, model, apiKey);
+    const body = config.formatBody(model, SYNTHESIS_SYSTEM_PROMPT, userPrompt);
+
+    try {
+      const start = Date.now();
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: config.headers(apiKey),
+        body: JSON.stringify(body),
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        console.log(`[Synthesis] ${provider}/${model} HTTP ${resp.status}: ${errText.substring(0, 80)}`);
+        continue;
+      }
+
+      const data = await resp.json().catch(() => null);
+      const content = data ? config.parseContent(data) : null;
+
+      if (content) {
+        console.log(`[Synthesis] ✓ ${provider}/${model} succeeded (${Date.now() - start}ms)`);
+        return content;
+      }
+
+      console.log(`[Synthesis] ${provider}/${model} — empty response`);
+    } catch (e) {
+      console.log(`[Synthesis] ${provider}/${model} error: ${e.message}`);
+    }
+  }
+
+  console.log('[Synthesis] All cascade providers failed');
+  return null;
+}
+
+// ── COMPLEXITY ANALYSIS ────────────────────────────────────────
+
 export function analyzeContentComplexity(text) {
   const length = text.trim().length;
+  if (length < 100) return { needsLLM: false, confidence: 'high', reason: 'short_content' };
 
-  // Simple heuristics
-  if (length < 100) {
-    return { needsLLM: false, confidence: 'high', reason: 'short_content' };
-  }
-
-  // Check for clear patterns
   const lower = text.toLowerCase();
-  if (
-    lower.includes('meeting') ||
-    lower.includes('notes:') ||
-    lower.includes('action:')
-  ) {
-    return {
-      needsLLM: false,
-      confidence: 'high',
-      reason: 'structured_content',
-    };
+  if (lower.includes('meeting') || lower.includes('notes:') || lower.includes('action:')) {
+    return { needsLLM: false, confidence: 'high', reason: 'structured_content' };
   }
-
-  if (length > 2000) {
-    return { needsLLM: true, confidence: 'low', reason: 'long_content' };
-  }
-
-  if (
-    lower.includes('error') ||
-    lower.includes('failed') ||
-    lower.includes('exception')
-  ) {
+  if (length > 2000) return { needsLLM: true, confidence: 'low', reason: 'long_content' };
+  if (lower.includes('error') || lower.includes('failed') || lower.includes('exception')) {
     return { needsLLM: true, confidence: 'medium', reason: 'log_analysis' };
   }
-
   return { needsLLM: true, confidence: 'medium', reason: 'unclear_structure' };
 }
 
-/**
- * Light extraction - no LLM, pattern-based
- */
+// ── LIGHT EXTRACTION ───────────────────────────────────────────
+
 function lightExtract(text) {
   const lines = text.split('\n').filter((l) => l.trim());
   const lower = text.toLowerCase();
+  const extracted = { type: 'Note', tags: [], entities: [] };
 
-  // Extract key info
-  const extracted = {
-    type: 'Note',
-    tags: [],
-    entities: [],
-  };
-
-  // Detect type
   if (lower.includes('meeting') || lower.includes('discussed')) {
     extracted.type = 'Conversation';
     extracted.tags.push('meeting');
@@ -83,117 +239,87 @@ function lightExtract(text) {
     extracted.type = 'Guideline';
   }
 
-  // Extract entities (simple name detection)
   const namePattern = /([A-Z][a-z]+ [A-Z][a-z]+)/g;
   const names = text.match(namePattern);
-  if (names) {
-    extracted.entities = [...new Set(names)].slice(0, 5);
-  }
+  if (names) extracted.entities = [...new Set(names)].slice(0, 5);
 
-  // l0_summary = first 200 chars
   extracted.l0_summary = text.substring(0, 200);
-
-  // l1 = first line if clear
-  if (lines.length > 0 && lines[0].length < 100) {
-    extracted.l1_operational = lines[0];
-  } else {
-    extracted.l1_operational = `${extracted.type} - ${lines.length} items`;
-  }
+  extracted.l1_operational =
+    lines.length > 0 && lines[0].length < 100
+      ? lines[0]
+      : `${extracted.type} - ${lines.length} items`;
 
   return extracted;
 }
 
+// ── MAIN WORKER ────────────────────────────────────────────────
+
 /**
- * Run synthesis on a batch of pending entities
+ * Run synthesis on a batch of pending entities.
+ *
+ * Skip logic (fixed):
+ * - Skip if status_detail = 'llm_synthesis' (already processed by real LLM)
+ * - Do NOT skip based on l1_operational existence — light extraction populates
+ *   l1 but leaves status_detail as 'llm_fallback', which should be re-processed.
+ *
  * @param {object} db - Database connection
- * @param {object} options - { batchSize, dryRun }
- * @returns {Promise<object>} - { processed: [], errors: [] }
+ * @param {object} options - { batchSize, dryRun, aiCall }
+ * @returns {Promise<object>} - { processed, errors, skipped }
  */
 export async function runSynthesisWorker(db, options = {}) {
-  const batchSize = options.batchSize || DEFAULT_BATCH_SIZE;
+  const batchSize = Math.max(1, Math.min(100, options.batchSize || DEFAULT_BATCH_SIZE));
   const dryRun = options.dryRun === true;
-  const aiCall = options.aiCall; // Server-side LLM function
+  // aiCall can be injected externally; falls back to built-in cascade
+  const aiCall = options.aiCall || cascadeLLMCall;
 
-  // Fetch pending items
-  const limitVal = Math.max(1, Math.min(100, batchSize || 50));
   const [rows] = await db.execute(
     `SELECT * FROM rel_entities 
      WHERE status = 'pending_synthesis' 
      ORDER BY created_at ASC 
-     LIMIT ${limitVal}`
+     LIMIT ${batchSize}`
   );
 
   const results = { processed: [], errors: [], skipped: 0 };
 
   for (const entity of rows) {
     try {
-      const text = entity.l0_summary || entity.metadata || '';
-      const { needsLLM, confidence } = analyzeContentComplexity(text);
-
-      // Skip if already has L1 (fully synthesized)
-      if (entity.l1_operational && entity.l1_operational.length > 10) {
+      // FIXED skip condition: only skip if already processed by real LLM
+      // 'llm_fallback' and 'light_extraction' should be re-processed
+      if (entity.status_detail === 'llm_synthesis') {
         results.skipped++;
         continue;
       }
 
-      let summary, l1, source;
-      const synthesisText = entity.l2_full || entity.l0_summary || text;
+      const synthesisText = entity.l2_full || entity.l0_summary || entity.metadata || '';
+      if (!synthesisText || synthesisText.trim().length === 0) {
+        results.skipped++;
+        continue;
+      }
 
-      if (needsLLM && aiCall) {
-        // Use provided aiCall function (server-side LLM)
-        let llmResult = null;
-        try {
-          const prompt = `Extract JSON: {"l0":"summary","l1":"action"} from:\n${synthesisText.substring(0, 3000)}`;
-          llmResult = await aiCall(prompt);
-        } catch (e) {
-          console.log('[Synthesis] aiCall failed:', e.message);
-        }
+      const { needsLLM, confidence } = analyzeContentComplexity(synthesisText);
+
+      let summary, l1, source;
+
+      if (needsLLM) {
+        const prompt = `Extract JSON with exactly these keys: {"l0":"one sentence summary","l1":"key action or insight"}\n\nContent:\n${synthesisText.substring(0, 3000)}`;
+        const llmResult = await aiCall(prompt);
 
         if (llmResult) {
           try {
-            const parsed = JSON.parse(llmResult);
+            // Strip markdown code fences if present
+            const cleaned = llmResult.replace(/```json\n?|\n?```/g, '').trim();
+            const parsed = JSON.parse(cleaned);
             summary = parsed.l0 || synthesisText.substring(0, 200);
             l1 = parsed.l1 || synthesisText.substring(0, 100);
+            source = 'llm_synthesis';
           } catch {
+            // LLM returned text but not valid JSON — use as summary directly
             summary = llmResult.substring(0, 200);
             l1 = synthesisText.substring(0, 100);
-          }
-          source = 'llm_synthesis';
-        } else {
-          const extracted = lightExtract(synthesisText);
-          summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
-          source = 'llm_fallback';
-        }
-      } else if (needsLLM) {
-        // Try /api/agents with browser auth
-        try {
-          const baseUrl = process.env.VERCEL_URL
-            ? `https://${process.env.VERCEL_URL}`
-            : 'http://localhost:3000';
-          const prompt = `Extract JSON: {"l0":"summary","l1":"action"} from:\n${synthesisText.substring(0, 3000)}`;
-          const resp = await fetch(`${baseUrl}/api/agents`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'execute', prompt, mode: 'fast' }),
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            const result = data.content || data.response || '';
-            try {
-              const parsed = JSON.parse(result);
-              summary = parsed.l0 || synthesisText.substring(0, 200);
-              l1 = parsed.l1 || synthesisText.substring(0, 100);
-            } catch {
-              summary = result.substring(0, 200);
-              l1 = synthesisText.substring(0, 100);
-            }
             source = 'llm_synthesis';
-          } else {
-            throw new Error(`API returned ${resp.status}`);
           }
-        } catch (e) {
-          console.log('[Synthesis] /api/agents failed:', e.message);
+        } else {
+          // Cascade completely failed — fall back to light extraction
           const extracted = lightExtract(synthesisText);
           summary = extracted.l0_summary;
           l1 = extracted.l1_operational;
@@ -209,19 +335,15 @@ export async function runSynthesisWorker(db, options = {}) {
       if (!dryRun) {
         await db.execute(
           `UPDATE rel_entities 
-           SET l0_summary = ?, l1_operational = ?, status_detail = ?, updated_at = NOW()
+           SET l0_summary = ?, l1_operational = ?, status_detail = ?, status = 'complete', updated_at = NOW()
            WHERE uri = ?`,
           [summary, l1, source, entity.uri]
         );
       }
 
-      results.processed.push({
-        uri: entity.uri,
-        confidence,
-        source,
-        needsLLM,
-      });
+      results.processed.push({ uri: entity.uri, confidence, source, needsLLM });
     } catch (e) {
+      console.error(`[Synthesis] Error processing ${entity.uri}:`, e.message);
       results.errors.push({ uri: entity.uri, error: e.message });
     }
   }
@@ -229,9 +351,8 @@ export async function runSynthesisWorker(db, options = {}) {
   return results;
 }
 
-/**
- * Get pending count
- */
+// ── HELPERS ────────────────────────────────────────────────────
+
 export async function getPendingCount(db) {
   const [rows] = await db.execute(
     `SELECT COUNT(*) as count FROM rel_entities WHERE status = 'pending_synthesis'`
@@ -239,17 +360,8 @@ export async function getPendingCount(db) {
   return rows[0].count;
 }
 
-/**
- * Bulk approve trusted sources
- * @param {object} db - Database connection
- * @param {string} trustSource - 'manual' | 'smart-dump' | 'api'
- * @returns {Promise<object>}
- */
 export async function bulkApproveTrusted(db, trustSource = 'manual') {
-  // Note: This would filter by source stored in metadata
-  // For now, approve all pending from manual entries
   const metadataFilter = `%${trustSource}%`;
-
   const [result] = await db.execute(
     `UPDATE rel_entities 
      SET status = 'complete', status_detail = 'auto_approved', updated_at = NOW()
@@ -257,13 +369,9 @@ export async function bulkApproveTrusted(db, trustSource = 'manual') {
      AND metadata LIKE ?`,
     [metadataFilter]
   );
-
   return { affected: result.affectedRows };
 }
 
-/**
- * Dismiss low-importance items
- */
 export async function dismissLowImportance(db) {
   const [result] = await db.execute(
     `UPDATE rel_entities 
@@ -271,6 +379,5 @@ export async function dismissLowImportance(db) {
      WHERE status = 'pending_synthesis' 
      AND (l0_summary IS NULL OR LENGTH(l0_summary) < 20)`
   );
-
   return { affected: result.affectedRows };
 }
