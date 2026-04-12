@@ -470,7 +470,8 @@ export default async function handleWorkflows(
 
       for (const p of freeProviders) {
         const health = await checkProviderHealth(p.key, {});
-        if (health.available) {
+        // Defensive: health check may fail if no API key configured
+        if (health && health.available) {
           availableProviders.push({
             key: p.key,
             name: p.name,
@@ -491,7 +492,9 @@ export default async function handleWorkflows(
             const health = await checkProviderHealth(aiSettings.provider, {
               apiKey: aiSettings.apiKey,
             });
+            // Defensive: health check may fail if no API key configured
             if (
+              health &&
               health.available &&
               !availableProviders.find((p) => p.key === aiSettings.provider)
             ) {
