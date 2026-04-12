@@ -127,26 +127,32 @@ export default function WorkflowRunner({ projectId, project, agents }) {
           t.status !== 'complete' &&
           t.status !== 'cancelled'
       );
-      
+
       // Enrich tasks with workflow instance data to get output file links
       const enrichedTasks = await Promise.all(
         pendingTasks.map(async (task) => {
           try {
-            const instRes = await workflowInstances.get(task.workflow_instance_id);
+            const instRes = await workflowInstances.get(
+              task.workflow_instance_id
+            );
             const instance = instRes?.instance;
             if (instance?.pending_gate) {
-              const gateData = typeof instance.pending_gate === 'string' 
-                ? JSON.parse(instance.pending_gate) 
-                : instance.pending_gate;
+              const gateData =
+                typeof instance.pending_gate === 'string'
+                  ? JSON.parse(instance.pending_gate)
+                  : instance.pending_gate;
               return { ...task, gateData };
             }
           } catch (e) {
-            console.warn('[WorkflowRunner] Failed to load instance for task:', task.id);
+            console.warn(
+              '[WorkflowRunner] Failed to load instance for task:',
+              task.id
+            );
           }
           return task;
         })
       );
-      
+
       setPendingGates(enrichedTasks);
     } catch (e) {
       console.warn('Failed to load pending gates:', e);
@@ -180,21 +186,38 @@ export default function WorkflowRunner({ projectId, project, agents }) {
     // Parse inputs from template
     const inputs = (() => {
       try {
-        return typeof template.inputs === 'string'
-          ? JSON.parse(template.inputs)
-          : template.inputs || [];
-      } catch {
+        const rawInputs = template.inputs;
+        console.log(
+          '[WorkflowRunner] Raw template.inputs:',
+          rawInputs,
+          'type:',
+          typeof rawInputs
+        );
+        return typeof rawInputs === 'string'
+          ? JSON.parse(rawInputs)
+          : rawInputs || [];
+      } catch (e) {
+        console.error('[WorkflowRunner] Failed to parse inputs:', e);
         return [];
       }
     })();
-    console.log('[WorkflowRunner] Template selected:', template.id, 'inputs:', inputs);
+    console.log(
+      '[WorkflowRunner] Template selected:',
+      template.id,
+      'inputs:',
+      inputs
+    );
     if (inputs.length === 0) {
       // No inputs needed — start immediately
       console.log('[WorkflowRunner] No inputs needed, starting immediately');
       handleStart(template.id, {});
     } else {
       // Show input form
-      console.log('[WorkflowRunner] Showing input form for', inputs.length, 'fields');
+      console.log(
+        '[WorkflowRunner] Showing input form for',
+        inputs.length,
+        'fields'
+      );
       setModalStep(2);
     }
   };
@@ -355,7 +378,7 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                       }
                     );
                     const staleData = await staleRes.json();
-                    const totalCleaned = (staleData.deleted || 0);
+                    const totalCleaned = staleData.deleted || 0;
                     showToast(`Cleaned ${totalCleaned} orphan approval(s)`);
                     await loadGates();
                     await loadData();
@@ -394,48 +417,70 @@ export default function WorkflowRunner({ projectId, project, agents }) {
                   Instance: {gate.workflow_instance_id}
                 </div>
                 {/* Output Files */}
-                {gate.gateData?.output_uris && gate.gateData.output_uris.length > 0 && (
-                  <div style={{ marginTop: 6 }}>
-                    <div style={{ fontSize: 8, color: C.dim, marginBottom: 2 }}>
-                      Files to review:
+                {gate.gateData?.output_uris &&
+                  gate.gateData.output_uris.length > 0 && (
+                    <div style={{ marginTop: 6 }}>
+                      <div
+                        style={{ fontSize: 8, color: C.dim, marginBottom: 2 }}
+                      >
+                        Files to review:
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 2,
+                        }}
+                      >
+                        {gate.gateData.output_uris.map((uri, idx) => {
+                          const match = uri.match(
+                            /^brain:\/\/project\/[^/]+\/file\/(.+)$/
+                          );
+                          const filePath = match ? match[1] : uri;
+                          const displayName = filePath.split('/').pop();
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => {
+                                // Navigate to file in project
+                                if (match && gate.project_id) {
+                                  window.dispatchEvent(
+                                    new CustomEvent('navigate-to-file', {
+                                      detail: {
+                                        projectId: gate.project_id,
+                                        filePath,
+                                      },
+                                    })
+                                  );
+                                }
+                              }}
+                              style={{
+                                fontSize: 9,
+                                color: C.blue2,
+                                cursor: 'pointer',
+                                textDecoration: 'underline',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 4,
+                              }}
+                              title={filePath}
+                            >
+                              <span>📄</span>
+                              <span
+                                style={{
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {displayName}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      {gate.gateData.output_uris.map((uri, idx) => {
-                        const match = uri.match(/^brain:\/\/project\/[^/]+\/file\/(.+)$/);
-                        const filePath = match ? match[1] : uri;
-                        const displayName = filePath.split('/').pop();
-                        return (
-                          <div
-                            key={idx}
-                            onClick={() => {
-                              // Navigate to file in project
-                              if (match && gate.project_id) {
-                                window.dispatchEvent(new CustomEvent('navigate-to-file', {
-                                  detail: { projectId: gate.project_id, filePath }
-                                }));
-                              }
-                            }}
-                            style={{
-                              fontSize: 9,
-                              color: C.blue2,
-                              cursor: 'pointer',
-                              textDecoration: 'underline',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 4,
-                            }}
-                            title={filePath}
-                          >
-                            <span>📄</span>
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {displayName}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                  )}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button

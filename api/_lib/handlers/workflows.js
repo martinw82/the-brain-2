@@ -215,7 +215,8 @@ export default async function handleWorkflows(
          icon = VALUES(icon),
          steps = VALUES(steps),
          inputs = VALUES(inputs),
-         triggers = VALUES(triggers)`,
+         triggers = VALUES(triggers),
+         is_system = VALUES(is_system)`,
         [
           wfId,
           userId,
@@ -227,6 +228,14 @@ export default async function handleWorkflows(
           JSON.stringify(triggers || ['manual']),
           is_system ? 1 : 0,
         ]
+      );
+
+      console.log(
+        '[WorkflowAPI] Inserted/updated',
+        wfId,
+        'with',
+        inputs?.length || 0,
+        'inputs'
       );
 
       // 04-01: Insert workflow edges (D-03: separate edge table)

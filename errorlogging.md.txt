@@ -1,61 +1,176 @@
--------------------------------------------
-Copied 50 logs from Vercel Dashboard
-- Project: the-brain-2 (prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC)
-- Team: martins-projects-b55ac126 (team_AZmpQCilVgKhorcfKvwiSo2Y)
-- Search query: (no search query applied)
-- Search timestamps: 2026-04-11T15:26:00.000Z to 2026-04-11T15:56:00.000Z
-- Dashboard URL: https://vercel.com/martins-projects-b55ac126/the-brain-2/logs
-- Format: JSONL
-- Documentation: https://vercel.com/docs/logs/runtime
--------------------------------------------
-
-{"requestId":"f9tqf-1775922929282-39bca7d56638","timestamp":1775922929282,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","environment":"production","branch":"main"}
-{"requestId":"tcjfv-1775922929237-d3bb7fff9f0e","timestamp":1775922929237,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","environment":"production","branch":"main"}
-{"requestId":"lv5rm-1775922924308-117a559dc5e5","timestamp":1775922924308,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"jzknf-1775922924241-20f3d941b00d","timestamp":1775922924241,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"f9tqf-1775922919284-21f67a24e922","timestamp":1775922919284,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"5l8zz-1775922919232-827a463aac2f","timestamp":1775922919232,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"5l8zz-1775922914296-63bac70dde29","timestamp":1775922914296,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"lv5rm-1775922914230-b90e51d07409","timestamp":1775922914230,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"jtwsl-1775922910565-f0e059883b9d","timestamp":1775922910565,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&status=pending [Object: null prototype] { resource: 'synthesis', status: 'pending' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"jwp5l-1775922909727-4f0a340cd64d","timestamp":1775922909727,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&run=true [Object: null prototype] { resource: 'synthesis', run: 'true' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"p4mfb-1775922909285-5b559f246501","timestamp":1775922909285,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"p57dz-1775922909225-7c470fe91197","timestamp":1775922909225,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"zrw7h-1775922907898-e00ff9c8ecf9","timestamp":1775922907898,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=synthesis&status=pending [Object: null prototype] { resource: 'synthesis', status: 'pending' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"p4mfb-1775922904902-034cdeecd7a0","timestamp":1775922904902,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/provider-diagnostics","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"p4mfb-1775922904279-1e69557b966b","timestamp":1775922904279,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"sxvwc-1775922904225-ca084ae23d6b","timestamp":1775922904225,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"p4mfb-1775922900121-be4f3be191d6","timestamp":1775922900121,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"jtwsl-1775922900115-e81643451881","timestamp":1775922900115,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"576jb-1775922896664-d9e023742541","timestamp":1775922896664,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"5l8zz-1775922895222-3b563231f51e","timestamp":1775922895222,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"f9tqf-1775922895215-1175894c0bf6","timestamp":1775922895215,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"lv5rm-1775922893820-37423a1bcd33","timestamp":1775922893820,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"xkpts-1775922892511-52aeb3f7d727","timestamp":1775922892511,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"warning","message":"[WorkflowAPI] Could not create version: Unknown column 'version' in 'field list'","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"wlqx9-1775922890987-a0bb2e01b097","timestamp":1775922890987,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"tcjfv-1775922890108-6caf3db641e9","timestamp":1775922890108,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"lj7fv-1775922890101-ced155bb2346","timestamp":1775922890101,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"d28lq-1775922885105-e5516f83575c","timestamp":1775922885105,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"bhhhr-1775922885105-8963bc8c4608","timestamp":1775922885105,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"xkpts-1775922881915-e7792f5d54a0","timestamp":1775922881915,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"wlqx9-1775922880781-54014199b210","timestamp":1775922880781,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"xkpts-1775922880114-4e937d753a1e","timestamp":1775922880114,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"pvj54-1775922880114-9f5699d93386","timestamp":1775922880114,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"zrw7h-1775922879839-5181ce7656e5","timestamp":1775922879839,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"wlqx9-1775922878930-b6cadf86dc83","timestamp":1775922878930,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"lj7fv-1775922878028-03b7b78c2194","timestamp":1775922878028,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"sxvwc-1775922877117-00577b8fe418","timestamp":1775922877117,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"jwp5l-1775922876203-301063f00109","timestamp":1775922876203,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"vdj5c-1775922875285-04d1e887247f","timestamp":1775922875285,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"lj7fv-1775922875283-1d74f4b22fd5","timestamp":1775922875283,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"wlqx9-1775922875282-e22cc928da0f","timestamp":1775922875282,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] HEAD /api/data?resource=auth&action=me [Object: null prototype] { resource: 'auth', action: 'me' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"HEAD","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"5l8zz-1775922872365-2af5c0838315","timestamp":1775922872365,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=notifications&unread_only=false&limit=50 [Object: null prototype] {\n  resource: 'notifications',\n  unread_only: 'false',\n  limit: '50'\n}","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"nqptc-1775922872358-dfe599f8fd76","timestamp":1775922872358,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=outreach-log&days=7 [Object: null prototype] { resource: 'outreach-log', days: '7' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"bnt6p-1775922871978-c3939362c92a","timestamp":1775922871978,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"bnt6p-1775922871073-262eb727d6de","timestamp":1775922871073,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] POST /api/data?resource=workflows [Object: null prototype] { resource: 'workflows' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"POST","requestPath":"/api/data","responseStatusCode":200,"environment":"production","branch":"main","cache":"MISS"}
-{"requestId":"tzp95-1775922870683-6bcd4b9e657f","timestamp":1775922870683,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=notification-check [Object: null prototype] { resource: 'notification-check' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"bhhhr-1775922870676-a1e40de57654","timestamp":1775922870676,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=trust [Object: null prototype] { resource: 'trust' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"tcjfv-1775922870653-9f49213793bf","timestamp":1775922870653,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=notifications&unread_only=false&limit=50 [Object: null prototype] {\n  resource: 'notifications',\n  unread_only: 'false',\n  limit: '50'\n}","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"sfxwb-1775922870641-b65a5a253536","timestamp":1775922870641,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=drift-check [Object: null prototype] { resource: 'drift-check' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"ctl9x-1775922870641-eaecc0ec1be5","timestamp":1775922870641,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=tasks&my_tasks=true [Object: null prototype] { resource: 'tasks', my_tasks: 'true' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
-{"requestId":"sn9mn-1775922870634-a6a9c2dd3765","timestamp":1775922870634,"deploymentId":"dpl_AdPGCSEERy4MNqFFm2G7TfXzicPH","projectId":"prj_fWGFkgRtgsvIJD4aLuA9oLADDxBC","level":"info","message":"[DATA-API] GET /api/data?resource=settings [Object: null prototype] { resource: 'settings' }","source":"serverless","domain":"the-brain-2.vercel.app","requestMethod":"GET","requestPath":"/api/data","responseStatusCode":304,"environment":"production","branch":"main","cache":"BYPASS"}
+contentScript.js:2 i18next: languageChanged en-GB
+contentScript.js:2 i18next: initialized {debug: true, initImmediate: true, ns: Array(1), defaultNS: Array(1), fallbackLng: Array(1), …}
+index-BittTvxd.js:54 [Workflow] Seeded/updated 14 system workflow(s)
+WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] Template selected: video-auto-pipeline inputs: []
+WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] No inputs needed, starting immediately
+index-BittTvxd.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=martins-first-content-project-mnuvt2x1, brief=
+index-BittTvxd.js:42 [Workflow] Parsed inputs: {}
+(index):1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+index-BittTvxd.js:42 [Workflow] Instance created: wi-1776028753692
+index-BittTvxd.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1776028753692 400 (Bad Request)
+Lr @ index-BittTvxd.js:40
+lt @ index-BittTvxd.js:40
+resume @ index-BittTvxd.js:40
+qm @ index-BittTvxd.js:42
+await in qm
+Q @ WorkflowRunner-CUhEy6dj.js:2
+q @ WorkflowRunner-CUhEy6dj.js:1
+onClick @ WorkflowRunner-CUhEy6dj.js:2
+us @ index-BittTvxd.js:37
+ps @ index-BittTvxd.js:37
+Yn @ index-BittTvxd.js:37
+Ml @ index-BittTvxd.js:37
+Wl @ index-BittTvxd.js:37
+(anonymous) @ index-BittTvxd.js:37
+md @ index-BittTvxd.js:40
+No @ index-BittTvxd.js:37
+Os @ index-BittTvxd.js:37
+ys @ index-BittTvxd.js:37
+ho @ index-BittTvxd.js:37
+index-BittTvxd.js:42 [Workflow] Failed to set instance to running: Error: Can only resume workflows with status 'paused'
+    at Lr (index-BittTvxd.js:40:62754)
+    at async qm (index-BittTvxd.js:42:196)
+    at async Q (WorkflowRunner-CUhEy6dj.js:2:6)
+qm @ index-BittTvxd.js:42
+await in qm
+Q @ WorkflowRunner-CUhEy6dj.js:2
+q @ WorkflowRunner-CUhEy6dj.js:1
+onClick @ WorkflowRunner-CUhEy6dj.js:2
+us @ index-BittTvxd.js:37
+ps @ index-BittTvxd.js:37
+Yn @ index-BittTvxd.js:37
+Ml @ index-BittTvxd.js:37
+Wl @ index-BittTvxd.js:37
+(anonymous) @ index-BittTvxd.js:37
+md @ index-BittTvxd.js:40
+No @ index-BittTvxd.js:37
+Os @ index-BittTvxd.js:37
+ys @ index-BittTvxd.js:37
+ho @ index-BittTvxd.js:37
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028753692, stepIndex=0
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 1
+index-BittTvxd.js:42 [Workflow] Step 1: Using specified agent system-youtube-research-v1
+index-BittTvxd.js:42 [Workflow] Step 1 (research) routed to BRAIN (execution_location: brain)
+index-BittTvxd.js:42 [Workflow] Creating task: title="Topic Research", assignee=agent:system-youtube-research-v1
+index-BittTvxd.js:42 [Workflow] Step 1 task created: 1b2b7443-a98f-4176-adc7-fbfc73f7504a
+index-BittTvxd.js:49 [Workflow] Executing agent step: Topic Research (agent: system-youtube-research-v1)
+index-BittTvxd.js:49 [Workflow] Step SOP: Research topic using web search, validate with search volume, check competition density, identify un...
+index-BittTvxd.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md
+WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] Template selected: video-auto-pipeline inputs: []
+WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] No inputs needed, starting immediately
+index-BittTvxd.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=martins-first-content-project-mnuvt2x1, brief=
+index-BittTvxd.js:42 [Workflow] Parsed inputs: {}
+index-BittTvxd.js:42 [Workflow] Instance created: wi-1776028766895
+index-BittTvxd.js:40  PUT https://the-brain-2.vercel.app/api/data?resource=workflow-instances&id=wi-1776028766895 400 (Bad Request)
+Lr @ index-BittTvxd.js:40
+lt @ index-BittTvxd.js:40
+resume @ index-BittTvxd.js:40
+qm @ index-BittTvxd.js:42
+await in qm
+Q @ WorkflowRunner-CUhEy6dj.js:2
+q @ WorkflowRunner-CUhEy6dj.js:1
+onClick @ WorkflowRunner-CUhEy6dj.js:2
+us @ index-BittTvxd.js:37
+ps @ index-BittTvxd.js:37
+Yn @ index-BittTvxd.js:37
+Ml @ index-BittTvxd.js:37
+Wl @ index-BittTvxd.js:37
+(anonymous) @ index-BittTvxd.js:37
+md @ index-BittTvxd.js:40
+No @ index-BittTvxd.js:37
+Os @ index-BittTvxd.js:37
+ys @ index-BittTvxd.js:37
+ho @ index-BittTvxd.js:37
+index-BittTvxd.js:42 [Workflow] Failed to set instance to running: Error: Can only resume workflows with status 'paused'
+    at Lr (index-BittTvxd.js:40:62754)
+    at async qm (index-BittTvxd.js:42:196)
+    at async Q (WorkflowRunner-CUhEy6dj.js:2:6)
+qm @ index-BittTvxd.js:42
+await in qm
+Q @ WorkflowRunner-CUhEy6dj.js:2
+q @ WorkflowRunner-CUhEy6dj.js:1
+onClick @ WorkflowRunner-CUhEy6dj.js:2
+us @ index-BittTvxd.js:37
+ps @ index-BittTvxd.js:37
+Yn @ index-BittTvxd.js:37
+Ml @ index-BittTvxd.js:37
+Wl @ index-BittTvxd.js:37
+(anonymous) @ index-BittTvxd.js:37
+md @ index-BittTvxd.js:40
+No @ index-BittTvxd.js:37
+Os @ index-BittTvxd.js:37
+ys @ index-BittTvxd.js:37
+ho @ index-BittTvxd.js:37
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028766895, stepIndex=0
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 1
+index-BittTvxd.js:42 [Workflow] Step 1: Using specified agent system-youtube-research-v1
+index-BittTvxd.js:42 [Workflow] Step 1 (research) routed to BRAIN (execution_location: brain)
+index-BittTvxd.js:42 [Workflow] Creating task: title="Topic Research", assignee=agent:system-youtube-research-v1
+index-BittTvxd.js:42 [Workflow] Step 1 task created: 142aa869-6edd-4b38-b4c7-5f3fbb485da6
+index-BittTvxd.js:49 [Workflow] Executing agent step: Topic Research (agent: system-youtube-research-v1)
+index-BittTvxd.js:49 [Workflow] Step SOP: Research topic using web search, validate with search volume, check competition density, identify un...
+index-BittTvxd.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_RESEARCH_{topic}_{date}_{run_id}.md
+index-BittTvxd.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
+index-BittTvxd.js:54 [Workflow] onTaskComplete called for task: 1b2b7443-a98f-4176-adc7-fbfc73f7504a
+index-BittTvxd.js:54 [Workflow] Task result: {"task":{"id":"1b2b7443-a98f-4176-adc7-fbfc73f7504a","project_id":"martins-first-content-project-mnuvt2x1","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Topic Research","description":"Rese
+index-BittTvxd.js:54 [Workflow] Completing step for instance wi-1776028753692, task status: pending
+index-BittTvxd.js:54 [Workflow] Current step index: 0, total steps: 12
+index-BittTvxd.js:54 [Workflow] Step output URIs: brain://project/martins-first-content-project-mnuvt2x1/file/pipeline-youtube/YT_RESEARCH_untitled_2026-04-12_wi-17760.md
+index-BittTvxd.js:54 [Workflow] Advancing from step 1 to step 2
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028753692, stepIndex=1
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 2
+index-BittTvxd.js:42 [Workflow] Step 2: Using specified agent system-youtube-script-v1
+index-BittTvxd.js:42 [Workflow] Step 2 (script) routed to BRAIN (execution_location: brain)
+index-BittTvxd.js:42 [Workflow] Creating task: title="Script Writing", assignee=agent:system-youtube-script-v1
+index-BittTvxd.js:42 [Workflow] Step 2 task created: c893dd8f-ca89-4091-ae97-694984b5b654
+index-BittTvxd.js:49 [Workflow] Executing agent step: Script Writing (agent: system-youtube-script-v1)
+index-BittTvxd.js:49 [Workflow] Step SOP: Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-rol...
+index-BittTvxd.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md
+index-BittTvxd.js:54 [Workflow] Agent response: success=true, iterations=5, files=1
+index-BittTvxd.js:54 [Workflow] onTaskComplete called for task: 142aa869-6edd-4b38-b4c7-5f3fbb485da6
+index-BittTvxd.js:54 [Workflow] Task result: {"task":{"id":"142aa869-6edd-4b38-b4c7-5f3fbb485da6","project_id":"martins-first-content-project-mnuvt2x1","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Topic Research","description":"Rese
+index-BittTvxd.js:54 [Workflow] Completing step for instance wi-1776028766895, task status: pending
+index-BittTvxd.js:54 [Workflow] Current step index: 0, total steps: 12
+index-BittTvxd.js:54 [Workflow] Step output URIs: brain://project/martins-first-content-project-mnuvt2x1/file/pipeline-youtube/YT_RESEARCH_untitled_2026-04-12_wi-17760.md
+index-BittTvxd.js:54 [Workflow] Advancing from step 1 to step 2
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028766895, stepIndex=1
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 2
+index-BittTvxd.js:42 [Workflow] Step 2: Using specified agent system-youtube-script-v1
+index-BittTvxd.js:42 [Workflow] Step 2 (script) routed to BRAIN (execution_location: brain)
+index-BittTvxd.js:42 [Workflow] Creating task: title="Script Writing", assignee=agent:system-youtube-script-v1
+index-BittTvxd.js:42 [Workflow] Step 2 task created: 08909be1-2a67-4ade-9fb2-b09f536eb2bd
+index-BittTvxd.js:49 [Workflow] Executing agent step: Script Writing (agent: system-youtube-script-v1)
+index-BittTvxd.js:49 [Workflow] Step SOP: Write 4-6 segment script (600-900 words each) following retention-optimized structure. Include B-rol...
+index-BittTvxd.js:49 [Workflow] Expected outputs: pipeline-youtube/YT_SCRIPT_{topic}_{date}_{run_id}.md
+index-BittTvxd.js:54 [Workflow] Agent response: success=true, iterations=4, files=1
+index-BittTvxd.js:54 [Workflow] onTaskComplete called for task: c893dd8f-ca89-4091-ae97-694984b5b654
+index-BittTvxd.js:54 [Workflow] Task result: {"task":{"id":"c893dd8f-ca89-4091-ae97-694984b5b654","project_id":"martins-first-content-project-mnuvt2x1","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Script Writing","description":"Writ
+index-BittTvxd.js:54 [Workflow] Completing step for instance wi-1776028753692, task status: pending
+index-BittTvxd.js:54 [Workflow] Current step index: 1, total steps: 12
+index-BittTvxd.js:54 [Workflow] Step output URIs: brain://project/martins-first-content-project-mnuvt2x1/file/pipeline-youtube/YT_SCRIPT_claude-vs-chatgpt_2026-04-12_wi-17760.md
+index-BittTvxd.js:54 [Workflow] Advancing from step 2 to step 3
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028753692, stepIndex=2
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 3
+index-BittTvxd.js:42 [Workflow] Step 3 is a trust gate, pausing workflow
+index-BittTvxd.js:42 [Workflow] Paused at trust gate: script_review (instance: wi-1776028753692)
+index-BittTvxd.js:42 [Workflow] Trust gate approval task created: d6d7869b-2b14-4d6c-9a92-fd501855cd18
+WorkflowRunner-CUhEy6dj.js:2 ✓ Workflow started: wi-1776028753692
+index-BittTvxd.js:54 [Workflow] Agent response: success=true, iterations=4, files=1
+index-BittTvxd.js:54 [Workflow] onTaskComplete called for task: 08909be1-2a67-4ade-9fb2-b09f536eb2bd
+index-BittTvxd.js:54 [Workflow] Task result: {"task":{"id":"08909be1-2a67-4ade-9fb2-b09f536eb2bd","project_id":"martins-first-content-project-mnuvt2x1","user_id":"6dbda56a-0fa5-4e4f-a31e-48db3048a23d","title":"Script Writing","description":"Writ
+index-BittTvxd.js:54 [Workflow] Completing step for instance wi-1776028766895, task status: pending
+index-BittTvxd.js:54 [Workflow] Current step index: 1, total steps: 12
+index-BittTvxd.js:54 [Workflow] Step output URIs: brain://project/martins-first-content-project-mnuvt2x1/file/pipeline-youtube/YT_SCRIPT_untitled_2026-04-12_wi-17760.md
+index-BittTvxd.js:54 [Workflow] Advancing from step 2 to step 3
+index-BittTvxd.js:42 [Workflow] executeStep: instance=wi-1776028766895, stepIndex=2
+index-BittTvxd.js:42 [Workflow] Instance loaded: status=pending, project=martins-first-content-project-mnuvt2x1
+index-BittTvxd.js:42 [Workflow] Parsed 12 steps, executing step 3
+index-BittTvxd.js:42 [Workflow] Step 3 is a trust gate, pausing workflow
+index-BittTvxd.js:42 [Workflow] Paused at trust gate: script_review (instance: wi-1776028766895)
+index-BittTvxd.js:42 [Workflow] Trust gate approval task created: 0f1b1823-5b06-492d-b48c-6a8487f6f53e
+WorkflowRunner-CUhEy6dj.js:2 ✓ Workflow started: wi-1776028766895
