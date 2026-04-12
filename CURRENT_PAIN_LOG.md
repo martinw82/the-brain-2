@@ -4,6 +4,17 @@ Last updated: 2026-04-12 (Workflow input form + worker job queue fixes documente
 
 ---
 
+## 🔴 ACTION NEEDED - Run this SQL on TiDB
+
+```sql
+ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
+```
+
+**Why:** Workflow fails at step 5 (Storyboard) with "Data too long for column project_id"
+**Impact:** Worker jobs cannot be queued until this runs
+
+---
+
 ## STATUS KEY
 
 - ✅ RESOLVED — fixed and confirmed working
