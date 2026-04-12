@@ -516,21 +516,12 @@ export const providerTest = {
 
 // ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────
 export const providerDiagnostics = {
-  synthesizeTest: (prompt) => req('POST', '/api/provider-diagnostics/synthesize', { prompt }),
-  getAll: () => get(`${BASE}/api/provider-diagnostics`),
-  test: (providerId, modelId) =>
-    post(`${BASE}/api/provider-diagnostics/test`, { providerId, modelId }),
-  toggle: (providerId, enabled) =>
-    post(`${BASE}/api/provider-diagnostics/toggle`, { providerId, enabled }),
-  reorder: (providerIds) =>
-    post(`${BASE}/api/provider-diagnostics/reorder`, { providerIds }),
-  getHistory: (providerId, startDate, endDate) => {
-    const params = new URLSearchParams();
-    if (providerId) params.append('providerId', providerId);
-    if (startDate) params.append('startDate', startDate);
-    if (endDate) params.append('endDate', endDate);
-    return get(`${BASE}/api/provider-diagnostics/history?${params}`);
-  },
+  getAll: () => req('GET', '/api/provider-diagnostics'),
+  test: (providerId, modelId) => req('POST', '/api/provider-diagnostics?action=test', { providerId, modelId }),
+  toggle: (providerId, enabled) => req('POST', '/api/provider-diagnostics?action=toggle', { providerId, enabled }),
+  reorder: (providerIds) => req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
+  getHistory: (params) => req('GET', `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`),
+  synthesizeTest: (prompt) => req('POST', '/api/provider-diagnostics?action=synthesize', { prompt }),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
