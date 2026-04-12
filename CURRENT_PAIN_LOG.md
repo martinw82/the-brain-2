@@ -1,6 +1,6 @@
 # CURRENT_PAIN_LOG.md
 
-Last updated: 2026-04-11 (Phase 9 testing complete, Synthesis LLM issue documented)
+Last updated: 2026-04-12 (Workflow input form fix documented)
 
 ---
 
@@ -84,6 +84,41 @@ Last updated: 2026-04-11 (Phase 9 testing complete, Synthesis LLM issue document
 **Data cleanup needed:**
 
 - Run SQL to keep only most recent per template name
+
+---
+
+### 🔴 04-12: Workflow Input Form Missing (Skipped to Immediate Start)
+
+**Opened:** 2026-04-12 | **Status:** ✅ RESOLVED (code fix applied)
+
+**Problem:**
+
+- When starting video-auto-pipeline workflow, workflow skipped the input modal (topic, niche, audience) and went straight to execution
+- Console showed "No inputs needed, starting immediately" — but the workflow HAS 3 input fields defined in JSON
+- This is a REGRESSION — it worked before Phase 9 (REL Hardening), broke after
+
+**Root cause:**
+
+- `workflow_templates` table `inputs` column was not being populated during `seedSystemWorkflows()`
+- The JSON file has correct inputs, but database had empty `inputs` field
+- The code was using `ON DUPLICATE KEY UPDATE` but missing `is_system` in the update clause, so system workflows were not being properly upserted
+
+**Fix applied (2026-04-12):**
+
+1. **api/\_lib/handlers/workflows.js** — Added auto-reload on GET:
+   - When loading system workflows, if `inputs` is empty, fetch from `/agents/workflows/{id}.json` and update the database
+   - Also added `is_system` to the UPDATE clause
+
+2. **src/components/WorkflowRunner.jsx** — Added debug logging to trace input parsing
+
+**Files changed:**
+
+- `api/_lib/handlers/workflows.js` — Lines ~149-176 (reload inputs), ~208-230 (upsert fix)
+- `src/components/WorkflowRunner.jsx` — Lines ~178-196 (debug logging)
+
+**Evidence:**
+
+- Console log now shows: `[WorkflowRunner] Raw template.inputs: [...]` and `[WorkflowAPI] Reloaded inputs for video-auto-pipeline: 3 fields`
 
 ---
 
