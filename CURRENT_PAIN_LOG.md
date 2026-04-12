@@ -1,17 +1,6 @@
 # CURRENT_PAIN_LOG.md
 
-Last updated: 2026-04-12 (Workflow input form + worker job queue fixes documented)
-
----
-
-## 🔴 ACTION NEEDED - Run this SQL on TiDB
-
-```sql
-ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
-```
-
-**Why:** Workflow fails at step 5 (Storyboard) with "Data too long for column project_id"
-**Impact:** Worker jobs cannot be queued until this runs
+Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
@@ -127,41 +116,94 @@ ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
 - `api/_lib/handlers/workflows.js` — Lines ~149-176 (reload inputs), ~208-230 (upsert fix)
 - `src/components/WorkflowRunner.jsx` — Lines ~178-196 (debug logging)
 
-**Database fix needed:**
-
-```sql
-ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
-```
-
 ---
 
-### 🔴 04-13: Worker Job Queue - Data too long for project_id
+### 🔴 04-14: Orphan Cleanup Not Working
 
-**Opened:** 2026-04-12 | **Status:** DATA FIX NEEDED (schema code fixed)
+**Opened:** 2026-04-12 | **Status:** OPEN
 
 **Problem:**
 
-- Workflow runs through steps 1-4 successfully (Research, Script, Script Review Gate, Retention)
-- Fails at step 5 (Storyboard requiring worker) with: "Data too long for column 'project_id'"
-- Project ID: `martins-first-content-project-mnuvt2x1` (35 chars) exceeds VARCHAR(36) limit
+- "Clean orphans" button runs but logs show "Cleaned 0 orphan approval(s)"
+- Orphaned workflows still display in UI after cleanup
+- Aborted workflows still show status "running"
+
+**Where to check:**
+
+- Browser console: `Cleaned 0 orphan approval(s)`
+- UI: Instances tab shows old terminated workflows
+
+**Potential causes:**
+
+1. Orphan detection logic not finding the right criteria
+2. Status not being updated on abort
+3. UI filtering issue - showing "running" when should be "aborted"
+
+**Files to investigate:**
+
+- `WorkflowRunner.jsx` - orphan cleanup function
+- `src/workflows.js` - abort handler status update
+
+---
+
+### 🔴 04-15: Aborted Workflows Still Show as "Running"
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- User aborts workflow
+- Instance still shows status "running" in UI
 
 **Root cause:**
 
-- `job_queue` table column `project_id VARCHAR(36)` is too small
-- Project IDs are in the 30-40 character range
-- All other tables use VARCHAR(64) for project_id
+- Abort may only update `status` column, not the UI's computed status
+- Or abort handler missing status update entirely
 
-**Schema fix applied (2026-04-12):**
+**Files to investigate:**
 
-- Updated `scripts/migrations/0003_worker_system.sql`: project_id → VARCHAR(64)
-
-**Database fix needed:**
-
-```sql
-ALTER TABLE job_queue MODIFY COLUMN project_id VARCHAR(64) NOT NULL;
-```
+- `api/_lib/handlers/workflows.js` - abort/update handler
+- UI status computation logic
 
 ---
+
+## 📋 UNIFICATION SESSION - Technical Debt Cleanup
+
+**Proposed Date:** Soon
+
+**Goal:** Map dependencies, remove redundancies, ensure REL/tags working
+
+### Session Agenda:
+
+**1. Database Schema Audit**
+
+- [ ] Query all tables with JSON columns
+- [ ] Check REL tables are being populated (rel_entities, rel_entity_links)
+- [ ] Verify tags flow correctly
+
+**2. Duplicate Code Detection**
+
+- [ ] Check for multiple job_queue definitions
+- [ ] Check for duplicate workflow loading paths
+- [ ] Verify seedSystemWorkflows only runs once
+
+**3. Workflow State Machine**
+
+- [ ] Document all valid statuses
+- [ ] Verify abort updates status correctly
+- [ ] Verify orphan cleanup finds correct criteria
+
+**4. UI Cleanup**
+
+- [ ] Check instances tab filtering
+- [ ] Verify abort button updates UI
+- [ ] Check task cleanup on instance delete
+
+**5. Test Coverage**
+
+- [ ] Run full workflow 1-12
+- [ ] Verify REL entries created
+- [ ] Verify tags created
 
 **Evidence:**
 
