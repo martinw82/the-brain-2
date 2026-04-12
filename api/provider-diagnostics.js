@@ -2,6 +2,9 @@
 // Provides diagnostics, testing, and management for AI providers
 // Added: POST /synthesize — server-side LLM cascade test for Synthesis tab (diagnostics only)
 //        Real synthesis (user files) still uses handleEntities → user's saved settings
+//  Fixed: path rewrite issues --  Vercel interprets /api/provider-diagnostics/test as trying to call the file /api/provider-diagnostics/test.js — it's routing the full path including the sub-path, so it never finds provider-diagnostics.js as the handler.   
+//  --- Option A — Change the API to use query params instead of sub-paths (recommended, no vercel.json changes needed)
+//  The provider-diagnostics handler already checks pathname — just change the routing to use ?action= params like the rest of your API does. This is consistent with how data.js works throughout the codebase.
 
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
@@ -243,30 +246,36 @@ export default async function handler(req, res) {
   const user = getAuth(req);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { method, url } = req;
-  const pathname = url?.split('?')[0] || '';
+  const { method } = req;
+  const action = req.query?.action || (method === 'GET' ? 'list' : null);
 
-  if (method === 'GET' && pathname === '/api/provider-diagnostics') {
+  // GET /api/provider-diagnostics — list all providers
+  if (method === 'GET' && (!action || action === 'list')) {
     return handleGetDiagnostics(req, res);
   }
-  if (method === 'GET' && pathname === '/api/provider-diagnostics/history') {
+  // GET /api/provider-diagnostics?action=history
+  if (method === 'GET' && action === 'history') {
     return handleGetHistory(req, res);
   }
-  if (method === 'POST' && pathname === '/api/provider-diagnostics/test') {
+  // POST /api/provider-diagnostics?action=test
+  if (method === 'POST' && action === 'test') {
     return handleTestProvider(req, res);
   }
-  if (method === 'POST' && pathname === '/api/provider-diagnostics/toggle') {
+  // POST /api/provider-diagnostics?action=toggle
+  if (method === 'POST' && action === 'toggle') {
     return handleToggleProvider(req, res);
   }
-  if (method === 'POST' && pathname === '/api/provider-diagnostics/reorder') {
+  // POST /api/provider-diagnostics?action=reorder
+  if (method === 'POST' && action === 'reorder') {
     return handleReorderProviders(req, res);
   }
-  // NEW: Synthesis cascade test — diagnostics only, uses server-side env keys
-  if (method === 'POST' && pathname === '/api/provider-diagnostics/synthesize') {
+  // POST /api/provider-diagnostics?action=synthesize
+  // Diagnostics-only: server-side LLM cascade test, free tier first
+  if (method === 'POST' && action === 'synthesize') {
     return handleSynthesizeTest(req, res);
   }
 
-  return res.status(404).json({ error: 'Not found' });
+  return res.status(404).json({ error: 'Not found', action, method });
 }
 
 // ── HANDLERS ───────────────────────────────────────────────────
