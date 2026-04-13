@@ -3,6 +3,17 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  
+  // Proxy API requests to local server when developing locally
+  server: {
+    proxy: {
+      '/api/': {
+        target: 'http://localhost:3100',
+        changeOrigin: true,
+      },
+    },
+  },
+  
   build: { 
     outDir: 'dist',
     rollupOptions: {

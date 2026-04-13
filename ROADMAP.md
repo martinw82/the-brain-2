@@ -1,5 +1,9 @@
 # ROADMAP.md
-**Last updated:** 2026-04-06 — Sprint 1.5 COMPLETE (Brain-Worker handshake verified)  
+
+> ⚠️ **NOTE (2026-04-13):** This file is maintained for historical reference. 
+> **For current roadmap, see:** `.planning/ROADMAP.md` (phase-based, up-to-date)
+
+**Last updated:** 2026-04-06 — Sprint 1.5 COMPLETE  
 **Alignment to Anchor + Contract:** All sprints keep workflow definitions and relational linking in the Brain. Workers execute, report, and remain subordinate. **Smart Worker architecture proven in production.**
 
 ---

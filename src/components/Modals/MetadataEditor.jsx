@@ -268,16 +268,28 @@ const MetadataEditor = ({
             </div>
           )}
 
-          {/* Category */}
+          {/* Category - Dropdown with predefined options */}
           <div style={{ marginBottom: 10 }}>
             <label style={{ fontSize: 9, color: C.dim }}>Category</label>
-            <input
-              type="text"
-              style={{ ...S.input, fontSize: 9, width: '100%' }}
-              placeholder="design, docs..."
+            <select
+              style={{ ...S.sel, fontSize: 9, width: '100%' }}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-            />
+            >
+              <option value="">(Select category)</option>
+              <option value="document">Document</option>
+              <option value="image">Image</option>
+              <option value="video">Video</option>
+              <option value="audio">Audio</option>
+              <option value="asset">Asset</option>
+              <option value="workflow">Workflow</option>
+              <option value="task">Task</option>
+              <option value="project">Project</option>
+              <option value="brief">Brief</option>
+              <option value="script">Script</option>
+              <option value="research">Research</option>
+              <option value="other">Other</option>
+            </select>
           </div>
 
           {/* Status */}

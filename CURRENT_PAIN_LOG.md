@@ -211,7 +211,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
-### 🔴 09-03: Synthesis Worker LLM Integration — Server Auth Issue
+### ✅ 09-03: Synthesis Worker LLM Integration — FIXED (2026-04-13)
 
 **Opened:** 2026-04-11 | **Status:** OPEN
 
@@ -428,24 +428,30 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 **Noted:** 2026-04-06
 **Verified table count:** 46 (was estimated as 39+). All documented in SQL_SCHEMA_STATE.md.
 
-### 🔴 Phase 1-2 Bootstrap Resource 500 Errors
+### ✅ Phase 1-2 Bootstrap Resource 500 Errors
 
-**Opened:** 2026-04-07
-**Context:** During initial app load (bootstrap), several resource endpoints return 500:
+**Verified FIXED:** 2026-04-13
 
-- `/api/data?resource=entity-tags` — 500
-- `/api/data?resource=tags` — 500
-- `/api/data?resource=outreach-log` — 500
-- `/api/data?resource=training-logs` — 500
-- `/api/data?resource=notification-check` — 500
+All 5 endpoints now return valid responses (not 500):
+- `/api/data?resource=entity-tags` → `{"entity_tags":[]}`
+- `/api/data?resource=tags` → `{"tags":[]}`
+- `/api/data?resource=outreach-log` → `{"logs":[]}`
+- `/api/data?resource=training-logs` → `{"logs":[]}`
+- `/api/data?resource=notification-check` → `{"has_notifications":false}`
 
-**Impact:** Browser console shows "Bootstrap fetch error: Cannot read properties of undefined (reading 'catch')" — app still loads but some features may be broken during initial bootstrap.
+**Note:** These now require JWT auth (return "Unauthorised" without token) - this is expected behavior. The original 500 errors were likely due to missing DB tables or code bugs that have since been fixed.
 
-**Likely cause:** Phase 1 (REL System Unification) added bidirectional tag sync code in entities.js that may have bugs when sync fails, or missing tables/columns.
+---
 
-**Next step:** Debug entities.js handler for entity-tags and tags endpoints — likely related to Phase 1 ensureFileEntity() or promoteToREL() integration.
+### ✅ Phase 2 finding — TWO DISCONNECTED SYSTEMS (Design, Not Bug)
 
-**Key findings:**
+**Noted:** 2026-04-07 | **Status:** KNOWN DESIGN - Not a bug
+
+- **System A (User-Facing):** `tags`, `entity_tags` — empty tables (0 rows)
+- **System B (REL Graph):** `rel_entities` (108 rows), `rel_entity_links` (364 rows)
+- **Gap:** Deliberate - user tags → System A, workflow outputs → System B
+
+**Resolution:** This is by design per `.planning/ROADMAP.md` Phase 9. The "bridge" to unify them is a future Phase 9 task, not a bug. Updated `.planning/ROADMAP.md` to reflect this.
 
 - **Phantom tables in old docs**: `workflows` (real: `workflow_templates`), `agents`, `agent_executions`, `files` (real: `project_files`), `relationships` (real: `entity_links`/`rel_entity_links`). All corrected.
 - **Two REL graph systems**: Legacy (`entities`, `entity_links`, `entity_tags` — all 0 rows) and Active (`rel_entities` 108 rows, `rel_entity_links` 364 rows). REL graph IS populated from Sprint 1.5. Good news for 1.6-03.

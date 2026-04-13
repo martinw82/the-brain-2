@@ -8,7 +8,7 @@
 
 1. `BRAIN_ARCHITECTURE_ANCHOR.md` — what the Brain is and must remain
 2. `BRAIN_WORKER_CONTRACT.md` — how Brain and Worker communicate
-3. `ROADMAP.md` — what sprint is active and what the current ticket is
+3. `.planning/ROADMAP.md` — what sprint is active and what the current ticket is
 4. `CURRENT_PAIN_LOG.md` — known issues and observations from previous runs
 
 Do not start any work without reading these four documents in this session. No exceptions.
@@ -40,9 +40,9 @@ These are the only living documentation files that matter:
 | `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
 | `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
 | `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
-| `ROADMAP.md` | Sprint overview — one-pager with links to sprint files |
+| `.planning/ROADMAP.md` | Sprint overview — one-pager with links to sprint files |
 | `CURRENT_PAIN_LOG.md` | Observations, failures, known issues (append-only) |
-| `SYSTEM_REFERENCE.md` | Factual codebase handbook — schema, files, agents, APIs |
+| `SYSTEM_REFERENCE_V2.md` | Factual codebase handbook — schema, files, agents, APIs |
 | `/sprints/SPRINT_N_*.md` | Active and archived sprint detail |
 
 **Everything else is archived.** If you need historical context, check `/archive`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above. If you think a new file is needed, it probably isn't — add a section to the appropriate canonical doc instead.
@@ -51,7 +51,7 @@ These are the only living documentation files that matter:
 
 ## How to Use the Roadmap and Sprint Files
 
-`ROADMAP.md` is a one-pager only. It shows the sprint table, current blockers, and overall success criteria. Nothing else lives there.
+`.planning/ROADMAP.md` is a one-pager only. It shows the sprint table, current blockers, and overall success criteria. Nothing else lives there.
 
 Each sprint has its own file in `/sprints/`:
 
@@ -63,7 +63,7 @@ Each sprint has its own file in `/sprints/`:
 
 When the active sprint's validation checkpoint passes:
 1. Update the sprint file header to `✅ ARCHIVED`
-2. Update `ROADMAP.md` sprint table — set the completed sprint to ARCHIVED, next sprint to ACTIVE
+2. Update `.planning/ROADMAP.md` sprint table — set the completed sprint to ARCHIVED, next sprint to ACTIVE
 3. Open the next sprint's stub file and write the full detailed tickets based on current state
 4. Update `CURRENT_PAIN_LOG.md` with the transition note
 5. Commit with: `[Sprint-N complete] Transitioning to Sprint-N+1 — [one sentence summary]`
@@ -153,3 +153,29 @@ When in doubt: make the Brain do it. Make the Worker report it.
 Your commit messages matter. Use the format: `[Ticket-ID] Alignment to Anchor+Contract: yes — [one sentence]`
 
 If you encounter something in the codebase that conflicts with the canonical documents, do not work around it silently. Add an entry to `CURRENT_PAIN_LOG.md` and flag it for review before proceeding.
+
+---
+
+## Documentation Rituals (Post-Sprint 1)
+
+After ANY coding session, follow this update chain:
+
+1. **PHASE_INDEX.md** (.planning/) - Add any new work
+   - New features → Add to relevant phase section
+   - New files → Add to key-files section
+   - New patterns → Add to patterns section
+
+2. **SYSTEM_REFERENCE_V2.md** (root) - Update reference docs
+   - Schema changes → Update SQL_SCHEMA_STATE
+   - New API endpoints → Update API section
+   - New patterns → Add to Architecture Patterns
+
+3. **.planning/codebase/ARCHITECTURE.md** - If architectural
+   - New patterns → Add to Pattern Overview
+   - New layers → Update Layers section
+
+4. **CURRENT_PAIN_LOG.md** - Log any issues discovered
+
+5. **VERIFICATION_INDEX.md** - If new phase completed
+
+**Tip:** If it's not documented, it doesn't exist. Document first, code second.
