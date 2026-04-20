@@ -2,7 +2,7 @@
  * Vector Search with Fallback
  * Phase 09-05
  *
- * Optional embedding generation for l0_summary
+ * Optional embedding generation for l1_summary
  * Hybrid query: vector → SQL fallback
  * ENABLE_VECTOR=false by default
  */
@@ -102,14 +102,14 @@ export async function hybridSearch(db, query, options = {}) {
     }
   }
 
-  // Fallback: SQL/keyword search on l0_summary
+  // Fallback: SQL/keyword search on l1_summary
   const searchTerm = `%${query}%`;
   const [rows] = await db.execute(
     const limitVal = Math.max(1, Math.min(100, limit || 50));
   const [rows] = await db.execute(
     `SELECT re.*, 'sql' as method 
      FROM rel_entities re
-     WHERE re.l0_summary LIKE ?
+     WHERE re.l1_summary LIKE ?
      AND re.status != 'orphaned'
      ORDER BY re.created_at DESC
      LIMIT ${limitVal}`,

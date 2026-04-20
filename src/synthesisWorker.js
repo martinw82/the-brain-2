@@ -206,12 +206,13 @@ async function cascadeLLMCall(userPrompt) {
 
 export function analyzeContentComplexity(text) {
   const length = text.trim().length;
-  if (length < 100) return { needsLLM: false, confidence: 'high', reason: 'short_content' };
 
   const lower = text.toLowerCase();
+  if (lower.includes('todo') || lower.includes('action item') || lower.includes('task:')) { return { needsLLM: true, confidence: 'medium', reason: 'contains_tasks' }; }
   if (lower.includes('meeting') || lower.includes('notes:') || lower.includes('action:')) {
     return { needsLLM: false, confidence: 'high', reason: 'structured_content' };
   }
+  if (length < 20) return { needsLLM: false, confidence: 'high', reason: 'short_content' };
   if (length > 2000) return { needsLLM: true, confidence: 'low', reason: 'long_content' };
   if (lower.includes('error') || lower.includes('failed') || lower.includes('exception')) {
     return { needsLLM: true, confidence: 'medium', reason: 'log_analysis' };
@@ -224,6 +225,7 @@ export function analyzeContentComplexity(text) {
 function lightExtract(text) {
   const lines = text.split('\n').filter((l) => l.trim());
   const lower = text.toLowerCase();
+  if (lower.includes('todo') || lower.includes('action item') || lower.includes('task:')) { return { needsLLM: true, confidence: 'medium', reason: 'contains_tasks' }; }
   const extracted = { type: 'Note', tags: [], entities: [] };
 
   if (lower.includes('meeting') || lower.includes('discussed')) {
@@ -244,7 +246,7 @@ function lightExtract(text) {
   if (names) extracted.entities = [...new Set(names)].slice(0, 5);
 
   extracted.l0_summary = text.substring(0, 200);
-  extracted.l1_operational =
+  extracted.l2_insight =
     lines.length > 0 && lines[0].length < 100
       ? lines[0]
       : `${extracted.type} - ${lines.length} items`;
@@ -266,6 +268,43 @@ function lightExtract(text) {
  * @param {object} options - { batchSize, dryRun, aiCall }
  * @returns {Promise<object>} - { processed, errors, skipped }
  */
+// TASKS.md Sync Hook - writes to .brain/rel-sync-log.md after extraction
+async function writeSyncLog(appliedChanges, l0, l1, sessionId) {
+  const fs = await import("fs");
+  const path = await import("path");
+  const syncLogPath = path.join(process.cwd(), ".brain", "rel-sync-log.md");
+  
+  const timestamp = new Date().toISOString();
+  const ops = appliedChanges.length;
+  
+  const content = `<!-- rel-sync-log.md -->
+# REL Sync Log — Auto-generated from Synthesis
+<!-- LAST_SYNC: ${timestamp} -->
+<!-- SESSION: ${sessionId} -->
+
+## Session Digest
+**L0:** ${l0.substring(0, 80)}
+**L1:** ${l1.substring(0, 80)}
+
+## Changes Applied (${ops} ops)
+| Op | Type | Title | Priority |
+|----|------|-------|----------|
+${appliedChanges.map(e => `| INSERT | ${e.type} | ${e.title.substring(0,20)} | ${e.priority} |`).join('\n') || '| - | - | - | - |'}
+
+## State
+- **Updated:** ${timestamp}
+
+<!-- END_SYNC -->
+`;
+  
+  try {
+    fs.writeFileSync(syncLogPath, content);
+    console.log(`[Sync] Wrote rel-sync-log.md (${ops} ops)`);
+  } catch (err) {
+    console.log(`[Sync] ERROR: ${err.message}`);
+  }
+}
+
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = Math.max(1, Math.min(100, options.batchSize || DEFAULT_BATCH_SIZE));
   const dryRun = options.dryRun === true;
@@ -290,7 +329,8 @@ export async function runSynthesisWorker(db, options = {}) {
         continue;
       }
 
-      const synthesisText = entity.l2_full || entity.l0_summary || entity.metadata || '';
+      const raw = entity.l0_raw || entity.l2_full || entity.l1_summary || entity.metadata;
+      const synthesisText = (typeof raw === 'string' ? raw : JSON.stringify(raw || ''));
       if (!synthesisText || synthesisText.trim().length === 0) {
         results.skipped++;
         continue;
@@ -298,19 +338,96 @@ export async function runSynthesisWorker(db, options = {}) {
 
       const { needsLLM, confidence } = analyzeContentComplexity(synthesisText);
 
-      let summary, l1, source;
+      let summary, l1, source, parsed = null, extractedEntitiesFromLLM = [], syncDiag = {};
 
       if (needsLLM) {
-        const prompt = `Extract JSON with exactly these keys: {"l0":"one sentence summary","l1":"key action or insight"}\n\nContent:\n${synthesisText.substring(0, 3000)}`;
+        // Load v3 synthesis prompt from external file
+        const fs = await import("fs");
+        const promptTemplate = fs.readFileSync("./prompts/synthesis_v3.md", "utf-8");
+        const prompt = promptTemplate.replace("{synthesisText}", synthesisText);
         const llmResult = await aiCall(prompt);
+        console.log("[DEBUG] Raw LLM response (first 500 chars):", llmResult ? llmResult.substring(0,500) : "NULL");
 
         if (llmResult) {
           try {
             // Strip markdown code fences if present
             const cleaned = llmResult.replace(/```json\n?|\n?```/g, '').trim();
             const parsed = JSON.parse(cleaned);
-            summary = parsed.l0 || synthesisText.substring(0, 200);
-            l1 = parsed.l1 || synthesisText.substring(0, 100);
+            console.log("[DEBUG] Parsed JSON keys:", Object.keys(parsed));
+            // Check if rel_entities exists
+            if (parsed.rel_entities) {
+              console.log("[DEBUG] Found rel_entities:", parsed.rel_entities.length);
+            } else if (parsed.extractedEntities) {
+              console.log("[DEBUG] Found extractedEntities (legacy):", parsed.extractedEntities.length);
+            } else {
+              console.log("[DEBUG] No entities array found in parsed JSON");
+            }
+            summary = parsed.l0_summary || parsed.l0 || synthesisText.substring(0, 200);
+            l1 = parsed.l1_insight || parsed.l1 || synthesisText.substring(0, 100);
+            
+            // Save extracted entities to outer scope for preview
+            extractedEntitiesFromLLM = parsed.rel_entities || [];
+            syncDiag = parsed.sync_diagnostics || {};
+            
+            // Save extracted entities (Tasks)
+            const extractedEntities = extractedEntitiesFromLLM;
+            console.log("[DEBUG] extractedEntities count:", extractedEntities ? extractedEntities.length : 0);
+            if (extractedEntities && Array.isArray(extractedEntities)) {
+              for (const ent of extractedEntities) {
+                const entType = ent.base_type || 'Note';  // v3: base_type field
+                const entDomain = ent.domain || 'general';
+                const entTitle = ent.title || ent.content?.substring(0, 50) || 'Untitled';
+                const entContent = ent.content || ent.title || '';
+                const entStatus = ent.status || 'pending';
+                const entUri = entType.toLowerCase() + ':' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                
+                // Preserve all v3 metadata including priority, confidence, source_context
+                const entMeta = { 
+                  source_uri: entity.uri, 
+                  source_type: 'Chat',
+                  priority: ent.metadata?.priority || 'unknown',
+                  confidence: ent.metadata?.confidence || 0.8,
+                  source_context: ent.metadata?.source_context || '',
+                  already_in_rel: ent.metadata?.already_in_rel || false,
+                  assigned_to: ent.metadata?.assigned_to || null,
+                  due_hint: ent.metadata?.due_hint || null,
+                  tags: ent.metadata?.tags || []
+                };
+                
+                try {
+                  await db.execute(
+                    `INSERT INTO rel_entities (uri, type, status, l1_summary, domain, metadata)
+                     VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = VALUES(status)`,
+                    [entUri, entType, entStatus, entTitle, entDomain, JSON.stringify(entMeta)]
+                  );
+                  console.log(`[Synthesis] Extracted ${entType}: ${entTitle.substring(0,30)} (status: ${entStatus}, domain: ${entDomain}, priority: ${entMeta.priority})`);
+                } catch (entErr) {
+                  console.log(`[ERROR] Failed to save extracted task:`, entErr.message);
+                }
+              }
+            }
+            // GUARDRAIL: If 0 entities but substantial input, flag for review
+            const extractedCount = (parsed && parsed.rel_entities) ? parsed.rel_entities.length : 0;
+            const diag = parsed && parsed.sync_diagnostics;
+            console.log(`[Synthesis] v3 Diagnostics: ${extractedCount} entities, ${diag?.tasks_found || 0} tasks, ${diag?.new_items_count || 0} new, ${diag?.uncertain_items?.length || 0} uncertain`);
+            
+            if (extractedCount === 0 && synthesisText.length > 500) {
+              console.log(`[Synthesis] WARNING: Zero extraction from substantial input (${synthesisText.length} chars) - flag for manual review`);
+            }
+            
+            // Phase 4: TASKS.md Sync Hook - always try
+            console.log("[DEBUG] About to call sync hook, extractedCount=", extractedCount);
+            try {
+              const appliedChanges = (parsed.rel_entities || []).map(e => ({
+                type: e.base_type || 'Task',
+                title: e.title || 'Untitled',
+                priority: e.metadata?.priority || 'unknown'
+              }));
+              await writeSyncLog(appliedChanges, summary, l1, entity.uri);
+            } catch(syncErr) {
+              console.log("[DEBUG] Sync hook error:", syncErr.message);
+            }
+            
             source = 'llm_synthesis';
           } catch {
             // LLM returned text but not valid JSON — use as summary directly
@@ -322,26 +439,26 @@ export async function runSynthesisWorker(db, options = {}) {
           // Cascade completely failed — fall back to light extraction
           const extracted = lightExtract(synthesisText);
           summary = extracted.l0_summary;
-          l1 = extracted.l1_operational;
+          l1 = extracted.l2_insight || extracted.l1_operational;
           source = 'llm_fallback';
         }
       } else {
         const extracted = lightExtract(synthesisText);
         summary = extracted.l0_summary;
-        l1 = extracted.l1_operational;
+        l1 = extracted.l2_insight || extracted.l1_operational;
         source = 'light_extraction';
       }
 
       if (!dryRun) {
         await db.execute(
           `UPDATE rel_entities 
-           SET l0_summary = ?, l1_operational = ?, status_detail = ?, status = 'complete', updated_at = NOW()
+           SET l2_insight = ?, l1_summary = ?, status_detail = ?, status = 'complete', updated_at = NOW()
            WHERE uri = ?`,
           [summary, l1, source, entity.uri]
         );
       }
 
-      results.processed.push({ uri: entity.uri, confidence, source, needsLLM });
+      results.processed.push({ uri: entity.uri, confidence, source, needsLLM, preview: { l1_summary: summary, l2_insight: l1, extracted: extractedEntitiesFromLLM, relationships: (parsed && parsed.relationships) || [], diagnostics: syncDiag} });
     } catch (e) {
       console.error(`[Synthesis] Error processing ${entity.uri}:`, e.message);
       results.errors.push({ uri: entity.uri, error: e.message });

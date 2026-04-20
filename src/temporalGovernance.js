@@ -82,7 +82,7 @@ export async function detectRuleConflicts(db, entityUri) {
   const entity = rows[0];
   const type = entity.type;
   const metadata = entity.metadata ? JSON.parse(entity.metadata) : {};
-  const l0 = entity.l0_summary || '';
+  const l0 = entity.l1_summary || '';
 
   // Rule 1: Outcome:failed + active Guideline = conflict
   if (

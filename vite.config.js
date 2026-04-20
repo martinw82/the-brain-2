@@ -45,7 +45,7 @@ export default defineConfig({
   // Don't try to bundle server-side code
   optimizeDeps: {
     exclude: [
-      'api/**/*',
+      'api',
     ]
   }
 })

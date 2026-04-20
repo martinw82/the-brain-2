@@ -118,6 +118,18 @@ export default function useProjectBootstrap(deps) {
         { ...s, id: res.id || s.id, project: projId },
       ]);
       showToast('✓ Bootstrap files saved');
+      
+      // ── SYNC TO REL ───────────────────────────────────────────────
+      // Update project phase in REL after bootstrap completes
+      try {
+        await projectsApi.update(projId, {
+          phase: 'bootstrap', // Mark as bootstrap complete
+          nextAction: 'Run Strategy Agent',
+        });
+        console.log('[REL] Phase transition synced for', projId);
+      } catch (relErr) {
+        console.error('[REL] Sync failed:', relErr.message);
+      }
     } catch (e) {
       showToast('⚠ Bootstrap saved locally — DB sync failed');
     }

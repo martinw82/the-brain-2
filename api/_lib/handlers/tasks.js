@@ -89,7 +89,41 @@ export default async function handleTasks(
           assignment_reason || '',
         ]
       );
-      return ok(res, { success: true, id: newId }, 201);
+
+      // Dual-write to REL: create Task entity in knowledge graph
+      const relUri = `task:${newId}`;
+      const metadata = {
+        source_table: 'tasks',
+        source_id: newId,
+        assignee_type,
+        assignee_id,
+        priority,
+        due_date,
+        workflow_instance_id,
+        workflow_step_id,
+      };
+      await db.execute(
+        `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, domain, l1_summary)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          relUri,
+          'Task',
+          'pending',
+          'from_ui',
+          JSON.stringify(metadata),
+          pid || 'general',
+          title.substring(0, 200),
+        ]
+      );
+
+      return ok(res, { success: true, id: newId, rel_uri: relUri }, 201);
+    }
+    
+    // Reset all tasks to pending (admin action)
+    if (req.method === 'PUT' && action === 'reset-all') {
+      await db.execute('UPDATE tasks SET status = ? WHERE user_id = ?', ['pending', userId]);
+      await db.execute(`UPDATE rel_entities SET status = 'pending', status_detail = 'reset' WHERE type = 'Task' AND uri LIKE 'task:%'`);
+      return ok(res, { success: true, message: 'All tasks reset to pending' });
     }
     if (req.method === 'PUT' && resourceId) {
       if (action === 'start') {
@@ -101,6 +135,18 @@ export default async function handleTasks(
       }
       if (action === 'complete') {
         const { result_summary, output_uris } = req.body || {};
+        
+        // Require completion info
+        if (!result_summary || result_summary.trim().length < 10) {
+          return err(res, 'result_summary required (min 10 chars) - explain what you did');
+        }
+        // First get task details for source file update
+        const [taskRows] = await db.execute(
+          'SELECT title, project_id FROM tasks WHERE id = ? AND user_id = ?',
+          [resourceId, userId]
+        );
+        const task = taskRows[0] || {};
+        
         await db.execute(
           'UPDATE tasks SET status = ?, completed_at = NOW(), result_summary = ?, output_uris = ? WHERE id = ? AND user_id = ?',
           [
@@ -111,6 +157,26 @@ export default async function handleTasks(
             userId,
           ]
         );
+        
+        // SYNC TO REL: Update task status in knowledge graph
+        const relUri = `task:${resourceId}`;
+        await db.execute(
+          `UPDATE rel_entities SET status = 'complete', status_detail = 'completed_via_ui', updated_at = NOW() 
+           WHERE uri = ? OR (type = 'Task' AND metadata LIKE ?)`,
+          [relUri, `%${resourceId}%`]
+        );
+        
+        // AUTO-SYNC: Update source file with completion
+        if (task.title && task.project_id) {
+          const today = new Date().toISOString().split('T')[0];
+          // Use SQL REPLACE to find and update the TODO line
+          await db.execute(
+            `UPDATE project_files SET content = REPLACE(content, ?, ?), updated_at = NOW()
+             WHERE project_id = ? AND deleted_at IS NULL AND (path LIKE '%DEVLOG%' OR path LIKE '%TASKS%')`,
+            [`TODO: ${task.title}`, `✅ DONE ${today}: ${task.title}`, task.project_id]
+          );
+        }
+        
         return ok(res, { success: true });
       }
       if (action === 'block') {

@@ -7,7 +7,7 @@ import { ensureFileEntity } from '../relTracking.js';
 export default async function handleStaging(
   req,
   res,
-  { db, userId, ok, err, safeJson }
+  { db, userId, ok, err, safeJson, captureToREL }
 ) {
   const { resource, id: resourceId, project_id } = req.query;
 
@@ -50,6 +50,36 @@ export default async function handleStaging(
           added || new Date().toISOString().slice(0, 7),
         ]
       );
+
+      // ── REL SHADOW COPY ───────────────────────────────────────
+      const relUri = `staging:${newId}`;
+      await db.execute(
+        `INSERT INTO rel_entities 
+         (uri, name, type, domain, status, status_detail, l0_raw, metadata) 
+         VALUES (?, ?, 'Staging', 'intake', 'complete', 'pending_synthesis', ?, ?)
+         ON DUPLICATE KEY UPDATE l0_raw = VALUES(l0_raw), updated_at = NOW()`,
+        [
+          relUri,
+          name,
+          notes || '',
+          JSON.stringify({
+            project_id: pid,
+            tag: tag || 'IDEA_',
+            status: status || 'in-review',
+            folder_path: null,
+            source: 'staging-ui'
+          })
+        ]
+      );
+      // Link to project
+      const projectUri = `project:${pid}`;
+      await db.execute(
+        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+         VALUES (?, ?, 'part_of')
+         ON DUPLICATE KEY UPDATE relation_type = 'part_of'`,
+        [relUri, projectUri]
+      );
+
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
@@ -119,6 +149,16 @@ export default async function handleStaging(
             },
           });
 
+          // ── REL UPDATE + MARK FOR SYNTHESIS ───────────────────────
+          const relUri = `staging:${resourceId}`;
+          await db.execute(
+            `UPDATE rel_entities 
+             SET status_detail = 'pending_synthesis', 
+                 metadata = JSON_SET(metadata, '$.folder_path', ?, '$.filed_at', ?)
+             WHERE uri = ?`,
+            [finalPath, filedAt, relUri]
+          );
+
           return ok(res, {
             success: true,
             folder_path: finalPath,
@@ -184,6 +224,19 @@ export default async function handleStaging(
           added || new Date().toISOString().slice(0, 7),
         ]
       );
+      
+      // Also write to REL (shadow copy)
+      if (captureToREL) {
+        await captureToREL(db, {
+          type: 'Idea',
+          name: title,
+          content: title,
+          metadata: { score: score || 5, tags: tags || [], status: 'banked' },
+          area_uri: 'area:creative',
+          userId
+        });
+      }
+      
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {

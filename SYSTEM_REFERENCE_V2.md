@@ -61,7 +61,7 @@
 | Provider cascade fallback | Primary fails → try next | Phase 6 |
 | Cost guardrails | Max spend per workflow | Phase 6 |
 | Temporal validity windows | valid_from/valid_until on links | Phase 9 |
-| L0/L1/L2 summarization | Hierarchical entity summaries | Phase 9 |
+| L0 (raw) → L1 (summary) → L2 (insight) summarization | Hierarchical entity summaries | Phase 9 |
 
 ### Layers
 - **API Layer**: Vercel serverless functions
@@ -305,6 +305,13 @@ _Last updated: 2026-04-13_
 
 ---
 
+## Documentation
+
+- `USER_GUIDE.md` - User guide for The Brain (how to use the system)
+- `docs/REL_DICTIONARY.md` - REL entity and relationship type definitions
+- `BRAIN_ARCHITECTURE_ANCHOR.md` - System architecture
+- `ROADMAP.md` - Development roadmap
+
 ## Key Code References
 
 ### Provider Cascade (Phase 6)
@@ -313,7 +320,7 @@ _Last updated: 2026-04-13_
 - **Trigger:** When AI call fails, try next provider in cascade
 
 ### LLM Synthesis Worker (Phase 9)
-- **Pattern:** Generate L1 summaries from entity content
+- **Pattern:** Generate L1 (refined summary) from entity content
 - **Code:** `src/synthesisWorker.js`
 - **Trigger:** Entity marked as "pending_synthesis"
 

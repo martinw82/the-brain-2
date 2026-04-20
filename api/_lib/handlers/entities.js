@@ -18,13 +18,15 @@ export default async function handleEntities(
           'SELECT * FROM life_areas WHERE user_id = ? ORDER BY sort_order ASC',
           [userId]
         );
+        
         return ok(res, { areas: rows });
       } catch (e) {
         if (
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          return ok(res, { areas: [] });
+          
+        return ok(res, { areas: [] });
         }
         throw e;
       }
@@ -47,6 +49,7 @@ export default async function handleEntities(
         [userId, name]
       );
       if (existing.length > 0) {
+        
         return ok(res, { success: true, id: existing[0].id, duplicate: true });
       }
 
@@ -64,7 +67,8 @@ export default async function handleEntities(
           sort_order || 0,
         ]
       );
-      return ok(res, { success: true, id: newId }, 201);
+      
+        return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
       const data = req.body || {};
@@ -92,7 +96,8 @@ export default async function handleEntities(
           values
         );
       }
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
       await db.execute('DELETE FROM life_areas WHERE id = ? AND user_id = ?', [
@@ -103,7 +108,8 @@ export default async function handleEntities(
         'UPDATE projects SET life_area_id = NULL WHERE life_area_id = ? AND user_id = ?',
         [resourceId, userId]
       );
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
   }
 
@@ -115,13 +121,15 @@ export default async function handleEntities(
           'SELECT * FROM goals WHERE user_id = ? ORDER BY created_at DESC',
           [userId]
         );
+        
         return ok(res, { goals: rows });
       } catch (e) {
         if (
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          return ok(res, { goals: [] });
+          
+        return ok(res, { goals: [] });
         }
         throw e;
       }
@@ -154,7 +162,8 @@ export default async function handleEntities(
           status || 'active',
         ]
       );
-      return ok(res, { success: true, id: newId }, 201);
+      
+        return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
       const data = req.body || {};
@@ -182,14 +191,16 @@ export default async function handleEntities(
           values
         );
       }
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
       await db.execute('DELETE FROM goals WHERE id = ? AND user_id = ?', [
         resourceId,
         userId,
       ]);
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
   }
 
@@ -201,6 +212,7 @@ export default async function handleEntities(
           'SELECT * FROM templates WHERE user_id IS NULL OR user_id = ? ORDER BY is_system DESC, name ASC',
           [userId]
         );
+        
         return ok(res, {
           templates: rows.map((r) => ({
             ...r,
@@ -212,7 +224,8 @@ export default async function handleEntities(
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          return ok(res, { templates: [] });
+          
+        return ok(res, { templates: [] });
         }
         throw e;
       }
@@ -240,6 +253,7 @@ export default async function handleEntities(
             existing[0].id,
           ]
         );
+        
         return ok(res, { success: true, id: existing[0].id, updated: true });
       }
 
@@ -257,7 +271,8 @@ export default async function handleEntities(
           is_system ? 1 : 0,
         ]
       );
-      return ok(res, { success: true, id: newId }, 201);
+      
+        return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
       const data = req.body || {};
@@ -284,14 +299,16 @@ export default async function handleEntities(
           values
         );
       }
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
       await db.execute('DELETE FROM templates WHERE id = ? AND user_id = ?', [
         resourceId,
         userId,
       ]);
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
   }
 
@@ -304,13 +321,15 @@ export default async function handleEntities(
           'SELECT * FROM goal_contributions WHERE user_id = ? AND goal_id = ? ORDER BY date DESC',
           [userId, goal_id]
         );
+        
         return ok(res, { contributions: rows });
       } catch (e) {
         if (
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          return ok(res, { contributions: [] });
+          
+        return ok(res, { contributions: [] });
         }
         throw e;
       }
@@ -344,7 +363,8 @@ export default async function handleEntities(
         'UPDATE goals SET current_amount = current_amount + ? WHERE id = ? AND user_id = ?',
         [amount, gid, userId]
       );
-      return ok(res, { success: true, id }, 201);
+      
+        return ok(res, { success: true, id }, 201);
     }
     if (req.method === 'DELETE' && resourceId) {
       const [rows] = await db.execute(
@@ -362,7 +382,8 @@ export default async function handleEntities(
           [amount, gid, userId]
         );
       }
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
   }
 
@@ -374,6 +395,7 @@ export default async function handleEntities(
           'SELECT * FROM tags WHERE user_id = ? ORDER BY name ASC',
           [userId]
         );
+        
         return ok(res, { tags: rows });
       }
       if (req.method === 'POST') {
@@ -433,6 +455,7 @@ export default async function handleEntities(
             values
           );
         }
+        
         return ok(res, { success: true });
       }
       if (req.method === 'DELETE' && resourceId) {
@@ -444,10 +467,12 @@ export default async function handleEntities(
           resourceId,
           userId,
         ]);
+        
         return ok(res, { success: true });
       }
     } catch (e) {
       if (e.message.includes('Table') && e.message.includes("doesn't exist"))
+        
         return ok(res, { tags: [] });
       throw e;
     }
@@ -462,6 +487,7 @@ export default async function handleEntities(
            FROM entity_tags et JOIN tags t ON t.id = et.tag_id WHERE et.user_id = ? ORDER BY et.entity_type, et.entity_id, t.name`,
           [userId]
         );
+        
         return ok(res, { entity_tags: rows });
       }
       if (req.method === 'POST') {
@@ -570,10 +596,12 @@ export default async function handleEntities(
           }
         }
 
+        
         return ok(res, { success: true });
       }
     } catch (e) {
       if (e.message.includes('Table') && e.message.includes("doesn't exist"))
+        
         return ok(res, { entity_tags: [] });
       throw e;
     }
@@ -589,7 +617,8 @@ export default async function handleEntities(
         'SELECT * FROM entity_links WHERE user_id = ? AND source_type = ? AND source_id = ? ORDER BY created_at DESC',
         [userId, entity_type, entity_id]
       );
-      return ok(res, { links: rows });
+      
+        return ok(res, { links: rows });
     }
     if (req.method === 'POST') {
       const { source_type, source_id, target_type, target_id, relationship } =
@@ -609,14 +638,16 @@ export default async function handleEntities(
           relationship || 'related',
         ]
       );
-      return ok(res, { success: true, id }, 201);
+      
+        return ok(res, { success: true, id }, 201);
     }
     if (req.method === 'DELETE' && resourceId) {
       await db.execute(
         'DELETE FROM entity_links WHERE id = ? AND user_id = ?',
         [resourceId, userId]
       );
-      return ok(res, { success: true });
+      
+        return ok(res, { success: true });
     }
   }
 
@@ -643,7 +674,7 @@ export default async function handleEntities(
 
       // Insert into rel_entities
       await db.execute(
-        `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, l0_summary)
+        `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, l1_summary)
          VALUES (?, ?, ?, ?, ?, ?)`,
         [
           uri,
@@ -651,7 +682,7 @@ export default async function handleEntities(
           status,
           statusDetail,
           metadata ? JSON.stringify(metadata) : null,
-          text.substring(0, 200), // l0_summary = first 200 chars
+          text.substring(0, 200), // l1_summary = first 200 chars
         ]
       );
 
@@ -694,7 +725,7 @@ export default async function handleEntities(
         params.push(type);
       }
       if (q) {
-        query += ' AND (l0_summary LIKE ? OR metadata LIKE ?)';
+        query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
         params.push(`%${q}%`, `%${q}%`);
       }
 
@@ -702,7 +733,8 @@ export default async function handleEntities(
       query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
 
       const [rows] = await db.execute(query, params);
-      return ok(res, { entities: rows, count: rows.length });
+      
+        return ok(res, { entities: rows, count: rows.length });
     }
   }
 
@@ -760,7 +792,8 @@ export default async function handleEntities(
 
         // Return estimate - user must confirm to proceed
         if (!options.confirmed) {
-          return ok(res, {
+          
+        return ok(res, {
             requires_confirmation: true,
             estimate,
             message: 'Call again with { confirmed: true } to execute',
@@ -771,7 +804,8 @@ export default async function handleEntities(
         results.distiller = await distillerDump(db, content, options);
       }
 
-      return ok(res, { success: true, mode, results });
+      
+        return ok(res, { success: true, mode, results });
     }
 
     // GET: Pre-flight estimate only
@@ -789,7 +823,8 @@ export default async function handleEntities(
         model,
       });
 
-      return ok(res, {
+      
+        return ok(res, {
         estimate,
         requires_confirmation: !estimate.withinBudget,
       });
@@ -816,7 +851,8 @@ export default async function handleEntities(
       }
       query += ' LIMIT 50';
       const [rows] = await db.execute(query, params);
-      return ok(res, { results: rows });
+      
+        return ok(res, { rel_results: rows });
     }
   }
 
@@ -831,9 +867,12 @@ export default async function handleEntities(
 
       // Get pending count
       if (status === 'pending') {
+        console.log('[DEBUG] Checking pending_synthesis...');
         const [rows] = await db.execute(
-          `SELECT COUNT(*) as count FROM rel_entities WHERE status = 'pending_synthesis'`
+          `SELECT COUNT(*) as count FROM rel_entities WHERE status_detail = 'pending_synthesis'`
         );
+        console.log('[DEBUG] Query result:', rows[0].count);
+        
         return ok(res, { pending: rows[0].count });
       }
 
@@ -845,11 +884,15 @@ export default async function handleEntities(
           batchSize: batch_size ? parseInt(batch_size) : undefined,
           dryRun: dry_run === 'true',
         });
+        
         return ok(res, {
           success: true,
           processed: results.processed.length,
           errors: results.errors.length,
           skipped: results.skipped,
+          errorDetails: results.errors,  // DEBUG: include error messages
+          processedURIs: results.processed.map(p => p.uri),  // DEBUG
+          preview: results.processed.map(p => p.preview),  // DEBUG: show what was extracted
         });
       }
 
@@ -872,7 +915,8 @@ export default async function handleEntities(
         return err(res, 'action required: bulk_approve or dismiss_low');
       }
 
-      return ok(res, { success: true, ...result });
+      
+        return ok(res, { success: true, ...result });
     }
   }
 
@@ -895,16 +939,19 @@ export default async function handleEntities(
         const result = await flagStaleEntities(db, {
           thresholdDays: threshold_days ? parseInt(threshold_days) : undefined,
         });
+        
         return ok(res, { ...result });
       }
 
       if (check === 'conflicts' && uri) {
         const conflicts = await detectRuleConflicts(db, uri);
+        
         return ok(res, { conflicts, count: conflicts.length });
       }
 
       if (check === 'sensitive' && uri) {
         const isSensitive = isTimeSensitive(uri);
+        
         return ok(res, { isTimeSensitive });
       }
 
@@ -920,6 +967,7 @@ export default async function handleEntities(
 
       if (action === 'set_bounds' && uri && targetUri) {
         await setTemporalBounds(db, uri, targetUri, validFrom, validUntil);
+        
         return ok(res, { success: true });
       }
 
@@ -950,7 +998,7 @@ export default async function handleEntities(
           results = await semanticSearch(db, q);
         } else if (searchMode === 'sql') {
           const [rows] = await db.execute(
-            `SELECT * FROM rel_entities WHERE l0_summary LIKE ? AND status != 'orphaned' ORDER BY created_at DESC LIMIT 50`,
+            `SELECT * FROM rel_entities WHERE l1_summary LIKE ? AND status != 'orphaned' ORDER BY created_at DESC LIMIT 50`,
             [`%${q}%`]
           );
           results = { method: 'sql', results: rows };
@@ -958,6 +1006,7 @@ export default async function handleEntities(
           results = await hybridSearch(db, q);
         }
 
+        
         return ok(res, {
           ...results,
           vector_enabled: isVectorEnabled(),
@@ -969,7 +1018,8 @@ export default async function handleEntities(
         return ok(res, s);
       }
 
-      return ok(res, { enabled: isVectorEnabled() });
+      
+        return ok(res, { enabled: isVectorEnabled() });
     }
 
     // POST: generate embedding for entity
@@ -1004,6 +1054,7 @@ export default async function handleEntities(
 
       if (stats === 'true') {
         const graphStats = await getGraphStats(db);
+        
         return ok(res, { ...graphStats, colors: NODE_COLORS });
       }
 
@@ -1014,11 +1065,104 @@ export default async function handleEntities(
         limit: limit ? parseInt(limit) : 100,
       });
 
-      return ok(res, {
+      
+        return ok(res, {
         ...data,
         colors: NODE_COLORS,
         depth: depth ? parseInt(depth) : 2,
       });
+    }
+  }
+
+  // ── REL RELATIONSHIPS ───────────────────────────────────────────
+  if (resource === 'rel-relationships') {
+    // Try to create table at entry (ignore errors)
+    try { await db.query(`CREATE TABLE IF NOT EXISTS rel_relationships (id VARCHAR(36) PRIMARY KEY, user_id VARCHAR(36), source_uri VARCHAR(500), target_uri VARCHAR(500), relationship VARCHAR(50), metadata JSON, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX idx_src (source_uri), INDEX idx_tgt (target_uri), UNIQUE KEY uniq (source_uri, target_uri, relationship))`); } catch(e) {}
+
+    if (req.method === 'GET') {
+      const { source_uri, target_uri, relationship, limit = 50 } = req.query;
+      let query = 'SELECT * FROM rel_relationships WHERE user_id = ?';
+      const params = [userId];
+      if (source_uri) { query += ' AND source_uri = ?'; params.push(source_uri); }
+      else if (target_uri) { query += ' AND target_uri = ?'; params.push(target_uri); }
+      if (relationship) { query += ' AND relationship = ?'; params.push(relationship); }
+      query += ` ORDER BY created_at DESC LIMIT ${parseInt(limit) || 50}`;
+      const [rows] = await db.execute(query, params);
+      
+        return ok(res, { relationships: rows, count: rows.length });
+    }
+
+    if (req.method === 'POST') {
+      const { source_uri, target_uri, relationship, metadata } = req.body || {};
+      if (!source_uri || !target_uri) return err(res, 'source_uri and target_uri required');
+      if (!relationship) return err(res, 'relationship required');
+      const id = crypto.randomUUID();
+      await db.execute(
+        `INSERT INTO rel_relationships (id, user_id, source_uri, target_uri, relationship, metadata) VALUES (?, ?, ?, ?, ?, ?)`,
+        [id, userId, source_uri, target_uri, relationship, metadata ? JSON.stringify(metadata) : null]
+      );
+      
+        return ok(res, { success: true, id, source_uri, target_uri, relationship }, 201);
+    }
+
+    if (req.method === 'DELETE') {
+      const { id } = req.query;
+      if (!id) return err(res, 'id required');
+      await db.execute('DELETE FROM rel_relationships WHERE id = ? AND user_id = ?', [id, userId]);
+      
+        return ok(res, { success: true });
+    }
+  }
+
+
+  // ── WORKFLOW ENTITY ─────────────────────────────────────────────
+  if (resource === 'workflow-entity') {
+    // Auto-create relationships table
+    try {
+      await db.execute(
+        `CREATE TABLE IF NOT EXISTS rel_relationships (
+          id VARCHAR(36) PRIMARY KEY, user_id VARCHAR(36) NOT NULL,
+          source_uri VARCHAR(500) NOT NULL, target_uri VARCHAR(500) NOT NULL,
+          relationship VARCHAR(50) NOT NULL, metadata JSON,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_source (source_uri), INDEX idx_target (target_uri),
+          UNIQUE KEY unique_link (source_uri, target_uri, relationship)
+        )`
+      );
+    } catch (e) { /* ignore */ }
+
+    if (req.method === 'POST') {
+      const { run_id, step, status, metadata, worker, input_uri, output_uri } = req.body || {};
+      if (!run_id) return err(res, 'run_id required');
+      const uri = step !== undefined ? `brain://wf/${run_id}/step-${step}` : `brain://wf/${run_id}`;
+      const type = step !== undefined ? 'workflow_step' : 'workflow_run';
+      
+      await db.execute(
+        `INSERT INTO rel_entities (uri, type, status, metadata, l1_summary)
+         VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status = VALUES(status), updated_at = CURRENT_TIMESTAMP`,
+        [uri, type, status || 'running', metadata ? JSON.stringify(metadata) : null, 
+         `Workflow ${type} - run: ${run_id}`]
+      );
+
+      // Auto-link input → step → output
+      if (step !== undefined && (input_uri || output_uri)) {
+        if (input_uri) {
+          await db.execute(
+            `INSERT IGNORE INTO rel_relationships (id, user_id, source_uri, target_uri, relationship)
+             VALUES (?, ?, ?, ?, 'created_from')`,
+            [crypto.randomUUID(), userId, uri, input_uri]
+          );
+        }
+        if (output_uri) {
+          await db.execute(
+            `INSERT IGNORE INTO rel_relationships (id, user_id, source_uri, target_uri, relationship)
+             VALUES (?, ?, ?, ?, 'produces')`,
+            [crypto.randomUUID(), userId, uri, output_uri]
+          );
+        }
+      }
+      
+        return ok(res, { success: true, uri, type });
     }
   }
 

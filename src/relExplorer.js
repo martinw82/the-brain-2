@@ -37,7 +37,7 @@ export function getVisualState(entity) {
   }
 
   // Check if has summary
-  if (!entity.l0_summary || entity.l0_summary.length === 0) {
+  if (!entity.l1_summary || entity.l1_summary.length === 0) {
     return { state: 'noSummary', color: NODE_COLORS.noSummary };
   }
 
@@ -178,9 +178,9 @@ export async function getGraphData(db, options = {}) {
 export async function getGraphStats(db) {
   const [rows] = await db.execute(
     `SELECT 
-       SUM(CASE WHEN l0_summary IS NOT NULL AND l0_summary != '' THEN 1 ELSE 0 END) as withSummary,
+       SUM(CASE WHEN l1_summary IS NOT NULL AND l1_summary != '' THEN 1 ELSE 0 END) as withSummary,
        SUM(CASE WHEN stale_since IS NOT NULL THEN 1 ELSE 0 END) as stale,
-       SUM(CASE WHEN l0_summary IS NULL OR l0_summary = '' THEN 1 ELSE 0 END) as noSummary,
+       SUM(CASE WHEN l1_summary IS NULL OR l1_summary = '' THEN 1 ELSE 0 END) as noSummary,
        (SELECT COUNT(*) FROM rel_entity_tags WHERE tag = 'low-importance') as lowImportance,
        COUNT(*) as total
      FROM rel_entities`

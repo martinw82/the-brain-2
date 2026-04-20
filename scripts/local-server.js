@@ -21,6 +21,7 @@ import projectsHandler from '../api/projects.js';
 import workerHandler from '../api/worker.js';
 import workflowJobHandler from '../api/workflow-job.js';
 import workerCallbackHandler from '../api/worker-callback.js';
+import providerDiagnosticsHandler from '../api/provider-diagnostics.js';
 
 // Port config
 const PORT = process.env.PORT || 3100;
@@ -102,6 +103,9 @@ app.all('/api/workflow-job', wrapHandler(workflowJobHandler));
 
 // /api/worker-callback - worker callbacks
 app.all('/api/worker-callback', wrapHandler(workerCallbackHandler));
+
+// /api/provider-diagnostics - AI provider diagnostics
+app.all('/api/provider-diagnostics', wrapHandler(providerDiagnosticsHandler));
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -707,6 +707,14 @@ const migrations = [
           FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
         );`,
   },
+  {
+    version: 40,
+    name: 'rename_l_levels_to_refinery',
+    sql: `ALTER TABLE rel_entities 
+          CHANGE COLUMN l0_summary l1_summary VARCHAR(500) DEFAULT NULL,
+          CHANGE COLUMN l1_operational l2_insight TEXT DEFAULT NULL,
+          CHANGE COLUMN l2_full l0_raw TEXT DEFAULT NULL;`,
+  },
 ];
 
 async function runMigrations() {

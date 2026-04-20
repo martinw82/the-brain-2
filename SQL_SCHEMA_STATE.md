@@ -509,11 +509,17 @@ There are TWO entity/link systems. Only the `rel_*` tables are active.
 CREATE TABLE rel_entities (
   uri VARCHAR(255) PRIMARY KEY,   -- e.g. brain://project/X/step/research/output
   type VARCHAR(50) NOT NULL,      -- entity type classification
-  status VARCHAR(20) DEFAULT 'pending',  -- 'pending', 'realised', 'archived'
+  status VARCHAR(20) DEFAULT 'pending',  -- 'pending', 'complete', 'orphaned'
+  status_detail VARCHAR(30),      -- 'auto_captured', 'llm_synthesis', 'llm_fallback', 'pending_synthesis'
   checksum VARCHAR(64),           -- content hash for dedup
   metadata JSON,                  -- arbitrary entity data
+  l1_summary VARCHAR(500),        -- L1: One sentence summary (refined from raw)
+  l2_insight TEXT,                -- L2: Key decisions/actions (insights)
+  l0_raw TEXT,                    -- L0: Raw content snippet (most raw)
   scope VARCHAR(20),              -- 'local', 'project', 'global'
   memory_type VARCHAR(20),        -- memory classification
+  temporal_type VARCHAR(20),      -- temporal governance type
+  stale_since DATETIME,           -- when entity became stale
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

@@ -460,3 +460,28 @@ All 5 endpoints now return valid responses (not 500):
 - **Legacy date convention**: Several tables store dates as VARCHAR(8) YYYYMMDD or VARCHAR(10) YYYY-MM-DD instead of DATETIME. Inconsistent. Sprint 2 should not add new VARCHAR date columns.
 - **Active tables confirmed**: `project_files` (143), `rel_entity_links` (364), `rel_entities` (108), `schema_migrations` (34), `templates` (15), `workflow_templates` (12), `trust_events` (10), `life_areas` (10), `goals` (1).
 - **JSON column note**: TiDB double-parse fix (Sprint 1.5) was applied to `job_queue`. Other JSON columns in the live DB (`rel_entities.metadata`, `workflow_instances.step_results`, `workflow_instances.pending_gate`, `worker_connections.capabilities`, `templates.config`, etc.) need the same type-check verification in their handlers.
+
+---
+
+### 🔴 04-20: Page Load Makes Too Many API Calls
+
+**Opened:** 2026-04-20 | **Status:** OPEN
+
+**Problem:**
+- Page load triggers 10+ simultaneous API requests
+- Rate limit (30 req/min) hits immediately
+- Console floods with 429 errors on fresh load
+- Calls include: outreach-log, workflows (multiple), notifications, tasks, projects, etc.
+
+**Fix applied (PARTIAL):**
+- Increased RATE_LIMIT_MAX from 30 to 100 in api/projects.js
+
+**Root cause (ARCHITECTURE):**
+- No batching or lazy loading
+- Every component fetches its own data on mount
+- Multiple workflows loaded individually
+
+**Fix needed:**
+- Batch related fetches (e.g., single "/api/status" for all counts)
+- Lazy load non-critical data
+- Single endpoint for page skeleton, fill in later

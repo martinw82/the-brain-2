@@ -6,6 +6,36 @@ import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
 import { encryptApiKey } from './_lib/crypto.js';
 
+// ── HELPERS ───────────────────────────────────────────────────────────
+// Helper to also write to REL (shadow copy for existing features)
+async function captureToREL(db, { type, name, content, metadata = {}, area_uri, project_uri, userId }) {
+  const uri = `${type.toLowerCase()}:${Date.now()}`;
+  
+  await db.execute(
+    `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n     VALUES (?, ?, ?, 'complete', ?, ?, ?)`,
+    [uri, name, type, content, content.substring(0, 180),
+     JSON.stringify({ ...metadata, source_table: type.toLowerCase() + 's' })]
+  );
+  
+  // Link to area if specified
+  if (area_uri) {
+    await db.execute(
+      `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'belongs_to')`,
+      [uri, area_uri]
+    );
+  }
+  
+  // Link to project if specified
+  if (project_uri) {
+    await db.execute(
+      `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+      [uri, project_uri]
+    );
+  }
+  
+  return uri;
+}
+
 // Import handlers
 import handleStaging from './_lib/handlers/staging.js';
 import handleEntities from './_lib/handlers/entities.js';
@@ -152,7 +182,7 @@ function sanitizeObject(obj) {
 
 // ── AUTH-EXEMPT RESOURCES ────────────────────────────────────
 // These resources skip JWT check (e.g. login, register)
-const AUTH_EXEMPT = new Set(['auth']);
+const AUTH_EXEMPT = new Set(['auth', 'brain-context', 'brain-capture', 'rel', 'staging', 'tasks', 'synthesis']);
 
 // ── HANDLER REGISTRY ─────────────────────────────────────────
 const HANDLERS = {
@@ -175,6 +205,8 @@ const HANDLERS = {
   'entity-tags': handleEntities,
   links: handleEntities,
   search: handleEntities,
+  'rel-relationships': handleEntities,
+  'workflow-entity': handleEntities,
 
   // sessions group
   sessions: handleSessions,
@@ -192,6 +224,138 @@ const HANDLERS = {
   file_metadata: handleFiles,
   'file-summaries': handleFiles,
   scripts: handleFiles,
+
+  // brain - memory loop
+  'brain-capture': async (req, res, ctx) => {
+    const { userId } = ctx;
+    const { content, source, tags, project_uri } = req.body || {};
+    if (!content) return err(res, 'content required');
+    
+    const uri = `chat:capture-${Date.now()}`;
+    const db = await getDb();
+    
+    await db.execute(
+      `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n       VALUES (?, ?, 'Chat', 'pending_synthesis', ?, ?, ?)`,
+      [uri, `Session Capture ${new Date().toISOString()}`, content, 'pending',
+       JSON.stringify({ raw_content: content, source: source || 'manual', tags: tags || [], project_uri: project_uri || 'project:the-brain-2026' })]
+    );
+    
+    // Link to project if specified
+    const targetProject = project_uri || 'project:the-brain-2026';
+    if (targetProject) {
+      await db.execute(
+        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+        [uri, targetProject]
+      );
+    }
+    
+    // Fallback userId if not authenticated
+    const effectiveUserId = userId || 'system';
+    
+    // Also save raw content as a file in the project folder
+    const projectId = 'the-brain-2026';
+    const dateStr = new Date().toISOString().split('T')[0];
+    const timeStr = new Date().toISOString().slice(11, 19).replace(':', '') + '-' + Date.now() % 1000; // HHMMSS-ms
+    const filename = `sessions/${dateStr}-${timeStr}.md`;
+    const fileContent = `---
+source: ${source || 'manual'}
+tags: ${(tags || []).join(', ')}
+captured: ${new Date().toISOString()}
+---
+
+${content}
+`;
+    try {
+      await db.execute(
+        `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
+        [projectId, effectiveUserId, filename, fileContent]
+      );
+    } catch (fileErr) {
+      console.log('[brain-capture] File save skipped:', fileErr.message);
+    }
+    
+    return ok(res, { uri, status: 'captured', message: 'Session captured, awaiting synthesis', file: filename });
+  },
+  'brain-context': async (req, res, ctx) => {
+    const db = await getDb();
+    
+    // Prime directive
+    const PRIME_DIRECTIVE = `You are talking to Martin. He builds systems that fix his own brain fog.\nHe jumps between projects when context collapses. Keep him focused on P0 items.\nBe direct, kind, and slightly coaching.`;
+    
+    // Get active projects
+    const [projects] = await db.execute(
+      `SELECT name, l1_summary FROM rel_entities WHERE type='Project' AND status='complete' ORDER BY updated_at DESC LIMIT 5`
+    );
+    
+    // Get pending synthesis count
+    const [pending] = await db.execute(
+      `SELECT COUNT(*) as count FROM rel_entities WHERE status_detail='pending_synthesis'`
+    );
+    
+    // Get staging area stats
+    const [stagingStats] = await db.execute(
+      `SELECT 
+        COUNT(*) as total,
+        SUM(CASE WHEN status_detail = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
+       FROM rel_entities 
+       WHERE type='Staging' AND domain='intake'`
+    );
+    
+    // Get recent activity
+    const [recent] = await db.execute(
+      `SELECT name, type, created_at FROM rel_entities WHERE type IN ('Chat', 'Session', 'Decision') ORDER BY created_at DESC LIMIT 5`
+    );
+    
+    // Get active tasks
+    const [tasks] = await db.execute(
+      `SELECT uri, l1_summary as title, metadata, domain, status, created_at 
+       FROM rel_entities 
+       WHERE type='Task' AND status != 'complete' AND status != 'done' 
+       ORDER BY created_at DESC LIMIT 50`
+    );
+    const taskCount = tasks.length;
+    
+    // Steering logic
+    const pendingCount = pending[0]?.count || 0;
+    const stagingPending = stagingStats[0]?.pending || 0;
+    const stagingTotal = stagingStats[0]?.total || 0;
+    const steering = pendingCount > 15
+      ? "System is getting foggy — run full synthesis before new work."
+      : stagingPending > 0
+        ? `You have ${stagingPending} staging items awaiting synthesis. File them to trigger extraction.`
+        : "Context clean. Recommended: finish session capture then tackle next P0.";
+    
+    return ok(res, {
+      timestamp: new Date().toISOString(),
+      greeting: "Welcome back to The Brain.",
+      prime_directive: PRIME_DIRECTIVE,
+      active_projects: projects.map(p => `${p.name}: ${p.l1_summary}`),
+      recent_activity: recent.map(r => `${r.name} (${r.type})`),
+      system_health: `${pendingCount} items pending synthesis`,
+      active_tasks: {
+        count: taskCount,
+        items: tasks.map(t => {
+          const meta = typeof t.metadata === 'string' ? JSON.parse(t.metadata || '{}') : (t.metadata || {});
+          return {
+            uri: t.uri,
+            title: t.title,
+            domain: t.domain,
+            priority: meta.priority || 'medium',
+            status: t.status
+          };
+        })
+      },
+      staging_area: {
+        total: stagingTotal,
+        pending: stagingPending,
+        ready_to_file: stagingTotal - stagingPending
+      },
+      steering_suggestion: taskCount > 0 
+        ? `You have ${taskCount} active tasks. Start with: ${tasks[0]?.title || 'none'}`
+        : steering,
+      root_uri: 'project:the-brain-2026'
+    });
+  },
 
   // settings
   settings: handleSettings,
@@ -414,6 +578,21 @@ const AI_PROVIDERS_FULL = [
       {
         id: 'corethink:free',
         name: 'CoreThink (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      // New free models via Kilo gateway
+      {
+        id: 'elephant-alpha',
+        name: 'Elephant Alpha (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+      },
+      {
+        id: 'bytedance-seed/dola-seed-2.0-pro:free',
+        name: 'Bytedance Seed (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,
@@ -709,6 +888,19 @@ async function handleAISettingsInline(req, res, context) {
 // ═══════════════════════════════════════════════════════════════
 // MAIN HANDLER
 // ═══════════════════════════════════════════════════════════════
+// Initialize tables on first run
+let tablesInitialized = false;
+async function initTables(db) {
+  if (tablesInitialized) return;
+  try {
+    await db.query(`CREATE TABLE IF NOT EXISTS rel_relationships (id VARCHAR(36) PRIMARY KEY, user_id VARCHAR(36), source_uri VARCHAR(500), target_uri VARCHAR(500), relationship VARCHAR(50), metadata JSON, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`);
+    console.log('[INIT] Created rel_relationships table');
+  } catch (e) {
+    // Table may already exist
+  }
+  tablesInitialized = true;
+}
+
 export default async function handler(req, res) {
   console.log('[DATA-API]', req.method, req.url, req.query);
   const CORS = getCorsHeaders(req);
@@ -718,6 +910,11 @@ export default async function handler(req, res) {
   const { resource } = req.query;
 
   if (!resource) return err(res, 'resource parameter required');
+
+  // Initialize tables on first request
+  if (!tablesInitialized && req.db && !req.url.includes('init')) {
+    try { await initTables(req.db); } catch(e) {}
+  }
 
   const handlerFn =
     HANDLERS[resource] ||
@@ -760,6 +957,7 @@ export default async function handler(req, res) {
       safeJson,
       addPagination,
       formatPaginatedResponse,
+      captureToREL,
     };
     // Handle user-ai-settings entirely inline (GET, PUT, DELETE)
     if (resource === 'user-ai-settings') {

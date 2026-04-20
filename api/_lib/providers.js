@@ -387,7 +387,7 @@ export const AI_PROVIDERS = {
     freeTier: true,
     pricing: { input: 0.0, output: 0.0 },
     models: [
-      // Free models — CASCADE POSITIONS 1-2
+      // Free models — CASCADE POSITIONS 1-3
       {
         id: 'minimax/minimax-m2.1:free',
         name: 'MiniMax M2.1 (Free)',
@@ -415,6 +415,23 @@ export const AI_PROVIDERS = {
       {
         id: 'corethink:free',
         name: 'CoreThink (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+        tool_calling: true,
+      },
+      // New free models via Kilo gateway
+      {
+        id: 'elephant-alpha',
+        name: 'Elephant Alpha (Free)',
+        context: 128000,
+        pricing: { input: 0, output: 0 },
+        free: true,
+        tool_calling: true,
+      },
+      {
+        id: 'bytedance-seed/dola-seed-2.0-pro:free',
+        name: 'Bytedance Seed (Free)',
         context: 128000,
         pricing: { input: 0, output: 0 },
         free: true,

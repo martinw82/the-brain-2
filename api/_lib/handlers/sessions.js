@@ -3,7 +3,7 @@
 
 import crypto from 'crypto';
 
-export default async function handleSessions(req, res, { db, userId, ok, err, limit }) {
+export default async function handleSessions(req, res, { db, userId, ok, err, limit, captureToREL }) {
   const { resource, id: resourceId, project_id, file_path, date, days, weeks } = req.query;
 
   // ── SESSIONS ──────────────────────────────────────────────
@@ -79,6 +79,19 @@ export default async function handleSessions(req, res, { db, userId, ok, err, li
          gut_symptoms = VALUES(gut_symptoms), training_done = VALUES(training_done), notes = VALUES(notes)`,
         [id, userId, checkinDate, sleep_hours, energy_level, gut_symptoms, training_done ? 1 : 0, notes]
       );
+      
+      // Also write to REL (shadow copy)
+      if (captureToREL) {
+        await captureToREL(db, {
+          type: 'DailyCheckin',
+          name: `Check-in ${checkinDate}`,
+          content: `Sleep: ${sleep_hours}h, Energy: ${energy_level}, Gut: ${gut_symptoms}, Trained: ${training_done ? 'Yes' : 'No'}. ${notes || ''}`,
+          metadata: { sleep_hours, energy_level, gut_symptoms, training_done: !!training_done, notes },
+          area_uri: 'area:health',
+          userId
+        });
+      }
+      
       return ok(res, { success: true, id }, 201);
     }
   }
@@ -100,6 +113,19 @@ export default async function handleSessions(req, res, { db, userId, ok, err, li
         'INSERT INTO training_logs (id, user_id, date, duration_minutes, type, notes, energy_after) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [id, userId, logDate || new Date().toISOString().split('T')[0], duration_minutes, type || 'solo', notes || '', energy_after]
       );
+      
+      // Also write to REL (shadow copy)
+      if (captureToREL) {
+        await captureToREL(db, {
+          type: 'TrainingLog',
+          name: `Training ${logDate || new Date().toISOString().split('T')[0]}`,
+          content: `${type || 'solo'} — ${duration_minutes}min. ${notes || ''}`,
+          metadata: { duration_minutes, type: type || 'solo', energy_after, notes },
+          area_uri: 'area:health',
+          userId
+        });
+      }
+      
       return ok(res, { success: true, id }, 201);
     }
     if (req.method === 'PUT' && resourceId) {

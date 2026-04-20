@@ -449,7 +449,8 @@ function HistoryTab() {
 
 const FREE_CASCADE_ORDER = [
   'kilo-auto/free',
-  'corethink:free',
+  'elephant-alpha',
+  'bytedance-seed/dola-seed-2.0-pro:free',
   'mistral-small-latest',
   'gemini-2.5-flash-lite',
   'groq llama-3.3-70b',
@@ -479,6 +480,9 @@ function SynthesisTab() {
   const [logs, setLogs] = useState([]);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [dryRun, setDryRun] = useState(true);
+  const [useCustomPrompt, setUseCustomPrompt] = useState(false);
+  const [customPrompt, setCustomPrompt] = useState('');
   const [testPrompt, setTestPrompt] = useState('Summarise this content in one sentence: The Brain is a personal AI orchestration OS that manages projects, workflows, and all assets through a relational knowledge graph.');
 
   useEffect(() => {
@@ -511,7 +515,10 @@ function SynthesisTab() {
     try {
       let data;
       try {
-        data = await providerDiagnostics.synthesizeTest(testPrompt);
+        data = await providerDiagnostics.synthesizeTest(testPrompt, { 
+          dryRun,
+          customPrompt: useCustomPrompt ? customPrompt : null 
+        });
       } catch (fetchErr) {
         addLog(`✗ Request failed: ${fetchErr.message}`);
         setResult({ success: false, error: fetchErr.message });
@@ -530,7 +537,7 @@ function SynthesisTab() {
         addLog(`  Latency: ${data.latency}ms`);
         if (data.tokens) addLog(`  Tokens: in=${data.tokens.input} out=${data.tokens.output}`);
         addLog('');
-        addLog(`  Response: "${data.response?.substring(0, 200)}"`);
+        addLog(`  Response: ${data.response}`); // Full response, no truncation
         setResult({ success: true, provider: data.provider, model: data.model, latency: data.latency, response: data.response });
       } else {
         addLog(`✗ ALL PROVIDERS FAILED`);
@@ -545,24 +552,91 @@ function SynthesisTab() {
     setRunning(false);
   };
 
+  // Test ALL providers - runs through the full cascade
+  const runAllProviders = async () => {
+    setRunning(true);
+    setResult(null);
+    setLogs([]);
+    addLog(`[${new Date().toISOString()}] Testing FULL cascade (all free → all paid providers)`);
+    addLog(`[INFO] Prompt length: ${testPrompt.length} chars`);
+    addLog('');
+    
+    try {
+      // Just call the synthesize endpoint - it will run through all providers
+      const data = await providerDiagnostics.synthesizeTest(testPrompt, { 
+        dryRun,
+        customPrompt: useCustomPrompt ? customPrompt : null 
+      });
+      
+      // Log all the cascade attempts
+      if (data.log && Array.isArray(data.log)) {
+        data.log.forEach(line => addLog(line));
+      }
+      
+      if (data.success) {
+        addLog('');
+        addLog(`✓ SUCCESS — Final Provider: ${data.provider} / Model: ${data.model}`);
+        addLog(`  Latency: ${data.latency}ms`);
+        if (data.tokens) addLog(`  Tokens: in=${data.tokens.input} out=${data.tokens.output}`);
+        addLog('');
+        addLog(`  Response: ${data.response}`); // FULL output
+        setResult({ success: true, provider: data.provider, model: data.model, latency: data.latency, response: data.response });
+      } else {
+        addLog(`✗ ALL PROVIDERS FAILED`);
+        addLog(`  Last error: ${data.lastError || 'Unknown'}`);
+      }
+    } catch (e) {
+      addLog(`✗ Error: ${e.message}`);
+    }
+    setRunning(false);
+  };
+
   const runRealSynthesis = async () => {
     setRunning(true);
     setResult(null);
     setLogs([]);
-    addLog(`[${new Date().toISOString()}] Running real synthesis on ${pending} pending entities...`);
-    addLog('[INFO] This uses the user\'s saved AI provider settings (same as workflow execution)');
+    addLog(`[${new Date().toISOString()}] Running synthesis on ${pending} pending entities...`);
+    addLog('[INFO] Provider: Server-side cascade (env API keys)');
     addLog('');
 
     try {
       const r = await dataApi.getData('synthesis', { run: 'true' });
+      
+      // Show results
       addLog(`  Processed: ${r.processed || 0}`);
+      addLog(`  Errors: ${r.errors || 0}`);
       addLog(`  Skipped: ${r.skipped || 0}`);
-      if (r.processed > 0) {
-        addLog('✓ Synthesis complete');
-      } else {
-        addLog('[WARN] 0 processed — likely LLM auth issue. Use the LLM Test button above to diagnose.');
+      
+      // Show processed URIs
+      if (r.processedURIs && r.processedURIs.length > 0) {
+        addLog('');
+        addLog('  Processed entities:');
+        r.processedURIs.forEach(uri => addLog(`    ✓ ${uri}`));
       }
-      setResult(r);
+      
+      // Show error details
+      if (r.errorDetails && r.errorDetails.length > 0) {
+        addLog('');
+        addLog('  Errors:');
+        r.errorDetails.forEach(e => addLog(`    ✗ ${e.uri}: ${e.error}`));
+      }
+      
+      // Interpret result
+      if (r.processed > 0) {
+        addLog('');
+        addLog('✓ Synthesis complete - entities processed');
+        setResult({ success: true, processed: r.processed });
+      } else if (r.errors > 0) {
+        addLog('');
+        addLog('⚠ Some entities had errors');
+        setResult({ success: false, errors: r.errors });
+      } else {
+        // Check if entities are now 'llm_synthesis' (completed)
+        addLog('');
+        addLog('ℹ All done - no pending entities (check status: llm_synthesis)');
+        setResult({ success: true, processed: 0, note: 'completed' });
+      }
+      
       await loadPending();
     } catch (e) {
       addLog(`✗ Error: ${e.message}`);
@@ -626,7 +700,7 @@ function SynthesisTab() {
               ...S.input,
               flex: 1,
               minWidth: 240,
-              minHeight: 60,
+              minHeight: 120,
               resize: 'vertical',
               fontFamily: C.mono,
               fontSize: 10,
@@ -635,19 +709,74 @@ function SynthesisTab() {
             onChange={e => setTestPrompt(e.target.value)}
             placeholder="Test prompt for LLM synthesis..."
           />
-          <button
-            onClick={runSynthesisTest}
-            disabled={running}
-            style={{ ...S.btn('primary'), minWidth: 140, alignSelf: 'flex-start' }}
-          >
-            {running ? 'Testing...' : 'Test LLM Cascade'}
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label style={{ fontSize: 10, color: C.dim, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input
+                type="checkbox"
+                checked={dryRun}
+                onChange={e => setDryRun(e.target.checked)}
+                style={{ width: 14, height: 14 }}
+              />
+              Dry Run (no DB write)
+            </label>
+            <button
+              onClick={runSynthesisTest}
+              disabled={running}
+              style={{ ...S.btn('primary'), minWidth: 140 }}
+            >
+              {running ? 'Testing...' : 'Test LLM Cascade'}
+            </button>
+            <button
+              onClick={runAllProviders}
+              disabled={running}
+              style={{ ...S.btn('secondary'), minWidth: 180 }}
+            >
+              {running ? 'Testing...' : 'Test ALL Providers'}
+            </button>
+          </div>
+        </div>
+
+        {/* Custom Prompt Editor */}
+        <div style={{ marginBottom: 12, border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, background: '#0a0f1a' }}>
+          <label style={{ fontSize: 10, color: C.dim, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <input
+              type="checkbox"
+              checked={useCustomPrompt}
+              onChange={e => setUseCustomPrompt(e.target.checked)}
+              style={{ width: 14, height: 14 }}
+            />
+            <span style={{ color: useCustomPrompt ? C.green : C.dim }}>Use Custom Synthesis Prompt</span>
+          </label>
+          {useCustomPrompt && (
+            <textarea
+              style={{
+                width: '100%',
+                minHeight: 100,
+                background: '#070b14',
+                border: `1px solid ${C.border}`,
+                borderRadius: 4,
+                padding: 8,
+                color: C.text,
+                fontFamily: C.mono,
+                fontSize: 10,
+                resize: 'vertical',
+              }}
+              value={customPrompt}
+              onChange={e => setCustomPrompt(e.target.value)}
+              placeholder="Enter your custom system prompt here..."
+            />
+          )}
         </div>
 
         {/* Cascade order display */}
         <div style={{ fontSize: 9, color: C.dim, fontFamily: C.mono }}>
-          Cascade: {FREE_CASCADE_ORDER.slice(0, 4).join(' → ')} → ... → paid tier (Kilo)
+          Cascade: {FREE_CASCADE_ORDER.slice(0, 4).join(' → ')} → ... → paid tier (Kilo) | Chars: {testPrompt.length.toLocaleString()}
         </div>
+        {dryRun && (
+          <div style={{ fontSize: 9, color: C.green, marginTop: 4 }}>
+            🔬 DRY RUN MODE — results will NOT be written to database
+          </div>
+        )}
       </div>
 
       {/* Log output */}
@@ -658,7 +787,7 @@ function SynthesisTab() {
           borderRadius: 8,
           padding: 14,
           marginBottom: 16,
-          maxHeight: 400,
+          maxHeight: 2000,
           overflow: 'auto',
           fontFamily: C.mono,
         }}>

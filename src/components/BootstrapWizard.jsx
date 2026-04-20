@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { C, S } from '../utils/constants.js';
+import { getWizardSteps, getPhaseConfig, getFramework, TEMPLATE_TO_FRAMEWORK } from '../utils/frameworkRegistry.js';
 
 const WIZARD_STEPS = [
   { id: 'core', label: 'Core Idea', icon: '💡' },
@@ -19,9 +20,21 @@ const Row = ({ label, children, hint }) => (
   </div>
 );
 
-// Bootstrap Wizard (same as before — no persistence changes needed here)
+// Phase-aware Bootstrap Wizard
 const BootstrapWizard = ({ project, onComplete, onClose }) => {
   const [step, setStep] = useState(0);
+  
+  // Detect framework from project's phase (or default to 'buidl')
+  const projectPhase = project?.phase || 'bootstrap';
+  const projectFramework = 'buidl'; // TODO: infer from template if available
+  
+  // Load wizard steps from registry based on phase
+  const registrySteps = getWizardSteps(projectFramework, projectPhase);
+  const hasRegistrySteps = registrySteps?.length > 0;
+  
+  // Dynamic wizard steps (from registry) + fallback steps
+  const wizardSteps = hasRegistrySteps ? registrySteps.map(s => ({ id: s.id, label: s.label, field: s.field })) : WIZARD_STEPS;
+  
   const [brief, setBrief] = useState({
     name: project?.name || '',
     problem: '',
@@ -49,13 +62,10 @@ const BootstrapWizard = ({ project, onComplete, onClose }) => {
       f[i] = v;
       return { ...b, mvpFeatures: f };
     });
-  const canProceed = [
-    brief.problem.trim() && brief.solution.trim() && brief.targetUser.trim(),
-    brief.revenueModel.trim() && brief.mvpFeatures.filter(Boolean).length >= 1,
-    true,
-    brief.selectedAgents.length >= 1,
-    true,
-  ][step];
+  // Dynamic validation based on current wizard step
+  const currentStepConfig = wizardSteps[step] || {};
+  const currentField = currentStepConfig?.field;
+  const canProceed = currentField ? !!brief[currentField]?.trim() : true;
   return (
     <div
       style={{

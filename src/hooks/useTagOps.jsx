@@ -25,20 +25,30 @@ export default function useTagOps(deps) {
     entityType,
     entityId,
     tagName,
-    color = '#3b82f6'
+    color = '#3b82f6',
+    uri // Optional: URI-based tagging (preferred)
   ) => {
     try {
-      const res = await tagsApi.attachByName(
-        tagName.trim(),
-        entityType,
-        entityId,
-        color
-      );
+      let res;
+      if (uri) {
+        // NEW: Use URI-based tagging (preferred)
+        res = await tagsApi.attachByUri(tagName.trim(), uri, color);
+      } else {
+        // Legacy: Use entity_type + entity_id
+        res = await tagsApi.attachByName(
+          tagName.trim(),
+          entityType,
+          entityId,
+          color
+        );
+      }
+      // Update local state - handle both response formats
+      const tagId = res.tag_id || res.id;
       setEntityTags((prev) => [
         ...prev.filter(
           (et) =>
             !(
-              et.tag_id === res.tag_id &&
+              et.tag_id === tagId &&
               et.entity_type === entityType &&
               String(et.entity_id) === String(entityId)
             )
@@ -46,9 +56,9 @@ export default function useTagOps(deps) {
         res,
       ]);
       setUserTags((prev) =>
-        prev.find((t) => t.id === res.tag_id)
+        prev.find((t) => t.id === tagId)
           ? prev
-          : [...prev, { id: res.tag_id, name: res.name, color: res.color }]
+          : [...prev, { id: tagId, name: res.name, color: res.color }]
       );
     } catch (e) {
       showToast('Failed to attach tag');

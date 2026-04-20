@@ -652,7 +652,20 @@ export default function BrainTabsPanel({ ctx }) {
                             cursor: 'pointer',
                             flexShrink: 0,
                           }}
-                          onClick={() => completeTask(task.id)}
+                          onClick={async () => {
+                            const result = prompt('What did you complete? (min 10 chars)');
+                            if (!result || result.length < 10) {
+                              alert('Please enter at least 10 characters describing what you did');
+                              return;
+                            }
+                            // Call API with result_summary
+                            try {
+                              await tasksApi.complete(task.id, result);
+                              loadTasks(); // Refresh list
+                            } catch (e) {
+                              alert('Failed: ' + e.message);
+                            }
+                          }}
                           title="Complete task"
                         />
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -1139,6 +1152,9 @@ export default function BrainTabsPanel({ ctx }) {
               <div style={{ fontSize: 10, color: C.green }}>
                 → {p.nextAction}
               </div>
+              <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
+                🧠 brain://{p.id}
+              </div>
               <QuickTagRow entityType="project" entityId={p.id} />
             </div>
           ))}
@@ -1525,6 +1541,9 @@ export default function BrainTabsPanel({ ctx }) {
                           {item.notes}
                         </div>
                       )}
+                      <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
+                        🧠 brain://{item.project_id}/staging/{item.name}
+                      </div>
                       <QuickTagRow entityType="staging" entityId={item.id} />
                       <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                         {['approved', 'rejected', 'deferred']
@@ -1704,6 +1723,9 @@ export default function BrainTabsPanel({ ctx }) {
                   }}
                 >
                   <QuickTagRow entityType="idea" entityId={idea.id} />
+                  <div style={{ fontSize: 8, color: C.dim }}>
+                    🧠 brain://rel/{idea.id.slice(0,8)}...
+                  </div>
                   <span
                     style={{
                       fontSize: 8,

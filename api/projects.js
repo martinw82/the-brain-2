@@ -74,7 +74,7 @@ function formatPaginatedResponse(items, count, pagination) {
 // ── RATE LIMITING (Phase 8.4) ────────────────────────────────
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60 * 1000;
-const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_MAX = 100; // Increased from 30 to handle page load spikes
 
 function checkRateLimit(userId) {
   const now = Date.now();
@@ -414,6 +414,18 @@ export default async function handler(req, res) {
           );
         }
       }
+
+      // ── Also write to REL (shadow copy) ───────────────────────────────
+      const relUri = `project:${name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}-${id.slice(-6)}`;
+      await db.execute(
+        `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n         VALUES (?, ?, 'Project', 'complete', ?, ?, ?) \n         ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = 'complete'`,
+        [relUri, name, desc || '', desc?.substring(0, 180) || '', JSON.stringify({ phase, framework: 'buidl', owner: auth.userId, from_ui: true })]
+      );
+      // Link project owner
+      await db.execute(
+        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) \n         VALUES (?, ?, 'owns') \n         ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
+        [`identity:${auth.userId}`, relUri]
+      );
 
       return ok(res, { success: true, id }, 201);
     }

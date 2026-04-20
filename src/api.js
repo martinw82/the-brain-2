@@ -384,6 +384,14 @@ export const tags = {
       entity_id: entityId,
     }),
 
+  // NEW: URI-based tagging (preferred method)
+  attachByUri: (tagName, uri, color) =>
+    post(`${BASE}/api/data?resource=entity-tags`, {
+      tag_name: tagName,
+      tag_color: color,
+      uri: uri, // Uses new REL-based tagging
+    }),
+
   detach: (tagId, entityType, entityId) =>
     del(
       `${BASE}/api/data?resource=entity-tags&tag_id=${tagId}&entity_type=${entityType}&entity_id=${encodeURIComponent(entityId)}`
@@ -521,7 +529,7 @@ export const providerDiagnostics = {
   toggle: (providerId, enabled) => req('POST', '/api/provider-diagnostics?action=toggle', { providerId, enabled }),
   reorder: (providerIds) => req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
   getHistory: (params) => req('GET', `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`),
-  synthesizeTest: (prompt) => req('POST', '/api/provider-diagnostics?action=synthesize', { prompt }),
+  synthesizeTest: (prompt, opts = {}) => req('POST', '/api/provider-diagnostics?action=synthesize', { prompt, ...opts }),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────

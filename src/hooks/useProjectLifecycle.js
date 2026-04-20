@@ -4,6 +4,11 @@ import {
   calcHealth,
   makeProject,
 } from '../utils/projectFactory.js';
+import {
+  getFirstPhase,
+  TEMPLATE_TO_FRAMEWORK,
+  getPhaseConfig,
+} from '../utils/frameworkRegistry.js';
 
 /**
  * Hook for project lifecycle operations: open, create, update, rename, delete, import
@@ -108,7 +113,12 @@ export default function useProjectLifecycle(deps) {
       '-' +
       Date.now().toString(36);
     const template = templates.find((t) => t.id === form.templateId);
-    const phase = template?.config?.phases?.[0] || form.phase || 'BOOTSTRAP';
+    // Use framework registry to determine initial phase + active folders
+    const templateName = template?.name || 'BUIDL Framework';
+    const frameworkKey = TEMPLATE_TO_FRAMEWORK[templateName] || form.framework || 'buidl';
+    const firstPhase = getFirstPhase(frameworkKey);
+    const phase = firstPhase?.id || form.phase || 'bootstrap';
+    const phaseConfig = getPhaseConfig(frameworkKey, phase);
 
     const proj = makeProject(
       id,
@@ -127,13 +137,14 @@ export default function useProjectLifecycle(deps) {
       form.incomeTarget || 0,
       ['dev', 'strategy'],
       [],
-      template?.config
+      // Use template config for phases, but framework phases for active folders
+      template?.config || { phases: getFirstPhase(frameworkKey)?.id ? [getFirstPhase(frameworkKey).id] : [], folders: phaseConfig?.activeFolders || ['system', 'project-artifacts'] },
     );
     proj.areaId = form.areaId || null;
     setProjects((prev) => [...prev, proj]);
     setFocusId(id);
     setModal(null);
-    setNewProjForm({ name: '', emoji: '📁', phase: 'BOOTSTRAP', desc: '' });
+    setNewProjForm({ name: '', emoji: '📁', phase: phase, framework: frameworkKey, desc: '' });
     try {
       await projectsApi.create(proj);
       for (const [path, content] of Object.entries(proj.files)) {
