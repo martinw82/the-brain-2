@@ -33,3 +33,5 @@ workers/*.js
 run-local.js
 start.cjs
 scripts/start-local.sh
+
+.env.keys
