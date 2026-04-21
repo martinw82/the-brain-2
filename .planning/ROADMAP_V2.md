@@ -91,10 +91,10 @@
 
 **Plans:**
 
-- [ ] S1-01: Hybrid dump parser (chunk → LLM extraction via Note type, domain: chat_dump)
-- [ ] S1-02: Project suggestion engine (query existing Projects → suggest)
-- [ ] S1-03: Auto-categorize (staging → Note with domain mapping)
-- [ ] S1-04: Content → REL entity linking (create links to suggested project)
+- [x] S1-01: Hybrid dump parser (chunk → LLM extraction via Note type, domain: chat_dump)
+- [x] S1-02: Project suggestion engine (query existing Projects → suggest)
+- [x] S1-03: Auto-categorize (staging → Note with domain mapping)
+- [x] S1-04: Content → REL entity linking (create links to suggested project)
 
 **Success Criteria:**
 
@@ -137,7 +137,7 @@
 | Phase                 | Plans | Status      |
 | --------------------- | ----- | ----------- |
 | T1: Task System       | 4/4   | ✅ Complete |
-| S1: Intelligent Sort  | 0/4   | ⏳ Planned  |
+| S1: Intelligent Sort  | 4/4   | ✅ Complete |
 | W1: Working Workflows | 0/4   | Pending     |
 
 ---
