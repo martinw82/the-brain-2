@@ -60,6 +60,7 @@ import handleTrust from './_lib/handlers/trust.js';
 import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
+import handleNotes from './_lib/handlers/notes.js';
 import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -437,6 +438,14 @@ ${content}
 
   // integrations (merged from api/integrations.js)
   integrations: handleIntegrations,
+
+  // notes (Hybrid Dump Parser)
+  notes: handleNotes,
+  'notes-extract': handleNotes,
+  'notes-link': handleNotes,
+  'notes-link-project': handleNotes,
+  'notes-suggest': handleNotes,
+  'notes-auto-link': handleNotes,
 };
 
 // Inline handler for user-ai-settings to avoid cached build issues

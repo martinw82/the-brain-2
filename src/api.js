@@ -1063,6 +1063,48 @@ export const worker = {
     post(`${BASE}/api/worker?action=token`, { worker_id }),
 };
 
+// ── NOTES API ───────────────────────────────────────────────
+export const notes = {
+  list: (filters = {}) => {
+    const qs = new URLSearchParams(filters).toString();
+    return get(`${BASE}/api/data?resource=notes&${qs}`);
+  },
+  create: (noteData) => post(`${BASE}/api/data?resource=notes`, noteData),
+  update: (uri, data) =>
+    put(`${BASE}/api/data?resource=notes&id=${encodeURIComponent(uri)}`, data),
+  delete: (uri) =>
+    del(`${BASE}/api/data?resource=notes&id=${encodeURIComponent(uri)}`),
+  suggestProjects: (noteId) =>
+    get(
+      `${BASE}/api/data?resource=notes-suggest&note_id=${encodeURIComponent(noteId)}`
+    ),
+};
+
+export const extractDump = (text, options = {}) =>
+  post(`${BASE}/api/data?resource=notes-extract`, { text, ...options });
+
+export const linkNotes = (noteUri, projectUri, relationType = 'part_of') =>
+  post(`${BASE}/api/data?resource=notes-link-project`, {
+    note_uri: noteUri,
+    project_uri: projectUri,
+    relation_type: relationType,
+  });
+
+export const linkProjects = {
+  autoLink: (noteUri) =>
+    post(`${BASE}/api/data?resource=notes-auto-link`, { note_uri: noteUri }),
+  suggestLinks: (noteUri) =>
+    get(
+      `${BASE}/api/data?resource=notes-auto-link&note_uri=${encodeURIComponent(noteUri)}`
+    ),
+  approveLink: (noteUri, targetUri, relationType) =>
+    post(`${BASE}/api/data?resource=notes-link-approve`, {
+      note_uri: noteUri,
+      target_uri: targetUri,
+      relation_type: relationType,
+    }),
+};
+
 // ── DATA API (generic) ───────────────────────────────────────────
 export const dataApi = {
   getData: (resource, params = {}) => {
