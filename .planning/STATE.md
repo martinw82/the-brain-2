@@ -37,10 +37,11 @@ Last activity: 2026-04-21 -- T1 Task System phase complete (4/4 plans)
 
 Phase T1 (Task System): Complete ✓
 Progress: T1: 4/4 plans done
-Phase S1: Intelligent Sorting — 1/4 plans executed
+Phase S1: Intelligent Sorting — 2/4 plans executed
 
-- S1-01: Hybrid Dump Parser ✓ (TDD complete: tests pass)
-  Next: S1-02: Project Suggestion Engine
+- S1-01: Hybrid Dump Parser ✓ (TDD complete: 28 tests)
+- S1-02: Project Suggestion Engine ✓ (20 tests)
+  Next: S1-03: Auto-categorize Staging
 
 ---
 
