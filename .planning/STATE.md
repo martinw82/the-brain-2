@@ -78,7 +78,7 @@ Progress: [██████████] 100%
 
 Last session: 2026-04-21T09:08:00.000Z
 Status: v1.0 complete - Roadmap refresh from PROJECT_INTERVIEW.md in progress
-Next: Create roadmap from 3 priorities in PROJECT_INTERVIEW.md
+Next: T1-01 (TASKS.md ↔ REL bidirectional sync)
 
 ## Session Start Ritual (Required)
 

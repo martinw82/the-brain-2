@@ -134,11 +134,11 @@
 
 ## Progress
 
-| Phase                 | Plans | Status  |
-| --------------------- | ----- | ------- |
-| T1: Task System       | 0/4   | Pending |
-| S1: Intelligent Sort  | 0/4   | Pending |
-| W1: Working Workflows | 0/4   | Pending |
+| Phase                 | Plans | Status         |
+| --------------------- | ----- | -------------- |
+| T1: Task System       | 4/4   | 🔨 In Progress |
+| S1: Intelligent Sort  | 0/4   | Pending        |
+| W1: Working Workflows | 0/4   | Pending        |
 
 ---
 
