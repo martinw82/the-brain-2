@@ -300,6 +300,58 @@ export default async function handleNotes(req, res, { db, userId, ok, err }) {
     }
   }
 
+  // ── NOTES SUGGEST LINKS ────────────────────────────────────────
+  if (resource === 'notes-suggest-links') {
+    if (req.method === 'GET') {
+      const { note_uri } = req.query;
+      if (!note_uri) return err(res, 'note_uri required');
+
+      // Get note
+      const [noteRows] = await db.execute(
+        'SELECT * FROM rel_entities WHERE uri = ?',
+        [note_uri]
+      );
+      if (!noteRows.length) return err(res, 'Note not found', 404);
+      const note = noteRows[0];
+
+      // Find related entities
+      const related = await findRelatedEntities(note, db);
+
+      // Return only weak suggestions (score <= 0.5)
+      const suggestions = related.filter((e) => e.score <= 0.5);
+
+      return ok(res, { suggestions });
+    }
+  }
+
+  // ── NOTES LINK APPROVE ─────────────────────────────────────────
+  if (resource === 'notes-link-approve') {
+    if (req.method === 'POST') {
+      const { note_uri, target_uri, relation_type } = req.body || {};
+      if (!note_uri) return err(res, 'note_uri required');
+      if (!target_uri) return err(res, 'target_uri required');
+      if (!relation_type) return err(res, 'relation_type required');
+
+      // Create the approved link
+      await db.execute(
+        `INSERT INTO rel_entity_links (from_uri, to_uri, relation_type, metadata)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE metadata = VALUES(metadata)`,
+        [
+          note_uri,
+          target_uri,
+          relation_type,
+          JSON.stringify({
+            source: 'auto_link_approved',
+            approved_at: new Date().toISOString(),
+          }),
+        ]
+      );
+
+      return ok(res, { success: true, link: relation_type });
+    }
+  }
+
   return null;
 }
 
@@ -392,7 +444,7 @@ function calculateRelevanceScore(note, project) {
 async function findRelatedEntities(note, db) {
   const related = [];
   const noteText =
-    `${note.l1_summary || ''} ${note.l2_insight || ''}`.toLowerCase();
+    `${note.l1_summary || ''} ${note.l2_insight || ''} ${note.content || ''}`.toLowerCase();
 
   // Find Projects with same domain
   const [projects] = await db.execute(
@@ -416,7 +468,7 @@ async function findRelatedEntities(note, db) {
   );
   for (const other of notes) {
     const otherText =
-      `${other.l1_summary || ''} ${other.l2_insight || ''}`.toLowerCase();
+      `${other.l1_summary || ''} ${other.l2_insight || ''} ${other.content || ''}`.toLowerCase();
     const similarity = calculateTextSimilarity(noteText, otherText);
     if (similarity > 0.3) {
       related.push({
@@ -425,6 +477,29 @@ async function findRelatedEntities(note, db) {
         name: other.l1_summary,
         score: similarity,
         relation_type: 'relates_to',
+      });
+    }
+  }
+
+  // Find Tasks mentioned in content
+  const taskMentions = note.l2_insight?.match(/task[:\s]+(\w+)/gi) || [];
+  const seenTasks = new Set();
+  for (const mention of taskMentions) {
+    const taskName = mention.replace(/task[:\s]+/i, '').trim();
+    if (!taskName || seenTasks.has(taskName)) continue;
+    seenTasks.add(taskName);
+
+    const [tasks] = await db.execute(
+      `SELECT * FROM rel_entities WHERE type = 'Task' AND l1_summary LIKE ? AND uri != ?`,
+      [`%${taskName}%`, note.uri]
+    );
+    for (const task of tasks) {
+      related.push({
+        uri: task.uri,
+        type: task.type,
+        name: task.l1_summary,
+        score: 0.9,
+        relation_type: 'generated_by',
       });
     }
   }

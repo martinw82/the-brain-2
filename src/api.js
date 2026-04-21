@@ -1065,8 +1065,8 @@ export const worker = {
 
 // ── NOTES API ───────────────────────────────────────────────
 export const notes = {
-  list: (filters = {}) => {
-    const qs = new URLSearchParams(filters).toString();
+  list: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
     return get(`${BASE}/api/data?resource=notes&${qs}`);
   },
   create: (noteData) => post(`${BASE}/api/data?resource=notes`, noteData),
@@ -1078,6 +1078,18 @@ export const notes = {
     get(
       `${BASE}/api/data?resource=notes-suggest&note_id=${encodeURIComponent(noteId)}`
     ),
+  autoLink: (noteUri) =>
+    post(`${BASE}/api/data?resource=notes-auto-link`, { note_uri: noteUri }),
+  getLinkSuggestions: (noteUri) =>
+    get(
+      `${BASE}/api/data?resource=notes-suggest-links&note_uri=${encodeURIComponent(noteUri)}`
+    ),
+  approveLink: (noteUri, targetUri, relationType) =>
+    post(`${BASE}/api/data?resource=notes-link-approve`, {
+      note_uri: noteUri,
+      target_uri: targetUri,
+      relation_type: relationType,
+    }),
 };
 
 export const extractDump = (text, options = {}) =>
