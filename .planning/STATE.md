@@ -27,6 +27,7 @@ See: .planning/PROJECT.md (updated 2026-04-06)
 **Core value:** REL entity graph as the backbone for contextual memory — the system always knows "all things" and their relationships, enabling intelligent recommendations with provenance
 
 **For current priorities:** See PROJECT_INTERVIEW.md (answered 2026-04-21)
+**Active roadmap:** .planning/ROADMAP_V2.md (v2.0 from interview)
 
 ## Current Position
 
