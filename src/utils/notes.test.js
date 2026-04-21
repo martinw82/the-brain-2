@@ -219,6 +219,113 @@ describe('Notes Link API', () => {
       );
     });
   });
+
+  describe('notes.autoLink', () => {
+    it('should trigger auto-linking for a note', async () => {
+      fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ links_created: 2, suggestions: [] }),
+      });
+
+      const result = await notes.autoLink('note:123');
+
+      expect(fetch).toHaveBeenCalledWith(
+        expect.stringContaining('resource=notes-auto-link'),
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.stringContaining('note_uri'),
+        })
+      );
+      expect(result.links_created).toBe(2);
+    });
+
+    it('should return suggestions for weak matches', async () => {
+      fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          links_created: 1,
+          suggestions: [
+            { uri: 'note:456', type: 'Note', name: 'Related note', score: 0.4 },
+          ],
+        }),
+      });
+
+      const result = await notes.autoLink('note:123');
+
+      expect(result.suggestions).toHaveLength(1);
+      expect(result.suggestions[0].score).toBeLessThanOrEqual(0.5);
+    });
+  });
+
+  describe('notes.getLinkSuggestions', () => {
+    it('should fetch weak suggestions for a note', async () => {
+      const mockSuggestions = [
+        { uri: 'project:1', type: 'Project', name: 'Project 1', score: 0.4 },
+        { uri: 'note:2', type: 'Note', name: 'Related Note', score: 0.3 },
+      ];
+
+      fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ suggestions: mockSuggestions }),
+      });
+
+      const result = await notes.getLinkSuggestions('note:123');
+
+      expect(fetch).toHaveBeenCalledWith(
+        expect.stringContaining('resource=notes-suggest-links'),
+        expect.any(Object)
+      );
+      expect(result.suggestions).toHaveLength(2);
+      // All suggestions should have score <= 0.5
+      result.suggestions.forEach((s) => {
+        expect(s.score).toBeLessThanOrEqual(0.5);
+      });
+    });
+
+    it('should require note_uri parameter', async () => {
+      fetch.mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'note_uri required' }),
+      });
+
+      await expect(notes.getLinkSuggestions('')).rejects.toThrow();
+    });
+  });
+
+  describe('notes.approveLink', () => {
+    it('should create approved link', async () => {
+      fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, link: 'part_of' }),
+      });
+
+      const result = await notes.approveLink(
+        'note:123',
+        'project:456',
+        'part_of'
+      );
+
+      expect(fetch).toHaveBeenCalledWith(
+        expect.stringContaining('resource=notes-link-approve'),
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.stringContaining('note_uri'),
+        })
+      );
+      expect(result.success).toBe(true);
+    });
+
+    it('should require all parameters', async () => {
+      fetch.mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'target_uri required' }),
+      });
+
+      await expect(
+        notes.approveLink('note:123', '', 'part_of')
+      ).rejects.toThrow();
+    });
+  });
 });
 
 describe('Extract Dump', () => {
