@@ -65,19 +65,21 @@
 
 **Goal:** Unified task input from all sources
 
+**REL Types Used:** `Task` (domain: action_item, workflow_step)
+
 **Plans:**
 
-- [ ] T1-01: TASKS.md ↔ REL sync (bidirectional)
-- [ ] T1-02: Task scheduler (due dates, reminders)
-- [ ] T1-03: Multi-source task aggregation
-- [ ] T1-04: Task → workflow auto-link
+- [ ] T1-01: TASKS.md ↔ REL sync (bidirectional via `Task` type)
+- [ ] T1-02: Task scheduler (due dates from metadata.due_date)
+- [ ] T1-03: Multi-source task aggregation (UI + file + synthesis)
+- [ ] T1-04: Task → workflow auto-link (domain matching)
 
 **Success Criteria:**
 
-1. Create task in UI → appears in TASKS.md
-2. Edit TASKS.md → reflects in UI
-3. Tasks have due dates +scheduling
-4. Tasks auto-link to matching workflows
+1. Create task in UI → `rel_entities` with type=Task → appears in TASKS.md
+2. Edit TASKS.md → syncs to REL Task entities
+3. Tasks have due dates from metadata.due_date
+4. Tasks auto-link to workflows via domain
 
 ---
 
@@ -85,19 +87,21 @@
 
 **Goal:** Dump → insight → action routing
 
+**REL Types Used:** `Note` (domain: chat_dump, idea, insight), `Campaign`, `Task`
+
 **Plans:**
 
-- [ ] S1-01: Dump parser (chat logs → structured)
-- [ ] S1-02: Project suggestion engine
-- [ ] S1-03: Auto-categorize (staging → project)
-- [ ] S1-04: Content → REL entity linking
+- [ ] S1-01: Hybrid dump parser (chunk → LLM extraction via Note type, domain: chat_dump)
+- [ ] S1-02: Project suggestion engine (query existing Projects → suggest)
+- [ ] S1-03: Auto-categorize (staging → Note with domain mapping)
+- [ ] S1-04: Content → REL entity linking (create links to suggested project)
 
 **Success Criteria:**
 
-1. Dump content → parsed with project suggestions
-2. User confirms/selects project → moves to project
-3. Notes auto-tagged with categories
-4. Links created between related content
+1. Large dump → chunked → LLM extracts → Note entities created
+2. Query rel_entities type=Project → suggest matches
+3. Notes get domain tags automatically
+4. Links created: Note → Project, Note → Note
 
 ---
 
@@ -105,19 +109,26 @@
 
 **Goal:** 3 reliable end-to-end workflows
 
+**REL Types Used:** `Campaign` (domain: content, competition), `Asset`, `Task`, `Metric`
+
+**Existing Code:**
+
+- `public/agents/youtube/` - YouTube workflow
+- `public/agents/pipelines/competition-research.md` - Competition Hunter
+
 **Plans:**
 
-- [ ] W1-01: Fix/solidify YouTube pipeline E2E
-- [ ] W1-02: Second workflow (TBD)
-- [ ] W1-03: Third workflow (TBD)
-- [ ] W1-04: Workflow → task handoff
+- [ ] W1-01: Fix/solidify YouTube pipeline E2E (domain: content)
+- [ ] W1-02: Content Factory — wire existing agents to workflow
+- [ ] W1-03: Competition Hunter (prize giveaway) — wire existing agents
+- [ ] W1-04: Workflow → Task → Metric handoff (output → REL)
 
 **Success Criteria:**
 
-1. YouTube pipeline runs start→finish without errors
-2. Two additional workflows work E2E
-3. Tasks create from workflow completions
-4. All outputs saved + REL entities created
+1. YouTube runs start→finish → creates Asset entities
+2. Content Factory outputs → Asset + related Note
+3. Competition outputs → Campaign + Task entities + Metric
+4. All outputs + REL links created
 
 ---
 
@@ -139,14 +150,17 @@
 
 ---
 
-## Open Questions
+## REL Types Reference
 
-1. **Which 2 workflows for W1-02, W1-03?**
-   - Options: Competition Hunter, B2B Outreach, Content Factory, or new?
+Per REL_INDEX.md v2.1 (10 types):
 
-2. **Task schema:** Use existing Task type or new?
-
-3. **Dump parsing:** LLM-based or rule-based?
+| This Phase | Uses Type | Domain Values                      |
+| ---------- | --------- | ---------------------------------- |
+| T1         | Task      | action_item, workflow_step         |
+| S1         | Note      | chat_dump, idea, insight, decision |
+| W1         | Campaign  | content, competition               |
+| W1         | Asset     | video, script, ad_creative         |
+| W1         | Metric    | workflow, ad_performance           |
 
 ---
 
