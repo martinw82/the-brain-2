@@ -1,0 +1,58 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "f4e977e63edc0d13f8df41903a19e35239bb09a8f8a9d5e773514933e334b69a",
+  "edges": [
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "workflows.ts::startWorkflow::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "workflows.ts::executeStep::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "workflows.ts::onTaskComplete::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "workflows.ts::getProgress::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "workflows.ts::formatExecutionLog::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "api.ts::tasks::function"
+    },
+    {
+      "from": "src/workflows.test.js::workflows.test::variable",
+      "kind": "imports",
+      "to": "agents.ts::selectAgent::function"
+    }
+  ],
+  "file": "src/workflows.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

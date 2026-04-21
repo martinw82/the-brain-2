@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "be379bb9a62308e216ae8f2c3988e9c141d41344aaa71664512f5fedbc068a48",
+  "edges": [
+    {
+      "from": "src/components/URILink.jsx::renderAIResponse::variable",
+      "kind": "imports",
+      "to": "src/uri.ts::parseURI::function"
+    },
+    {
+      "from": "src/components/URILink.jsx::renderAIResponse::variable",
+      "kind": "imports",
+      "to": "src/uri.ts::extractURIs::function"
+    },
+    {
+      "from": "src/components/URILink.jsx::renderAIResponse::variable",
+      "kind": "imports",
+      "to": "src/uri.ts::resolveLabel::function"
+    }
+  ],
+  "file": "src/components/URILink.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 62,
+      "endOffset": 1622,
+      "kind": "variable",
+      "name": "renderAIResponse",
+      "startLine": 37,
+      "startOffset": 919,
+      "symbolId": "src/components/URILink.jsx::renderAIResponse::variable"
+    }
+  ]
+}

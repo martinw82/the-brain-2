@@ -1,0 +1,28 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "4512d26ef22f56a7294ec4573e51f7a1311938414c4ae87ddec22610f1527372",
+  "edges": [
+    {
+      "from": "src/components/TourTooltip.jsx::TourTooltip::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/TourTooltip.jsx::TourTooltip::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/TourTooltip.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

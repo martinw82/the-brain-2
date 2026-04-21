@@ -1,0 +1,70 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.execute::method"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.validateCommand::method"
+    }
+  ],
+  "contentHash": "6bec65736c04701b66fa93dcc6a0b9af309b54027ad239e6b5b4266251692f2b",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.validateCommand::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    }
+  ],
+  "file": "packages/spine-worker/src/executors/ShellExecutor.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 107,
+      "endOffset": 2616,
+      "kind": "class",
+      "name": "ShellExecutor",
+      "startLine": 9,
+      "startOffset": 159,
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor::class"
+    },
+    {
+      "endLine": 82,
+      "endOffset": 1944,
+      "kind": "method",
+      "name": "ShellExecutor.execute",
+      "startLine": 29,
+      "startOffset": 590,
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.execute::method"
+    },
+    {
+      "endLine": 106,
+      "endOffset": 2614,
+      "kind": "method",
+      "name": "ShellExecutor.validateCommand",
+      "startLine": 84,
+      "startOffset": 1948,
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.validateCommand::method"
+    }
+  ]
+}

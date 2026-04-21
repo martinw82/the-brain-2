@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "17ed4322dfd36261c8e9cf410a4c9dcd261c623140e55e04543a528e3f2ad3a1",
+  "edges": [
+    {
+      "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
+      "kind": "imports",
+      "to": "hooks/useSessionOps.ts::useSessionOps::function"
+    },
+    {
+      "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
+      "kind": "imports",
+      "to": "api.ts::ideas::function"
+    },
+    {
+      "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
+      "kind": "imports",
+      "to": "api.ts::sessions::function"
+    }
+  ],
+  "file": "src/hooks/useSessionOps.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

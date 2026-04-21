@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e3787360754e617794dff951814d5db08fa42095d22aa3f26958f7543b4ca2cb",
+  "edges": [
+    {
+      "from": "docs/test-s1-04-e2e.js::test-s1-04-e2e::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::validateWorkflow::function"
+    },
+    {
+      "from": "docs/test-s1-04-e2e.js::test-s1-04-e2e::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::executeWorkflow::function"
+    },
+    {
+      "from": "docs/test-s1-04-e2e.js::test-s1-04-e2e::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowValidationError::class"
+    }
+  ],
+  "file": "docs/test-s1-04-e2e.js",
+  "intent": [
+    {
+      "date": "2026-04-04T16:52:15+01:00",
+      "hash": "51ca9485e58f236f8276c57b1e14b44eeaa920bc",
+      "kind": "commit",
+      "message": "[S1-04] Basic validation & alignment — E2E test passed — Alignment to Anchor+Contract: yes"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

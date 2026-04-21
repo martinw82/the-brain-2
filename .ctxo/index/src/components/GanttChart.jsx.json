@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "440c29bd7c9344968bb155dac1d11c95d8ae76aec2e78a8be02b421a275cc18b",
+  "edges": [
+    {
+      "from": "src/components/GanttChart.jsx::GanttChart::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/GanttChart.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:41:30+00:00",
+      "hash": "963b76dbd99490fabf6bb5af867ddf5c47966167",
+      "kind": "commit",
+      "message": "refactor: remove 5029 lines of extracted code from TheBrain.jsx"
+    },
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

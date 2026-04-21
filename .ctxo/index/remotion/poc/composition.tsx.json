@@ -1,0 +1,42 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "8a1a4e58701d821ff7f4acce0ff571d0576d02348328f503ab43f2ab7d6ece20",
+  "edges": [],
+  "file": "remotion/poc/composition.tsx",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-25T01:21:29+00:00",
+      "hash": "7b19e72338a86227f6739e31b4011e1bd21cdd85",
+      "kind": "commit",
+      "message": "feat: Remotion PoC - composition, storyboard mock, findings doc"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 258,
+      "endOffset": 5964,
+      "kind": "variable",
+      "name": "DocumentaryComposition",
+      "startLine": 172,
+      "startOffset": 3890,
+      "symbolId": "remotion/poc/composition.tsx::DocumentaryComposition::variable"
+    },
+    {
+      "endLine": 288,
+      "endOffset": 6629,
+      "kind": "variable",
+      "name": "RemotionRoot",
+      "startLine": 261,
+      "startOffset": 6007,
+      "symbolId": "remotion/poc/composition.tsx::RemotionRoot::variable"
+    }
+  ]
+}

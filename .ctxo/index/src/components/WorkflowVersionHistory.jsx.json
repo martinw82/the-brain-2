@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 15,
+      "symbolId": "src/components/WorkflowVersionHistory.jsx::WorkflowVersionHistory::function"
+    }
+  ],
+  "contentHash": "ac026b37209c8cec3ef4cf3c619f3dacee55629e03c6f8f310aa3e0d4b94494a",
+  "edges": [],
+  "file": "src/components/WorkflowVersionHistory.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 221,
+      "endOffset": 5795,
+      "kind": "function",
+      "name": "WorkflowVersionHistory",
+      "startLine": 42,
+      "startOffset": 890,
+      "symbolId": "src/components/WorkflowVersionHistory.jsx::WorkflowVersionHistory::function"
+    }
+  ]
+}

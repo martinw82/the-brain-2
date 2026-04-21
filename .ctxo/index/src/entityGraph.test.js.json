@@ -1,0 +1,63 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "312c7dc1600fa4f6a2e5499224527d19e241b070887868e5803d7866b959be67",
+  "edges": [
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::realizeNode::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::getDependencies::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::getDependents::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::propagateTags::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::getLineage::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::pruneOrphans::function"
+    },
+    {
+      "from": "src/entityGraph.test.js::entityGraph.test::variable",
+      "kind": "imports",
+      "to": "entityGraph.ts::queryGraph::function"
+    }
+  ],
+  "file": "src/entityGraph.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

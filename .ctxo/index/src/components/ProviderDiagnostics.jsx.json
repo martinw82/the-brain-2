@@ -1,0 +1,103 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function"
+    }
+  ],
+  "contentHash": "cc3fc5f4a20c762d7b5df83f4de5d14c9b80e4d37deb6b99305a5f6a93ada30d",
+  "edges": [
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/api.ts::providerDiagnostics::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/api.ts::userAISettings::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/api.ts::providerTest::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/api.ts::dataApi::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "uses",
+      "to": "src/api.ts::providerDiagnostics::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/ProviderDiagnostics.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-12T00:54:30+01:00",
+      "hash": "02153ab5edd0e6bc86f9cade88f57a2246af1eac",
+      "kind": "commit",
+      "message": "Update ProviderDiagnostics.jsx"
+    },
+    {
+      "date": "2026-04-11T16:34:57+01:00",
+      "hash": "86646ee67adeadc3ac5fe211b96788500992fb02",
+      "kind": "commit",
+      "message": "fix: syntax error"
+    },
+    {
+      "date": "2026-04-11T16:12:39+01:00",
+      "hash": "85d473b085df3690d8e0c1f2788922562c6544e1",
+      "kind": "commit",
+      "message": "ui: improve synthesis result display"
+    },
+    {
+      "date": "2026-04-11T04:31:20+01:00",
+      "hash": "bcdea28d2281d2787f1668d35d26954082b081c2",
+      "kind": "commit",
+      "message": "feat: add synthesis test to provider diagnostics UI"
+    },
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 925,
+      "endOffset": 34207,
+      "kind": "function",
+      "name": "ProviderDiagnostics",
+      "startLine": 839,
+      "startOffset": 31611,
+      "symbolId": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 17,
+      "symbolId": "src/hooks/useDataSync.js::useDataSync::function"
+    }
+  ],
+  "contentHash": "e4a1c2674890a2481a58296452a74b9d23a0770ee732d2ca19cfaa19032dea78",
+  "edges": [
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/api.ts::areas::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/sync.ts::sync::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/api.ts::areas::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/hooks/useDataSync.js::useDataSync::function",
+      "kind": "uses",
+      "to": "src/sync.ts::sync::function"
+    }
+  ],
+  "file": "src/hooks/useDataSync.js",
+  "intent": [
+    {
+      "date": "2026-04-08T01:05:00+01:00",
+      "hash": "386af4bcda554dacd40ac6201643d1cf7db8db75",
+      "kind": "commit",
+      "message": "Fix: Prevent duplicate life areas on seeding (check existing before create)"
+    },
+    {
+      "date": "2026-03-17T18:39:03+00:00",
+      "hash": "fe082516d745f99a5fea480e5dcc4d9dc82fdd8b",
+      "kind": "commit",
+      "message": "refactor: Step D cleanup — extract useMetadata/useDataSync hooks, remove 40+ unused imports"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 235,
+      "endOffset": 6886,
+      "kind": "function",
+      "name": "useDataSync",
+      "startLine": 13,
+      "startOffset": 350,
+      "symbolId": "src/hooks/useDataSync.js::useDataSync::function"
+    }
+  ]
+}

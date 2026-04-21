@@ -1,0 +1,34 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "c519aff74f9f8712123576205bb99b8cb007fc1896df44c201c2cd3b892fcdea",
+  "edges": [
+    {
+      "from": "src/components/HealthCheck.jsx::HealthCheck::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/HealthCheck.jsx::HealthCheck::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/HealthCheck.jsx",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

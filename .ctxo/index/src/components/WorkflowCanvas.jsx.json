@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 16,
+      "symbolId": "src/components/WorkflowCanvas.jsx::WorkflowCanvas::function"
+    }
+  ],
+  "contentHash": "0d25595188740d73809aac7ed16ceaf53cf5f6cf1acdf6ab557f9ed9be80f53b",
+  "edges": [],
+  "file": "src/components/WorkflowCanvas.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 368,
+      "endOffset": 10747,
+      "kind": "function",
+      "name": "WorkflowCanvas",
+      "startLine": 77,
+      "startOffset": 1543,
+      "symbolId": "src/components/WorkflowCanvas.jsx::WorkflowCanvas::function"
+    }
+  ]
+}

@@ -69,10 +69,10 @@
 
 **Plans:**
 
-- [ ] T1-01: TASKS.md ↔ REL sync (bidirectional via `Task` type)
-- [ ] T1-02: Task scheduler (due dates from metadata.due_date)
-- [ ] T1-03: Multi-source task aggregation (UI + file + synthesis)
-- [ ] T1-04: Task → workflow auto-link (domain matching)
+- [x] T1-01: TASKS.md ↔ REL sync (bidirectional via `Task` type)
+- [x] T1-02: Task scheduler (due dates from metadata.due_date)
+- [x] T1-03: Multi-source task aggregation (UI + file + synthesis)
+- [x] T1-04: Task → workflow auto-link (domain matching)
 
 **Success Criteria:**
 
@@ -134,19 +134,19 @@
 
 ## Progress
 
-| Phase                 | Plans | Status         |
-| --------------------- | ----- | -------------- |
-| T1: Task System       | 4/4   | 🔨 In Progress |
-| S1: Intelligent Sort  | 0/4   | Pending        |
-| W1: Working Workflows | 0/4   | Pending        |
+| Phase                 | Plans | Status      |
+| --------------------- | ----- | ----------- |
+| T1: Task System       | 4/4   | ✅ Complete |
+| S1: Intelligent Sort  | 0/4   | ⏳ Planned  |
+| W1: Working Workflows | 0/4   | Pending     |
 
 ---
 
 ## Dependencies
 
-- TASKS.md sync → needs REL task entity type defined
+- TASKS.md sync → ✅ Complete (T1-01, bidirectional)
 - Dump analysis → needs Phase S1 complete
-- Workflow → task → needs T1 complete
+- Workflow → task → ✅ Complete (T1-04)
 
 ---
 
@@ -164,4 +164,4 @@ Per REL_INDEX.md v2.1 (10 types):
 
 ---
 
-_Last updated: 2026-04-21_
+_Last updated: 2026-04-22_

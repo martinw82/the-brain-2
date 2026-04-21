@@ -1,0 +1,51 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/sanitize.js::sanitizeHtml::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/sanitize.js::sanitizeSvg::function"
+    }
+  ],
+  "contentHash": "f130f540d677e75c4140e1a21895367d733ddfeb86dbe4b1493842f26a3e1755",
+  "edges": [],
+  "file": "src/utils/sanitize.js",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 36,
+      "endOffset": 602,
+      "kind": "function",
+      "name": "sanitizeHtml",
+      "startLine": 2,
+      "startOffset": 36,
+      "symbolId": "src/utils/sanitize.js::sanitizeHtml::function"
+    },
+    {
+      "endLine": 42,
+      "endOffset": 732,
+      "kind": "function",
+      "name": "sanitizeSvg",
+      "startLine": 38,
+      "startOffset": 604,
+      "symbolId": "src/utils/sanitize.js::sanitizeSvg::function"
+    }
+  ]
+}

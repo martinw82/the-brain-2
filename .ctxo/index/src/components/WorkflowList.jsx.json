@@ -1,0 +1,78 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 26,
+      "symbolId": "src/components/WorkflowList.jsx::WorkflowList::function"
+    }
+  ],
+  "contentHash": "9f7bd7b71cf5b33bf1e57e46446693d6f6ed4e10441f815fcef32d6a6d41ddb4",
+  "edges": [
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowStatusBadge.tsx::WorkflowStatusBadge::class"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "calls",
+      "to": "src/components/WorkflowList.jsx::formatRelativeTime::function"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowStatusBadge.tsx::WorkflowStatusBadge::class"
+    },
+    {
+      "from": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/WorkflowList.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T00:51:54+01:00",
+      "hash": "026a431f5ba099b5ad9d4e7d265002e5c0687bf0",
+      "kind": "commit",
+      "message": "feat(02-04): add WorkflowList component"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 191,
+      "endOffset": 6653,
+      "kind": "function",
+      "name": "WorkflowList",
+      "startLine": 21,
+      "startOffset": 781,
+      "symbolId": "src/components/WorkflowList.jsx::WorkflowList::function"
+    }
+  ]
+}

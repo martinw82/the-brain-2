@@ -1,0 +1,157 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/retrieval.js::analyzeIntent::function"
+    },
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/retrieval.js::l0VectorSearch::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/retrieval.js::l1Explore::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/retrieval.js::getSubdirectories::function"
+    },
+    {
+      "cyclomatic": 24,
+      "symbolId": "src/retrieval.js::recursiveRetrieval::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/retrieval.js::retrieveContext::function"
+    }
+  ],
+  "contentHash": "5bc8a869d9fa9f62d8840db889fdb244fc7c96e5cba59d75709bd708968e1613",
+  "edges": [
+    {
+      "from": "src/retrieval.js::analyzeIntent::function",
+      "kind": "imports",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/retrieval.js::recursiveRetrieval::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::l1Explore::function"
+    },
+    {
+      "from": "src/retrieval.js::recursiveRetrieval::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::getSubdirectories::function"
+    },
+    {
+      "from": "src/retrieval.js::recursiveRetrieval::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::l0VectorSearch::function"
+    },
+    {
+      "from": "src/retrieval.js::retrieveContext::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::analyzeIntent::function"
+    },
+    {
+      "from": "src/retrieval.js::retrieveContext::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::l0VectorSearch::function"
+    },
+    {
+      "from": "src/retrieval.js::retrieveContext::function",
+      "kind": "calls",
+      "to": "src/retrieval.js::recursiveRetrieval::function"
+    },
+    {
+      "from": "src/retrieval.js::l0VectorSearch::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/retrieval.js::getSubdirectories::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/retrieval.js::recursiveRetrieval::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    }
+  ],
+  "file": "src/retrieval.js",
+  "intent": [
+    {
+      "date": "2026-03-15T18:52:51+00:00",
+      "hash": "ac3705b5d1d0ce828b45214a6a6cdf5eef1ba632",
+      "kind": "commit",
+      "message": "feat(retrieval): add Phase 7.1 recursive directory retrieval"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 132,
+      "endOffset": 3710,
+      "kind": "function",
+      "name": "analyzeIntent",
+      "startLine": 111,
+      "startOffset": 3113,
+      "symbolId": "src/retrieval.js::analyzeIntent::function"
+    },
+    {
+      "endLine": 206,
+      "endOffset": 5621,
+      "kind": "function",
+      "name": "l0VectorSearch",
+      "startLine": 141,
+      "startOffset": 3977,
+      "symbolId": "src/retrieval.js::l0VectorSearch::function"
+    },
+    {
+      "endLine": 248,
+      "endOffset": 6940,
+      "kind": "function",
+      "name": "l1Explore",
+      "startLine": 215,
+      "startOffset": 5913,
+      "symbolId": "src/retrieval.js::l1Explore::function"
+    },
+    {
+      "endLine": 279,
+      "endOffset": 7822,
+      "kind": "function",
+      "name": "getSubdirectories",
+      "startLine": 256,
+      "startOffset": 7149,
+      "symbolId": "src/retrieval.js::getSubdirectories::function"
+    },
+    {
+      "endLine": 416,
+      "endOffset": 11449,
+      "kind": "function",
+      "name": "recursiveRetrieval",
+      "startLine": 288,
+      "startOffset": 8050,
+      "symbolId": "src/retrieval.js::recursiveRetrieval::function"
+    },
+    {
+      "endLine": 455,
+      "endOffset": 12425,
+      "kind": "function",
+      "name": "retrieveContext",
+      "startLine": 425,
+      "startOffset": 11718,
+      "symbolId": "src/retrieval.js::retrieveContext::function"
+    },
+    {
+      "endLine": 67,
+      "endOffset": 1593,
+      "kind": "variable",
+      "name": "RETRIEVAL_TRACE",
+      "startLine": 18,
+      "startOffset": 499,
+      "symbolId": "src/retrieval.js::RETRIEVAL_TRACE::variable"
+    }
+  ]
+}

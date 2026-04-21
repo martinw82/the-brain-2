@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 15,
+      "symbolId": "api/_lib/handlers/sync.js::handleSync::function"
+    }
+  ],
+  "contentHash": "02632ce8b8da29e92172ececac4ea99f0c69ae7d3dcfb8877101723fb6795837",
+  "edges": [],
+  "file": "api/_lib/handlers/sync.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 67,
+      "endOffset": 2788,
+      "kind": "function",
+      "name": "handleSync",
+      "startLine": 3,
+      "startOffset": 94,
+      "symbolId": "api/_lib/handlers/sync.js::handleSync::function"
+    }
+  ]
+}

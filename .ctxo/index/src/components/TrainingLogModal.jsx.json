@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/components/TrainingLogModal.jsx::TrainingLogModal::function"
+    }
+  ],
+  "contentHash": "4b1461d651df5fbb98e8f6aa3368f04ffe35792386f622927c89945fa103fa71",
+  "edges": [],
+  "file": "src/components/TrainingLogModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T17:00:31+00:00",
+      "hash": "77d136bbaca455e4f97e9bce15a72bd9af00cb8f",
+      "kind": "commit",
+      "message": "feat: Phase 2.6 — Training log system"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 278,
+      "endOffset": 7204,
+      "kind": "function",
+      "name": "TrainingLogModal",
+      "startLine": 144,
+      "startOffset": 3187,
+      "symbolId": "src/components/TrainingLogModal.jsx::TrainingLogModal::function"
+    }
+  ]
+}

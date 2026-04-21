@@ -1,0 +1,147 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/agentFunctions.js::setExecutionContext::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/agentFunctions.js::getExecutionContext::function"
+    },
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/agentFunctions.js::executeFunction::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/agentFunctions.js::buildFunctionInstructions::function"
+    }
+  ],
+  "contentHash": "4d606a4199f6e669e47197b79a4008514838e18a20e2765fc10cdc9ff74fad5c",
+  "edges": [
+    {
+      "from": "src/agentFunctions.js::setExecutionContext::function",
+      "kind": "imports",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/agentFunctions.js::setExecutionContext::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/agentFunctions.js::setExecutionContext::function",
+      "kind": "imports",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/agentFunctions.js::setExecutionContext::function",
+      "kind": "imports",
+      "to": "src/retrieval.ts::retrieveContext::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::getExecutionContext::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::readFile::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::writeFile::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::createTask::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::searchProjects::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::exploreProject::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::markComplete::function"
+    },
+    {
+      "from": "src/agentFunctions.js::executeFunction::function",
+      "kind": "calls",
+      "to": "src/agentFunctions.js::requestReview::function"
+    }
+  ],
+  "file": "src/agentFunctions.js",
+  "intent": [
+    {
+      "date": "2026-03-15T18:52:51+00:00",
+      "hash": "ac3705b5d1d0ce828b45214a6a6cdf5eef1ba632",
+      "kind": "commit",
+      "message": "feat(retrieval): add Phase 7.1 recursive directory retrieval"
+    },
+    {
+      "date": "2026-03-15T16:45:09+00:00",
+      "hash": "267e61e3c7f643b0cc85833bfad608570860eed1",
+      "kind": "commit",
+      "message": "feat(api): add agent-execute endpoint and client agent support"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 211,
+      "endOffset": 6324,
+      "kind": "function",
+      "name": "setExecutionContext",
+      "startLine": 209,
+      "startOffset": 6218,
+      "symbolId": "src/agentFunctions.js::setExecutionContext::function"
+    },
+    {
+      "endLine": 218,
+      "endOffset": 6442,
+      "kind": "function",
+      "name": "getExecutionContext",
+      "startLine": 216,
+      "startOffset": 6367,
+      "symbolId": "src/agentFunctions.js::getExecutionContext::function"
+    },
+    {
+      "endLine": 274,
+      "endOffset": 8109,
+      "kind": "function",
+      "name": "executeFunction",
+      "startLine": 239,
+      "startOffset": 6984,
+      "symbolId": "src/agentFunctions.js::executeFunction::function"
+    },
+    {
+      "endLine": 626,
+      "endOffset": 16382,
+      "kind": "function",
+      "name": "buildFunctionInstructions",
+      "startLine": 585,
+      "startOffset": 14989,
+      "symbolId": "src/agentFunctions.js::buildFunctionInstructions::function"
+    },
+    {
+      "endLine": 196,
+      "endOffset": 5957,
+      "kind": "variable",
+      "name": "FUNCTION_DEFINITIONS",
+      "startLine": 18,
+      "startOffset": 648,
+      "symbolId": "src/agentFunctions.js::FUNCTION_DEFINITIONS::variable"
+    }
+  ]
+}

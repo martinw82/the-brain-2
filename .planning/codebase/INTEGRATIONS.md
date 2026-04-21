@@ -1,120 +1,80 @@
 # External Integrations
 
-**Analysis Date:** 2026-04-06
+**Analysis Date:** 2026-04-21
 
 ## APIs & External Services
 
 ### AI Providers
 
-**Multiple AI providers supported** (see `api/_lib/providers.js`):
+**10 AI providers supported** (defined in `api/ai.js`):
 
-**Anthropic (Claude):**
+| Provider               | SDK/Client      | Base URL                                                  | Auth Method                               | Environment Variable |
+| ---------------------- | --------------- | --------------------------------------------------------- | ----------------------------------------- | -------------------- |
+| **Anthropic (Claude)** | Native HTTP API | `https://api.anthropic.com/v1/messages`                   | `x-api-key` + `anthropic-version` headers | `ANTHROPIC_API_KEY`  |
+| **OpenAI (GPT)**       | Native HTTP API | `https://api.openai.com/v1/chat/completions`              | Bearer token                              | `OPENAI_API_KEY`     |
+| **DeepSeek**           | Native HTTP API | `https://api.deepseek.com/v1/chat/completions`            | Bearer token                              | `DEEPSEEK_API_KEY`   |
+| **Google (Gemini)**    | Native HTTP API | `https://generativelanguage.googleapis.com/v1beta/models` | Query param `key`                         | `GOOGLE_API_KEY`     |
+| **Groq**               | Native HTTP API | `https://api.groq.com/openai/v1/chat/completions`         | Bearer token                              | `GROQ_API_KEY`       |
+| **Mistral AI**         | Native HTTP API | `https://api.mistral.ai/v1/chat/completions`              | Bearer token                              | `MISTRAL_API_KEY`    |
+| **Moonshot (Kimi)**    | Native HTTP API | `https://api.moonshot.ai/v1/chat/completions`             | Bearer token                              | `MOONSHOT_API_KEY`   |
+| **OpenRouter**         | Native HTTP API | `https://openrouter.ai/api/v1/chat/completions`           | Bearer token + Referer header             | `OPENROUTER_API_KEY` |
+| **Kilo AI Gateway**    | Native HTTP API | `https://api.kilo.ai/api/gateway/chat/completions`        | Bearer token                              | `KILOCODE_API_KEY`   |
+| **Together AI**        | Native HTTP API | `https://api.together.xyz/v1/chat/completions`            | Bearer token                              | `TOGETHER_API_KEY`   |
 
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.anthropic.com/v1/messages`
-- Auth: `x-api-key` header
-- Models: Claude 3.5 Sonnet, Claude 3.5 Haiku, Claude 3 Opus
+**Implementation:** `api/ai.js` (866 lines)
 
-**OpenAI (GPT):**
+- Multi-provider proxy with user-configurable settings
+- Rate limiting (10 requests/minute per user)
+- Usage logging to `ai_usage` table
+- System prompt builder with user context
 
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.openai.com/v1/chat/completions`
-- Auth: `Bearer` token in Authorization header
-- Models: GPT-4o, GPT-4o Mini, o3 Mini
+### Agent/Worker Adapters
 
-**DeepSeek:**
+**Three execution adapters** in `api/_lib/executors/`:
 
-- SDK/Client: Native HTTP API (OpenAI-compatible)
-- Base URL: `https://api.deepseek.com/v1/chat/completions`
-- Free tier: 5M tokens on signup
-- Models: DeepSeek V3.2, DeepSeek R1
-
-**Mistral AI:**
-
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.mistral.ai/v1/chat/completions`
-- Free tier available
-- Models: Mistral Small, Mixtral 8x7B, Mistral Medium/Large
-
-**OpenRouter:**
-
-- SDK/Client: Native HTTP API (OpenAI-compatible)
-- Base URL: `https://openrouter.ai/api/v1/chat/completions`
-- Free tier: Many free models available
-- Referer: `https://the-brain-2.vercel.app`
-
-**Kilo AI Gateway:**
-
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.kilo.ai/api/gateway/chat/completions`
-- Free tier available
-- Aggregates multiple providers
-
-**Google (Gemini):**
-
-- SDK/Client: Native HTTP API
-- Base URL: `https://generativelanguage.googleapis.com/v1beta/models`
-- Auth: Query parameter `key`
-- Free tier: Gemini 2.5 Flash/Pro
-- Models: Gemini 2.5 Flash Lite, Gemini 2.5 Pro, Gemini 1.5 Flash/Pro
-
-**Groq:**
-
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.groq.com/openai/v1/chat/completions`
-- Free tier available
-- Models: Llama 3.3 70B, Llama 3.1 8B
-
-**Together AI:**
-
-- SDK/Client: Native HTTP API
-- Base URL: `https://api.together.xyz/v1/chat/completions`
-- Models: Llama 3.2 3B, Llama 3.1 70B, Qwen 2.5 72B
+| Adapter                  | Purpose                                       | Implementation                               |
+| ------------------------ | --------------------------------------------- | -------------------------------------------- |
+| **ClaudeCodeAdapter**    | Local CLI execution via `child_process.spawn` | `api/_lib/executors/ClaudeCodeAdapter.js`    |
+| **MCPAdapter**           | HTTP JSON-RPC to MCP servers                  | `api/_lib/executors/MCPAdapter.js`           |
+| **UniversalAgentBridge** | Generic agent bridging                        | `api/_lib/executors/UniversalAgentBridge.js` |
 
 ### Integration Providers
 
-**GitHub:**
+**Supported providers** (from `src/integrations.js`):
 
-- Purpose: Repository sync, issue creation
-- Implementation: Server API at `/api/data?resource=github-sync`
-- Auth: OAuth or token (stored per user)
+| Provider    | Purpose                                          | Endpoint                            |
+| ----------- | ------------------------------------------------ | ----------------------------------- |
+| **GitHub**  | Repository sync, issue creation, project linking | `api/_lib/handlers/integrations.js` |
+| **Google**  | Calendar events, time blocking                   | `/api/data?resource=calendar-sync`  |
+| **Slack**   | Notifications (configured)                       | -                                   |
+| **Discord** | Notifications (configured)                       | -                                   |
+| **Email**   | Task update notifications                        | `/api/data?resource=email-sync`     |
 
-**Google Calendar:**
-
-- Purpose: Calendar events, time blocking
-- Implementation: Server API at `/api/data?resource=calendar-sync`
-- Auth: OAuth
-
-**Email:**
-
-- Purpose: Task update notifications
-- Implementation: Server API at `/api/data?resource=email-sync`
-- Auth: SMTP configuration
-
-**Supported Providers Enum:**
-
-- `PROVIDERS` object in `src/integrations.js`: GITHUB, GOOGLE, SLACK, DISCORD, EMAIL
+**Client module:** `src/integrations.js` - Exports `listIntegrations`, `addIntegration`, `removeIntegration`, `githubSyncRepos`, `githubCreateIssue`, `calendarCreateEvent`, `emailSendTaskUpdate`, `getSyncLogs`
 
 ## Data Storage
 
 **Primary Database:**
 
-- MySQL (via mysql2 3.11.3)
-- Connection: Environment variables (`DATABASE_URL` or component vars)
-- ORM: Direct mysql2 queries (no ORM layer detected)
+- MySQL/TiDB (via mysql2 3.11.3 with promise API)
+- Connection: Environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`)
+- Default database: `the_brain`
+- Default port: 4000 (TiDB Cloud) or 3306 (local MySQL)
+- SSL: `rejectUnauthorized: true`
 
 **File Storage:**
 
 - Cloudflare R2 (S3-compatible)
-- Environment vars: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
-- Implementation: `api/_lib/storage/index.js` - Presigned URL generation
-- Uses `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`
+- Implementation: `api/_lib/storage/index.js`
+- Uses `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` (lazy-loaded on first use)
+- Presigned URL generation for direct uploads
+- Env vars: `R2_ACCOUNT_ID` (or `CLOUDFLARE_ACCOUNT_ID`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
 
 **Caching:**
 
-- In-memory cache (via `src/cache.js`)
+- In-memory cache via `src/cache.js`
 - Browser localStorage for offline support
-- Cache fallback for network failures
+- IndexedDB for persistent browser storage (`brain_sync_storage` table)
 
 ## Authentication & Identity
 
@@ -125,18 +85,18 @@
 - Token storage: Browser localStorage
 - Endpoints: `/api/data?resource=auth` (register, login, me)
 - Password hashing: bcryptjs
+- Secret: `JWT_SECRET` environment variable (required)
 
-**Session Management:**
+**User settings storage:**
 
-- JWT tokens for API authentication
-- Bearer token in Authorization header
-- User context: `src/contexts/UserContext.jsx`
+- Encrypted API keys stored per user in `users.settings` table
+- Encryption: `api/_lib/crypto.js` (decryptApiKey function)
 
 ## Monitoring & Observability
 
 **Error Tracking:**
 
-- Console logging throughout (`console.log`)
+- Console logging throughout (`console.log`, `console.error`)
 - No external error tracking service detected
 
 **Logs:**
@@ -149,35 +109,53 @@
 
 **Hosting:**
 
-- Vercel (inferred from API structure and `vercel.json` references)
+- Vercel (inferred from `vercel.json`)
 - Routes: `/api/*` for serverless functions
-- Frontend: Vite-built SPA
+- Frontend: Vite-built SPA deployed to Vercel
+- Hardcoded app URL: `https://the-brain-2.vercel.app`
 
 **CI Pipeline:**
 
-- Not detected in repository
-- Husky configured for git hooks (`package.json` prepare script)
+- Not fully detected in repository
+- GitHub Actions: `.github/workflows/phase0-gate.yml` exists
+- Husky configured for git hooks (`.husky/`)
+- Test scripts: `npm test` (Jest), `npm run cypress:run` (Cypress)
 
 **Testing Pipeline:**
 
 - Jest for unit tests (`npm test`)
 - Cypress for E2E tests (`npm run cypress:run`)
-- Test coverage enforced at 50% threshold
+- Test coverage enforced at 50% threshold (jest.config.cjs)
 
 ## Environment Configuration
 
 **Required env vars:**
 
-- `DATABASE_URL` or components (DB_HOST, DB_USER, etc.) - MySQL connection
-- `JWT_SECRET` - Token signing
-- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` - File storage
-- AI provider API keys (per provider): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.
-- OAuth credentials for integrations: GitHub, Google, etc.
+```
+# Database
+DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+
+# Auth
+JWT_SECRET
+
+# File Storage
+R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME
+
+# AI Providers (any subset)
+ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, GROQ_API_KEY
+DEEPSEEK_API_KEY, MISTRAL_API_KEY, MOONSHOT_API_KEY, OPENROUTER_API_KEY
+KILOCODE_API_KEY, TOGETHER_API_KEY
+```
+
+**Configuration Location:**
+
+- `.env` file (not committed)
+- `.env.example` as template (not committed)
 
 **Secrets location:**
 
 - Environment variables (not in code)
-- `.env` file support (via dotenv)
+- `.env` file support via dotenv
 
 ## Webhooks & Callbacks
 
@@ -188,9 +166,9 @@
 
 **Outgoing:**
 
-- Integration sync logs: Server API endpoints
-- Agent/Worker execution results
+- Integration sync endpoints
+- Agent/Worker execution results callback
 
 ---
 
-_Integration audit: 2026-04-06_
+_Integration audit: 2026-04-21_

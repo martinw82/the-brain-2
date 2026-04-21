@@ -1,0 +1,405 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 13,
+      "symbolId": "src/uri.js::parseURI::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/uri.js::generateURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::projectURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::fileURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::taskURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::goalURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::stagingURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::ideaURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::agentURI::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/uri.js::workflowURI::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/uri.js::contextURI::function"
+    },
+    {
+      "cyclomatic": 16,
+      "symbolId": "src/uri.js::resolveLabel::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/uri.js::extractURIs::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/uri.js::renderURIs::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/uri.js::uriToNavigation::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/uri.js::fileToURI::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/uri.js::projectToURI::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/uri.js::isValidURI::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/uri.js::getParentURI::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/uri.js::compareURIs::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/uri.js::contentHash::function"
+    }
+  ],
+  "contentHash": "f4214015ec15d6d4926feb3c66649bfbf5d52b60f310db86b9cc735994562e41",
+  "edges": [
+    {
+      "from": "src/uri.js::projectURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::fileURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::taskURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::goalURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::stagingURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::ideaURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::agentURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::workflowURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::workflowURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::contextURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::resolveLabel::function",
+      "kind": "calls",
+      "to": "src/uri.js::parseURI::function"
+    },
+    {
+      "from": "src/uri.js::renderURIs::function",
+      "kind": "calls",
+      "to": "src/uri.js::extractURIs::function"
+    },
+    {
+      "from": "src/uri.js::renderURIs::function",
+      "kind": "calls",
+      "to": "src/uri.js::resolveLabel::function"
+    },
+    {
+      "from": "src/uri.js::uriToNavigation::function",
+      "kind": "calls",
+      "to": "src/uri.js::parseURI::function"
+    },
+    {
+      "from": "src/uri.js::fileToURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::fileURI::function"
+    },
+    {
+      "from": "src/uri.js::projectToURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::projectURI::function"
+    },
+    {
+      "from": "src/uri.js::getParentURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::parseURI::function"
+    },
+    {
+      "from": "src/uri.js::getParentURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::compareURIs::function",
+      "kind": "calls",
+      "to": "src/uri.js::parseURI::function"
+    },
+    {
+      "from": "src/uri.js::compareURIs::function",
+      "kind": "calls",
+      "to": "src/uri.js::parseURI::function"
+    }
+  ],
+  "file": "src/uri.js",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T01:39:12+00:00",
+      "hash": "53ceaadabf5825980792558825dd7feec93cd13d",
+      "kind": "commit",
+      "message": "Phase 5.2: Complete hierarchical context summarization with UI and auto-generation"
+    },
+    {
+      "date": "2026-03-14T21:41:10+00:00",
+      "hash": "fb018f74cdec07cfa5f92cf0cd1f9e61c973c1fe",
+      "kind": "commit",
+      "message": "Phase 5.1 + 5.4: URI Scheme and Task Delegation System"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 73,
+      "endOffset": 2386,
+      "kind": "function",
+      "name": "parseURI",
+      "startLine": 25,
+      "startOffset": 1009,
+      "symbolId": "src/uri.js::parseURI::function"
+    },
+    {
+      "endLine": 99,
+      "endOffset": 3093,
+      "kind": "function",
+      "name": "generateURI",
+      "startLine": 84,
+      "startOffset": 2773,
+      "symbolId": "src/uri.js::generateURI::function"
+    },
+    {
+      "endLine": 108,
+      "endOffset": 3314,
+      "kind": "function",
+      "name": "projectURI",
+      "startLine": 106,
+      "startOffset": 3215,
+      "symbolId": "src/uri.js::projectURI::function"
+    },
+    {
+      "endLine": 125,
+      "endOffset": 3810,
+      "kind": "function",
+      "name": "fileURI",
+      "startLine": 116,
+      "startOffset": 3500,
+      "symbolId": "src/uri.js::fileURI::function"
+    },
+    {
+      "endLine": 140,
+      "endOffset": 4155,
+      "kind": "function",
+      "name": "taskURI",
+      "startLine": 133,
+      "startOffset": 3986,
+      "symbolId": "src/uri.js::taskURI::function"
+    },
+    {
+      "endLine": 149,
+      "endOffset": 4367,
+      "kind": "function",
+      "name": "goalURI",
+      "startLine": 147,
+      "startOffset": 4272,
+      "symbolId": "src/uri.js::goalURI::function"
+    },
+    {
+      "endLine": 158,
+      "endOffset": 4613,
+      "kind": "function",
+      "name": "stagingURI",
+      "startLine": 156,
+      "startOffset": 4506,
+      "symbolId": "src/uri.js::stagingURI::function"
+    },
+    {
+      "endLine": 167,
+      "endOffset": 4826,
+      "kind": "function",
+      "name": "ideaURI",
+      "startLine": 165,
+      "startOffset": 4731,
+      "symbolId": "src/uri.js::ideaURI::function"
+    },
+    {
+      "endLine": 176,
+      "endOffset": 5063,
+      "kind": "function",
+      "name": "agentURI",
+      "startLine": 174,
+      "startOffset": 4972,
+      "symbolId": "src/uri.js::agentURI::function"
+    },
+    {
+      "endLine": 194,
+      "endOffset": 5569,
+      "kind": "function",
+      "name": "workflowURI",
+      "startLine": 184,
+      "startOffset": 5284,
+      "symbolId": "src/uri.js::workflowURI::function"
+    },
+    {
+      "endLine": 204,
+      "endOffset": 5947,
+      "kind": "function",
+      "name": "contextURI",
+      "startLine": 202,
+      "startOffset": 5812,
+      "symbolId": "src/uri.js::contextURI::function"
+    },
+    {
+      "endLine": 250,
+      "endOffset": 7265,
+      "kind": "function",
+      "name": "resolveLabel",
+      "startLine": 212,
+      "startOffset": 6154,
+      "symbolId": "src/uri.js::resolveLabel::function"
+    },
+    {
+      "endLine": 262,
+      "endOffset": 7577,
+      "kind": "function",
+      "name": "extractURIs",
+      "startLine": 257,
+      "startOffset": 7400,
+      "symbolId": "src/uri.js::extractURIs::function"
+    },
+    {
+      "endLine": 297,
+      "endOffset": 8502,
+      "kind": "function",
+      "name": "renderURIs",
+      "startLine": 271,
+      "startOffset": 7881,
+      "symbolId": "src/uri.js::renderURIs::function"
+    },
+    {
+      "endLine": 362,
+      "endOffset": 9911,
+      "kind": "function",
+      "name": "uriToNavigation",
+      "startLine": 304,
+      "startOffset": 8675,
+      "symbolId": "src/uri.js::uriToNavigation::function"
+    },
+    {
+      "endLine": 373,
+      "endOffset": 10239,
+      "kind": "function",
+      "name": "fileToURI",
+      "startLine": 370,
+      "startOffset": 10108,
+      "symbolId": "src/uri.js::fileToURI::function"
+    },
+    {
+      "endLine": 382,
+      "endOffset": 10465,
+      "kind": "function",
+      "name": "projectToURI",
+      "startLine": 380,
+      "startOffset": 10375,
+      "symbolId": "src/uri.js::projectToURI::function"
+    },
+    {
+      "endLine": 400,
+      "endOffset": 10914,
+      "kind": "function",
+      "name": "isValidURI",
+      "startLine": 389,
+      "startOffset": 10589,
+      "symbolId": "src/uri.js::isValidURI::function"
+    },
+    {
+      "endLine": 417,
+      "endOffset": 11307,
+      "kind": "function",
+      "name": "getParentURI",
+      "startLine": 407,
+      "startOffset": 11058,
+      "symbolId": "src/uri.js::getParentURI::function"
+    },
+    {
+      "endLine": 437,
+      "endOffset": 11725,
+      "kind": "function",
+      "name": "compareURIs",
+      "startLine": 425,
+      "startOffset": 11445,
+      "symbolId": "src/uri.js::compareURIs::function"
+    },
+    {
+      "endLine": 477,
+      "endOffset": 12645,
+      "kind": "function",
+      "name": "contentHash",
+      "startLine": 468,
+      "startOffset": 12354,
+      "symbolId": "src/uri.js::contentHash::function"
+    }
+  ]
+}

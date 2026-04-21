@@ -1,0 +1,238 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::isPausedAwaitingBrain::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::resumeWithBrainDecision::function"
+    },
+    {
+      "cyclomatic": 58,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getPausedExecutions::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::validateResumeToken::function"
+    }
+  ],
+  "contentHash": "610ef4be232892c4a606fa9a9ee7b6ec6a5209e57031040d7e78c521d5b6276d",
+  "edges": [
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::realizeNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "api/_lib/trustLadder.ts::checkGate::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "api/_lib/executors/ClaudeCodeAdapter.ts::ClaudeCodeAdapter::class"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "api/_lib/executors/OpenClawAdapter.ts::OpenClawAdapter::class"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "kind": "imports",
+      "to": "api/_lib/executors/MCPAdapter.ts::MCPAdapter::class"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::resumeWithBrainDecision::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::buildNextExecutionPackage::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::isPausedAwaitingBrain::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::validatePolicy::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::selectWorker::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::realiseProposedEntities::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::buildNextExecutionPackage::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "api/_lib/executors/UniversalAgentBridge.js::storeTwoWaySyncState::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::realizeNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "uses",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "uses",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "kind": "uses",
+      "to": "src/entityGraph.ts::realizeNode::function"
+    }
+  ],
+  "file": "api/_lib/executors/UniversalAgentBridge.js",
+  "intent": [
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    },
+    {
+      "date": "2026-04-04T16:02:50+01:00",
+      "hash": "222f209ec30cf11844381fad3e2fe62a5828e6e6",
+      "kind": "commit",
+      "message": "[S1-03] Add worker-callback endpoint and async HTTP pattern - Alignment to Anchor+Contract: yes"
+    },
+    {
+      "date": "2026-03-30T07:00:10+00:00",
+      "hash": "37e4ae7a008949094fe1516a7bc7987831c81a81",
+      "kind": "commit",
+      "message": "feat: replace OpenClaw WebSocket stub with HTTP/queue bridge"
+    },
+    {
+      "date": "2026-03-25T20:43:37+00:00",
+      "hash": "0d9e56e704373c13015fdf5d6eaa3f4871114d8a",
+      "kind": "commit",
+      "message": "chore: clean up accidental Kimi merge, restore Claude v2.2 implementation"
+    },
+    {
+      "date": "2026-03-25T20:29:42+00:00",
+      "hash": "cc813bd157605d6c153aefe3ab257bd007dce5dd",
+      "kind": "commit",
+      "message": "fix: Vercel deployment - fix TypeScript errors, consolidate API endpoints, move libs to _lib/"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 187,
+      "endOffset": 6162,
+      "kind": "function",
+      "name": "getTwoWaySyncState",
+      "startLine": 185,
+      "startOffset": 6057,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function"
+    },
+    {
+      "endLine": 199,
+      "endOffset": 6598,
+      "kind": "function",
+      "name": "isPausedAwaitingBrain",
+      "startLine": 196,
+      "startOffset": 6425,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::isPausedAwaitingBrain::function"
+    },
+    {
+      "endLine": 284,
+      "endOffset": 9375,
+      "kind": "function",
+      "name": "resumeWithBrainDecision",
+      "startLine": 212,
+      "startOffset": 7081,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::resumeWithBrainDecision::function"
+    },
+    {
+      "endLine": 559,
+      "endOffset": 19278,
+      "kind": "function",
+      "name": "executeViaUAB",
+      "startLine": 317,
+      "startOffset": 10611,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function"
+    },
+    {
+      "endLine": 582,
+      "endOffset": 19929,
+      "kind": "function",
+      "name": "getPausedExecutions",
+      "startLine": 567,
+      "startOffset": 19470,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getPausedExecutions::function"
+    },
+    {
+      "endLine": 627,
+      "endOffset": 21023,
+      "kind": "function",
+      "name": "validateResumeToken",
+      "startLine": 592,
+      "startOffset": 20234,
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::validateResumeToken::function"
+    }
+  ]
+}

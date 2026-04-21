@@ -1,0 +1,48 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "8218526f702f4a52d356bc99ccc005aa457fa94ac3327053dabbcbcf0b466892",
+  "edges": [
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "retrieval.ts::analyzeIntent::function"
+    },
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "retrieval.ts::rankDirectories::function"
+    },
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "retrieval.ts::exploreDirectory::function"
+    },
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "retrieval.ts::retrieveContext::function"
+    },
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "retrieval.ts::formatRetrievalTrace::function"
+    },
+    {
+      "from": "src/retrieval.test.js::retrieval.test::variable",
+      "kind": "imports",
+      "to": "agents.ts::getAgents::function"
+    }
+  ],
+  "file": "src/retrieval.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

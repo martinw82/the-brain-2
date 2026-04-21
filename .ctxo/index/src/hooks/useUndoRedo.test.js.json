@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "4205a8e2f800aa8032b596479fb860421b6bb85653ed03410a2848726678544b",
+  "edges": [
+    {
+      "from": "src/hooks/useUndoRedo.test.js::useUndoRedo.test::variable",
+      "kind": "imports",
+      "to": "hooks/useUndoRedo.ts::useUndoRedo::function"
+    }
+  ],
+  "file": "src/hooks/useUndoRedo.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

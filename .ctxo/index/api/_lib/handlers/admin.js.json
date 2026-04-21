@@ -1,0 +1,68 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 26,
+      "symbolId": "api/_lib/handlers/admin.js::handleAdmin::function"
+    }
+  ],
+  "contentHash": "229ff16090bd92f9b68a7b10b738e7290a896306036b2778b6d17e29340b0ea3",
+  "edges": [],
+  "file": "api/_lib/handlers/admin.js",
+  "intent": [
+    {
+      "date": "2026-03-31T17:37:19+01:00",
+      "hash": "8d9beb1fa9c7e478ad8667cfc1cb6b809be5e0eb",
+      "kind": "commit",
+      "message": "feat: force agent file creation, fix agent-stats, add human approval UI"
+    },
+    {
+      "date": "2026-03-31T15:33:02+01:00",
+      "hash": "be038e0492d76c273f124218cdb9f15e4e794faa",
+      "kind": "commit",
+      "message": "fix: file_metadata table, provider fallback 404, UI error toasts, always re-seed"
+    },
+    {
+      "date": "2026-03-31T14:13:01+01:00",
+      "hash": "6fa8231720f8b16d55f25e7dbf4bec798c58bc73",
+      "kind": "commit",
+      "message": "fix: 4 blocking bugs — user.userId, updated_at, seed re-seed, settings handler"
+    },
+    {
+      "date": "2026-03-31T13:40:20+01:00",
+      "hash": "5751eb9ad01553812f8f917e84c196164888fefa",
+      "kind": "commit",
+      "message": "fix: setup-db now handles existing tables with ALTER TABLE + adds notifications"
+    },
+    {
+      "date": "2026-03-31T12:57:17+01:00",
+      "hash": "e7ec249a7b59cc1528d49bdb28bb0361ff783337",
+      "kind": "commit",
+      "message": "feat: provider fallback system + dynamic workflow inputs"
+    },
+    {
+      "date": "2026-03-31T11:22:01+01:00",
+      "hash": "3a42ec19f018ab15e3ff30262005b22b10104a44",
+      "kind": "commit",
+      "message": "feat: setup-db endpoint, delete instances, topic input for workflows"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 417,
+      "endOffset": 15725,
+      "kind": "function",
+      "name": "handleAdmin",
+      "startLine": 3,
+      "startOffset": 110,
+      "symbolId": "api/_lib/handlers/admin.js::handleAdmin::function"
+    }
+  ]
+}

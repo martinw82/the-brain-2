@@ -1,0 +1,150 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 34,
+      "symbolId": "api/_lib/handlers/settings.js::handleSettings::function"
+    }
+  ],
+  "contentHash": "5f56c45701004d87ece281fac847d9bedf29d62798d855136d0a5910f6aae66f",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "imports",
+      "to": "api/_lib/crypto.ts::encryptApiKey::function"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "calls",
+      "to": "api/_lib/crypto.ts::encryptApiKey::function"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "uses",
+      "to": "api/_lib/crypto.ts::encryptApiKey::function"
+    }
+  ],
+  "file": "api/_lib/handlers/settings.js",
+  "intent": [
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-03-31T14:24:10+01:00",
+      "hash": "746bc7d876caf7a2d1b2d055f9c8a4e65e8903e9",
+      "kind": "commit",
+      "message": "fix: settings handler 500 during login — handle null userId gracefully"
+    },
+    {
+      "date": "2026-03-31T14:13:01+01:00",
+      "hash": "6fa8231720f8b16d55f25e7dbf4bec798c58bc73",
+      "kind": "commit",
+      "message": "fix: 4 blocking bugs — user.userId, updated_at, seed re-seed, settings handler"
+    },
+    {
+      "date": "2026-03-30T20:56:31+01:00",
+      "hash": "31c28c36b10122291fbd9a25c9ad89cd966821af",
+      "kind": "commit",
+      "message": "fix: add PUT/DELETE handlers for user-ai-settings to enable saving provider settings"
+    },
+    {
+      "date": "2026-03-30T19:07:09+01:00",
+      "hash": "30966b05c68d81b434150c98e635633f75180809",
+      "kind": "commit",
+      "message": "fix: completely rewrite settings handler to remove all db references"
+    },
+    {
+      "date": "2026-03-30T19:06:17+01:00",
+      "hash": "6ac3a2cf6203a741c4a584857ce7c21f208d3b7f",
+      "kind": "commit",
+      "message": "fix: force fresh deploy of settings handler"
+    },
+    {
+      "date": "2026-03-30T19:02:34+01:00",
+      "hash": "a07409b7f356a01d40614327f0e9565292d381e0",
+      "kind": "commit",
+      "message": "fix: remove DB query from settings handler to avoid column errors"
+    },
+    {
+      "date": "2026-03-30T19:01:47+01:00",
+      "hash": "78d6bd3057bd8e5410fdc995c75e25f5d4b12cca",
+      "kind": "commit",
+      "message": "debug: add error handling to settings handler"
+    },
+    {
+      "date": "2026-03-30T19:01:02+01:00",
+      "hash": "a979fc0967a2320f869362b14c22b20be348764a",
+      "kind": "commit",
+      "message": "fix: remove all imports from settings handler"
+    },
+    {
+      "date": "2026-03-30T19:00:13+01:00",
+      "hash": "f357e869a6e1277f7f9ec22fa1db54a1cad4908f",
+      "kind": "commit",
+      "message": "debug: add console logs to settings handler"
+    },
+    {
+      "date": "2026-03-30T18:59:20+01:00",
+      "hash": "927537d90770e7b40be196fc0f7dff3c3e5e2cdd",
+      "kind": "commit",
+      "message": "fix: minimal settings handler for debugging"
+    },
+    {
+      "date": "2026-03-30T18:58:42+01:00",
+      "hash": "0b9861d0415c8a86b58c435b75ab56a4cf754cbb",
+      "kind": "commit",
+      "message": "fix: simplify settings handler, remove regex patterns"
+    },
+    {
+      "date": "2026-03-30T18:57:30+01:00",
+      "hash": "20025a72c2a0acfb8f1586164371b8efb299625c",
+      "kind": "commit",
+      "message": "fix: inline provider data to avoid import issues in settings handler"
+    },
+    {
+      "date": "2026-03-30T18:56:13+01:00",
+      "hash": "8f463dbb8f5fdcf55a46393a20dfa64a76d31e97",
+      "kind": "commit",
+      "message": "fix: add error logging and lazy-load providers module to debug handler errors"
+    },
+    {
+      "date": "2026-03-30T18:54:39+01:00",
+      "hash": "abf52aa1bbaf0fc3b56ac0f954899c6d21a55ecf",
+      "kind": "commit",
+      "message": "fix: make AI settings handler defensive against missing columns"
+    },
+    {
+      "date": "2026-03-30T18:50:11+01:00",
+      "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
+      "kind": "commit",
+      "message": "fix: add missing crypto import to API handlers"
+    },
+    {
+      "date": "2026-03-30T18:08:35+01:00",
+      "hash": "ec43d832c92b6c2ae17073b791854598fca011e2",
+      "kind": "commit",
+      "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 171,
+      "endOffset": 5082,
+      "kind": "function",
+      "name": "handleSettings",
+      "startLine": 3,
+      "startOffset": 79,
+      "symbolId": "api/_lib/handlers/settings.js::handleSettings::function"
+    }
+  ]
+}

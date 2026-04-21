@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/hooks/useNotifications.js::useNotifications::function"
+    }
+  ],
+  "contentHash": "9f0053d1f2da95a30e9d21c71da071bcb8b6b1d1aada042235657a41390b3626",
+  "edges": [
+    {
+      "from": "src/hooks/useNotifications.js::useNotifications::function",
+      "kind": "imports",
+      "to": "src/api.ts::notifications::function"
+    },
+    {
+      "from": "src/hooks/useNotifications.js::useNotifications::function",
+      "kind": "uses",
+      "to": "src/api.ts::notifications::function"
+    }
+  ],
+  "file": "src/hooks/useNotifications.js",
+  "intent": [
+    {
+      "date": "2026-03-17T18:13:17+00:00",
+      "hash": "0272f93a25a987e70bd7f90e534a974b2c1a54bd",
+      "kind": "commit",
+      "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 77,
+      "endOffset": 2080,
+      "kind": "function",
+      "name": "useNotifications",
+      "startLine": 5,
+      "startOffset": 109,
+      "symbolId": "src/hooks/useNotifications.js::useNotifications::function"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "623286ca5d0da5f32eb87f9b692a1cda1aba27761d0aa95b575b698dfce8c4d9",
+  "edges": [
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "agentFunctions.ts::FUNCTION_DEFINITIONS::variable"
+    },
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "agentFunctions.ts::setExecutionContext::function"
+    },
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "agentFunctions.ts::executeFunction::function"
+    },
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "agentFunctions.ts::formatFunctionResult::function"
+    },
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "api.ts::tasks::function"
+    },
+    {
+      "from": "src/agentFunctions.test.js::agentFunctions.test::variable",
+      "kind": "imports",
+      "to": "api.ts::projects::function"
+    }
+  ],
+  "file": "src/agentFunctions.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

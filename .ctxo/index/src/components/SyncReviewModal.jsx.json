@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 23,
+      "symbolId": "src/components/SyncReviewModal.jsx::SyncReviewModal::function"
+    }
+  ],
+  "contentHash": "45030c09f5e40ddcd3660ba79b2f0cf03adbddad0101ecf3f561ccbf905ea9ac",
+  "edges": [],
+  "file": "src/components/SyncReviewModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T10:15:48+00:00",
+      "hash": "24199d81ffa01379a2ce3b52ee9abab47bfeeb00",
+      "kind": "commit",
+      "message": "Phase 2.4B - Desktop File Sync Implementation"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 389,
+      "endOffset": 10228,
+      "kind": "function",
+      "name": "SyncReviewModal",
+      "startLine": 180,
+      "startOffset": 3554,
+      "symbolId": "src/components/SyncReviewModal.jsx::SyncReviewModal::function"
+    }
+  ]
+}

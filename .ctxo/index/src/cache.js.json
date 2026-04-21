@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "950e91e5b09242555b454017a3b9b34f377c905f754c5c0527c1b5284b3e68e3",
+  "edges": [],
+  "file": "src/cache.js",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T09:44:31+00:00",
+      "hash": "f82cea216d93f449c83cda064ec1bde1854505ea",
+      "kind": "commit",
+      "message": "feat: Create cache and sync modules for offline mode"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 457,
+      "endOffset": 12636,
+      "kind": "variable",
+      "name": "cache",
+      "startLine": 36,
+      "startOffset": 1100,
+      "symbolId": "src/cache.js::cache::variable"
+    }
+  ]
+}

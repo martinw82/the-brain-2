@@ -1,0 +1,378 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/workflows.js::startWorkflow::function"
+    },
+    {
+      "cyclomatic": 55,
+      "symbolId": "src/workflows.js::executeStep::function"
+    },
+    {
+      "cyclomatic": 19,
+      "symbolId": "src/workflows.js::onTaskComplete::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/workflows.js::getNextStep::function"
+    },
+    {
+      "cyclomatic": 19,
+      "symbolId": "src/workflows.js::resumeWorkflow::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/workflows.js::getProgress::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/workflows.js::seedSystemWorkflows::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/workflows.js::formatExecutionLog::function"
+    }
+  ],
+  "contentHash": "52975e2e7deef3d558aadfb5255de006e202d5729f8e0baf934103e88a5a05f8",
+  "edges": [
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/api.ts::workflows::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/api.ts::agentExecution::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/api.ts::workflowJob::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/agents.ts::selectAgent::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "imports",
+      "to": "src/agents.ts::buildAgentPrompt::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "calls",
+      "to": "src/workflows.js::executeStep::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/agents.ts::selectAgent::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::queueWorkerJob::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::resolveOutputPaths::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::toast::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::onTaskComplete::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::toast::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "calls",
+      "to": "src/workflows.js::toast::function"
+    },
+    {
+      "from": "src/workflows.js::onTaskComplete::function",
+      "kind": "calls",
+      "to": "src/workflows.js::getNextStep::function"
+    },
+    {
+      "from": "src/workflows.js::onTaskComplete::function",
+      "kind": "calls",
+      "to": "src/workflows.js::executeStep::function"
+    },
+    {
+      "from": "src/workflows.js::resumeWorkflow::function",
+      "kind": "calls",
+      "to": "src/workflows.js::getNextStep::function"
+    },
+    {
+      "from": "src/workflows.js::resumeWorkflow::function",
+      "kind": "calls",
+      "to": "src/workflows.js::executeStep::function"
+    },
+    {
+      "from": "src/workflows.js::startWorkflow::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "uses",
+      "to": "src/agents.ts::selectAgent::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "uses",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/workflows.js::executeStep::function",
+      "kind": "uses",
+      "to": "src/api.ts::agentExecution::function"
+    },
+    {
+      "from": "src/workflows.js::onTaskComplete::function",
+      "kind": "uses",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/workflows.js::onTaskComplete::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.js::resumeWorkflow::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/workflows.js::seedSystemWorkflows::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflows::function"
+    }
+  ],
+  "file": "src/workflows.js",
+  "intent": [
+    {
+      "date": "2026-04-05T23:40:51+01:00",
+      "hash": "a16eb8ce29ec9b875decf77acb18779a98158890",
+      "kind": "commit",
+      "message": "Fix workflow advancement after worker job completion - properly parse steps and get next index"
+    },
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    },
+    {
+      "date": "2026-04-04T01:04:54+01:00",
+      "hash": "bd43d03cca6c15fffea848f451cbd4233e5fee67",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Re-export genericWorkflowRunner functions from workflows.js for module access"
+    },
+    {
+      "date": "2026-04-02T21:18:32+01:00",
+      "hash": "d8bfab3f0ea21be37fc4de7798c5be26840a3643",
+      "kind": "commit",
+      "message": "Fix approval tab sync and UI display after trust gates"
+    },
+    {
+      "date": "2026-04-02T20:15:54+01:00",
+      "hash": "092c71dd5f264f8e21c4eebe60d8f1457253cd20",
+      "kind": "commit",
+      "message": "Fix file creation and naming issues in workflow"
+    },
+    {
+      "date": "2026-04-01T13:39:40+01:00",
+      "hash": "12a99021e09ac3d15e82ae1299a7e6fdfa12032c",
+      "kind": "commit",
+      "message": "fix: unique file naming and pass previous step outputs between agents"
+    },
+    {
+      "date": "2026-04-01T13:32:42+01:00",
+      "hash": "95241d06cdf90af9cd473da97c0154b2d3f5bf68",
+      "kind": "commit",
+      "message": "fix: trust gates, workflow progress, and topic passing"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    },
+    {
+      "date": "2026-03-31T15:33:02+01:00",
+      "hash": "be038e0492d76c273f124218cdb9f15e4e794faa",
+      "kind": "commit",
+      "message": "fix: file_metadata table, provider fallback 404, UI error toasts, always re-seed"
+    },
+    {
+      "date": "2026-03-31T14:13:01+01:00",
+      "hash": "6fa8231720f8b16d55f25e7dbf4bec798c58bc73",
+      "kind": "commit",
+      "message": "fix: 4 blocking bugs — user.userId, updated_at, seed re-seed, settings handler"
+    },
+    {
+      "date": "2026-03-31T11:22:01+01:00",
+      "hash": "3a42ec19f018ab15e3ff30262005b22b10104a44",
+      "kind": "commit",
+      "message": "feat: setup-db endpoint, delete instances, topic input for workflows"
+    },
+    {
+      "date": "2026-03-30T23:10:13+01:00",
+      "hash": "a37c5f3bbca9bcae4fd242e3c06e3fda6ebf6fed",
+      "kind": "commit",
+      "message": "fix: workflow execution stuck — 4 bugs blocking agent pipeline"
+    },
+    {
+      "date": "2026-03-30T22:54:27+01:00",
+      "hash": "0b2cd43b1dc94786971741b94f35be71dafda8fb",
+      "kind": "commit",
+      "message": "feat: pass workflow context to agents, track file outputs, add REL provenance"
+    },
+    {
+      "date": "2026-03-30T17:57:48+01:00",
+      "hash": "4d778a5bb118261fbc23ce28b7d6663d4188beec",
+      "kind": "commit",
+      "message": "fix: use executeTask() instead of execute() for workflow agent triggers"
+    },
+    {
+      "date": "2026-03-30T15:35:51+00:00",
+      "hash": "b81f842bb5cf053656589d54427dd24029b26a5f",
+      "kind": "commit",
+      "message": "Fix worker table creation, workflow seeding, and project selector"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    },
+    {
+      "date": "2026-03-18T17:47:46+00:00",
+      "hash": "eeeaa71d79abe1cf6b952a00e4b6618d60da58ea",
+      "kind": "commit",
+      "message": "Add example agents (Outreach, Finance) and workflows (Outreach Sprint, Revenue Check)"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T10:58:18+00:00",
+      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
+      "kind": "commit",
+      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 242,
+      "endOffset": 7324,
+      "kind": "function",
+      "name": "startWorkflow",
+      "startLine": 196,
+      "startOffset": 5615,
+      "symbolId": "src/workflows.js::startWorkflow::function"
+    },
+    {
+      "endLine": 545,
+      "endOffset": 18447,
+      "kind": "function",
+      "name": "executeStep",
+      "startLine": 249,
+      "startOffset": 7467,
+      "symbolId": "src/workflows.js::executeStep::function"
+    },
+    {
+      "endLine": 661,
+      "endOffset": 22022,
+      "kind": "function",
+      "name": "onTaskComplete",
+      "startLine": 551,
+      "startOffset": 18550,
+      "symbolId": "src/workflows.js::onTaskComplete::function"
+    },
+    {
+      "endLine": 676,
+      "endOffset": 22682,
+      "kind": "function",
+      "name": "getNextStep",
+      "startLine": 672,
+      "startOffset": 22459,
+      "symbolId": "src/workflows.js::getNextStep::function"
+    },
+    {
+      "endLine": 768,
+      "endOffset": 25854,
+      "kind": "function",
+      "name": "resumeWorkflow",
+      "startLine": 684,
+      "startOffset": 22887,
+      "symbolId": "src/workflows.js::resumeWorkflow::function"
+    },
+    {
+      "endLine": 804,
+      "endOffset": 26881,
+      "kind": "function",
+      "name": "getProgress",
+      "startLine": 775,
+      "startOffset": 25985,
+      "symbolId": "src/workflows.js::getProgress::function"
+    },
+    {
+      "endLine": 846,
+      "endOffset": 28212,
+      "kind": "function",
+      "name": "seedSystemWorkflows",
+      "startLine": 810,
+      "startOffset": 26979,
+      "symbolId": "src/workflows.js::seedSystemWorkflows::function"
+    },
+    {
+      "endLine": 873,
+      "endOffset": 28880,
+      "kind": "function",
+      "name": "formatExecutionLog",
+      "startLine": 853,
+      "startOffset": 28349,
+      "symbolId": "src/workflows.js::formatExecutionLog::function"
+    }
+  ]
+}

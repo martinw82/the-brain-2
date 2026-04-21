@@ -1,0 +1,55 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/hooks/useStagingOps.js::useStagingOps::function"
+    }
+  ],
+  "contentHash": "f1cc2ea7da31aa31da5612a89f914003b5f56319fed399980ad2c841142bcca6",
+  "edges": [
+    {
+      "from": "src/hooks/useStagingOps.js::useStagingOps::function",
+      "kind": "imports",
+      "to": "src/api.ts::staging::function"
+    },
+    {
+      "from": "src/hooks/useStagingOps.js::useStagingOps::function",
+      "kind": "uses",
+      "to": "src/api.ts::staging::function"
+    }
+  ],
+  "file": "src/hooks/useStagingOps.js",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T18:13:17+00:00",
+      "hash": "0272f93a25a987e70bd7f90e534a974b2c1a54bd",
+      "kind": "commit",
+      "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 83,
+      "endOffset": 2308,
+      "kind": "function",
+      "name": "useStagingOps",
+      "startLine": 5,
+      "startOffset": 128,
+      "symbolId": "src/hooks/useStagingOps.js::useStagingOps::function"
+    }
+  ]
+}

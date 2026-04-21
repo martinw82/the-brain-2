@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/components/OutreachLogModal.jsx::OutreachLogModal::function"
+    }
+  ],
+  "contentHash": "2b3d50a4e3c886fe51c6b0cbd97f55757729ba4511aeee4da91c21e835492342",
+  "edges": [],
+  "file": "src/components/OutreachLogModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T17:10:14+00:00",
+      "hash": "19fde6a189ff9f10856b32bd3cb1959c045899d7",
+      "kind": "commit",
+      "message": "feat: Phase 2.7 — Outreach tracking system"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 243,
+      "endOffset": 6242,
+      "kind": "function",
+      "name": "OutreachLogModal",
+      "startLine": 137,
+      "startOffset": 3170,
+      "symbolId": "src/components/OutreachLogModal.jsx::OutreachLogModal::function"
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 151,
+      "symbolId": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function"
+    }
+  ],
+  "contentHash": "bd5088916742c8cc1c6873d9bad363f1eb237e601253783f5ded15cb1fc98fbc",
+  "edges": [
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDER_IDS::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BUIDL_PHASES::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/utils/renderers.ts::parseTasks::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/FileTreeInline.tsx::FileTreeInline::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/MarkdownEditor.tsx::MarkdownEditor::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/viewers/ImageViewer.tsx::ImageViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/viewers/AudioPlayer.tsx::AudioPlayer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/viewers/VideoPlayer.tsx::VideoPlayer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/viewers/BinaryViewer.tsx::BinaryViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/Modals/MetadataEditor.tsx::MetadataEditor::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/GanttChart.tsx::GanttChart::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/ScriptRunner.tsx::ScriptRunner::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/HealthCheck.tsx::HealthCheck::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/FileSummaryViewer.tsx::FileSummaryViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/FolderSyncSetup.tsx::FolderSyncSetup::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::comments::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::links::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::tags::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/utils/renderers.ts::parseTasks::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::comments::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/FileTreeInline.tsx::FileTreeInline::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/viewers/ImageViewer.tsx::ImageViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/viewers/AudioPlayer.tsx::AudioPlayer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/viewers/VideoPlayer.tsx::VideoPlayer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/viewers/BinaryViewer.tsx::BinaryViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/MarkdownEditor.tsx::MarkdownEditor::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/Modals/MetadataEditor.tsx::MetadataEditor::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::STANDARD_FOLDER_IDS::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/GanttChart.tsx::GanttChart::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/renderers.ts::parseTasks::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/ScriptRunner.tsx::ScriptRunner::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/HealthCheck.tsx::HealthCheck::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/FolderSyncSetup.tsx::FolderSyncSetup::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/FileSummaryViewer.tsx::FileSummaryViewer::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::BUIDL_PHASES::variable"
+    }
+  ],
+  "file": "src/components/panels/HubEditorPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T16:57:41+00:00",
+      "hash": "a9f9923eb9aca9edd2157311d11c50dea4738466",
+      "kind": "commit",
+      "message": "fix: pass setHubTab through ctx so folder file clicks navigate to editor"
+    },
+    {
+      "date": "2026-03-18T16:45:28+00:00",
+      "hash": "82d7c1bfe89e14a0914082fe59bd1302002721c3",
+      "kind": "commit",
+      "message": "fix: pass commentsLoading through ctx to HubEditorPanel"
+    },
+    {
+      "date": "2026-03-18T13:41:21+00:00",
+      "hash": "cd1d014fd16facc4870acb1ec7ce60b05befea3c",
+      "kind": "commit",
+      "message": "fix: add userTags to HubEditorPanel destructuring"
+    },
+    {
+      "date": "2026-03-18T13:37:59+00:00",
+      "hash": "98233298202bdd7b83dc4424a83123dfc2344df9",
+      "kind": "commit",
+      "message": "fix: rename fileMetadataState to fileMetadata in HubEditorPanel destructuring"
+    },
+    {
+      "date": "2026-03-18T13:28:01+00:00",
+      "hash": "63e43ea2d545d7b252d8225f4bcfef948312aefb",
+      "kind": "commit",
+      "message": "fix: pass saving state to HubEditorPanel ctx"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T18:20:23+00:00",
+      "hash": "c32e0e67b6e451d916a43e990403a555cddb4239",
+      "kind": "commit",
+      "message": "refactor: extract HubEditorPanel component (Step C1, -1308 lines)"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 1442,
+      "endOffset": 49161,
+      "kind": "function",
+      "name": "HubEditorPanel",
+      "startLine": 52,
+      "startOffset": 1768,
+      "symbolId": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function"
+    }
+  ]
+}

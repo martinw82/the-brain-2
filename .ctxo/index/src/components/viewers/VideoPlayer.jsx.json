@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "0c2eb0ad294ef1db3cf6440bea32f94dbea4462b8e6929f87a8e25552d79a85c",
+  "edges": [
+    {
+      "from": "src/components/viewers/VideoPlayer.jsx::VideoPlayer::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/viewers/VideoPlayer.jsx::VideoPlayer::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/viewers/VideoPlayer.jsx::VideoPlayer::variable",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::formatFileSize::function"
+    }
+  ],
+  "file": "src/components/viewers/VideoPlayer.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

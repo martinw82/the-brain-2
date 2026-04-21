@@ -1,0 +1,149 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/providerStats.js::trackUsage::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "api/_lib/providerStats.js::getProviderStats::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/providerStats.js::getAllProvidersStats::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/providerStats.js::updateProviderStatus::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/providerStats.js::updateProviderOrder::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/providerStats.js::recordLastTest::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "api/_lib/providerStats.js::getHistory::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/providerStats.js::clearStats::function"
+    }
+  ],
+  "contentHash": "6cf3393e3016ba3cc23658d6d27a5084491337ea45e7b449f5af93c0cb57caa5",
+  "edges": [
+    {
+      "from": "api/_lib/providerStats.js::trackUsage::function",
+      "kind": "calls",
+      "to": "api/_lib/providerStats.js::getOrCreateProviderStats::function"
+    },
+    {
+      "from": "api/_lib/providerStats.js::getAllProvidersStats::function",
+      "kind": "calls",
+      "to": "api/_lib/providerStats.js::getProviderStats::function"
+    },
+    {
+      "from": "api/_lib/providerStats.js::updateProviderStatus::function",
+      "kind": "calls",
+      "to": "api/_lib/providerStats.js::getOrCreateProviderStats::function"
+    },
+    {
+      "from": "api/_lib/providerStats.js::updateProviderOrder::function",
+      "kind": "calls",
+      "to": "api/_lib/providerStats.js::getOrCreateProviderStats::function"
+    },
+    {
+      "from": "api/_lib/providerStats.js::recordLastTest::function",
+      "kind": "calls",
+      "to": "api/_lib/providerStats.js::getOrCreateProviderStats::function"
+    }
+  ],
+  "file": "api/_lib/providerStats.js",
+  "intent": [
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 57,
+      "endOffset": 1282,
+      "kind": "function",
+      "name": "trackUsage",
+      "startLine": 26,
+      "startOffset": 632,
+      "symbolId": "api/_lib/providerStats.js::trackUsage::function"
+    },
+    {
+      "endLine": 93,
+      "endOffset": 2212,
+      "kind": "function",
+      "name": "getProviderStats",
+      "startLine": 59,
+      "startOffset": 1284,
+      "symbolId": "api/_lib/providerStats.js::getProviderStats::function"
+    },
+    {
+      "endLine": 101,
+      "endOffset": 2436,
+      "kind": "function",
+      "name": "getAllProvidersStats",
+      "startLine": 95,
+      "startOffset": 2214,
+      "symbolId": "api/_lib/providerStats.js::getAllProvidersStats::function"
+    },
+    {
+      "endLine": 106,
+      "endOffset": 2589,
+      "kind": "function",
+      "name": "updateProviderStatus",
+      "startLine": 103,
+      "startOffset": 2438,
+      "symbolId": "api/_lib/providerStats.js::updateProviderStatus::function"
+    },
+    {
+      "endLine": 111,
+      "endOffset": 2735,
+      "kind": "function",
+      "name": "updateProviderOrder",
+      "startLine": 108,
+      "startOffset": 2591,
+      "symbolId": "api/_lib/providerStats.js::updateProviderOrder::function"
+    },
+    {
+      "endLine": 121,
+      "endOffset": 3012,
+      "kind": "function",
+      "name": "recordLastTest",
+      "startLine": 113,
+      "startOffset": 2737,
+      "symbolId": "api/_lib/providerStats.js::recordLastTest::function"
+    },
+    {
+      "endLine": 144,
+      "endOffset": 3557,
+      "kind": "function",
+      "name": "getHistory",
+      "startLine": 123,
+      "startOffset": 3014,
+      "symbolId": "api/_lib/providerStats.js::getHistory::function"
+    },
+    {
+      "endLine": 148,
+      "endOffset": 3621,
+      "kind": "function",
+      "name": "clearStats",
+      "startLine": 146,
+      "startOffset": 3559,
+      "symbolId": "api/_lib/providerStats.js::clearStats::function"
+    }
+  ]
+}

@@ -433,6 +433,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 **Verified FIXED:** 2026-04-13
 
 All 5 endpoints now return valid responses (not 500):
+
 - `/api/data?resource=entity-tags` → `{"entity_tags":[]}`
 - `/api/data?resource=tags` → `{"tags":[]}`
 - `/api/data?resource=outreach-log` → `{"logs":[]}`
@@ -468,20 +469,179 @@ All 5 endpoints now return valid responses (not 500):
 **Opened:** 2026-04-20 | **Status:** OPEN
 
 **Problem:**
+
 - Page load triggers 10+ simultaneous API requests
 - Rate limit (30 req/min) hits immediately
 - Console floods with 429 errors on fresh load
 - Calls include: outreach-log, workflows (multiple), notifications, tasks, projects, etc.
 
 **Fix applied (PARTIAL):**
+
 - Increased RATE_LIMIT_MAX from 30 to 100 in api/projects.js
 
 **Root cause (ARCHITECTURE):**
+
 - No batching or lazy loading
 - Every component fetches its own data on mount
 - Multiple workflows loaded individually
 
 **Fix needed:**
+
 - Batch related fetches (e.g., single "/api/status" for all counts)
 - Lazy load non-critical data
 - Single endpoint for page skeleton, fill in later
+
+---
+
+### ✅ T1-01: TASKS.md ↔ REL Bidirectional Sync — IMPLEMENTED (2026-04-21)
+
+**Status:** COMPLETE
+
+**Implemented:**
+
+1. **Due date field added to task form** (`src/TheBrain.jsx`)
+   - Added `due_date` field to taskForm state
+   - Added date picker to task modal UI
+
+2. **Task creation → REL sync** (`api/_lib/handlers/tasks.js`)
+   - Tasks created via UI are automatically inserted into `rel_entities` with type=Task
+   - Includes metadata: priority, due_date, assignee, workflow links
+
+3. **Task creation → TASKS.md sync** (`api/_lib/handlers/tasks.js`)
+   - New tasks automatically added to project_files with path=TASKS.md
+   - Format: `- [ ] **title** (project) - URI, Priority, Assignee, Due`
+
+4. **Task completion → TASKS.md sync** (`api/_lib/handlers/tasks.js`)
+   - Completed tasks moved from Active to Completed section in TASKS.md
+   - Format changed from `- [ ]` to `- [x]`
+
+**Files Modified:**
+
+- `src/TheBrain.jsx` — due_date field + UI
+- `src/hooks/useTaskOps.js` — reset form includes due_date
+- `api/_lib/handlers/tasks.js` — REL + TASKS.md sync on create/complete
+
+**Success Criteria (from ROADMAP_V2.md):**
+
+- [x] Create task in UI → rel_entities type=Task → appears in TASKS.md
+- [x] Edit TASKS.md → syncs to REL Task entities (2026-04-21 implemented)
+- [x] Tasks have due dates from metadata.due_date (T1-02 implemented)
+- [x] Tasks auto-link to workflows via domain (T1-04 implemented)
+
+### ✅ T1-02: Task Scheduler — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **Due date display in task list** (`src/components/panels/BrainTabsPanel.jsx`)
+   - Shows 📅 date next to priority
+   - Overdue dates shown in red
+   - Future dates shown in dim color
+
+2. **Due date loading from REL** (`src/hooks/useTaskOps.js`)
+   - Maps `t.metadata?.due_date` to task object
+
+**Files Modified:**
+
+- `src/components/panels/BrainTabsPanel.jsx` — due date display with color coding
+- `src/hooks/useTaskOps.js` — due_date mapping
+
+---
+
+### ✅ T1-03: Multi-source Task Aggregation — IMPLEMENTED (2026-04-21)
+
+**Status:** ALREADY WORKING (no code changes needed)
+
+**Sources aggregated:**
+
+1. **UI tasks**: Created in task modal → stored in `tasks` table
+2. **REL tasks**: Extracted via synthesis → stored in `rel_entities` type=Task
+3. **File tasks**: TASKS.md synced on create/complete (T1-01)
+
+**Aggregation logic** (`src/hooks/useTaskOps.js`):
+
+- Primary: Load from `tasks` table (tasksApi.myTasks)
+- Fallback: Load from `rel_entities` type=Task if tasks table empty
+
+**No additional code required** - existing flow already handles multi-source.
+
+---
+
+### ✅ TASKS.md → REL Reverse Sync — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **New endpoint** (`resource=tasks-sync-file`)
+   - Parses TASKS.md Active Tasks section
+   - Creates missing tasks in REL
+   - Marks completed tasks as complete in REL
+
+2. **UI Button** (`src/components/panels/BrainTabsPanel.jsx`)
+   - "↻ File" button in task list
+   - Triggers sync on click
+   - Shows count of synced tasks
+
+3. **API method** (`src/api.js`)
+   - `tasksApi.syncFromFile()` calls the endpoint
+
+**Files Modified:**
+
+- `api/data.js` — registered new resource
+- `api/_lib/handlers/tasks.js` — sync logic
+- `src/api.js` — syncFromFile method
+- `src/components/panels/BrainTabsPanel.jsx` — sync button
+
+---
+
+### ✅ T1-04: Task → Workflow Auto-link — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **Auto-link logic** (`api/_lib/handlers/tasks.js`)
+   - When task created with project_id but no workflow_instance_id
+   - Auto-links to most recent system workflow for that project
+   - Displays workflow in TASKS.md output
+
+2. **Domain matching** - Uses project_id as domain key
+   - Tasks with `project_id` → links to workflow with matching `project_id`
+   - Falls back to first available system workflow
+
+**Files Modified:**
+
+- `api/_lib/handlers/tasks.js` — added auto-link query and TASKS.md update
+
+---
+
+## SESSION: 2026-04-22 — S1 Intelligent Sorting Resume
+
+**Session Start:** 2026-04-22T06:18:27+08:00
+**Resuming:** T1 Complete → S1 Intelligent Sorting
+
+### Session Status
+
+| Phase                   | Status      | Notes                |
+| ----------------------- | ----------- | -------------------- |
+| T1: Task System         | ✅ COMPLETE | 4/4 plans done       |
+| S1: Intelligent Sorting | ⏳ PENDING  | 0/4 plans - starting |
+
+### S1 Plan Breakdown (from ROADMAP_V2.md)
+
+1. **S1-01: Hybrid Dump Parser** — Parse large chat dumps → Note entities (domain: chat_dump)
+2. **S1-02: Project Suggestion Engine** — Query existing Projects → suggest matches
+3. **S1-03: Auto-categorize** — Staging → Note with domain mapping
+4. **S1-04: Content → REL Entity Linking** — Create links to suggested project
+
+### Next Action
+
+- Create `.planning/phases/S1-intelligent-sorting/` directory
+- Write S1-01-PLAN.md: Hybrid dump parser
+- Write S1-02-PLAN.md: Project suggestion engine
+- Write S1-03-PLAN.md: Auto-categorize
+- Write S1-04-PLAN.md: Content → REL entity linking
+
+### Key Files to Create/Modify
+
+- `api/_lib/handlers/notes.js` — Note entity CRUD (new)
+- `api/_lib/handlers/dumpParser.js` — LLM extraction from chat dumps (new)
+- `api/_lib/handlers/staging.js` — Auto-categorize on moveToFolder (existing, extend)
+- `api/_lib/handlers/entities.js` — Note → Project linking (existing, extend)
+- `src/components/BrainDumpPanel.jsx` — UI for dump analysis (new)

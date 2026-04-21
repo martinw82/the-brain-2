@@ -1,0 +1,65 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "8f30ace15ebc318d31ddba95874150878d97712ff59539caa9cf44e00b48080d",
+  "edges": [
+    {
+      "from": "src/utils/projectFactory.js::makeManifest::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BUIDL_VERSION::variable"
+    },
+    {
+      "from": "src/utils/projectFactory.js::makeManifest::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    }
+  ],
+  "file": "src/utils/projectFactory.js",
+  "intent": [
+    {
+      "date": "2026-03-16T23:52:06+00:00",
+      "hash": "bab2c9599d47954e9a170d971c92be203c84961c",
+      "kind": "commit",
+      "message": "refactor: extract pure utilities from TheBrain.jsx (Task 1)"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 31,
+      "endOffset": 990,
+      "kind": "variable",
+      "name": "makeManifest",
+      "startLine": 5,
+      "startOffset": 178,
+      "symbolId": "src/utils/projectFactory.js::makeManifest::variable"
+    },
+    {
+      "endLine": 44,
+      "endOffset": 1415,
+      "kind": "variable",
+      "name": "calcHealth",
+      "startLine": 33,
+      "startOffset": 1006,
+      "symbolId": "src/utils/projectFactory.js::calcHealth::variable"
+    },
+    {
+      "endLine": 198,
+      "endOffset": 7380,
+      "kind": "variable",
+      "name": "makeDefaultFiles",
+      "startLine": 46,
+      "startOffset": 1431,
+      "symbolId": "src/utils/projectFactory.js::makeDefaultFiles::variable"
+    },
+    {
+      "endLine": 279,
+      "endOffset": 8731,
+      "kind": "variable",
+      "name": "makeProject",
+      "startLine": 200,
+      "startOffset": 7396,
+      "symbolId": "src/utils/projectFactory.js::makeProject::variable"
+    }
+  ]
+}

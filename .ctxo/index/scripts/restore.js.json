@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "9331266469f110bafe3010a25fe9195c2d12a813857614da572262386fd1b312",
+  "edges": [],
+  "file": "scripts/restore.js",
+  "intent": [
+    {
+      "date": "2026-03-15T01:01:55+00:00",
+      "hash": "301f37d12e65362b9e76f0a8e363c533a2c9a8c2",
+      "kind": "commit",
+      "message": "Fix: React rendering crash and build script for Node 24 compatibility"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

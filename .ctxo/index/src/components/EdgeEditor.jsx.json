@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 24,
+      "symbolId": "src/components/EdgeEditor.jsx::EdgeEditor::function"
+    }
+  ],
+  "contentHash": "e4aa223f9136b88af305be70deb1db6a55c0b47cdf35fe620b8664a3056acca6",
+  "edges": [],
+  "file": "src/components/EdgeEditor.jsx",
+  "intent": [
+    {
+      "date": "2026-04-08T21:11:55+01:00",
+      "hash": "7d00ea4c5d3eed0a704d7572387a4c5a7cff8383",
+      "kind": "commit",
+      "message": "feat(06-02): add trustgate edge type to EdgeEditor"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 515,
+      "endOffset": 15189,
+      "kind": "function",
+      "name": "EdgeEditor",
+      "startLine": 110,
+      "startOffset": 2388,
+      "symbolId": "src/components/EdgeEditor.jsx::EdgeEditor::function"
+    }
+  ]
+}

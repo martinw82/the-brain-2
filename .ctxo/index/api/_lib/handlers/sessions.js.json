@@ -1,0 +1,44 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 68,
+      "symbolId": "api/_lib/handlers/sessions.js::handleSessions::function"
+    }
+  ],
+  "contentHash": "6596586634a552675b17165319a59d7cc19386a36ee332e6280e5d71bc0a18fb",
+  "edges": [],
+  "file": "api/_lib/handlers/sessions.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-03-30T18:50:11+01:00",
+      "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
+      "kind": "commit",
+      "message": "fix: add missing crypto import to API handlers"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 177,
+      "endOffset": 8241,
+      "kind": "function",
+      "name": "handleSessions",
+      "startLine": 5,
+      "startOffset": 169,
+      "symbolId": "api/_lib/handlers/sessions.js::handleSessions::function"
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflowEdges::function"
+    },
+    {
+      "cyclomatic": 24,
+      "symbolId": "src/genericWorkflowRunner.js::evaluateCondition::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/genericWorkflowRunner.js::buildExecutionGraph::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/genericWorkflowRunner.js::getNextSteps::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/genericWorkflowRunner.js::executeParallelBranch::function"
+    },
+    {
+      "cyclomatic": 14,
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflow::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/genericWorkflowRunner.js::validateWorkflow::function"
+    },
+    {
+      "cyclomatic": 63,
+      "symbolId": "src/genericWorkflowRunner.js::executeWorkflow::function"
+    }
+  ],
+  "contentHash": "3caf83379620262f2b43ba48dbf438f721894b7de0fa18a7fe8337db4a9374a7",
+  "edges": [
+    {
+      "from": "src/genericWorkflowRunner.js::loadWorkflowEdges::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::realizeNode::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::CycleDetectedError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::Error::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::WorkflowError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::Error::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::WorkflowNotFoundError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::WorkflowLoadError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::WorkflowParseError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::WorkflowValidationError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::ContractViolationError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::StepExecutionError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::StepTimeoutError::class",
+      "kind": "extends",
+      "to": "/src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::evaluateCondition::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::getJSONPath::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::getNextSteps::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::evaluateCondition::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeParallelBranch::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::buildExecutionPackage::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeParallelBranch::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::executeStepWithRetry::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::validateWorkflow::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::getUAB::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::loadWorkflowEdges::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::buildExecutionGraph::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::getNextSteps::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::buildExecutionPackage::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::executeStepWithRetry::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::processResultPackage::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "kind": "calls",
+      "to": "src/genericWorkflowRunner.js::executeParallelBranch::function"
+    }
+  ],
+  "file": "src/genericWorkflowRunner.js",
+  "intent": [
+    {
+      "date": "2026-04-08T22:20:50+01:00",
+      "hash": "1ea599cf974229755d296d54e778b61c1b8c742d",
+      "kind": "commit",
+      "message": "feat(07): Entity Context Injection - REL graph context for AI steps"
+    },
+    {
+      "date": "2026-04-08T21:12:57+01:00",
+      "hash": "b8a5cf2963ac0f03c893c82bd88fa894dc125e7b",
+      "kind": "commit",
+      "message": "feat(06-02): implement trustgate edge handling with branch failure handling"
+    },
+    {
+      "date": "2026-04-08T00:12:29+01:00",
+      "hash": "853446dfeb37b6ae02bfd9f9849d46f5dfc7422b",
+      "kind": "commit",
+      "message": "Fix: Remove orphaned code block after function end in genericWorkflowRunner.js"
+    },
+    {
+      "date": "2026-04-07T23:50:06+01:00",
+      "hash": "d26fa9eabd56c0e9b958abe41da2cdd1eafd919d",
+      "kind": "commit",
+      "message": "Fix: Remove orphaned code block in genericWorkflowRunner.js"
+    },
+    {
+      "date": "2026-04-07T17:35:00+01:00",
+      "hash": "181efd5c9ba6760d476fd93c6689911acf397cd8",
+      "kind": "commit",
+      "message": "feat(04-02): add DAG execution engine to workflow runner"
+    },
+    {
+      "date": "2026-04-07T16:24:56+01:00",
+      "hash": "e94fc6ecf8612a8ce0773c7b1c6ac3af170c9d14",
+      "kind": "commit",
+      "message": "feat(03-03): implement two-tier pause system and manual override"
+    },
+    {
+      "date": "2026-04-07T16:23:44+01:00",
+      "hash": "3a180db21d8c0cc0312cc2bd0a79ee480b08f2fe",
+      "kind": "commit",
+      "message": "feat(03-03): implement timeout handling in workflow runner"
+    },
+    {
+      "date": "2026-04-07T16:19:41+01:00",
+      "hash": "6b0e6cb123df2d222f4f813fb258d38c6347273b",
+      "kind": "commit",
+      "message": "feat(03-02): wire dead letter creation on max retries exceeded"
+    },
+    {
+      "date": "2026-04-07T16:10:39+01:00",
+      "hash": "e0641f5ae2ffe3aebf78e97aee1749112cf6eed0",
+      "kind": "commit",
+      "message": "fix(03-01): add retryCount and lastError to step results for API visibility"
+    },
+    {
+      "date": "2026-04-07T16:03:03+01:00",
+      "hash": "9347296817d4ba24f24a91a6e33ced1ba9c20f1b",
+      "kind": "commit",
+      "message": "feat(03-01): implement retry logic with exponential backoff"
+    },
+    {
+      "date": "2026-04-04T20:05:38+01:00",
+      "hash": "b53d9ec36d9713a3c7c025dacf6487bca01b9e3f",
+      "kind": "commit",
+      "message": "[1.5-01-fix] Exclude server-side modules from Vite browser bundle — Fixes Vercel build error"
+    },
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    },
+    {
+      "date": "2026-04-04T01:18:15+01:00",
+      "hash": "5941407dc440b65e7e42a8dbd2c4c4f2f95457e4",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 3: executeWorkflow with Execution Package logging and dry-run mode"
+    },
+    {
+      "date": "2026-04-04T01:08:56+01:00",
+      "hash": "df20b5247613fe2394289a5ab46d955735a849b7",
+      "kind": "commit",
+      "message": "S1-01 Fix build error — Correct entityGraph import signature, stub realisation for S1-03"
+    },
+    {
+      "date": "2026-04-04T00:56:20+01:00",
+      "hash": "b5dc174a650c7aac2c920284e164f104745bf86e",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Created genericWorkflowRunner.js with loadWorkflow() and validateWorkflow(), 11 tests passing"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 77,
+      "endOffset": 2300,
+      "kind": "function",
+      "name": "loadWorkflowEdges",
+      "startLine": 48,
+      "startOffset": 1491,
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflowEdges::function"
+    },
+    {
+      "endLine": 155,
+      "endOffset": 4552,
+      "kind": "function",
+      "name": "evaluateCondition",
+      "startLine": 85,
+      "startOffset": 2540,
+      "symbolId": "src/genericWorkflowRunner.js::evaluateCondition::function"
+    },
+    {
+      "endLine": 176,
+      "endOffset": 5035,
+      "kind": "function",
+      "name": "buildExecutionGraph",
+      "startLine": 163,
+      "startOffset": 4744,
+      "symbolId": "src/genericWorkflowRunner.js::buildExecutionGraph::function"
+    },
+    {
+      "endLine": 214,
+      "endOffset": 6262,
+      "kind": "function",
+      "name": "getNextSteps",
+      "startLine": 185,
+      "startOffset": 5336,
+      "symbolId": "src/genericWorkflowRunner.js::getNextSteps::function"
+    },
+    {
+      "endLine": 283,
+      "endOffset": 8278,
+      "kind": "function",
+      "name": "executeParallelBranch",
+      "startLine": 223,
+      "startOffset": 6564,
+      "symbolId": "src/genericWorkflowRunner.js::executeParallelBranch::function"
+    },
+    {
+      "endLine": 386,
+      "endOffset": 11857,
+      "kind": "function",
+      "name": "loadWorkflow",
+      "startLine": 326,
+      "startOffset": 9896,
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflow::function"
+    },
+    {
+      "endLine": 437,
+      "endOffset": 13493,
+      "kind": "function",
+      "name": "validateWorkflow",
+      "startLine": 394,
+      "startOffset": 12103,
+      "symbolId": "src/genericWorkflowRunner.js::validateWorkflow::function"
+    },
+    {
+      "endLine": 1181,
+      "endOffset": 37734,
+      "kind": "function",
+      "name": "executeWorkflow",
+      "startLine": 719,
+      "startOffset": 22727,
+      "symbolId": "src/genericWorkflowRunner.js::executeWorkflow::function"
+    },
+    {
+      "endLine": 40,
+      "endOffset": 1284,
+      "kind": "class",
+      "name": "CycleDetectedError",
+      "startLine": 34,
+      "startOffset": 1114,
+      "symbolId": "src/genericWorkflowRunner.js::CycleDetectedError::class"
+    },
+    {
+      "endLine": 1508,
+      "endOffset": 49158,
+      "kind": "class",
+      "name": "WorkflowError",
+      "startLine": 1503,
+      "startOffset": 49026,
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowError::class"
+    },
+    {
+      "endLine": 1515,
+      "endOffset": 49307,
+      "kind": "class",
+      "name": "WorkflowNotFoundError",
+      "startLine": 1510,
+      "startOffset": 49160,
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowNotFoundError::class"
+    },
+    {
+      "endLine": 1522,
+      "endOffset": 49454,
+      "kind": "class",
+      "name": "WorkflowLoadError",
+      "startLine": 1517,
+      "startOffset": 49309,
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowLoadError::class"
+    },
+    {
+      "endLine": 1529,
+      "endOffset": 49602,
+      "kind": "class",
+      "name": "WorkflowParseError",
+      "startLine": 1524,
+      "startOffset": 49456,
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowParseError::class"
+    },
+    {
+      "endLine": 1536,
+      "endOffset": 49760,
+      "kind": "class",
+      "name": "WorkflowValidationError",
+      "startLine": 1531,
+      "startOffset": 49604,
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowValidationError::class"
+    },
+    {
+      "endLine": 1543,
+      "endOffset": 49910,
+      "kind": "class",
+      "name": "ContractViolationError",
+      "startLine": 1538,
+      "startOffset": 49762,
+      "symbolId": "src/genericWorkflowRunner.js::ContractViolationError::class"
+    },
+    {
+      "endLine": 1550,
+      "endOffset": 50059,
+      "kind": "class",
+      "name": "StepExecutionError",
+      "startLine": 1545,
+      "startOffset": 49912,
+      "symbolId": "src/genericWorkflowRunner.js::StepExecutionError::class"
+    },
+    {
+      "endLine": 1557,
+      "endOffset": 50197,
+      "kind": "class",
+      "name": "StepTimeoutError",
+      "startLine": 1552,
+      "startOffset": 50061,
+      "symbolId": "src/genericWorkflowRunner.js::StepTimeoutError::class"
+    }
+  ]
+}

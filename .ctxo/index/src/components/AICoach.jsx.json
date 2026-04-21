@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ea0fff2d315159d70febab6afa4da00bef41f0930c462b34fd38de8fc7ae2bdd",
+  "edges": [
+    {
+      "from": "src/components/AICoach.jsx::AICoach::variable",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    }
+  ],
+  "file": "src/components/AICoach.jsx",
+  "intent": [
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T14:10:17+00:00",
+      "hash": "607d5f84ed9f6cc16ef91aef91125c0704181bbc",
+      "kind": "commit",
+      "message": "refactor(ui): extract ProgressTrends and add AICoach/FileTree"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

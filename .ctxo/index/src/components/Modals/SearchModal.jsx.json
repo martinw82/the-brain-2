@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "275fd9835488de13d57e5f1bafc71eaafeac2b0c1027a605c3c6ce959ccde5a0",
+  "edges": [
+    {
+      "from": "src/components/Modals/SearchModal.jsx::SearchModal::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Modals/SearchModal.jsx::SearchModal::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/Modals/SearchModal.jsx::SearchModal::variable",
+      "kind": "imports",
+      "to": "src/api.ts::search::function"
+    },
+    {
+      "from": "src/components/Modals/SearchModal.jsx::SearchModal::variable",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/components/Modals/SearchModal.jsx::SearchModal::variable",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Modal::class"
+    }
+  ],
+  "file": "src/components/Modals/SearchModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

@@ -1,0 +1,105 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 40,
+      "symbolId": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function"
+    }
+  ],
+  "contentHash": "792b4deede4946a996a81f2cad80e7a26d3db2464929bf6b3629eb8f108846a6",
+  "edges": [
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/api.ts::staging::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/api.ts::settings::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::makeProject::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "calls",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "calls",
+      "to": "src/utils/projectFactory.ts::makeProject::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "uses",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "uses",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "uses",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "kind": "uses",
+      "to": "src/utils/projectFactory.ts::makeProject::function"
+    }
+  ],
+  "file": "src/hooks/useProjectBootstrap.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 236,
+      "endOffset": 8281,
+      "kind": "function",
+      "name": "useProjectBootstrap",
+      "startLine": 11,
+      "startOffset": 258,
+      "symbolId": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function"
+    }
+  ]
+}

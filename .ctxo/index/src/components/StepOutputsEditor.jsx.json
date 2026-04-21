@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/components/StepOutputsEditor.jsx::StepOutputsEditor::function"
+    }
+  ],
+  "contentHash": "08300fa02b2a30593b9eefd1e2661cfab3f212892e2f9fb320d0d3c27ab43679",
+  "edges": [],
+  "file": "src/components/StepOutputsEditor.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 271,
+      "endOffset": 7684,
+      "kind": "function",
+      "name": "StepOutputsEditor",
+      "startLine": 77,
+      "startOffset": 1747,
+      "symbolId": "src/components/StepOutputsEditor.jsx::StepOutputsEditor::function"
+    }
+  ]
+}

@@ -35,3 +35,6 @@ start.cjs
 scripts/start-local.sh
 
 .env.keys
+
+# Ctxo local cache (never committed)
+.ctxo/.cache/

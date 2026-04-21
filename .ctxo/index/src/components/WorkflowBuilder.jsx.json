@@ -1,0 +1,129 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 54,
+      "symbolId": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function"
+    }
+  ],
+  "contentHash": "67533a7a78133ea900dfdfffcb92d792dc16d912c21b2439d2d3ba70924b56d1",
+  "edges": [
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/api.ts::workflows::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowCanvas.tsx::WorkflowCanvas::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/StepPropertiesPanel.tsx::StepPropertiesPanel::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowImportExport.tsx::WorkflowImportExport::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowInputsEditor.tsx::WorkflowInputsEditor::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/EdgeEditor.tsx::EdgeEditor::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowVersionHistory.tsx::WorkflowVersionHistory::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "calls",
+      "to": "src/components/WorkflowBuilder.jsx::showToast::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "calls",
+      "to": "src/components/WorkflowBuilder.jsx::showToast::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "calls",
+      "to": "src/components/WorkflowBuilder.jsx::showToast::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "calls",
+      "to": "src/components/WorkflowBuilder.jsx::showToast::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflows::function"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowInputsEditor.tsx::WorkflowInputsEditor::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowImportExport.tsx::WorkflowImportExport::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowCanvas.tsx::WorkflowCanvas::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/EdgeEditor.tsx::EdgeEditor::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/StepPropertiesPanel.tsx::StepPropertiesPanel::class"
+    },
+    {
+      "from": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowVersionHistory.tsx::WorkflowVersionHistory::class"
+    }
+  ],
+  "file": "src/components/WorkflowBuilder.jsx",
+  "intent": [
+    {
+      "date": "2026-04-08T21:10:09+01:00",
+      "hash": "644e8925ee345161e880c78a47512c536b17671a",
+      "kind": "commit",
+      "message": "feat(06-ai-provider-stability): add provider dropdown, cost estimation, and branch path selector"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 691,
+      "endOffset": 20925,
+      "kind": "function",
+      "name": "WorkflowBuilder",
+      "startLine": 94,
+      "startOffset": 2240,
+      "symbolId": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "34a05ecd66d7593e1ccd554b1cfd4c8073eeab3b3e95eced67856379e88b30e0",
+  "edges": [],
+  "file": "scripts/db-setup.js",
+  "intent": [
+    {
+      "date": "2026-03-08T11:15:33+00:00",
+      "hash": "40bc80c3e4b0d84d93052c1ba6bbf8941b29ed56",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

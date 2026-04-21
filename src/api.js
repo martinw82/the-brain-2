@@ -525,11 +525,28 @@ export const providerTest = {
 // ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────
 export const providerDiagnostics = {
   getAll: () => req('GET', '/api/provider-diagnostics'),
-  test: (providerId, modelId) => req('POST', '/api/provider-diagnostics?action=test', { providerId, modelId }),
-  toggle: (providerId, enabled) => req('POST', '/api/provider-diagnostics?action=toggle', { providerId, enabled }),
-  reorder: (providerIds) => req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
-  getHistory: (params) => req('GET', `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`),
-  synthesizeTest: (prompt, opts = {}) => req('POST', '/api/provider-diagnostics?action=synthesize', { prompt, ...opts }),
+  test: (providerId, modelId) =>
+    req('POST', '/api/provider-diagnostics?action=test', {
+      providerId,
+      modelId,
+    }),
+  toggle: (providerId, enabled) =>
+    req('POST', '/api/provider-diagnostics?action=toggle', {
+      providerId,
+      enabled,
+    }),
+  reorder: (providerIds) =>
+    req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
+  getHistory: (params) =>
+    req(
+      'GET',
+      `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`
+    ),
+  synthesizeTest: (prompt, opts = {}) =>
+    req('POST', '/api/provider-diagnostics?action=synthesize', {
+      prompt,
+      ...opts,
+    }),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
@@ -708,6 +725,9 @@ export const tasks = {
   // Create task from proposed
   createFromProposed: (task) =>
     post(`${BASE}/api/data?resource=create-from-proposed`, task),
+
+  // Sync from TASKS.md file to REL
+  syncFromFile: () => post(`${BASE}/api/data?resource=tasks-sync-file`, {}),
 };
 
 // ── FILE SUMMARIES (Phase 5.2) ───────────────────────────────

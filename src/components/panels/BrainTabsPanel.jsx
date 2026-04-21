@@ -24,7 +24,7 @@ import {
 } from '../../utils/constants.js';
 import { calcHealth } from '../../utils/projectFactory.js';
 import { BOOTSTRAP_STEPS } from '../SkillsWorkflows.jsx';
-import { token, ai } from '../../api.js';
+import { token, ai, tasks as tasksApi } from '../../api.js';
 
 /**
  * BrainTabsPanel — all mainTab content panels.
@@ -600,6 +600,25 @@ export default function BrainTabsPanel({ ctx }) {
               >
                 + Add
               </button>
+              <button
+                style={{
+                  ...S.btn('ghost'),
+                  fontSize: 8,
+                  padding: '2px 4px',
+                }}
+                onClick={async () => {
+                  try {
+                    const result = await tasksApi.syncFromFile();
+                    alert(`Synced ${result.synced || 0} tasks from TASKS.md`);
+                    loadTasks();
+                  } catch (e) {
+                    alert('Sync failed: ' + e.message);
+                  }
+                }}
+                title="Sync tasks from TASKS.md file to REL"
+              >
+                ↻ File
+              </button>
             </div>
             {tasksLoading ? (
               <div style={{ fontSize: 10, color: C.dim }}>Loading tasks...</div>
@@ -653,9 +672,13 @@ export default function BrainTabsPanel({ ctx }) {
                             flexShrink: 0,
                           }}
                           onClick={async () => {
-                            const result = prompt('What did you complete? (min 10 chars)');
+                            const result = prompt(
+                              'What did you complete? (min 10 chars)'
+                            );
                             if (!result || result.length < 10) {
-                              alert('Please enter at least 10 characters describing what you did');
+                              alert(
+                                'Please enter at least 10 characters describing what you did'
+                              );
                               return;
                             }
                             // Call API with result_summary
@@ -696,6 +719,18 @@ export default function BrainTabsPanel({ ctx }) {
                             <span style={{ color: priorityColor }}>
                               {task.priority}
                             </span>
+                            {task.due_date && (
+                              <span
+                                style={{
+                                  color:
+                                    new Date(task.due_date) < new Date()
+                                      ? C.red
+                                      : C.dim,
+                                }}
+                              >
+                                📅 {task.due_date}
+                              </span>
+                            )}
                             {task.assignee_type === 'agent' && (
                               <span>🤖 {task.assignee_id}</span>
                             )}
@@ -1724,7 +1759,7 @@ export default function BrainTabsPanel({ ctx }) {
                 >
                   <QuickTagRow entityType="idea" entityId={idea.id} />
                   <div style={{ fontSize: 8, color: C.dim }}>
-                    🧠 brain://rel/{idea.id.slice(0,8)}...
+                    🧠 brain://rel/{idea.id.slice(0, 8)}...
                   </div>
                   <span
                     style={{

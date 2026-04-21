@@ -1,0 +1,48 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 22,
+      "symbolId": "api/_lib/handlers/integrations.js::handleIntegrations::function"
+    }
+  ],
+  "contentHash": "e2f399c99c63f96cbbf6f6c2c5ae1994279f63bb3b28ec0d36a82dc4cf0cb3a8",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/integrations.js::handleIntegrations::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/integrations.js::githubFetch::function"
+    },
+    {
+      "from": "api/_lib/handlers/integrations.js::handleIntegrations::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/integrations.js::githubFetch::function"
+    },
+    {
+      "from": "api/_lib/handlers/integrations.js::handleIntegrations::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/integrations.js::githubFetch::function"
+    }
+  ],
+  "file": "api/_lib/handlers/integrations.js",
+  "intent": [
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 163,
+      "endOffset": 5279,
+      "kind": "function",
+      "name": "handleIntegrations",
+      "startLine": 16,
+      "startOffset": 485,
+      "symbolId": "api/_lib/handlers/integrations.js::handleIntegrations::function"
+    }
+  ]
+}

@@ -236,6 +236,7 @@ const HANDLERS = {
   tasks: handleTasks,
   'auto-tasks': handleTasks,
   'create-from-proposed': handleTasks,
+  'tasks-sync-file': handleTasks,
 
   // files
   file_metadata: handleFiles,

@@ -1,0 +1,102 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/trustLadder.js::initWorkflowTrust::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "api/_lib/trustLadder.js::checkGate::function"
+    },
+    {
+      "cyclomatic": 19,
+      "symbolId": "api/_lib/trustLadder.js::recordGateDecision::function"
+    }
+  ],
+  "contentHash": "e5f31a7ce28ca880e170336bc08f2ee11f198b1ec4802b85f21f15cfdca819da",
+  "edges": [
+    {
+      "from": "api/_lib/trustLadder.js::initWorkflowTrust::function",
+      "kind": "imports",
+      "to": "src/config/trustLadder.ts::PROMOTION_THRESHOLDS::variable"
+    },
+    {
+      "from": "api/_lib/trustLadder.js::initWorkflowTrust::function",
+      "kind": "imports",
+      "to": "src/config/trustLadder.ts::REGRESSION_RULES::variable"
+    },
+    {
+      "from": "api/_lib/trustLadder.js::recordGateDecision::function",
+      "kind": "calls",
+      "to": "api/_lib/trustLadder.js::initWorkflowTrust::function"
+    },
+    {
+      "from": "api/_lib/trustLadder.js::recordGateDecision::function",
+      "kind": "uses",
+      "to": "src/config/trustLadder.ts::PROMOTION_THRESHOLDS::variable"
+    },
+    {
+      "from": "api/_lib/trustLadder.js::recordGateDecision::function",
+      "kind": "uses",
+      "to": "src/config/trustLadder.ts::REGRESSION_RULES::variable"
+    }
+  ],
+  "file": "api/_lib/trustLadder.js",
+  "intent": [
+    {
+      "date": "2026-04-06T13:34:27+00:00",
+      "hash": "af5e5f6955ece9e775c137bba44c2fafed7fe5a9",
+      "kind": "commit",
+      "message": "[1.6-03] fix trust ladder aggregation: initialize workflow_trust on workflow start, defensive initialization in recordGateDecision"
+    },
+    {
+      "date": "2026-03-25T20:43:37+00:00",
+      "hash": "0d9e56e704373c13015fdf5d6eaa3f4871114d8a",
+      "kind": "commit",
+      "message": "chore: clean up accidental Kimi merge, restore Claude v2.2 implementation"
+    },
+    {
+      "date": "2026-03-25T20:29:42+00:00",
+      "hash": "cc813bd157605d6c153aefe3ab257bd007dce5dd",
+      "kind": "commit",
+      "message": "fix: Vercel deployment - fix TypeScript errors, consolidate API endpoints, move libs to _lib/"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 33,
+      "endOffset": 986,
+      "kind": "function",
+      "name": "initWorkflowTrust",
+      "startLine": 16,
+      "startOffset": 509,
+      "symbolId": "api/_lib/trustLadder.js::initWorkflowTrust::function"
+    },
+    {
+      "endLine": 65,
+      "endOffset": 2003,
+      "kind": "function",
+      "name": "checkGate",
+      "startLine": 40,
+      "startOffset": 1159,
+      "symbolId": "api/_lib/trustLadder.js::checkGate::function"
+    },
+    {
+      "endLine": 185,
+      "endOffset": 6137,
+      "kind": "function",
+      "name": "recordGateDecision",
+      "startLine": 71,
+      "startOffset": 2112,
+      "symbolId": "api/_lib/trustLadder.js::recordGateDecision::function"
+    }
+  ]
+}

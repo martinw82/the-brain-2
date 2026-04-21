@@ -1,0 +1,342 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 174,
+      "symbolId": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function"
+    }
+  ],
+  "contentHash": "c7e2d83ba0266d4989361c31af680324a0b03c0581b66876f6a763f27a798a04",
+  "edges": [
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/ProgressTrends.tsx::ProgressTrends::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/WeeklyReviewPanel.tsx::WeeklyReviewPanel::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/TrustApprovalPanel.tsx::TrustApprovalPanel::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/URILink.tsx::renderAIResponse::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/uri.ts::uriToNavigation::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::getMode::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::ITEM_TAGS::interface"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BUIDL_VERSION::variable"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/components/SkillsWorkflows.tsx::BOOTSTRAP_STEPS::variable"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::ai::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/components/URILink.tsx::renderAIResponse::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "calls",
+      "to": "src/uri.ts::uriToNavigation::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/ProgressTrends.tsx::ProgressTrends::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/SkillsWorkflows.tsx::BOOTSTRAP_STEPS::variable"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::ITEM_TAGS::interface"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/URILink.tsx::renderAIResponse::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/uri.ts::uriToNavigation::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/WeeklyReviewPanel.tsx::WeeklyReviewPanel::class"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::ai::function"
+    },
+    {
+      "from": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "kind": "uses",
+      "to": "src/components/TrustApprovalPanel.tsx::TrustApprovalPanel::class"
+    }
+  ],
+  "file": "src/components/panels/BrainTabsPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    },
+    {
+      "date": "2026-04-07T00:52:14+01:00",
+      "hash": "729e6ed30dcfd85f21ba90fd246c7a26ad38a0b5",
+      "kind": "commit",
+      "message": "feat(02-04): wire WorkflowsPage into app navigation"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    },
+    {
+      "date": "2026-04-01T03:37:41+01:00",
+      "hash": "f4a2e2c4a2b679267ef1f146532ce18b09685002",
+      "kind": "commit",
+      "message": "fix: trust gates and empty file content issues"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    },
+    {
+      "date": "2026-03-18T16:35:54+00:00",
+      "hash": "3093a31686abf6c2ac97f7df396617c94aa0ed97",
+      "kind": "commit",
+      "message": "fix: add missing token and ai imports for WeeklyReviewPanel in BrainTabsPanel"
+    },
+    {
+      "date": "2026-03-18T16:31:31+00:00",
+      "hash": "4b0b49e7d7ec5ff6009ea7fe4c0db0fbb6ea8e11",
+      "kind": "commit",
+      "message": "fix: add missing BOOTSTRAP_STEPS import in BrainTabsPanel"
+    },
+    {
+      "date": "2026-03-18T13:20:52+00:00",
+      "hash": "1d0778403c6cc14f20fc5ada1fcd15f68a589d4f",
+      "kind": "commit",
+      "message": "fix: pass filteredProjects, hub, briefProj, copied to BrainTabsPanel ctx"
+    },
+    {
+      "date": "2026-03-18T13:12:20+00:00",
+      "hash": "9cd5a58213cae88aaecd4f02cecf852e9e9b4b77",
+      "kind": "commit",
+      "message": "fix: pass tasksLoading to BrainTabsPanel ctx — resolves ReferenceError crash"
+    },
+    {
+      "date": "2026-03-18T12:58:21+00:00",
+      "hash": "5d4bd881c563b7994506323a705e3edae5d9b934",
+      "kind": "commit",
+      "message": "fix: pass currentMode, weeklyOutreach, todayOutreach to BrainTabsPanel"
+    },
+    {
+      "date": "2026-03-18T11:58:26+00:00",
+      "hash": "3f5d0576b296bc45ed35009cc8ad45beb1489604",
+      "kind": "commit",
+      "message": "Fix: add missing shouldShow import in BrainTabsPanel causing crash on login"
+    },
+    {
+      "date": "2026-03-17T18:25:00+00:00",
+      "hash": "7a697d0cc4c961d335a2e277fb576ac991f8e65c",
+      "kind": "commit",
+      "message": "refactor: extract BrainTabsPanel component (Step C2-C9, -1990 lines)"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 2214,
+      "endOffset": 75541,
+      "kind": "function",
+      "name": "BrainTabsPanel",
+      "startLine": 32,
+      "startOffset": 1397,
+      "symbolId": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function"
+    }
+  ]
+}

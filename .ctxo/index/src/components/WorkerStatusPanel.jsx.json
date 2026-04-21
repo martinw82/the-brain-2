@@ -1,0 +1,97 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 26,
+      "symbolId": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function"
+    }
+  ],
+  "contentHash": "d8a8b4a4ee8ae286bbd5430840f1020131f5f683609143978ca27f39adedcf9a",
+  "edges": [
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "imports",
+      "to": "src/components/WorkerManagement.tsx::WorkerManagement::class"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "uses",
+      "to": "src/components/WorkerManagement.tsx::WorkerManagement::class"
+    }
+  ],
+  "file": "src/components/WorkerStatusPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-05T18:01:00+01:00",
+      "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
+      "kind": "commit",
+      "message": "Add smart vs dumb worker type distinction"
+    },
+    {
+      "date": "2026-04-05T13:45:36+01:00",
+      "hash": "5ca5c83a98f7b38d0f3abf00b9aa86109572d09b",
+      "kind": "commit",
+      "message": "Add Worker Management UI with token generation"
+    },
+    {
+      "date": "2026-04-02T07:55:31+01:00",
+      "hash": "093fc289cc864a78855bb319b7802d9ff3ab09db",
+      "kind": "commit",
+      "message": "fix: reduce API polling to stay under Vercel 1000 calls/day limit"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:50:09+00:00",
+      "hash": "c422182869e7671e7a9a1cb4b01d2168ff2c35a5",
+      "kind": "commit",
+      "message": "feat: complete Phase 1B - video upload and UI integration"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 287,
+      "endOffset": 8679,
+      "kind": "function",
+      "name": "WorkerStatusPanel",
+      "startLine": 12,
+      "startOffset": 320,
+      "symbolId": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function"
+    }
+  ]
+}

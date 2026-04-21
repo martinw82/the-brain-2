@@ -1,0 +1,227 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 156,
+      "symbolId": "api/_lib/handlers/workflows.js::handleWorkflows::function"
+    }
+  ],
+  "contentHash": "09f6628813171149084fa9ac4c3adf597f6b3dc8cbb61f93c5f45cfd6dfb4f3f",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "imports",
+      "to": "api/_lib/trustLadder.ts::initWorkflowTrust::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::checkProviderHealth::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::getFreeTierProviders::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "imports",
+      "to": "api/_lib/costGuard.ts::checkBudget::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/workflows.js::validateDAG::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::getFreeTierProviders::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::checkProviderHealth::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::checkProviderHealth::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.ts::checkBudget::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "calls",
+      "to": "api/_lib/trustLadder.ts::initWorkflowTrust::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::getFreeTierProviders::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::checkProviderHealth::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "uses",
+      "to": "api/_lib/costGuard.ts::checkBudget::function"
+    },
+    {
+      "from": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "kind": "uses",
+      "to": "api/_lib/trustLadder.ts::initWorkflowTrust::function"
+    }
+  ],
+  "file": "api/_lib/handlers/workflows.js",
+  "intent": [
+    {
+      "date": "2026-04-12T23:00:22+01:00",
+      "hash": "1a91c35b1fe9c2024658af994b91905948d2cd65",
+      "kind": "commit",
+      "message": "Fix: use Promise.all for async template loading"
+    },
+    {
+      "date": "2026-04-12T22:44:38+01:00",
+      "hash": "2f9a6840c4c27f638d460c18612d6c2ccde3289a",
+      "kind": "commit",
+      "message": "Fix: reload empty workflow inputs from JSON files"
+    },
+    {
+      "date": "2026-04-12T22:42:58+01:00",
+      "hash": "49b60834b19c99b9d9c8b31c500494390ca4b106",
+      "kind": "commit",
+      "message": "Debug: add logging to trace missing workflow inputs"
+    },
+    {
+      "date": "2026-04-12T21:57:24+01:00",
+      "hash": "182d7c18f2d150fa6f8c42157ecc0249d11d2085",
+      "kind": "commit",
+      "message": "Fix: add defensive null checks for health check to prevent 500 error"
+    },
+    {
+      "date": "2026-04-08T22:20:50+01:00",
+      "hash": "1ea599cf974229755d296d54e778b61c1b8c742d",
+      "kind": "commit",
+      "message": "feat(07): Entity Context Injection - REL graph context for AI steps"
+    },
+    {
+      "date": "2026-04-08T21:19:24+01:00",
+      "hash": "e65c2dd39ace8ad8f37c4f746cc0b7744e256d1d",
+      "kind": "commit",
+      "message": "feat(06-03): add pre-flight health check to workflow execution"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    },
+    {
+      "date": "2026-04-07T17:28:43+01:00",
+      "hash": "67623fd1f01ad21cc01d5aa07d364988b6157908",
+      "kind": "commit",
+      "message": "feat(04-01): add DAG schema and workflow handler updates"
+    },
+    {
+      "date": "2026-04-07T16:24:56+01:00",
+      "hash": "e94fc6ecf8612a8ce0773c7b1c6ac3af170c9d14",
+      "kind": "commit",
+      "message": "feat(03-03): implement two-tier pause system and manual override"
+    },
+    {
+      "date": "2026-04-07T16:16:38+01:00",
+      "hash": "fa2f2c2822f12199a013a263aea2736319770343",
+      "kind": "commit",
+      "message": "feat(03-02): add dead letter CRUD API endpoints"
+    },
+    {
+      "date": "2026-04-07T01:51:45+01:00",
+      "hash": "09a29db7d7e1029bd17268992f984e9c202ea340",
+      "kind": "commit",
+      "message": "fix: gracefully handle missing last_activity_at column - skip orphan recovery if column not migrated yet"
+    },
+    {
+      "date": "2026-04-07T00:22:30+01:00",
+      "hash": "8dd0644f74a7c1cbdcfdb0985cd36adbf540ace4",
+      "kind": "commit",
+      "message": "feat(02-03): add manual pause/resume with state preservation and orphan detection"
+    },
+    {
+      "date": "2026-04-07T00:12:48+01:00",
+      "hash": "560bcb299a1eeca499b1f6dc8c093cb25f7d2ed4",
+      "kind": "commit",
+      "message": "feat(02-02): add workflow query interface with stale detection"
+    },
+    {
+      "date": "2026-04-07T00:02:53+01:00",
+      "hash": "54d640864e8f40b1462cbc077d1d55d52d49ab29",
+      "kind": "commit",
+      "message": "feat(02-01): add last_activity_at tracking and partial output persistence"
+    },
+    {
+      "date": "2026-04-06T13:34:27+00:00",
+      "hash": "af5e5f6955ece9e775c137bba44c2fafed7fe5a9",
+      "kind": "commit",
+      "message": "[1.6-03] fix trust ladder aggregation: initialize workflow_trust on workflow start, defensive initialization in recordGateDecision"
+    },
+    {
+      "date": "2026-04-02T21:52:32+01:00",
+      "hash": "d5e3d98c5246274593a78a43c1d6746e2743c046",
+      "kind": "commit",
+      "message": "Add debug logging for workflow inputs issue"
+    },
+    {
+      "date": "2026-04-02T21:18:32+01:00",
+      "hash": "d8bfab3f0ea21be37fc4de7798c5be26840a3643",
+      "kind": "commit",
+      "message": "Fix approval tab sync and UI display after trust gates"
+    },
+    {
+      "date": "2026-04-02T08:58:01+01:00",
+      "hash": "f603e1630d3481b0c98df858ab1b47199288c41f",
+      "kind": "commit",
+      "message": "fix: use consistent step_id keys in step_results (not step_)"
+    },
+    {
+      "date": "2026-04-02T08:32:28+01:00",
+      "hash": "7aa6c6f77c3694921404fc5c77cdf41a4624c941",
+      "kind": "commit",
+      "message": "fix: add debug logging to workflow API for troubleshooting"
+    },
+    {
+      "date": "2026-04-02T07:38:05+01:00",
+      "hash": "f0abeafbeeb1ad5e344247bff0aff7349a525891",
+      "kind": "commit",
+      "message": "fix: add workflowInstances.update API method and handler"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 1183,
+      "endOffset": 38066,
+      "kind": "function",
+      "name": "handleWorkflows",
+      "startLine": 126,
+      "startOffset": 3422,
+      "symbolId": "api/_lib/handlers/workflows.js::handleWorkflows::function"
+    }
+  ]
+}

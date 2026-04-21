@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "5f866b77a0e7f90c13819fee7765eabd17a111d5043ef11546a4377f22ae1c1f",
+  "edges": [
+    {
+      "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
+      "kind": "imports",
+      "to": "utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
+      "kind": "imports",
+      "to": "utils/projectFactory.ts::calcHealth::function"
+    },
+    {
+      "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
+      "kind": "imports",
+      "to": "utils/projectFactory.ts::makeDefaultFiles::function"
+    },
+    {
+      "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
+      "kind": "imports",
+      "to": "utils/projectFactory.ts::makeProject::function"
+    }
+  ],
+  "file": "src/utils/projectFactory.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

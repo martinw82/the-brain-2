@@ -1,0 +1,59 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "9f3ce93123230f280d82162edf37b2de7c0fc86ded6da1917c532a9d5f0d9901",
+  "edges": [
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::auth::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::projects::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::tasks::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::areas::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::goals::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::staging::function"
+    },
+    {
+      "from": "src/integration/api.test.js::api.test::variable",
+      "kind": "imports",
+      "to": "api.ts::workflowInstances::function"
+    }
+  ],
+  "file": "src/integration/api.test.js",
+  "intent": [
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

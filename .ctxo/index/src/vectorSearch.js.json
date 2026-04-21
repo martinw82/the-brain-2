@@ -1,0 +1,125 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/vectorSearch.js::generateEmbedding::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/vectorSearch.js::storeEmbedding::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/vectorSearch.js::semanticSearch::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/vectorSearch.js::hybridSearch::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/vectorSearch.js::getEmbeddingStatus::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/vectorSearch.js::isVectorEnabled::function"
+    }
+  ],
+  "contentHash": "e995c5ae5700089fefeabaacbc5a77eb3d539f320b66c05d96cfb04d6e362747",
+  "edges": [
+    {
+      "from": "src/vectorSearch.js::generateEmbedding::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::queryGraph::function"
+    },
+    {
+      "from": "src/vectorSearch.js::storeEmbedding::function",
+      "kind": "calls",
+      "to": "src/vectorSearch.js::generateEmbedding::function"
+    },
+    {
+      "from": "src/vectorSearch.js::hybridSearch::function",
+      "kind": "calls",
+      "to": "src/vectorSearch.js::semanticSearch::function"
+    }
+  ],
+  "file": "src/vectorSearch.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-11T02:34:15+01:00",
+      "hash": "91b5d940ec3b363e7da4e9c6b94a438420a667ce",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in all src modules"
+    },
+    {
+      "date": "2026-04-10T19:02:22+01:00",
+      "hash": "5f5e779642812a2449cb4fb30412b435b3455c69",
+      "kind": "commit",
+      "message": "Phase 09-05: Optional Vector Depth"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 31,
+      "endOffset": 877,
+      "kind": "function",
+      "name": "generateEmbedding",
+      "startLine": 20,
+      "startOffset": 512,
+      "symbolId": "src/vectorSearch.js::generateEmbedding::function"
+    },
+    {
+      "endLine": 65,
+      "endOffset": 1708,
+      "kind": "function",
+      "name": "storeEmbedding",
+      "startLine": 36,
+      "startOffset": 917,
+      "symbolId": "src/vectorSearch.js::storeEmbedding::function"
+    },
+    {
+      "endLine": 83,
+      "endOffset": 2186,
+      "kind": "function",
+      "name": "semanticSearch",
+      "startLine": 70,
+      "startOffset": 1787,
+      "symbolId": "src/vectorSearch.js::semanticSearch::function"
+    },
+    {
+      "endLine": 119,
+      "endOffset": 3211,
+      "kind": "function",
+      "name": "hybridSearch",
+      "startLine": 88,
+      "startOffset": 2244,
+      "symbolId": "src/vectorSearch.js::hybridSearch::function"
+    },
+    {
+      "endLine": 139,
+      "endOffset": 3576,
+      "kind": "function",
+      "name": "getEmbeddingStatus",
+      "startLine": 124,
+      "startOffset": 3257,
+      "symbolId": "src/vectorSearch.js::getEmbeddingStatus::function"
+    },
+    {
+      "endLine": 146,
+      "endOffset": 3684,
+      "kind": "function",
+      "name": "isVectorEnabled",
+      "startLine": 144,
+      "startOffset": 3623,
+      "symbolId": "src/vectorSearch.js::isVectorEnabled::function"
+    }
+  ]
+}

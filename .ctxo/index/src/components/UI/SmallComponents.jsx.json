@@ -1,0 +1,97 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "c7dca02358cfd9e6aad3f0fa314823393180676584ff81ab8e2ea91d63b2e057",
+  "edges": [
+    {
+      "from": "src/components/UI/SmallComponents.jsx::AreaPill::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.jsx::AreaPill::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.jsx::AreaPill::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STATUS_MAP::variable"
+    }
+  ],
+  "file": "src/components/UI/SmallComponents.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:19:47+00:00",
+      "hash": "06d5a35c430616b29eea9db085b7b5e500d718bf",
+      "kind": "commit",
+      "message": "refactor: update REFACTOR_TASKS.md with progress and begin component extraction"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 19,
+      "endOffset": 602,
+      "kind": "variable",
+      "name": "AreaPill",
+      "startLine": 3,
+      "startOffset": 127,
+      "symbolId": "src/components/UI/SmallComponents.jsx::AreaPill::variable"
+    },
+    {
+      "endLine": 55,
+      "endOffset": 1309,
+      "kind": "variable",
+      "name": "TagPill",
+      "startLine": 21,
+      "startOffset": 618,
+      "symbolId": "src/components/UI/SmallComponents.jsx::TagPill::variable"
+    },
+    {
+      "endLine": 71,
+      "endOffset": 1671,
+      "kind": "variable",
+      "name": "Dots",
+      "startLine": 57,
+      "startOffset": 1325,
+      "symbolId": "src/components/UI/SmallComponents.jsx::Dots::variable"
+    },
+    {
+      "endLine": 98,
+      "endOffset": 2324,
+      "kind": "variable",
+      "name": "HealthBar",
+      "startLine": 73,
+      "startOffset": 1687,
+      "symbolId": "src/components/UI/SmallComponents.jsx::HealthBar::variable"
+    },
+    {
+      "endLine": 103,
+      "endOffset": 2474,
+      "kind": "variable",
+      "name": "BadgeStatus",
+      "startLine": 100,
+      "startOffset": 2340,
+      "symbolId": "src/components/UI/SmallComponents.jsx::BadgeStatus::variable"
+    },
+    {
+      "endLine": 151,
+      "endOffset": 3556,
+      "kind": "variable",
+      "name": "Modal",
+      "startLine": 105,
+      "startOffset": 2490,
+      "symbolId": "src/components/UI/SmallComponents.jsx::Modal::variable"
+    },
+    {
+      "endLine": 178,
+      "endOffset": 4155,
+      "kind": "variable",
+      "name": "Toast",
+      "startLine": 154,
+      "startOffset": 3630,
+      "symbolId": "src/components/UI/SmallComponents.jsx::Toast::variable"
+    }
+  ]
+}

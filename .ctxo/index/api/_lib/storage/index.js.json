@@ -1,0 +1,58 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/storage/index.js::generatePresignedUrl::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/storage/index.js::generateArtifactKey::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/storage/index.js::isStorageConfigured::function"
+    }
+  ],
+  "contentHash": "5d1630125919593385f2dcc3f3bdf2f02c4bdfeb3e06532ab2dbdab5295cf376",
+  "edges": [],
+  "file": "api/_lib/storage/index.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:50:09+00:00",
+      "hash": "c422182869e7671e7a9a1cb4b01d2168ff2c35a5",
+      "kind": "commit",
+      "message": "feat: complete Phase 1B - video upload and UI integration"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 61,
+      "endOffset": 1865,
+      "kind": "function",
+      "name": "generatePresignedUrl",
+      "startLine": 16,
+      "startOffset": 490,
+      "symbolId": "api/_lib/storage/index.js::generatePresignedUrl::function"
+    },
+    {
+      "endLine": 70,
+      "endOffset": 2166,
+      "kind": "function",
+      "name": "generateArtifactKey",
+      "startLine": 66,
+      "startOffset": 1916,
+      "symbolId": "api/_lib/storage/index.js::generateArtifactKey::function"
+    },
+    {
+      "endLine": 81,
+      "endOffset": 2375,
+      "kind": "function",
+      "name": "isStorageConfigured",
+      "startLine": 75,
+      "startOffset": 2210,
+      "symbolId": "api/_lib/storage/index.js::isStorageConfigured::function"
+    }
+  ]
+}

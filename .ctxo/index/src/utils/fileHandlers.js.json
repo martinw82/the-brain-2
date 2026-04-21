@@ -1,0 +1,51 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "2ff8ba0fa12728868716698e9b9b219c4b2798248d07d3eb99690041f08d9f1d",
+  "edges": [
+    {
+      "from": "src/utils/fileHandlers.js::getFileType::variable",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    }
+  ],
+  "file": "src/utils/fileHandlers.js",
+  "intent": [
+    {
+      "date": "2026-03-16T23:52:06+00:00",
+      "hash": "bab2c9599d47954e9a170d971c92be203c84961c",
+      "kind": "commit",
+      "message": "refactor: extract pure utilities from TheBrain.jsx (Task 1)"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 34,
+      "endOffset": 1032,
+      "kind": "variable",
+      "name": "getFileType",
+      "startLine": 5,
+      "startOffset": 163,
+      "symbolId": "src/utils/fileHandlers.js::getFileType::variable"
+    },
+    {
+      "endLine": 39,
+      "endOffset": 1203,
+      "kind": "variable",
+      "name": "formatFileSize",
+      "startLine": 36,
+      "startOffset": 1048,
+      "symbolId": "src/utils/fileHandlers.js::formatFileSize::variable"
+    },
+    {
+      "endLine": 49,
+      "endOffset": 1592,
+      "kind": "variable",
+      "name": "buildZipExport",
+      "startLine": 41,
+      "startOffset": 1219,
+      "symbolId": "src/utils/fileHandlers.js::buildZipExport::variable"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "096ffb937ee68a1d32164d7ead7fad91d21f29a324147d5aedc4070504684c48",
+  "edges": [],
+  "file": "eslint.config.js",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

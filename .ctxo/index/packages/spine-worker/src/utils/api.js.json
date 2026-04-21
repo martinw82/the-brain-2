@@ -1,0 +1,146 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.setWorkerToken::method"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.registerWorker::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.getUploadUrl::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.uploadFile::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.submitJobResult::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.sendHeartbeat::method"
+    }
+  ],
+  "contentHash": "f463e26ce35b0d1c696dc3723c2f910c794a13b2a0deb5548d8aa8196069a469",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/utils/api.js::SpineAPI.registerWorker::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    },
+    {
+      "from": "packages/spine-worker/src/utils/api.js::SpineAPI.getUploadUrl::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    },
+    {
+      "from": "packages/spine-worker/src/utils/api.js::SpineAPI.submitJobResult::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    },
+    {
+      "from": "packages/spine-worker/src/utils/api.js::SpineAPI.sendHeartbeat::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    }
+  ],
+  "file": "packages/spine-worker/src/utils/api.js",
+  "intent": [
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:50:09+00:00",
+      "hash": "c422182869e7671e7a9a1cb4b01d2168ff2c35a5",
+      "kind": "commit",
+      "message": "feat: complete Phase 1B - video upload and UI integration"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 122,
+      "endOffset": 2965,
+      "kind": "class",
+      "name": "SpineAPI",
+      "startLine": 8,
+      "startOffset": 97,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI::class"
+    },
+    {
+      "endLine": 17,
+      "endOffset": 311,
+      "kind": "method",
+      "name": "SpineAPI.setWorkerToken",
+      "startLine": 15,
+      "startOffset": 254,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.setWorkerToken::method"
+    },
+    {
+      "endLine": 46,
+      "endOffset": 1052,
+      "kind": "method",
+      "name": "SpineAPI.request",
+      "startLine": 19,
+      "startOffset": 315,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method"
+    },
+    {
+      "endLine": 60,
+      "endOffset": 1458,
+      "kind": "method",
+      "name": "SpineAPI.registerWorker",
+      "startLine": 49,
+      "startOffset": 1081,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.registerWorker::method"
+    },
+    {
+      "endLine": 74,
+      "endOffset": 1851,
+      "kind": "method",
+      "name": "SpineAPI.getUploadUrl",
+      "startLine": 63,
+      "startOffset": 1501,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.getUploadUrl::method"
+    },
+    {
+      "endLine": 96,
+      "endOffset": 2408,
+      "kind": "method",
+      "name": "SpineAPI.uploadFile",
+      "startLine": 77,
+      "startOffset": 1889,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.uploadFile::method"
+    },
+    {
+      "endLine": 110,
+      "endOffset": 2718,
+      "kind": "method",
+      "name": "SpineAPI.submitJobResult",
+      "startLine": 99,
+      "startOffset": 2435,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.submitJobResult::method"
+    },
+    {
+      "endLine": 121,
+      "endOffset": 2963,
+      "kind": "method",
+      "name": "SpineAPI.sendHeartbeat",
+      "startLine": 113,
+      "startOffset": 2742,
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.sendHeartbeat::method"
+    }
+  ]
+}

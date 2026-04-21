@@ -1,0 +1,83 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/workflowLearning.js::getWorkflowInsights::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/workflowLearning.js::applySuggestion::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/workflowLearning.js::canAnalyzePatterns::function"
+    }
+  ],
+  "contentHash": "9202242271876a921fc936789afc8e012bb2dddc05da739cbc8b2f6d30cf35cf",
+  "edges": [
+    {
+      "from": "src/workflowLearning.js::getWorkflowInsights::function",
+      "kind": "imports",
+      "to": "src/api.ts::workflowPatterns::function"
+    },
+    {
+      "from": "src/workflowLearning.js::getWorkflowInsights::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowPatterns::function"
+    },
+    {
+      "from": "src/workflowLearning.js::applySuggestion::function",
+      "kind": "uses",
+      "to": "src/api.ts::workflowPatterns::function"
+    }
+  ],
+  "file": "src/workflowLearning.js",
+  "intent": [
+    {
+      "date": "2026-03-15T19:39:28+00:00",
+      "hash": "746c3c4d75d28c2df46924ed0b09fe94d8c670df",
+      "kind": "commit",
+      "message": "feat(workflow-patterns): implement server-side analysis and client API"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 24,
+      "endOffset": 686,
+      "kind": "function",
+      "name": "getWorkflowInsights",
+      "startLine": 21,
+      "startOffset": 550,
+      "symbolId": "src/workflowLearning.js::getWorkflowInsights::function"
+    },
+    {
+      "endLine": 34,
+      "endOffset": 984,
+      "kind": "function",
+      "name": "applySuggestion",
+      "startLine": 31,
+      "startOffset": 845,
+      "symbolId": "src/workflowLearning.js::applySuggestion::function"
+    },
+    {
+      "endLine": 43,
+      "endOffset": 1241,
+      "kind": "function",
+      "name": "canAnalyzePatterns",
+      "startLine": 41,
+      "startOffset": 1163,
+      "symbolId": "src/workflowLearning.js::canAnalyzePatterns::function"
+    },
+    {
+      "endLine": 14,
+      "endOffset": 372,
+      "kind": "variable",
+      "name": "PATTERN_TYPES",
+      "startLine": 8,
+      "startOffset": 203,
+      "symbolId": "src/workflowLearning.js::PATTERN_TYPES::variable"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/crypto.js::encryptApiKey::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "api/_lib/crypto.js::decryptApiKey::function"
+    }
+  ],
+  "contentHash": "7bcef8b5e05fa85190ab51d22297a1239d78cb6f630f7dc95f3efc841f6a30d7",
+  "edges": [
+    {
+      "from": "api/_lib/crypto.js::encryptApiKey::function",
+      "kind": "calls",
+      "to": "api/_lib/crypto.js::getEncryptionKey::function"
+    },
+    {
+      "from": "api/_lib/crypto.js::decryptApiKey::function",
+      "kind": "calls",
+      "to": "api/_lib/crypto.js::getEncryptionKey::function"
+    }
+  ],
+  "file": "api/_lib/crypto.js",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 17,
+      "endOffset": 724,
+      "kind": "function",
+      "name": "encryptApiKey",
+      "startLine": 10,
+      "startOffset": 343,
+      "symbolId": "api/_lib/crypto.js::encryptApiKey::function"
+    },
+    {
+      "endLine": 31,
+      "endOffset": 1332,
+      "kind": "function",
+      "name": "decryptApiKey",
+      "startLine": 19,
+      "startOffset": 726,
+      "symbolId": "api/_lib/crypto.js::decryptApiKey::function"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/smartDump.js::getStandardFolderMappings::function"
+    },
+    {
+      "cyclomatic": 16,
+      "symbolId": "src/smartDump.js::structuralDump::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/smartDump.js::estimateTokens::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/smartDump.js::estimateCost::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/smartDump.js::distillerDump::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/smartDump.js::preFlightEstimate::function"
+    }
+  ],
+  "contentHash": "7581d5582cc4f733d83a9b3ea45515b02e2e259f5db68caf7030fb0fe9979c3c",
+  "edges": [
+    {
+      "from": "src/smartDump.js::getStandardFolderMappings::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/smartDump.js::getStandardFolderMappings::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "src/smartDump.js::getStandardFolderMappings::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "calls",
+      "to": "src/smartDump.js::getStandardFolderMappings::function"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "calls",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    },
+    {
+      "from": "src/smartDump.js::distillerDump::function",
+      "kind": "calls",
+      "to": "src/smartDump.js::estimateTokens::function"
+    },
+    {
+      "from": "src/smartDump.js::distillerDump::function",
+      "kind": "calls",
+      "to": "src/smartDump.js::estimateTokens::function"
+    },
+    {
+      "from": "src/smartDump.js::preFlightEstimate::function",
+      "kind": "calls",
+      "to": "src/smartDump.js::estimateTokens::function"
+    },
+    {
+      "from": "src/smartDump.js::preFlightEstimate::function",
+      "kind": "calls",
+      "to": "src/smartDump.js::estimateCost::function"
+    },
+    {
+      "from": "src/smartDump.js::getStandardFolderMappings::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "uses",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/smartDump.js::structuralDump::function",
+      "kind": "uses",
+      "to": "src/entityGraph.ts::linkNodes::function"
+    }
+  ],
+  "file": "src/smartDump.js",
+  "intent": [
+    {
+      "date": "2026-04-10T18:41:47+01:00",
+      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
+      "kind": "commit",
+      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 43,
+      "endOffset": 1683,
+      "kind": "function",
+      "name": "getStandardFolderMappings",
+      "startLine": 20,
+      "startOffset": 668,
+      "symbolId": "src/smartDump.js::getStandardFolderMappings::function"
+    },
+    {
+      "endLine": 151,
+      "endOffset": 4803,
+      "kind": "function",
+      "name": "structuralDump",
+      "startLine": 54,
+      "startOffset": 2060,
+      "symbolId": "src/smartDump.js::structuralDump::function"
+    },
+    {
+      "endLine": 158,
+      "endOffset": 4926,
+      "kind": "function",
+      "name": "estimateTokens",
+      "startLine": 156,
+      "startOffset": 4843,
+      "symbolId": "src/smartDump.js::estimateTokens::function"
+    },
+    {
+      "endLine": 179,
+      "endOffset": 5647,
+      "kind": "function",
+      "name": "estimateCost",
+      "startLine": 165,
+      "startOffset": 5087,
+      "symbolId": "src/smartDump.js::estimateCost::function"
+    },
+    {
+      "endLine": 230,
+      "endOffset": 7247,
+      "kind": "function",
+      "name": "distillerDump",
+      "startLine": 189,
+      "startOffset": 5960,
+      "symbolId": "src/smartDump.js::distillerDump::function"
+    },
+    {
+      "endLine": 257,
+      "endOffset": 8136,
+      "kind": "function",
+      "name": "preFlightEstimate",
+      "startLine": 236,
+      "startOffset": 7350,
+      "symbolId": "src/smartDump.js::preFlightEstimate::function"
+    }
+  ]
+}

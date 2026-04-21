@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e4b8ab6b34f5acd11f0efc859fa3c8d25300df4fbe468aefa2e2592a715ce4af",
+  "edges": [],
+  "file": "debug_count.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": []
+}

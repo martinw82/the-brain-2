@@ -1,0 +1,75 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "bde15f066791de77b38fb47fca3eaa0274623a18d4b6d2d5b496f9b48a8cd159",
+  "edges": [],
+  "file": "src/config/trustLadder.js",
+  "intent": [
+    {
+      "date": "2026-03-25T20:43:37+00:00",
+      "hash": "0d9e56e704373c13015fdf5d6eaa3f4871114d8a",
+      "kind": "commit",
+      "message": "chore: clean up accidental Kimi merge, restore Claude v2.2 implementation"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-25T01:20:00+00:00",
+      "hash": "cbe665aef1b44eb372703fb9d902a25663450809",
+      "kind": "commit",
+      "message": "feat: Trust Ladder + UAB + adapters + MAPL security stubs"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 14,
+      "endOffset": 422,
+      "kind": "variable",
+      "name": "TIERS",
+      "startLine": 10,
+      "startOffset": 239,
+      "symbolId": "src/config/trustLadder.js::TIERS::variable"
+    },
+    {
+      "endLine": 31,
+      "endOffset": 781,
+      "kind": "variable",
+      "name": "PROMOTION_THRESHOLDS",
+      "startLine": 18,
+      "startOffset": 507,
+      "symbolId": "src/config/trustLadder.js::PROMOTION_THRESHOLDS::variable"
+    },
+    {
+      "endLine": 40,
+      "endOffset": 1101,
+      "kind": "variable",
+      "name": "REGRESSION_RULES",
+      "startLine": 35,
+      "startOffset": 866,
+      "symbolId": "src/config/trustLadder.js::REGRESSION_RULES::variable"
+    },
+    {
+      "endLine": 74,
+      "endOffset": 2094,
+      "kind": "variable",
+      "name": "PROJECT_GATES",
+      "startLine": 45,
+      "startOffset": 1259,
+      "symbolId": "src/config/trustLadder.js::PROJECT_GATES::variable"
+    },
+    {
+      "endLine": 82,
+      "endOffset": 2257,
+      "kind": "variable",
+      "name": "TIER_LABELS",
+      "startLine": 78,
+      "startOffset": 2179,
+      "symbolId": "src/config/trustLadder.js::TIER_LABELS::variable"
+    }
+  ]
+}

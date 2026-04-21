@@ -1,0 +1,111 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "007a4a408d0e3b176b18ceba744583db8df25a4f770803029af00161b2379d8c",
+  "edges": [
+    {
+      "from": "src/components/UI/index.js::ButtonStyles::variable",
+      "kind": "imports",
+      "to": "src/components/TheBrain.tsx::C::class"
+    }
+  ],
+  "file": "src/components/UI/index.js",
+  "intent": [
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T15:56:31+00:00",
+      "hash": "cf5802150d2046e65bc75f06c676bb92b98c0ae7",
+      "kind": "commit",
+      "message": "feat(ui): add initial UI components directory"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 76,
+      "endOffset": 1919,
+      "kind": "variable",
+      "name": "ButtonStyles",
+      "startLine": 7,
+      "startOffset": 229,
+      "symbolId": "src/components/UI/index.js::ButtonStyles::variable"
+    },
+    {
+      "endLine": 86,
+      "endOffset": 2191,
+      "kind": "variable",
+      "name": "CardStyle",
+      "startLine": 79,
+      "startOffset": 1959,
+      "symbolId": "src/components/UI/index.js::CardStyle::variable"
+    },
+    {
+      "endLine": 100,
+      "endOffset": 2470,
+      "kind": "variable",
+      "name": "InputStyle",
+      "startLine": 89,
+      "startOffset": 2228,
+      "symbolId": "src/components/UI/index.js::InputStyle::variable"
+    },
+    {
+      "endLine": 114,
+      "endOffset": 2751,
+      "kind": "variable",
+      "name": "SelectStyle",
+      "startLine": 103,
+      "startOffset": 2508,
+      "symbolId": "src/components/UI/index.js::SelectStyle::variable"
+    },
+    {
+      "endLine": 129,
+      "endOffset": 3102,
+      "kind": "variable",
+      "name": "TabStyle",
+      "startLine": 117,
+      "startOffset": 2780,
+      "symbolId": "src/components/UI/index.js::TabStyle::variable"
+    },
+    {
+      "endLine": 142,
+      "endOffset": 3360,
+      "kind": "variable",
+      "name": "BadgeStyle",
+      "startLine": 132,
+      "startOffset": 3133,
+      "symbolId": "src/components/UI/index.js::BadgeStyle::variable"
+    },
+    {
+      "endLine": 152,
+      "endOffset": 3548,
+      "kind": "variable",
+      "name": "LabelStyle",
+      "startLine": 145,
+      "startOffset": 3391,
+      "symbolId": "src/components/UI/index.js::LabelStyle::variable"
+    },
+    {
+      "endLine": 163,
+      "endOffset": 3770,
+      "kind": "variable",
+      "name": "ModalStyle",
+      "startLine": 155,
+      "startOffset": 3601,
+      "symbolId": "src/components/UI/index.js::ModalStyle::variable"
+    },
+    {
+      "endLine": 178,
+      "endOffset": 4089,
+      "kind": "variable",
+      "name": "ToastStyle",
+      "startLine": 166,
+      "startOffset": 3811,
+      "symbolId": "src/components/UI/index.js::ToastStyle::variable"
+    }
+  ]
+}
