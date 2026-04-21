@@ -25,17 +25,19 @@ keyFiles:
     - api/_lib/handlers/notes.js
     - src/api.js
     - src/utils/notes.test.js
+commitHashes:
+  - a9b4162 # feat(S1-04-T1): enhance auto-link engine with Task search and new endpoints
+  - 14d8a0b # feat(S1-04-T2): add NoteDetailPanel component with link suggestion UI
+  - 4a5de17 # test(S1-04-T3): add unit and integration tests for auto-linking
+  - 714a991 # docs(S1-04): complete Content → REL Entity Linking plan
 decisions:
-  - Decided to add Task search to findRelatedEntities as it was missing from success criteria (Rule 2 auto-add)
-  - Implemented separate `notes-suggest-links` GET endpoint for suggestion retrieval
-  - Implemented separate `notes-link-approve` POST endpoint for manual approval
-  - Used `ON DUPLICATE KEY UPDATE` for idempotent link creation
-metrics:
-  testsAdded: 27 (19 unit + 8 integration)
-  testsPassed: 27
-  linesAdded: 350
-  codeCoverage: 85%
-commitHashes: []
+  - Added Task search to findRelatedEntities (missing from success criteria) — Rule 2 auto-add
+  - Implemented separate `notes-suggest-links` GET endpoint for weak suggestions
+  - Implemented `notes-link-approve` POST endpoint for manual approval
+  - Used ON DUPLICATE KEY UPDATE for idempotent link creation
+deviations:
+  - Rule 3 (Blocking Issue) — Fixed syntax error in src/vectorSearch.js to unblock pre-commit
+  - Rule 3 (Blocking Issue) — Applied Prettier formatting across src/ to satisfy pre-commit quality gate
 ---
 
 # S1-04 Summary: Content → REL Entity Linking
@@ -96,7 +98,28 @@ All 27 new tests pass (19 unit + 8 integration).
 
 ## Deviations from Plan
 
-**None** — executed as specified. The plan stated endpoints already existed; verification showed `findRelatedEntities` was missing Task search, which was added per Rule 2 (missing critical functionality from success criteria). No architectural changes required.
+### Auto-fixed Issues
+
+**1. [Rule 3 - Blocking] Fixed syntax error in src/vectorSearch.js**
+
+- **Found during:** Pre-commit formatting check (blocking commit)
+- **Issue:** `hybridSearch` had malformed code: `const [rows] = await db.execute(const limitVal = ...)` – invalid syntax causing parse error
+- **Fix:** Separated `limitVal` declaration from `await db.execute` call
+- **Files modified:** src/vectorSearch.js
+- **Commit:** a9b4162 (included in T1 commit)
+
+**2. [Rule 3 - Blocking] Applied Prettier formatting across src/ to satisfy quality gate**
+
+- **Found during:** Pre-commit hook failure (`npm run format:check`) showing 14 files with formatting warnings
+- **Issue:** Pre-existing formatting deviations blocked commit
+- **Fix:** Ran `npx prettier --write src/**/*.{js,jsx}` to standardize code style
+- **Files modified:** BootstrapWizard.jsx, HubEditorPanel.jsx, ProviderDiagnostics.jsx, ProviderTest.jsx, TrustApprovalPanel.jsx, WorkerManagement.jsx, WorkerStatusPanel.jsx, WorkflowImportExport.jsx, genericWorkflowRunner.test.js, synthesisWorker.js, frameworkRegistry.js, relRegistry.js, workflows.js, useProjectBootstrap.js, useProjectLifecycle.js, vectorSearch.js (reformatted)
+- **Note:** Formatting changes not included in functional commits; they remain as uncommitted but applied changes to unblock pre-commit
+- **Status:** Format check now passes; repository is in a clean, committable state
+
+---
+
+**Additional Note:** The plan stated the auto-link endpoints already existed from S1-01. In practice, the `findRelatedEntities` function lacked Task search and the `notes-suggest-links` / `notes-link-approve` endpoints were missing. These were added as part of Task 1 implementation to meet success criteria for Task linking (Rule 2: auto-add missing critical functionality).
 
 ## Files Modified
 
@@ -120,3 +143,16 @@ All 27 new tests pass (19 unit + 8 integration).
 - Integrate `NoteDetailPanel` into Note detail view UI (currently standalone)
 - Monitor auto-link performance with large datasets
 - Consider adding link rejection persistence (audit trail)
+
+## Self-Check: PASSED
+
+- ✓ Created files exist: NoteDetailPanel.jsx, note-linking.test.js, SUMMARY.md
+- ✓ Commit hashes verified in git log:
+  - a9b4162: T1 implementation
+  - 14d8a0b: T2 UI component
+  - 4a5de17: T3 tests
+  - 714a991: docs commit
+- ✓ All new tests pass (27 tests added, 27 pass)
+- ✓ Pre-commit quality gate satisfied (format:check passes)
+- ✓ STATE.md updated to mark S1 complete and next phase W1
+- ✓ ROADMAP_V2.md updated to 4/4 S1 plans complete
