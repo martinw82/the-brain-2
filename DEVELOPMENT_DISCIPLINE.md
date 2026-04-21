@@ -1,4 +1,5 @@
 # DEVELOPMENT_DISCIPLINE.md
+
 **Version:** 1.0 — April 2026  
 **Status:** Mandatory operating manual for anyone touching the Spine codebase.
 
@@ -10,8 +11,11 @@
 2. `BRAIN_WORKER_CONTRACT.md` — how Brain and Worker communicate
 3. `.planning/ROADMAP.md` — what sprint is active and what the current ticket is
 4. `CURRENT_PAIN_LOG.md` — known issues and observations from previous runs
+5. `.planning/STATE.md` — current project state (synced with PHASE_INDEX.md)
 
-Do not start any work without reading these four documents in this session. No exceptions.
+Do not start any work without reading these five documents in this session. No exceptions.
+
+**State Sync Rule:** If STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence. Update STATE.md when this happens.
 
 ---
 
@@ -35,15 +39,15 @@ This rule applies to every human developer, coding agent, and AI assistant worki
 
 These are the only living documentation files that matter:
 
-| File | Purpose |
-|---|---|
-| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
-| `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
-| `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
-| `.planning/ROADMAP.md` | Sprint overview — one-pager with links to sprint files |
-| `CURRENT_PAIN_LOG.md` | Observations, failures, known issues (append-only) |
-| `SYSTEM_REFERENCE_V2.md` | Factual codebase handbook — schema, files, agents, APIs |
-| `/sprints/SPRINT_N_*.md` | Active and archived sprint detail |
+| File                           | Purpose                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails                         |
+| `BRAIN_WORKER_CONTRACT.md`     | Brain/Worker handshake protocol                         |
+| `DEVELOPMENT_DISCIPLINE.md`    | This file — how to work                                 |
+| `.planning/ROADMAP.md`         | Sprint overview — one-pager with links to sprint files  |
+| `CURRENT_PAIN_LOG.md`          | Observations, failures, known issues (append-only)      |
+| `SYSTEM_REFERENCE_V2.md`       | Factual codebase handbook — schema, files, agents, APIs |
+| `/sprints/SPRINT_N_*.md`       | Active and archived sprint detail                       |
 
 **Everything else is archived.** If you need historical context, check `/archive`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above. If you think a new file is needed, it probably isn't — add a section to the appropriate canonical doc instead.
 
@@ -62,6 +66,7 @@ Each sprint has its own file in `/sprints/`:
 ### Transitioning a Sprint
 
 When the active sprint's validation checkpoint passes:
+
 1. Update the sprint file header to `✅ ARCHIVED`
 2. Update `.planning/ROADMAP.md` sprint table — set the completed sprint to ARCHIVED, next sprint to ACTIVE
 3. Open the next sprint's stub file and write the full detailed tickets based on current state
@@ -77,7 +82,7 @@ Every new session — whether you're a human developer, a coding agent, or Marti
 1. Read or reference the four canonical documents listed above.
 2. Check `CURRENT_PAIN_LOG.md` for any unresolved issues from the previous session.
 3. Open the **ACTIVE** sprint file in `/sprints/` — confirm which ticket is currently in progress.
-4. State the alignment: *"Working on [Ticket ID] in [Sprint file]. Alignment to Anchor + Contract: yes/no — [one sentence]."*
+4. State the alignment: _"Working on [Ticket ID] in [Sprint file]. Alignment to Anchor + Contract: yes/no — [one sentence]."_
 
 If you're a coding agent starting a new session, paste the canonical documents and the active sprint file into your context. Do not rely on memory of previous sessions.
 
@@ -106,6 +111,7 @@ At the end of every session or PR:
 ## How to Handle Ticket Work
 
 Every ticket must:
+
 1. Open with the alignment statement (Anchor + Contract: yes/no + one sentence)
 2. State clearly what files will be touched and what the risk level is
 3. Be implemented in the smallest possible increment

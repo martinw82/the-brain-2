@@ -270,7 +270,20 @@ const MetadataEditor = ({
 
           {/* Category - Dropdown with predefined options */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Category</label>
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Category
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="What type of content is this file?"
+              >
+                (?)
+              </span>
+            </label>
             <select
               style={{ ...S.sel, fontSize: 9, width: '100%' }}
               value={category}
@@ -294,7 +307,20 @@ const MetadataEditor = ({
 
           {/* Status */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Status</label>
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Status
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="Current progress of this file's work"
+              >
+                (?)
+              </span>
+            </label>
             <select
               style={{ ...S.sel, fontSize: 9, width: '100%' }}
               value={status}
@@ -310,7 +336,20 @@ const MetadataEditor = ({
 
           {/* Custom Fields */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Custom Fields</label>
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Custom Fields
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="Add your own key-value pairs for custom tagging (e.g. priority:high, owner:martin)"
+              >
+                (?)
+              </span>
+            </label>
             {Object.entries(customFields).map(([key, value]) => (
               <div
                 key={key}

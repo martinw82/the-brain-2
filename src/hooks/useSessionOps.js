@@ -58,13 +58,34 @@ export default function useSessionOps(deps) {
   const endSession = async () => {
     const dur = sessionSecs,
       log = sessionLog;
-    if (log.trim()) {
-      const entry = `\n## ${new Date().toISOString().slice(0, 10)} — ${fmtTime(dur)}\n\n${log}\n`;
-      const proj = projects.find((p) => p.id === focusId);
-      if (proj) {
-        const current = (proj.files || {})['DEVLOG.md'] || '';
-        await saveFile(focusId, 'DEVLOG.md', current + entry);
-      }
+    const now = new Date();
+    const proj = projects.find((p) => p.id === focusId);
+
+    // 1. Save to sessions/ folder (unique timestamp)
+    if (log.trim() && proj) {
+      const dateStr = now.toISOString().split('T')[0];
+      const timeStr =
+        now.toISOString().slice(11, 19).replace(/[T:]/g, '') +
+        '-' +
+        Date.now().toString(36);
+      const sessionFile = `sessions/${dateStr}-${timeStr}.md`;
+      const sessionContent = `---
+project: ${proj.name}
+duration: ${fmtTime(dur)}
+started: ${sessionStart.current?.toISOString()}
+ended: ${now.toISOString()}
+---
+
+${log}
+`;
+      await saveFile(focusId, sessionFile, sessionContent);
+    }
+
+    // 2. Save to DEVLOG (appends entry)
+    if (log.trim() && proj) {
+      const entry = `\n## ${now.toISOString().slice(0, 10)} — ${fmtTime(dur)}\n\n${log}\n`;
+      const current = (proj.files || {})['DEVLOG.md'] || '';
+      await saveFile(focusId, 'DEVLOG.md', current + entry);
     }
     // Only log session if there was actual time recorded and a project in focus
     if (dur > 0 && focusId) {
