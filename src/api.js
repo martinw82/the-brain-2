@@ -846,6 +846,17 @@ export const workflowInstances = {
   // Delete instance
   delete: (instanceId) =>
     del(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`),
+
+  // W1-01: Verify workflow template from file system
+  verifyTemplate: (templateId) =>
+    get(`${BASE}/api/data?resource=verify-template&id=${templateId}`),
+
+  // W1-01: Complete workflow and create Asset entity
+  completeWorkflow: (instanceId, templateId) =>
+    post(`${BASE}/api/data?resource=workflow-complete`, {
+      workflow_instance_id: instanceId,
+      template_id: templateId,
+    }),
 };
 
 // ── AGENT EXECUTION (Phase 5.6) ──────────────────────────────
