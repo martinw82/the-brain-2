@@ -1,5 +1,9 @@
 # The Brain - User Guide
 
+> **Version 2.0** - Updated 2026-04-22
+>
+> Includes: Task System, Intelligent Sorting, Working Workflows
+
 A comprehensive guide to using The Brain for knowledge management and AI-assisted workflows.
 
 ---
@@ -7,6 +11,7 @@ A comprehensive guide to using The Brain for knowledge management and AI-assiste
 ## What is The Brain?
 
 The Brain is an intelligent knowledge graph system that:
+
 - Stores your projects, files, notes, and ideas
 - Links everything together relationships
 - Uses AI to summarize and connect content
@@ -34,13 +39,13 @@ Include in headers: `Authorization: Bearer <token>`
 
 Every item in The Brain gets a unique URI:
 
-| Entity Type | URI Format | Example |
-|-------------|-----------|---------|
-| Project | `brain://project-id` | `brain://myproj` |
-| File | `brain://project/filename.md` | `brain://myproj/research.md` |
-| Note | `brain://rel/uuid` | `brain://rel/abc-123` |
-| Workflow Run | `brain://wf/run-id` | `brain://wf/run-17760` |
-| Workflow Step | `brain://wf/run-id/step-n` | `brain://wf/run-17760/step-2` |
+| Entity Type   | URI Format                    | Example                       |
+| ------------- | ----------------------------- | ----------------------------- |
+| Project       | `brain://project-id`          | `brain://myproj`              |
+| File          | `brain://project/filename.md` | `brain://myproj/research.md`  |
+| Note          | `brain://rel/uuid`            | `brain://rel/abc-123`         |
+| Workflow Run  | `brain://wf/run-id`           | `brain://wf/run-17760`        |
+| Workflow Step | `brain://wf/run-id/step-n`    | `brain://wf/run-17760/step-2` |
 
 ### 2. Tags
 
@@ -69,6 +74,7 @@ POST /api/data?resource=rel-relationships
 ### 4. Summaries (L0/L1/L2)
 
 AI-generated summaries:
+
 - **L0**: Quick one-line summary
 - **L1**: Operational details (what to do)
 - **L2**: Full context
@@ -149,32 +155,35 @@ POST /api/data?resource=workflow-entity
 
 Use these when linking entities:
 
-| Type | Use When |
-|------|----------|
+| Type           | Use When                                       |
+| -------------- | ---------------------------------------------- |
 | `created_from` | B was made from A (e.g., script from research) |
-| `produces` | A creates B |
-| `depends_on` | A needs B to work |
-| `relates_to` | General connection |
-| `references` | A mentions B |
-| `supports` | A validates B |
-| `contradicts` | A conflicts with B |
-| `contains` | A has B inside |
-| `part_of` | B belongs to A |
+| `produces`     | A creates B                                    |
+| `depends_on`   | A needs B to work                              |
+| `relates_to`   | General connection                             |
+| `references`   | A mentions B                                   |
+| `supports`     | A validates B                                  |
+| `contradicts`  | A conflicts with B                             |
+| `contains`     | A has B inside                                 |
+| `part_of`      | B belongs to A                                 |
 
 ---
 
 ## The UI
 
 ### Project Tab
+
 - List all projects
 - See status, next actions, tags
 
 ### Editor Tab
+
 - Edit files within a project
 - Add tags (shows brain:// URI)
 - See metadata
 
 ### Brain Tab
+
 - **REL Explorer**: Visualize entity connections
 - **Tags**: See all tags and counts
 - **Diagnostics**: System health
@@ -192,14 +201,14 @@ Use these when linking entities:
 
 ## API Reference
 
-| Resource | Methods | Description |
-|----------|---------|-------------|
-| `rel` | GET, POST | Entity CRUD |
-| `entity-tags` | GET, POST, DELETE | Tag management |
-| `rel-relationships` | GET, POST, DELETE | Link entities |
-| `workflow-entity` | POST | Create workflow with links |
-| `projects` | GET, POST, PUT | Project management |
-| `file_metadata` | GET, POST | File management |
+| Resource            | Methods           | Description                |
+| ------------------- | ----------------- | -------------------------- |
+| `rel`               | GET, POST         | Entity CRUD                |
+| `entity-tags`       | GET, POST, DELETE | Tag management             |
+| `rel-relationships` | GET, POST, DELETE | Link entities              |
+| `workflow-entity`   | POST              | Create workflow with links |
+| `projects`          | GET, POST, PUT    | Project management         |
+| `file_metadata`     | GET, POST         | File management            |
 
 ---
 
