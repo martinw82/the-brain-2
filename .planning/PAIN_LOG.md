@@ -645,3 +645,115 @@ All 5 endpoints now return valid responses (not 500):
 - `api/_lib/handlers/staging.js` — Auto-categorize on moveToFolder (existing, extend)
 - `api/_lib/handlers/entities.js` — Note → Project linking (existing, extend)
 - `src/components/BrainDumpPanel.jsx` — UI for dump analysis (new)
+
+---
+
+## 2026-04-23 — Session Start: Additional Bugs Reported
+
+### 🔴 My Tasks: Missing "Show All" button for REL tasks
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- Brain Command tab has "My Tasks" section
+- Shows some tasks but no "Show All" button to display ALL tasks from REL database
+- Need to toggle between "pending only" and "all tasks"
+
+**Files to investigate:**
+
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/hooks/useTaskOps.js`
+- `api/data.js` (tasks endpoint)
+
+---
+
+### 🔴 Diagnostics UI: REL Entries tab shows "no entries"
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- New REL Entries tab added to Diagnostics UI
+- Shows "no entries to display" but REL database has entries (108 entities)
+- Likely query returning 0 rows or incorrect endpoint
+
+**Files to investigate:**
+
+- `api/_lib/handlers/entities.js` (rel endpoint)
+- `src/components/diagnostics/...` (REL Entries component)
+
+---
+
+### ⚠️ REL Logging Format: Verify correct format
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- Need to confirm all entity writes to REL use correct format
+- Check: `rel_entities` columns, metadata structure, link format
+- Some handlers may be writing with wrong schema
+
+**Files to investigate:**
+
+- `api/_lib/handlers/entities.js`
+- `api/_lib/handlers/tasks.js`
+- `api/_lib/relTracking.js`
+- `src/synthesisWorker.js`
+
+---
+
+### 🔴 Provider Diagnostics: All tests return 404
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- In Diagnostics UI, all "Provider Tests" return error 404
+- Endpoint likely changed or route mapping broken
+
+**Files to investigate:**
+
+- `api/_lib/providers.js`
+- `api/data.js` (provider test endpoint)
+- Route mapping in Next.js
+
+---
+
+### 🔴 Page Load: Too Many API Calls (documented)
+
+**Opened:** 2026-04-20 | **Status:** OPEN
+
+**Problem:**
+
+- 10+ simultaneous API calls on page load
+- Rate limit hits immediately
+- 429 errors flood console
+
+**Fix needed:**
+
+- Batch into single `/api/status` endpoint
+- Lazy load non-critical data
+
+---
+
+### 🟡 Orphan Cleanup: Reports 0, UI shows old
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- "Clean orphans" button logs "Cleaned 0 orphan approval(s)"
+- Old workflows still show in UI
+
+---
+
+### 🟡 Aborted Workflows: Status not updating
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- User aborts workflow, status still shows "running"
+- Abort handler not updating status column correctly
