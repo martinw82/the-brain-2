@@ -650,6 +650,30 @@ All 5 endpoints now return valid responses (not 500):
 
 ## 2026-04-23 — Session Start: Additional Bugs Reported
 
+### ✅ Diagnostics UI: REL Entries tab shows "no entries" — FIXED
+
+**Opened:** 2026-04-23
+**Fixed:** 2026-04-23 (commit 593f069)
+
+**Root cause:**
+
+- `api/_lib/handlers/entities.js` had `entity: handleEntities` registered in data.js
+- But no handler case existed for `resource === 'entity'` in entities.js
+- Function fell through to `return null;` at line 1191
+- UI received empty response, showed "no entries"
+
+**Fix:**
+
+- Added handler for `resource === 'entity'` at entities.js:733-760
+- Queries `rel_entities` table like the 'rel' resource does
+- Returns `{ entities: rows, count: rows.length }`
+
+**Files Modified:**
+
+- `api/_lib/handlers/entities.js`
+
+---
+
 ### 🔴 My Tasks: Missing "Show All" button for REL tasks
 
 **Opened:** 2026-04-23
