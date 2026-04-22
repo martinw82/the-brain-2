@@ -284,7 +284,12 @@ const HANDLERS = {
     const effectiveUserId = userId || 'system';
 
     // Also save raw content as a file in the project folder
-    const projectId = 'the-brain-2026';
+    // Derive projectId from project_uri, default to 'root-user' for captures without project assignment
+    const projectUri = project_uri || 'project:the-brain-2026';
+    let projectId = 'root-user';
+    if (projectUri && projectUri.startsWith('project:')) {
+      projectId = projectUri.replace('project:', '');
+    }
     const dateStr = new Date().toISOString().split('T')[0];
     const timeStr =
       new Date()
