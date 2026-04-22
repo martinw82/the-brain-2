@@ -2,6 +2,7 @@
 
 > **Status:** This file overrides standard protocol
 > **Read this first** — before any gsd or planning commands
+> **Last updated:** 2026-04-23
 
 ---
 
@@ -15,10 +16,18 @@ When you (any AI agent) join this project:
 1. AGENTS.md (this file) — overrides everything
 2. DEVELOPMENT_DISCIPLINE.md — how work happens
 3. DEVELOPMENT_RITUAL.md — Ctxo commands
-4. CURRENT_PAIN_LOG.md — known issues
+4. .planning/PAIN_LOG.md — known issues
 ```
 
 Do not start any ticket until you've read these 4 files.
+
+### Step 2: Check Current State
+
+```bash
+cat .planning/SESSION.md     # Last session summary (1-liner)
+cat .planning/STATE.md      # Current phase/ticket
+git log --oneline -10        # Recent commits (ground truth)
+```
 
 ---
 
@@ -26,16 +35,18 @@ Do not start any ticket until you've read these 4 files.
 
 ### Check Where We Are
 
-```bash
-# Either:
-cat .planning/STATE.md                # Current phase/ticket
-# Or:
-cat sprints/SPRINT_*-COMPLETE.md       # Most recent archived sprint
-```
+| Need to know...     | Read this                                           |
+| ------------------- | --------------------------------------------------- |
+| What just happened? | `.planning/SESSION.md`                              |
+| What's active?      | `.planning/STATE.md` or `.planning/PHASE_INDEX.md`  |
+| What's been done?   | `.planning/CHRONOLOGICAL.md` (last 50 lines)        |
+| What's broken?      | `.planning/PAIN_LOG.md`                             |
+| What's next?        | `.planning/ROADMAP.md` or `.planning/ROADMAP_V2.md` |
+| Phase details?      | `.planning/phases/{phase}/`                         |
 
 ### Next Ticket
 
-Work tickets in sequence from `.planning/phases/` or `/sprints/` — whichever shows as ACTIVE.
+Work tickets in sequence from `.planning/phases/` — whichever phase shows as PENDING or ACTIVE.
 
 ---
 
@@ -52,7 +63,7 @@ ctxo_get_blast_radius --symbolId X    # Check impact before change
 
 ```
 ctxo_find_dead_code                 # Verify no dead code
-npm test                        # Run tests
+npm test                           # Run tests
 ```
 
 ---
@@ -62,9 +73,10 @@ npm test                        # Run tests
 **Must do (in order):**
 
 ```
-1. Update CURRENT_PAIN_LOG.md — what you found/fixed/didn't finish
-2. Update .planning/temp/CHRONOLOGICAL.md — brief timeline entry
-3. Commit: [Ticket-ID] Summary — Alignment: yes
+1. Update .planning/PAIN_LOG.md — what you found/fixed/didn't finish
+2. Update .planning/CHRONOLOGICAL.md — session summary
+3. Update .planning/SESSION.md — next session pickup
+4. Commit: [Ticket-ID] Summary �� Alignment: yes
 ```
 
 ---
@@ -75,7 +87,7 @@ npm test                        # Run tests
 | -------------------------------- | ------------------------------------ |
 | Read AGENTS.md first             | Overrides default protocol           |
 | Read DEV_DISCIPLINE sections 1-4 | Mandatory context                    |
-| Update CURRENT_PAIN_LOG.md       | If it's not logged, it didn't happen |
+| Update PAIN_LOG.md               | If it's not logged, it didn't happen |
 | Work tickets in sequence         | Don't skip ahead                     |
 | Brain stays boss                 | Per BRAIN_ARCHITECTURE_ANCHOR.md     |
 
@@ -83,16 +95,17 @@ npm test                        # Run tests
 
 ## Files That Matter
 
-| File                        | Purpose                    |
-| --------------------------- | -------------------------- |
-| `AGENTS.md`                 | This file — read first     |
-| `DEVELOPMENT_DISCIPLINE.md` | Operating rules            |
-| `DEVELOPMENT_RITUAL.md`     | Ctxo commands              |
-| `CURRENT_PAIN_LOG.md`       | Issue tracker              |
-| `CHRONOLOGICAL.md`          | Timeline (.planning/temp/) |
+| File                         | Purpose                |
+| ---------------------------- | ---------------------- |
+| `AGENTS.md`                  | This file — read first |
+| `DEVELOPMENT_DISCIPLINE.md`  | Operating rules        |
+| `DEVELOPMENT_RITUAL.md`      | Ctxo commands          |
+| `.planning/SESSION.md`       | Last session (1-liner) |
+| `.planning/PAIN_LOG.md`      | Issue tracker          |
+| `.planning/CHRONOLOGICAL.md` | Session history        |
+| `.planning/PHASE_INDEX.md`   | Phase registry & links |
+| `.planning/ROADMAP.md`       | Active roadmap         |
+| `.planning/STATE.md`         | Current position       |
+| `.planning/phases/*/`        | Phase plans & tickets  |
 
----
-
-**Remember:** If it's not in CURRENT_PAIN_LOG.md + CHRONOLOGICAL.md, it didn't happen.
-
-_Last updated: 2026-04-21_
+**Remember:** If it's not in PAIN_LOG.md + CHRONOLOGICAL.md + SESSION.md, it didn't happen.

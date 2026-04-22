@@ -578,4 +578,32 @@ The Brain ↔ Worker architecture is now fully implemented:
 
 ---
 
-_Last consolidated: 2026-04-22_
+## 2026-04-23 — Documentation Consolidation
+
+### Session: Documentation Structure Fix
+
+**Problem:** CHRONOLOGICAL.md was in `.planning/temp/` (wrong), CURRENT_PAIN_LOG.md was in root (wrong), SESSION.md was missing.
+
+**Completed:**
+
+| Action                                                           | Status  |
+| ---------------------------------------------------------------- | ------- |
+| Moved CHRONOLOGICAL.md to `.planning/`                           | ✅ Done |
+| Renamed CURRENT_PAIN_LOG.md → PAIN_LOG.md, moved to `.planning/` | ✅ Done |
+| Created SESSION.md (1-liner, crash-safe)                         | ✅ Done |
+| Updated AGENTS.md with new file paths                            | ✅ Done |
+| Updated DEVELOPMENT_DISCIPLINE.md with new file paths            | ✅ Done |
+| Archived old temp files to `.planning/temp/old/`                 | ✅ Done |
+
+**Files Modified:**
+
+- `AGENTS.md` — Updated all file references to `.planning/`
+- `DEVELOPMENT_DISCIPLINE.md` — Updated all file references to `.planning/`
+
+**Next:** Continue debugging or start new phase. Check `.planning/ROADMAP_V2.md`.
+
+**Open issues:** See `.planning/PAIN_LOG.md`
+
+---
+
+_Last consolidated: 2026-04-23_

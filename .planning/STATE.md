@@ -3,55 +3,55 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-21T23:33:18.725Z'
-last_activity: 2026-04-21 -- T1 Task System phase complete (4/4 plans)
-progress:
-  total_phases: 9
-  completed_phases: 8
-  total_plans: 24
-  completed_plans: 18
-  percent: 75
+last_updated: '2026-04-23T01:46:00+08:00'
+last_activity: 2026-04-23 -- Documentation consolidation (CHRONOLOGICAL moved, AGENTS.md/DEV_DISCIPLINE updated)
 ---
 
-# Project State: v1.0 Complete 🎉
+# Project State: v1.1 Tuning & Bug Fixes
 
-## ✅ Milestone Status: COMPLETE
+## ✅ Milestone Status: IN PROGRESS
 
-All 8 phases executed successfully. Now in **tuning & debugging** phase before production.
+All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
 
-## Project Reference
+## Documentation Structure
 
-See: .planning/PROJECT.md (updated 2026-04-06)
+| File                         | Purpose                        |
+| ---------------------------- | ------------------------------ |
+| `.planning/SESSION.md`       | Last session summary (1-liner) |
+| `.planning/PAIN_LOG.md`      | Open issues (moved from root)  |
+| `.planning/CHRONOLOGICAL.md` | Full session history           |
+| `.planning/PHASE_INDEX.md`   | Phase registry with plan links |
+| `.planning/ROADMAP.md`       | Active roadmap                 |
+| `.planning/ROADMAP_V2.md`    | Updated v2.0 roadmap           |
+| `.planning/phases/{name}/`   | Phase plans and summaries      |
 
-**Core value:** REL entity graph as the backbone for contextual memory — the system always knows "all things" and their relationships, enabling intelligent recommendations with provenance
+## Task ↔ Plan Linkage
 
-**For current priorities:** See PROJECT_INTERVIEW.md (answered 2026-04-21)
-**Active roadmap:** .planning/ROADMAP_V2.md (v2.0 from interview)
+- **Tasks:** Stored in REL (`rel_entities` type=Task) and `brain:/the-brain-2026/TASKS.md`
+- **Plans:** Stored in `.planning/phases/{name}/{plan-id}-PLAN.md`
+- **Link:** PHASE_INDEX.md maps tasks to phase plans
 
 ## Current Position
 
-Phase: ALL COMPLETE → Ready for Verification
-Status: v2.0 Roadmap complete
-Last activity: 2026-04-22 -- All phases verification complete
+Phase: ALL CORE COMPLETE → Ready for Debugging or New Phase
+Status: v1.1 Tuning & Bug Fixes
+Last activity: 2026-04-23 -- Documentation consolidation
 
-Phase T1 (Task System): Complete ✓ (4/4)
-Phase S1: Intelligent Sorting — Complete ✓ (4/4)
+### Completed Phases
 
-- S1-01: Hybrid Dump Parser ✓ (28 tests)
-- S1-02: Project Suggestion Engine ✓ (20 tests)
-- S1-03: Auto-categorize Staging ✓ (8 tests)
-- S1-04: Content → REL Entity Linking ✓ (27 tests)
-  Phase W1: Working Workflows — Complete ✓ (4/4)
-- W1-01: YouTube Pipeline E2E ✓
-- W1-02: Content Factory ✓
-- W1-03: Competition Hunter ✓
-- W1-04: Workflow Metrics ✓
+| Phase | Name                | Status         | Plans  |
+| ----- | ------------------- | -------------- | ------ |
+| 01-09 | Core phases         | ✅ Complete    | ~20/20 |
+| T1    | Task System         | ✅ Complete    | 4/4    |
+| S1    | Intelligent Sorting | ✅ Complete    | 4/4    |
+| W1    | Working Workflows   | ✅ Complete    | 4/4    |
+| U1    | UI Overhaul         | ⏳ In Progress | 2/5    |
 
-**TOTAL: 12/12 plans complete ✓**
+**TOTAL: 12/12 S1/W1/T1 plans complete ✓**
 
 ---
 
-## Known Issues (from CURRENT_PAIN_LOG.md)
+## Known Issues (from .planning/PAIN_LOG.md)
 
 | Priority  | Issue                           | Description                                     |
 | --------- | ------------------------------- | ----------------------------------------------- |
@@ -62,43 +62,13 @@ Phase S1: Intelligent Sorting — Complete ✓ (4/4)
 
 ---
 
-## v1.0 Completed Phases
+## Session Start Ritual
 
-| Phase | Name                       | Plans | Status      |
-| ----- | -------------------------- | ----- | ----------- |
-| 01    | REL System Unification     | 1/1   | ✅ Complete |
-| 02    | Workflow State Persistence | 4/4   | ✅ Complete |
-| 03    | Workflow Retry & Timeout   | 3/3   | ✅ Complete |
-| 04    | DAG Execution Engine       | 2/2   | ✅ Complete |
-| 05    | Workflow Builder UI        | 2/2   | ✅ Complete |
-| 06    | AI Provider Stability      | 3/3   | ✅ Complete |
-| 07    | Entity Context Injection   | 1/1   | ✅ Complete |
-| 08    | Provider Diagnostics UI    | 1/1   | ✅ Complete |
-| 09    | REL Hardening & Memory     | 7/7   | ✅ Complete |
+Per DEVELOPMENT_DISCIPLINE.md:
 
-## Performance Metrics
-
-**Velocity:**
-
-- Total plans completed: 17
-- Average duration: 2 min/plan
-- Total execution time: ~0.5 hours
-
----
-
-## Session Continuity
-
-Last session: S1
-Status: S1 plans created (4 plans), ready to execute S1-01
-Next: S1-01: Hybrid Dump Parser (execute first)
-
-## Session Start Ritual (Required)
-
-Per DEVELOPMENT_DISCIPLINE.md, before any work:
-
-1. Read BRAIN_ARCHITECTURE_ANCHOR.md
-2. Read BRAIN_WORKER_CONTRACT.md
-3. Read .planning/ROADMAP.md (current)
-4. Read CURRENT_PAIN_LOG.md (open issues)
+1. Read `.planning/SESSION.md` — last session summary
+2. Read `.planning/PAIN_LOG.md` — open issues
+3. Read `.planning/ROADMAP_V2.md` — current phase and next steps
+4. Check `git log --oneline -10` — verify recent commits
 
 Also: When STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence.
