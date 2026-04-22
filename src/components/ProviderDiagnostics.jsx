@@ -798,6 +798,115 @@ const FREE_CASCADE_ORDER = [
   'meta-llama/llama-3.3-70b-instruct:free',
 ];
 
+function RELTEntriesTab() {
+  const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadEntries();
+  }, []);
+
+  const loadEntries = async () => {
+    setLoading(true);
+    try {
+      const r = await dataApi.getData('entity', { limit: 20 });
+      const ents = r.entities || r.rows || [];
+      setEntries(Array.isArray(ents) ? ents.slice(0, 20) : []);
+    } catch (e) {
+      console.error('[RELTEntriesTab] load error:', e);
+    }
+    setLoading(false);
+  };
+
+  const getStatusColor = (s) => {
+    if (s === 'complete' || s === 'done') return C.green;
+    if (s === 'pending_synthesis') return C.amber;
+    if (s === 'error') return C.red;
+    return C.muted;
+  };
+
+  return (
+    <div
+      style={{
+        background: C.surface,
+        border: `1px solid ${C.border}`,
+        borderRadius: 8,
+        padding: 16,
+      }}
+    >
+      <div
+        style={{
+          marginBottom: 12,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#e2e8f0' }}>
+          Latest 20 REL Entries
+        </div>
+        <button
+          onClick={loadEntries}
+          disabled={loading}
+          style={{ ...S.btn('ghost'), fontSize: 10 }}
+        >
+          {loading ? 'Loading...' : '↻ Refresh'}
+        </button>
+      </div>
+      {loading ? (
+        <div style={{ color: C.muted, fontSize: 11 }}>Loading...</div>
+      ) : entries.length === 0 ? (
+        <div style={{ color: C.muted, fontSize: 11 }}>No entries found</div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {entries.map((e, i) => (
+            <div
+              key={i}
+              style={{
+                display: 'flex',
+                gap: 8,
+                fontSize: 10,
+                fontFamily: C.mono,
+                padding: '4px 8px',
+                background: i % 2 === 0 ? C.bg : 'transparent',
+                borderRadius: 4,
+              }}
+            >
+              <span style={{ color: C.muted, width: 30 }}>{i + 1}.</span>
+              <span style={{ color: C.blue, width: 80, flexShrink: 0 }}>
+                {e.type || 'unknown'}
+              </span>
+              <span
+                style={{
+                  color: getStatusColor(e.status),
+                  width: 100,
+                  flexShrink: 0,
+                }}
+              >
+                {e.status || 'none'}
+              </span>
+              <span
+                style={{
+                  color: '#e2e8f0',
+                  flex: 1,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {e.name || e.uri || e.l1_summary || '(no name)'}
+              </span>
+              <span style={{ color: C.muted, flexShrink: 0 }}>
+                {e.created_at ? new Date(e.created_at).toLocaleString() : ''}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function LogLine({ line }) {
   const isSuccess = line.includes('✓') || line.includes('SUCCESS');
   const isError =
@@ -1416,6 +1525,7 @@ export default function ProviderDiagnostics() {
     { id: 'test', label: 'Test' },
     { id: 'history', label: 'History' },
     { id: 'synthesis', label: 'Synthesis' },
+    { id: 'rel-entries', label: 'REL Entries' },
   ];
 
   return (
@@ -1476,6 +1586,7 @@ export default function ProviderDiagnostics() {
       {activeTab === 'test' && <TestTab />}
       {activeTab === 'history' && <HistoryTab />}
       {activeTab === 'synthesis' && <SynthesisTab />}
+      {activeTab === 'rel-entries' && <RELTEntriesTab />}
     </div>
   );
 }

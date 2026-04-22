@@ -768,7 +768,7 @@ export default function BrainTabsPanel({ ctx }) {
                       </div>
                     );
                   })}
-                {tasks.filter((t) => t.status !== 'complete').length > 5 && (
+                {tasks.filter((t) => t.status !== 'complete').length >= 5 && (
                   <div
                     style={{
                       fontSize: 9,

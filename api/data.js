@@ -212,6 +212,7 @@ const HANDLERS = {
 
   // entities
   rel: handleEntities,
+  entity: handleEntities,
   'smart-dump': handleEntities,
   synthesis: handleEntities,
   temporal: handleEntities,
@@ -337,14 +338,14 @@ ${content}
 
     // Get pending synthesis count
     const [pending] = await db.execute(
-      `SELECT COUNT(*) as count FROM rel_entities WHERE status_detail='pending_synthesis'`
+      `SELECT COUNT(*) as count FROM rel_entities WHERE status='pending_synthesis'`
     );
 
     // Get staging area stats
     const [stagingStats] = await db.execute(
       `SELECT 
         COUNT(*) as total,
-        SUM(CASE WHEN status_detail = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
+        SUM(CASE WHEN status = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
        FROM rel_entities 
        WHERE type='Staging' AND domain='intake'`
     );
