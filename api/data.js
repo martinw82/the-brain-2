@@ -55,6 +55,8 @@ import handleSettings from './_lib/handlers/settings.js';
 import handleSync from './_lib/handlers/sync.js';
 import handleAdmin from './_lib/handlers/admin.js';
 import handleWorkflows from './_lib/handlers/workflows.js';
+import handleContentFactory from './_lib/handlers/contentFactory.js';
+import handleCompetitionPipeline from './_lib/handlers/competitionPipeline.js';
 import handleNotifications from './_lib/handlers/notifications.js';
 import handleTrust from './_lib/handlers/trust.js';
 import handleAuth from './_lib/handlers/auth.js';
@@ -422,6 +424,12 @@ ${content}
   // workflows
   workflows: handleWorkflows,
   'workflow-instances': handleWorkflows,
+  'verify-template': handleWorkflows,
+  'workflow-complete': handleWorkflows,
+
+  // W1: Working Workflows
+  'content-factory': handleContentFactory,
+  'competition-hunt': handleCompetitionPipeline,
 
   // notifications
   notifications: handleNotifications,
