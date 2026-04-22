@@ -15,7 +15,9 @@ async function mergeWithDiskFiles(hub, setDiskFiles) {
   if (!hub?.id) return;
   try {
     // Fetch disk files via API
-    const res = await fetch(`http://localhost:3100/api/data?resource=file_metadata&project_id=${hub.id}`);
+    const res = await fetch(
+      `http://localhost:3100/api/data?resource=file_metadata&project_id=${hub.id}`
+    );
     const data = await res.json();
     if (data.files) {
       setDiskFiles(data.files);

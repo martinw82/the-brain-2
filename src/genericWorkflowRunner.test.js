@@ -12,7 +12,7 @@ import {
   WorkflowParseError,
   WorkflowValidationError,
   ContractViolationError,
-  StepExecutionError
+  StepExecutionError,
 } from './genericWorkflowRunner.js';
 
 // Mock fetch for testing
@@ -27,16 +27,16 @@ describe('loadWorkflow', () => {
     const mockWorkflow = {
       id: 'test-workflow',
       name: 'Test Workflow',
-      steps: [{ id: 'step1', sop: 'Do something' }]
+      steps: [{ id: 'step1', sop: 'Do something' }],
     };
-    
+
     fetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockWorkflow
+      json: async () => mockWorkflow,
     });
-    
+
     const result = await loadWorkflow('test-workflow');
-    
+
     expect(result.id).toBe('test-workflow');
     expect(result.steps).toHaveLength(1);
     expect(fetch).toHaveBeenCalledWith('/agents/workflows/test-workflow.json');
@@ -48,18 +48,18 @@ describe('loadWorkflow', () => {
         {
           id: 'video-auto-pipeline',
           name: 'YouTube Pipeline',
-          steps: [{ id: 'research', sop: 'Research topic' }]
-        }
-      ]
+          steps: [{ id: 'research', sop: 'Research topic' }],
+        },
+      ],
     };
-    
+
     fetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockData
+      json: async () => mockData,
     });
-    
+
     const result = await loadWorkflow('video-auto-pipeline');
-    
+
     expect(result.id).toBe('video-auto-pipeline');
     expect(result.name).toBe('YouTube Pipeline');
     expect(result.steps).toHaveLength(1);
@@ -68,34 +68,38 @@ describe('loadWorkflow', () => {
   test('throws WorkflowNotFoundError for 404 response', async () => {
     fetch.mockResolvedValueOnce({
       ok: false,
-      status: 404
+      status: 404,
     });
-    
-    await expect(loadWorkflow('missing-workflow')).rejects.toThrow(WorkflowNotFoundError);
+
+    await expect(loadWorkflow('missing-workflow')).rejects.toThrow(
+      WorkflowNotFoundError
+    );
   });
 
   test('throws WorkflowParseError for invalid JSON', async () => {
     fetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => { throw new SyntaxError('Unexpected token'); }
+      json: async () => {
+        throw new SyntaxError('Unexpected token');
+      },
     });
-    
+
     await expect(loadWorkflow('bad-json')).rejects.toThrow(WorkflowParseError);
   });
 
   test('throws WorkflowNotFoundError when workflow id not in wrapped file', async () => {
     const mockData = {
-      workflows: [
-        { id: 'other-workflow', name: 'Other', steps: [] }
-      ]
+      workflows: [{ id: 'other-workflow', name: 'Other', steps: [] }],
     };
-    
+
     fetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockData
+      json: async () => mockData,
     });
-    
-    await expect(loadWorkflow('video-auto-pipeline')).rejects.toThrow(WorkflowNotFoundError);
+
+    await expect(loadWorkflow('video-auto-pipeline')).rejects.toThrow(
+      WorkflowNotFoundError
+    );
   });
 });
 
@@ -105,32 +109,32 @@ describe('validateWorkflow', () => {
       id: 'test',
       steps: [
         { id: 'step1', sop: 'Do something' },
-        { id: 'step2', sop: 'Do something else' }
-      ]
+        { id: 'step2', sop: 'Do something else' },
+      ],
     };
-    
+
     expect(() => validateWorkflow(workflow)).not.toThrow();
   });
 
   test('throws for missing steps array', () => {
     const workflow = { id: 'test' };
-    
+
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
     expect(() => validateWorkflow(workflow)).toThrow('steps');
   });
 
   test('throws for empty steps array', () => {
     const workflow = { id: 'test', steps: [] };
-    
+
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
   });
 
   test('throws for step without id', () => {
     const workflow = {
       id: 'test',
-      steps: [{ sop: 'No id here' }]
+      steps: [{ sop: 'No id here' }],
     };
-    
+
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
     expect(() => validateWorkflow(workflow)).toThrow('id');
   });
@@ -139,10 +143,10 @@ describe('validateWorkflow', () => {
     const workflow = {
       id: 'test',
       steps: [
-        { id: 'step1', sop: 'Do something', sub_workflow: { steps: [] } }
-      ]
+        { id: 'step1', sop: 'Do something', sub_workflow: { steps: [] } },
+      ],
     };
-    
+
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
     expect(() => validateWorkflow(workflow)).toThrow('sub-workflow');
   });
@@ -154,11 +158,11 @@ describe('validateWorkflow', () => {
         {
           id: 'step1',
           sop: 'Do something',
-          gates: [{ routes_to: 'worker' }]
-        }
-      ]
+          gates: [{ routes_to: 'worker' }],
+        },
+      ],
     };
-    
+
     expect(() => validateWorkflow(workflow)).toThrow(WorkflowValidationError);
     expect(() => validateWorkflow(workflow)).toThrow('brain');
   });
@@ -171,7 +175,7 @@ describe('Contract Violation Detection (S1-01 Step 4)', () => {
     expect(error.message).toBe('Test violation');
     expect(error.name).toBe('ContractViolationError');
   });
-  
+
   test('All error classes have correct codes', () => {
     const errors = [
       { cls: WorkflowNotFoundError, code: 'WORKFLOW_NOT_FOUND' },
@@ -181,7 +185,7 @@ describe('Contract Violation Detection (S1-01 Step 4)', () => {
       { cls: ContractViolationError, code: 'CONTRACT_VIOLATION' },
       { cls: StepExecutionError, code: 'STEP_EXECUTION_FAILED' },
     ];
-    
+
     errors.forEach(({ cls, code }) => {
       const err = new cls('test');
       expect(err.code).toBe(code);

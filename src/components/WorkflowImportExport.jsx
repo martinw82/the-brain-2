@@ -101,7 +101,9 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
           l1_summary: wf.name,
         }),
       });
-    } catch (e) { console.error('[REL]', e.message); }
+    } catch (e) {
+      console.error('[REL]', e.message);
+    }
   };
 
   const validateImportData = (data) => {
@@ -168,15 +170,21 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
   const handleConfirmImport = async () => {
     if (!importData) return;
     try {
-      const res = await fetch(`${window.location.origin}/api/data?resource=workflows`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(importData),
-      });
+      const res = await fetch(
+        `${window.location.origin}/api/data?resource=workflows`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(importData),
+        }
+      );
       const saved = await res.json();
       await saveToREL(saved.template || importData);
       onImport(importData);
-    } catch (e) { setImportError('Save failed: ' + e.message); return; }
+    } catch (e) {
+      setImportError('Save failed: ' + e.message);
+      return;
+    }
     setShowImportModal(false);
     setImportData(null);
     setPasteText('');
@@ -194,7 +202,9 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
       inputs: currentTemplate.inputs,
       edges: currentTemplate.edges,
     };
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -348,26 +358,45 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
                       value={pasteText}
                       onChange={(e) => {
                         setPasteText(e.target.value);
-                        if (!e.target.value.trim()) { setImportData(null); return; }
+                        if (!e.target.value.trim()) {
+                          setImportData(null);
+                          return;
+                        }
                         try {
                           const d = JSON.parse(e.target.value);
                           const err = validateImportData(d);
-                          if (err) { setImportError(err); setImportData(null); }
-                          else { setImportData(d); setImportError(null); }
-                        } catch { setImportError('Invalid JSON'); setImportData(null); }
+                          if (err) {
+                            setImportError(err);
+                            setImportData(null);
+                          } else {
+                            setImportData(d);
+                            setImportError(null);
+                          }
+                        } catch {
+                          setImportError('Invalid JSON');
+                          setImportData(null);
+                        }
                       }}
-                      placeholder='{...workflow JSON...}'
+                      placeholder="{...workflow JSON...}"
                       style={{
-                        width: '100%', height: 160,
-                        background: C.bg, color: C.text,
+                        width: '100%',
+                        height: 160,
+                        background: C.bg,
+                        color: C.text,
                         border: `1px solid ${importError ? C.red : C.border}`,
-                        borderRadius: 6, padding: 12,
-                        fontSize: 11, fontFamily: 'monospace',
+                        borderRadius: 6,
+                        padding: 12,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
                       }}
                     />
                     {importData && (
                       <button
-                        style={{ ...S.btn('primary'), width: '100%', marginTop: 8 }}
+                        style={{
+                          ...S.btn('primary'),
+                          width: '100%',
+                          marginTop: 8,
+                        }}
                         onClick={handleConfirmImport}
                       >
                         Import

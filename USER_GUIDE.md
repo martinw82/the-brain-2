@@ -209,7 +209,22 @@ Use these when linking entities:
 | `workflow-entity`   | POST              | Create workflow with links |
 | `projects`          | GET, POST, PUT    | Project management         |
 | `file_metadata`     | GET, POST         | File management            |
+| `brain-context`     | GET              | Session briefing (active tasks, projects, steering) |
+
+### brain-context Endpoint
+
+**URL:** `http://localhost:5173/api/data?resource=brain-context`
+
+Returns session briefing with:
+- `greeting` - Welcome message
+- `prime_directive` - Your coaching directive
+- `active_projects` - List of active projects
+- `recent_activity` - Last 5 session captures
+- `system_health` - Pending synthesis count
+- `active_tasks` - All pending tasks (26 currently)
+- `staging_area` - Staging area stats
+- `steering_suggestion` - Which task to start with
 
 ---
 
-_Last updated: 2026-04-13_
+_Last updated: 2026-04-22_

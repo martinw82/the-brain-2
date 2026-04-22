@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { C, S } from '../utils/constants.js';
-import { getWizardSteps, getPhaseConfig, getFramework, TEMPLATE_TO_FRAMEWORK } from '../utils/frameworkRegistry.js';
+import {
+  getWizardSteps,
+  getPhaseConfig,
+  getFramework,
+  TEMPLATE_TO_FRAMEWORK,
+} from '../utils/frameworkRegistry.js';
 
 const WIZARD_STEPS = [
   { id: 'core', label: 'Core Idea', icon: '💡' },
@@ -23,18 +28,20 @@ const Row = ({ label, children, hint }) => (
 // Phase-aware Bootstrap Wizard
 const BootstrapWizard = ({ project, onComplete, onClose }) => {
   const [step, setStep] = useState(0);
-  
+
   // Detect framework from project's phase (or default to 'buidl')
   const projectPhase = project?.phase || 'bootstrap';
   const projectFramework = 'buidl'; // TODO: infer from template if available
-  
+
   // Load wizard steps from registry based on phase
   const registrySteps = getWizardSteps(projectFramework, projectPhase);
   const hasRegistrySteps = registrySteps?.length > 0;
-  
+
   // Dynamic wizard steps (from registry) + fallback steps
-  const wizardSteps = hasRegistrySteps ? registrySteps.map(s => ({ id: s.id, label: s.label, field: s.field })) : WIZARD_STEPS;
-  
+  const wizardSteps = hasRegistrySteps
+    ? registrySteps.map((s) => ({ id: s.id, label: s.label, field: s.field }))
+    : WIZARD_STEPS;
+
   const [brief, setBrief] = useState({
     name: project?.name || '',
     problem: '',

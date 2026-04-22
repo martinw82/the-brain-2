@@ -234,6 +234,32 @@ Plans:
 
 ---
 
+### Phase U1: UI Overhaul
+
+**Goal:** Redesign UI with layered complexity, modular widgets, and improved navigation - addressing "ugly" and "can't see projects" issues  
+**Depends on:** Nothing (new phase)  
+**Requirements:** UI-01, UI-02, UI-03, UI-04, UI-05, UI-06, UI-07, UI-08, UI-09  
+**Status:** 📋 PENDING
+**Success Criteria** (what must be TRUE):
+
+1. **Dashboard Redesign (UI-01, UI-02):** Main dashboard shows layered widgets with collapse/expand - notifications, todos, quick actions visible by default
+2. **Widget System (UI-03, UI-04):** Modular widget components that can be rearranged, persisted layout
+3. **Navigation Restructure (UI-05, UI-06):** Fewer main tabs (6), inner tab detail - "hybrid dashboard + project management workspace"
+4. **BrainDump Integration (UI-07):** Enhanced BrainDumpPanel accessible from main nav, smart routing after extraction
+5. **Projects View (UI-08, UI-09):** Card-based project grid with filtering, sorting, health scores - addresses "can't see projects clearly"
+   **Plans:** 5 plans (U1-01 through U1-05)
+   **UI hint:** yes
+
+**Plans:**
+
+- [ ] U1-01-PLAN.md — Dashboard Redesign with layered complexity
+- [ ] U1-02-PLAN.md — Modular Widget System with drag-drop
+- [ ] U1-03-PLAN.md — Navigation Restructure with inner tabs
+- [ ] U1-04-PLAN.md — BrainDumpPanel Integration
+- [ ] U1-05-PLAN.md — Projects View Upgrade
+
+---
+
 ## Progress Table
 
 | Phase                       | Plans Complete | Status   | Completed  |
@@ -247,45 +273,55 @@ Plans:
 | 7. Entity Context Injection | 1/1            | Complete | 2026-04-08 |
 | 8. Provider Diagnostics UI  | 1/1            | Complete | 2026-04-08 |
 | 9. REL Hardening & Memory   | 0/7            | Pending  | -          |
+| U1. UI Overhaul             | 0/5            | Pending  | -          |
 
 ---
 
 ## Coverage Map
 
-| Requirement | Phase   | Status   |
-| ----------- | ------- | -------- |
-| REL-01      | Phase 1 | Complete |
-| REL-02      | Phase 1 | Complete |
-| REL-03      | Phase 1 | Complete |
-| REL-04      | Phase 1 | Complete |
-| REL-05      | Phase 1 | Complete |
-| WF-01       | Phase 2 | Complete |
-| WF-02       | Phase 3 | Complete |
-| WF-03       | Phase 3 | Complete |
-| WF-04       | Phase 3 | Complete |
-| WF-05       | Phase 4 | Complete |
-| WFU-01      | Phase 5 | Complete |
-| WFU-02      | Phase 5 | Complete |
-| WFU-03      | Phase 5 | Complete |
-| WFU-04      | Phase 5 | Complete |
-| WFU-05      | Phase 5 | Complete |
-| AI-01       | Phase 6 | Complete |
-| AI-02       | Phase 6 | Complete |
-| AI-03       | Phase 6 | Complete |
-| AI-04       | Phase 8 | Complete |
-| AI-05       | Phase 6 | Complete |
-| ECI-01      | Phase 7 | Complete |
-| ECI-02      | Phase 7 | Complete |
-| ECI-03      | Phase 7 | Complete |
-| ECI-04      | Phase 7 | Complete |
-| REL-06      | Phase 9 | Pending  |
-| REL-07      | Phase 9 | Pending  |
-| REL-08      | Phase 9 | Pending  |
-| REL-09      | Phase 9 | Pending  |
-| REL-10      | Phase 9 | Pending  |
-| REL-11      | Phase 9 | Pending  |
-| REL-12      | Phase 9 | Pending  |
+| Requirement | Phase    | Status   |
+| ----------- | -------- | -------- |
+| REL-01      | Phase 1  | Complete |
+| REL-02      | Phase 1  | Complete |
+| REL-03      | Phase 1  | Complete |
+| REL-04      | Phase 1  | Complete |
+| REL-05      | Phase 1  | Complete |
+| WF-01       | Phase 2  | Complete |
+| WF-02       | Phase 3  | Complete |
+| WF-03       | Phase 3  | Complete |
+| WF-04       | Phase 3  | Complete |
+| WF-05       | Phase 4  | Complete |
+| WFU-01      | Phase 5  | Complete |
+| WFU-02      | Phase 5  | Complete |
+| WFU-03      | Phase 5  | Complete |
+| WFU-04      | Phase 5  | Complete |
+| WFU-05      | Phase 5  | Complete |
+| AI-01       | Phase 6  | Complete |
+| AI-02       | Phase 6  | Complete |
+| AI-03       | Phase 6  | Complete |
+| AI-04       | Phase 8  | Complete |
+| AI-05       | Phase 6  | Complete |
+| ECI-01      | Phase 7  | Complete |
+| ECI-02      | Phase 7  | Complete |
+| ECI-03      | Phase 7  | Complete |
+| ECI-04      | Phase 7  | Complete |
+| REL-06      | Phase 9  | Pending  |
+| REL-07      | Phase 9  | Pending  |
+| REL-08      | Phase 9  | Pending  |
+| REL-09      | Phase 9  | Pending  |
+| REL-10      | Phase 9  | Pending  |
+| REL-11      | Phase 9  | Pending  |
+| REL-12      | Phase 9  | Pending  |
+| UI-01       | Phase U1 | Pending  |
+| UI-02       | Phase U1 | Pending  |
+| UI-03       | Phase U1 | Pending  |
+| UI-04       | Phase U1 | Pending  |
+| UI-05       | Phase U1 | Pending  |
+| UI-06       | Phase U1 | Pending  |
+| UI-07       | Phase U1 | Pending  |
+| UI-08       | Phase U1 | Pending  |
+| UI-09       | Phase U1 | Pending  |
 
 ---
 
-_Last updated: 2026-04-10_
+_Last updated: 2026-04-22_

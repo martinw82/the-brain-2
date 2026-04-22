@@ -118,10 +118,10 @@
 
 **Plans:**
 
-- [ ] W1-01: Fix/solidify YouTube pipeline E2E (domain: content)
-- [ ] W1-02: Content Factory — wire existing agents to workflow
-- [ ] W1-03: Competition Hunter (prize giveaway) — wire existing agents
-- [ ] W1-04: Workflow → Task → Metric handoff (output → REL)
+- [x] W1-01: Fix/solidify YouTube pipeline E2E (domain: content)
+- [x] W1-02: Content Factory — wire existing agents to workflow
+- [x] W1-03: Competition Hunter (prize giveaway) — wire existing agents
+- [x] W1-04: Workflow → Task → Metric handoff (output → REL)
 
 **Success Criteria:**
 
@@ -138,7 +138,7 @@
 | --------------------- | ----- | ----------- |
 | T1: Task System       | 4/4   | ✅ Complete |
 | S1: Intelligent Sort  | 4/4   | ✅ Complete |
-| W1: Working Workflows | 0/4   | Pending     |
+| W1: Working Workflows | 4/4   | ✅ Complete |
 
 ---
 

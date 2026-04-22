@@ -70,7 +70,14 @@ export const URI_PREFIX = {
 export const FRAMEWORKS = {
   buidl: {
     label: 'BUIDL (Business)',
-    phases: ['BOOTSTRAP', 'UNLEASH', 'INNOVATE', 'DECENTRALIZE', 'LEARN', 'SHIP'],
+    phases: [
+      'BOOTSTRAP',
+      'UNLEASH',
+      'INNOVATE',
+      'DECENTRALIZE',
+      'LEARN',
+      'SHIP',
+    ],
   },
   life: {
     label: 'Life / Relocation',
@@ -97,9 +104,7 @@ export function makeUri(type, label = '') {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .substring(0, 40);
-  return slug
-    ? `${prefix}:${slug}-${Date.now()}`
-    : `${prefix}:${Date.now()}`;
+  return slug ? `${prefix}:${slug}-${Date.now()}` : `${prefix}:${Date.now()}`;
 }
 
 export function getTypeConfig(type) {

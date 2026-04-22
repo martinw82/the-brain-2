@@ -34,7 +34,7 @@ function resolveOutputPaths(expectedOutputs, workflowInputs, instanceId) {
     .toLowerCase();
   const runId = instanceId ? instanceId.slice(0, 8) : '';
 
-  return expectedOutputs.map(pattern =>
+  return expectedOutputs.map((pattern) =>
     pattern
       .replace('{topic}', topic)
       .replace('{date}', date)
@@ -140,22 +140,25 @@ async function pollWorkerJob(instanceId, stepId, jobId) {
         const instanceResult = await workflowInstances.get(instanceId);
         if (instanceResult?.instance) {
           const instance = instanceResult.instance;
-          
+
           // Parse steps from template
           let steps = [];
           try {
-            steps = typeof instance.template_steps === 'string'
-              ? JSON.parse(instance.template_steps)
-              : instance.template_steps || [];
+            steps =
+              typeof instance.template_steps === 'string'
+                ? JSON.parse(instance.template_steps)
+                : instance.template_steps || [];
           } catch (e) {
             console.error('[Workflow] Failed to parse template steps:', e);
           }
-          
+
           const currentStepIndex = instance.current_step_index || 0;
           const nextIndex = getNextStep(instance, steps, currentStepIndex);
-          
-          console.log(`[Workflow] Advancing from step ${currentStepIndex} to ${nextIndex}`);
-          
+
+          console.log(
+            `[Workflow] Advancing from step ${currentStepIndex} to ${nextIndex}`
+          );
+
           if (nextIndex !== null) {
             await executeStep(instanceId, nextIndex);
           } else {
@@ -206,17 +209,17 @@ export async function startWorkflow(templateId, projectId, brief = '') {
     const topicMatch = brief.match(/topic:\s*([^\n]+)/i);
     const nicheMatch = brief.match(/niche:\s*([^\n]+)/i);
     const audienceMatch = brief.match(/audience:\s*([^\n]+)/i);
-    
+
     if (topicMatch) inputs.topic = topicMatch[1].trim();
     if (nicheMatch) inputs.niche = nicheMatch[1].trim();
     if (audienceMatch) inputs.audience = audienceMatch[1].trim();
-    
+
     // If no structured data but brief exists, use first line as topic
     if (!inputs.topic && brief.trim()) {
       inputs.topic = brief.split('\n')[0].trim().substring(0, 100);
     }
   }
-  
+
   console.log(`[Workflow] Parsed inputs:`, inputs);
 
   // Create instance with inputs
@@ -291,10 +294,12 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
     // If coming from a trust gate (status is awaiting_approval), reset to running
     // so the UI shows the current task properly
     if (instance.status === 'awaiting_approval' && !step.trust_gate) {
-      console.log(`[Workflow] Resuming from trust gate, resetting status to running`);
+      console.log(
+        `[Workflow] Resuming from trust gate, resetting status to running`
+      );
       await workflowInstances.update(instanceId, {
         status: 'running',
-        pending_gate: null
+        pending_gate: null,
       });
     }
 
@@ -333,46 +338,54 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
     // ── Trust Gate Check ──
     // If this step has a trust gate, pause the workflow for human review BEFORE creating task
     if (step.trust_gate) {
-      console.log(`[Workflow] Step ${stepIndex + 1} is a trust gate, pausing workflow`);
-      
+      console.log(
+        `[Workflow] Step ${stepIndex + 1} is a trust gate, pausing workflow`
+      );
+
       // Get output URIs from previous step results
       let outputUris = [];
       try {
-        const stepResults = typeof instance.step_results === 'string' 
-          ? JSON.parse(instance.step_results) 
-          : instance.step_results || {};
-        
+        const stepResults =
+          typeof instance.step_results === 'string'
+            ? JSON.parse(instance.step_results)
+            : instance.step_results || {};
+
         // Find the previous step's output URIs
         const prevStepIndex = stepIndex - 1;
         if (prevStepIndex >= 0) {
           const prevStep = steps[prevStepIndex];
           const prevResult = stepResults[prevStep?.id];
           if (prevResult?.output_uris) {
-            outputUris = Array.isArray(prevResult.output_uris) 
-              ? prevResult.output_uris 
+            outputUris = Array.isArray(prevResult.output_uris)
+              ? prevResult.output_uris
               : [prevResult.output_uris];
           }
         }
       } catch (e) {
-        console.warn('[Workflow] Could not parse step results for trust gate:', e);
+        console.warn(
+          '[Workflow] Could not parse step results for trust gate:',
+          e
+        );
       }
-      
+
       const pendingGateData = {
         step_id: step.id,
         step_label: step.label,
         output_uris: outputUris,
-        paused_at: new Date().toISOString()
+        paused_at: new Date().toISOString(),
       };
 
       // Pause workflow BEFORE creating the approval task
       await workflowInstances.update(instanceId, {
         status: 'awaiting_approval',
         pending_gate: JSON.stringify(pendingGateData),
-        current_step_index: stepIndex
+        current_step_index: stepIndex,
       });
 
-      console.log(`[Workflow] Paused at trust gate: ${step.id} (instance: ${instanceId})`);
-      
+      console.log(
+        `[Workflow] Paused at trust gate: ${step.id} (instance: ${instanceId})`
+      );
+
       // Create the human approval task (but workflow is now paused)
       const taskResult = await tasks.create({
         project_id: instance.project_id,
@@ -384,25 +397,32 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
         workflow_instance_id: instanceId,
         workflow_step_id: step.id,
       });
-      
+
       if (taskResult.success) {
-        console.log(`[Workflow] Trust gate approval task created: ${taskResult.id}`);
+        console.log(
+          `[Workflow] Trust gate approval task created: ${taskResult.id}`
+        );
       }
-      
+
       return { status: 'awaiting_approval', gate: step.id };
     }
 
     // Check if step requires worker execution (local resources like Remotion)
     // 1.5-01: Support both legacy 'worker_required' flag and new 'execution_location' field
-    const isWorkerStep = step.worker_required === true || step.execution_location === 'worker';
-    
+    const isWorkerStep =
+      step.worker_required === true || step.execution_location === 'worker';
+
     if (isWorkerStep) {
-      console.log(`[Workflow] Step ${stepIndex + 1} (${step.id}) routed to WORKER (execution_location: ${step.execution_location || 'legacy worker_required'})`);
+      console.log(
+        `[Workflow] Step ${stepIndex + 1} (${step.id}) routed to WORKER (execution_location: ${step.execution_location || 'legacy worker_required'})`
+      );
       // Queue job for worker instead of creating agent task
       await queueWorkerJob(instance, step, stepIndex);
       return;
     } else {
-      console.log(`[Workflow] Step ${stepIndex + 1} (${step.id}) routed to BRAIN (execution_location: ${step.execution_location || 'brain'})`);
+      console.log(
+        `[Workflow] Step ${stepIndex + 1} (${step.id}) routed to BRAIN (execution_location: ${step.execution_location || 'brain'})`
+      );
     }
 
     // Create task for this step
@@ -455,10 +475,11 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
           // Get previous step outputs for context
           let previousOutputs = [];
           try {
-            const stepResults = typeof instance.step_results === 'string'
-              ? JSON.parse(instance.step_results)
-              : instance.step_results || {};
-            
+            const stepResults =
+              typeof instance.step_results === 'string'
+                ? JSON.parse(instance.step_results)
+                : instance.step_results || {};
+
             // Find outputs from previous steps
             for (const [stepId, result] of Object.entries(stepResults)) {
               if (result.output_uris && Array.isArray(result.output_uris)) {
@@ -473,7 +494,7 @@ export async function executeStep(instanceId, stepIndex, stepContext = {}) {
           let fullMessage = stepMessage;
           if (previousOutputs.length > 0) {
             fullMessage += `\n\n## Previous Step Outputs\nYou can read these files for context:\n`;
-            previousOutputs.forEach(uri => {
+            previousOutputs.forEach((uri) => {
               const fileName = uri.split('/file/').pop() || uri;
               fullMessage += `- ${fileName}\n`;
             });
@@ -616,19 +637,20 @@ export async function onTaskComplete(taskId) {
     const currentStep = steps[currentStepIndex];
     if (currentStep) {
       try {
-        const existingResults = typeof instance.step_results === 'string'
-          ? JSON.parse(instance.step_results)
-          : instance.step_results || {};
-        
+        const existingResults =
+          typeof instance.step_results === 'string'
+            ? JSON.parse(instance.step_results)
+            : instance.step_results || {};
+
         existingResults[currentStep.id] = {
           status: 'complete',
           completed_at: new Date().toISOString(),
           output_uris: outputUris,
-          task_id: taskId
+          task_id: taskId,
         };
-        
+
         await workflowInstances.update(instanceId, {
-          step_results: JSON.stringify(existingResults)
+          step_results: JSON.stringify(existingResults),
         });
       } catch (e) {
         console.warn('[Workflow] Failed to update step results:', e);
@@ -695,16 +717,21 @@ export async function resumeWorkflow(instanceId) {
 
     const instance = instanceResult.instance;
     if (instance.status !== 'awaiting_approval') {
-      console.warn(`[Workflow] Instance ${instanceId} not awaiting approval (status: ${instance.status})`);
-      return { error: `Instance not awaiting approval (status: ${instance.status})` };
+      console.warn(
+        `[Workflow] Instance ${instanceId} not awaiting approval (status: ${instance.status})`
+      );
+      return {
+        error: `Instance not awaiting approval (status: ${instance.status})`,
+      };
     }
 
     // Parse pending gate to get step info
     let pendingGate = null;
     try {
-      pendingGate = typeof instance.pending_gate === 'string'
-        ? JSON.parse(instance.pending_gate)
-        : instance.pending_gate;
+      pendingGate =
+        typeof instance.pending_gate === 'string'
+          ? JSON.parse(instance.pending_gate)
+          : instance.pending_gate;
     } catch (e) {
       console.warn('[Workflow] Could not parse pending_gate:', e);
     }
@@ -712,19 +739,20 @@ export async function resumeWorkflow(instanceId) {
     // Mark the trust gate step as complete in step_results
     if (pendingGate?.step_id) {
       try {
-        const existingResults = typeof instance.step_results === 'string'
-          ? JSON.parse(instance.step_results)
-          : instance.step_results || {};
-        
+        const existingResults =
+          typeof instance.step_results === 'string'
+            ? JSON.parse(instance.step_results)
+            : instance.step_results || {};
+
         existingResults[pendingGate.step_id] = {
           status: 'complete',
           completed_at: new Date().toISOString(),
           approved: true,
-          output_uris: pendingGate.output_uris || []
+          output_uris: pendingGate.output_uris || [],
         };
-        
+
         await workflowInstances.update(instanceId, {
-          step_results: JSON.stringify(existingResults)
+          step_results: JSON.stringify(existingResults),
         });
       } catch (e) {
         console.warn('[Workflow] Failed to update step results on resume:', e);
@@ -734,10 +762,12 @@ export async function resumeWorkflow(instanceId) {
     // Clear the gate and resume
     await workflowInstances.update(instanceId, {
       status: 'running',
-      pending_gate: null
+      pending_gate: null,
     });
 
-    console.log(`[Workflow] Instance ${instanceId} resumed, advancing to next step`);
+    console.log(
+      `[Workflow] Instance ${instanceId} resumed, advancing to next step`
+    );
 
     // Advance to next step (current step index is the trust gate step)
     const currentStepIndex = instance.current_step_index || 0;
