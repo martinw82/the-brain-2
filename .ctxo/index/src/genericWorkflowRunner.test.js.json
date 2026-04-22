@@ -1,0 +1,69 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "074f4def540328e003d763771bd78b80f1cc8c5f261fa379d2934f44c8b81cfc",
+  "edges": [
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::loadWorkflow::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::validateWorkflow::function"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowNotFoundError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowLoadError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowParseError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::WorkflowValidationError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::ContractViolationError::class"
+    },
+    {
+      "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
+      "kind": "imports",
+      "to": "src/genericWorkflowRunner.ts::StepExecutionError::class"
+    }
+  ],
+  "file": "src/genericWorkflowRunner.test.js",
+  "intent": [
+    {
+      "date": "2026-04-04T01:24:52+01:00",
+      "hash": "b35d1b2fe4a050bae91a1c577933e81a4588340a",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 4: Contract violation detection, 13 tests passing"
+    },
+    {
+      "date": "2026-04-04T00:56:20+01:00",
+      "hash": "b5dc174a650c7aac2c920284e164f104745bf86e",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Created genericWorkflowRunner.js with loadWorkflow() and validateWorkflow(), 11 tests passing"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

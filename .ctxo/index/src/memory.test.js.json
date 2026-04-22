@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "45ce3bbd779f3f4a061b000b0a889ac43da60a835105db961295caebcb93a045",
+  "edges": [
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::listMemories::function"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::createMemory::function"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::extractMemories::function"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::getMemoryInsights::function"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::getMemoryContext::function"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::MEMORY_CATEGORIES::variable"
+    },
+    {
+      "from": "src/memory.test.js::memory.test::variable",
+      "kind": "imports",
+      "to": "memory.ts::MEMORY_SOURCES::variable"
+    }
+  ],
+  "file": "src/memory.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

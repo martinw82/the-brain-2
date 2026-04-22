@@ -1,0 +1,78 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 27,
+      "symbolId": "api/worker-callback.js::handler::function"
+    }
+  ],
+  "contentHash": "6f4f19493f0fe7d2d9d0921730c95f68c32aadf39f21ae59eb3afd83c3da7fd5",
+  "edges": [
+    {
+      "from": "api/worker-callback.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/worker-callback.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker-callback.js::getCors::function"
+    },
+    {
+      "from": "api/worker-callback.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker-callback.js::getDb::function"
+    }
+  ],
+  "file": "api/worker-callback.js",
+  "intent": [
+    {
+      "date": "2026-04-08T21:14:03+01:00",
+      "hash": "74fbd9114e24f37232096459e36f62c694b6a6a5",
+      "kind": "commit",
+      "message": "feat(06-02): add provider_used tracking to worker callback"
+    },
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-05T23:23:42+01:00",
+      "hash": "7fd9a066cfd44537114fed5b7b667e0911b79287",
+      "kind": "commit",
+      "message": "Add detailed debug logging for worker callback and job status"
+    },
+    {
+      "date": "2026-04-05T23:07:55+01:00",
+      "hash": "bb033d91a1bda086dc844dcdb4ae73bd4e188cf4",
+      "kind": "commit",
+      "message": "Fix worker callback to update job_queue status"
+    },
+    {
+      "date": "2026-04-04T16:15:50+01:00",
+      "hash": "bbf958155aa405ab5c7c5753cc974288a98127d3",
+      "kind": "commit",
+      "message": "[S1-03] Fix worker-callback to use step_results column"
+    },
+    {
+      "date": "2026-04-04T16:02:50+01:00",
+      "hash": "222f209ec30cf11844381fad3e2fe62a5828e6e6",
+      "kind": "commit",
+      "message": "[S1-03] Add worker-callback endpoint and async HTTP pattern - Alignment to Anchor+Contract: yes"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 174,
+      "endOffset": 5147,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 27,
+      "startOffset": 731,
+      "symbolId": "api/worker-callback.js::handler::function"
+    }
+  ]
+}

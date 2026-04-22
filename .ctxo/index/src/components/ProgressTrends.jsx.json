@@ -1,0 +1,35 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "2d6a73dcf5398d27b6775871863c2e55c9040cb5600778877a753e1bd59fdc10",
+  "edges": [
+    {
+      "from": "src/components/ProgressTrends.jsx::ProgressTrends::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/ProgressTrends.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:23:48+00:00",
+      "hash": "78dbcecf790a8f4053af1d29660993817ff11412",
+      "kind": "commit",
+      "message": "refactor: extract KeyboardShortcutsModal and fix ProgressTrends import"
+    },
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T14:10:17+00:00",
+      "hash": "607d5f84ed9f6cc16ef91aef91125c0704181bbc",
+      "kind": "commit",
+      "message": "refactor(ui): extract ProgressTrends and add AICoach/FileTree"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

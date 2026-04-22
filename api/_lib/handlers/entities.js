@@ -25,8 +25,7 @@ export default async function handleEntities(
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          
-        return ok(res, { areas: [] });
+          return ok(res, { areas: [] });
         }
         throw e;
       }
@@ -49,7 +48,6 @@ export default async function handleEntities(
         [userId, name]
       );
       if (existing.length > 0) {
-        
         return ok(res, { success: true, id: existing[0].id, duplicate: true });
       }
 
@@ -128,8 +126,7 @@ export default async function handleEntities(
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          
-        return ok(res, { goals: [] });
+          return ok(res, { goals: [] });
         }
         throw e;
       }
@@ -224,8 +221,7 @@ export default async function handleEntities(
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          
-        return ok(res, { templates: [] });
+          return ok(res, { templates: [] });
         }
         throw e;
       }
@@ -328,8 +324,7 @@ export default async function handleEntities(
           e.message.includes('Table') &&
           e.message.includes("doesn't exist")
         ) {
-          
-        return ok(res, { contributions: [] });
+          return ok(res, { contributions: [] });
         }
         throw e;
       }
@@ -472,7 +467,6 @@ export default async function handleEntities(
       }
     } catch (e) {
       if (e.message.includes('Table') && e.message.includes("doesn't exist"))
-        
         return ok(res, { tags: [] });
       throw e;
     }
@@ -596,12 +590,10 @@ export default async function handleEntities(
           }
         }
 
-        
         return ok(res, { success: true });
       }
     } catch (e) {
       if (e.message.includes('Table') && e.message.includes("doesn't exist"))
-        
         return ok(res, { entity_tags: [] });
       throw e;
     }
@@ -821,8 +813,7 @@ export default async function handleEntities(
 
         // Return estimate - user must confirm to proceed
         if (!options.confirmed) {
-          
-        return ok(res, {
+          return ok(res, {
             requires_confirmation: true,
             estimate,
             message: 'Call again with { confirmed: true } to execute',
@@ -833,8 +824,7 @@ export default async function handleEntities(
         results.distiller = await distillerDump(db, content, options);
       }
 
-      
-        return ok(res, { success: true, mode, results });
+      return ok(res, { success: true, mode, results });
     }
 
     // GET: Pre-flight estimate only
@@ -852,8 +842,7 @@ export default async function handleEntities(
         model,
       });
 
-      
-        return ok(res, {
+      return ok(res, {
         estimate,
         requires_confirmation: !estimate.withinBudget,
       });
@@ -898,7 +887,7 @@ export default async function handleEntities(
       if (status === 'pending') {
         console.log('[DEBUG] Checking pending_synthesis...');
         const [rows] = await db.execute(
-          `SELECT COUNT(*) as count FROM rel_entities WHERE status_detail = 'pending_synthesis'`
+          `SELECT COUNT(*) as count FROM rel_entities WHERE status = 'pending_synthesis'`
         );
         console.log('[DEBUG] Query result:', rows[0].count);
 
@@ -944,8 +933,7 @@ export default async function handleEntities(
         return err(res, 'action required: bulk_approve or dismiss_low');
       }
 
-      
-        return ok(res, { success: true, ...result });
+      return ok(res, { success: true, ...result });
     }
   }
 
@@ -1035,7 +1023,6 @@ export default async function handleEntities(
           results = await hybridSearch(db, q);
         }
 
-        
         return ok(res, {
           ...results,
           vector_enabled: isVectorEnabled(),
@@ -1047,8 +1034,7 @@ export default async function handleEntities(
         return ok(res, s);
       }
 
-      
-        return ok(res, { enabled: isVectorEnabled() });
+      return ok(res, { enabled: isVectorEnabled() });
     }
 
     // POST: generate embedding for entity
@@ -1094,8 +1080,7 @@ export default async function handleEntities(
         limit: limit ? parseInt(limit) : 100,
       });
 
-      
-        return ok(res, {
+      return ok(res, {
         ...data,
         colors: NODE_COLORS,
         depth: depth ? parseInt(depth) : 2,

@@ -1,0 +1,54 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "c1f5621b5d52fd0b8601f565af1ae9bbcc4c8a044a3cfbd258bba24a225a8dc7",
+  "edges": [
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/TheBrain.tsx::C::class"
+    },
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/TheBrain.tsx::S::class"
+    },
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    },
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/components/HealthBar.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/components/BadgeStatus.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
+      "kind": "imports",
+      "to": "src/components/Dots.tsx::Dots::class"
+    }
+  ],
+  "file": "src/components/ProjectHub.jsx",
+  "intent": [
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T15:35:29+00:00",
+      "hash": "6803bfdd94a958c829fa9240abd22165752a0b73",
+      "kind": "commit",
+      "message": "feat(ui): introduce Editor, FileSystem, ProjectHub components"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

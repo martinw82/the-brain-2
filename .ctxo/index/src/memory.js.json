@@ -1,0 +1,134 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/memory.js::listMemories::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/memory.js::createMemory::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/memory.js::extractMemories::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/memory.js::getMemoryInsights::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/memory.js::getMemoryContext::function"
+    }
+  ],
+  "contentHash": "4b1a197bf627ddd45bce4520ba2f498660339d5252a7165cd0b6d222eaf95b0a",
+  "edges": [
+    {
+      "from": "src/memory.js::listMemories::function",
+      "kind": "imports",
+      "to": "src/api.ts::memories::function"
+    },
+    {
+      "from": "src/memory.js::getMemoryContext::function",
+      "kind": "calls",
+      "to": "src/memory.js::listMemories::function"
+    },
+    {
+      "from": "src/memory.js::listMemories::function",
+      "kind": "uses",
+      "to": "src/api.ts::memories::function"
+    },
+    {
+      "from": "src/memory.js::createMemory::function",
+      "kind": "uses",
+      "to": "src/api.ts::memories::function"
+    },
+    {
+      "from": "src/memory.js::getMemoryContext::function",
+      "kind": "uses",
+      "to": "src/api.ts::memories::function"
+    }
+  ],
+  "file": "src/memory.js",
+  "intent": [
+    {
+      "date": "2026-03-15T22:27:41+00:00",
+      "hash": "914c1ef8470a32f725c0de8e8391f12ab5308ce8",
+      "kind": "commit",
+      "message": "refactor(memory): switch to memories API wrapper and direct fetch calls"
+    },
+    {
+      "date": "2026-03-15T20:10:21+00:00",
+      "hash": "ca6ce968541f492900b035a0612938b17dd0a453",
+      "kind": "commit",
+      "message": "feat(memory): add Phase 7.4 Memory Self-Iteration - Migration v26: memories table with 6 categories - API: memories CRUD, extract-memories, memory-insights - Client: src/memory.js module with categories and sources - Auto-extraction from workflows, tasks, checkins - Personalized insights generation"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 32,
+      "endOffset": 701,
+      "kind": "function",
+      "name": "listMemories",
+      "startLine": 30,
+      "startOffset": 616,
+      "symbolId": "src/memory.js::listMemories::function"
+    },
+    {
+      "endLine": 41,
+      "endOffset": 906,
+      "kind": "function",
+      "name": "createMemory",
+      "startLine": 39,
+      "startOffset": 826,
+      "symbolId": "src/memory.js::createMemory::function"
+    },
+    {
+      "endLine": 57,
+      "endOffset": 1473,
+      "kind": "function",
+      "name": "extractMemories",
+      "startLine": 49,
+      "startOffset": 1121,
+      "symbolId": "src/memory.js::extractMemories::function"
+    },
+    {
+      "endLine": 67,
+      "endOffset": 1746,
+      "kind": "function",
+      "name": "getMemoryInsights",
+      "startLine": 63,
+      "startOffset": 1569,
+      "symbolId": "src/memory.js::getMemoryInsights::function"
+    },
+    {
+      "endLine": 106,
+      "endOffset": 2742,
+      "kind": "function",
+      "name": "getMemoryContext",
+      "startLine": 74,
+      "startOffset": 1925,
+      "symbolId": "src/memory.js::getMemoryContext::function"
+    },
+    {
+      "endLine": 14,
+      "endOffset": 311,
+      "kind": "variable",
+      "name": "MEMORY_CATEGORIES",
+      "startLine": 7,
+      "startOffset": 150,
+      "symbolId": "src/memory.js::MEMORY_CATEGORIES::variable"
+    },
+    {
+      "endLine": 23,
+      "endOffset": 473,
+      "kind": "variable",
+      "name": "MEMORY_SOURCES",
+      "startLine": 16,
+      "startOffset": 327,
+      "symbolId": "src/memory.js::MEMORY_SOURCES::variable"
+    }
+  ]
+}

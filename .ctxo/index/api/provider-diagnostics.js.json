@@ -1,0 +1,161 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 18,
+      "symbolId": "api/provider-diagnostics.js::handler::function"
+    }
+  ],
+  "contentHash": "004b194492dc8c2daabd0c40ff1a7023dbb6eb293931478424dab5fc90de5d01",
+  "edges": [
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::checkProviderHealth::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::getProviderStats::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::getAllProvidersStats::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::updateProviderStatus::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::updateProviderOrder::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::recordLastTest::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providerStats.ts::trackUsage::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::getAuth::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleGetDiagnostics::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleGetHistory::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleTestProvider::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleToggleProvider::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleReorderProviders::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-diagnostics.js::handleSynthesizeTest::function"
+    },
+    {
+      "from": "api/provider-diagnostics.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    }
+  ],
+  "file": "api/provider-diagnostics.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-12T18:09:51+01:00",
+      "hash": "8ed0d5fe463166bf8f0d91a000409ea69e7c318b",
+      "kind": "commit",
+      "message": "Refactor provider-diagnostics API for query params"
+    },
+    {
+      "date": "2026-04-12T00:55:25+01:00",
+      "hash": "4e1dd98148334a3ce58b5d0bf7add81f4f99df2d",
+      "kind": "commit",
+      "message": "Add POST /synthesize endpoint for diagnostics testing"
+    },
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 313,
+      "endOffset": 11338,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 274,
+      "startOffset": 9881,
+      "symbolId": "api/provider-diagnostics.js::handler::function"
+    }
+  ]
+}

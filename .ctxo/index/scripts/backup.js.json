@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "d515b04d27a673430758ff8dce5d4750d4d19e27adb999fde6faa81ef18e02fb",
+  "edges": [],
+  "file": "scripts/backup.js",
+  "intent": [
+    {
+      "date": "2026-03-13T01:09:11+00:00",
+      "hash": "b9ece335bd87f860de58f911aef468e85ee7afbc",
+      "kind": "commit",
+      "message": "Phase A & B: Critical fixes, UX improvements, Multi-Provider AI"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

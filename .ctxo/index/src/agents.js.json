@@ -1,0 +1,208 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/agents.js::getAgents::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/agents.js::findByCapability::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/agents.js::getAgent::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/agents.js::getAgentStats::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/agents.js::selectAgent::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/agents.js::clearAgentCache::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/agents.js::cloneAgent::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/agents.js::buildAgentPrompt::function"
+    }
+  ],
+  "contentHash": "83a3f6b84d6a44d61d48bb933011ff21b4fd61111f97d816a8fc3c944bc0e49a",
+  "edges": [
+    {
+      "from": "src/agents.js::getAgents::function",
+      "kind": "imports",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/agents.js::getAgents::function",
+      "kind": "imports",
+      "to": "src/api.ts::agents::function"
+    },
+    {
+      "from": "src/agents.js::getAgents::function",
+      "kind": "calls",
+      "to": "src/agents.js::loadSystemAgents::function"
+    },
+    {
+      "from": "src/agents.js::getAgents::function",
+      "kind": "calls",
+      "to": "src/agents.js::loadProjectAgents::function"
+    },
+    {
+      "from": "src/agents.js::findByCapability::function",
+      "kind": "calls",
+      "to": "src/agents.js::getAgents::function"
+    },
+    {
+      "from": "src/agents.js::getAgent::function",
+      "kind": "calls",
+      "to": "src/agents.js::getAgents::function"
+    },
+    {
+      "from": "src/agents.js::selectAgent::function",
+      "kind": "calls",
+      "to": "src/agents.js::findByCapability::function"
+    },
+    {
+      "from": "src/agents.js::selectAgent::function",
+      "kind": "calls",
+      "to": "src/agents.js::getAgentStats::function"
+    },
+    {
+      "from": "src/agents.js::cloneAgent::function",
+      "kind": "calls",
+      "to": "src/agents.js::getAgent::function"
+    },
+    {
+      "from": "src/agents.js::findByCapability::function",
+      "kind": "uses",
+      "to": "src/api.ts::agents::function"
+    },
+    {
+      "from": "src/agents.js::getAgent::function",
+      "kind": "uses",
+      "to": "src/api.ts::agents::function"
+    },
+    {
+      "from": "src/agents.js::getAgentStats::function",
+      "kind": "uses",
+      "to": "src/api.ts::agents::function"
+    }
+  ],
+  "file": "src/agents.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    },
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T22:34:51+00:00",
+      "hash": "cbc119430f0280a1bfe2f8af8227447f8d0346ae",
+      "kind": "commit",
+      "message": "feat(api): add agent stats endpoint and API wrappers"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T02:19:13+00:00",
+      "hash": "e6b8362c4dce00d6112ef1d92246300db8479803",
+      "kind": "commit",
+      "message": "Phase 5.3: File-based Agent Registry with 5 system agents and AgentRegistry service"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 174,
+      "endOffset": 4929,
+      "kind": "function",
+      "name": "getAgents",
+      "startLine": 155,
+      "startOffset": 4432,
+      "symbolId": "src/agents.js::getAgents::function"
+    },
+    {
+      "endLine": 185,
+      "endOffset": 5333,
+      "kind": "function",
+      "name": "findByCapability",
+      "startLine": 182,
+      "startOffset": 5147,
+      "symbolId": "src/agents.js::findByCapability::function"
+    },
+    {
+      "endLine": 196,
+      "endOffset": 5694,
+      "kind": "function",
+      "name": "getAgent",
+      "startLine": 193,
+      "startOffset": 5533,
+      "symbolId": "src/agents.js::getAgent::function"
+    },
+    {
+      "endLine": 229,
+      "endOffset": 6387,
+      "kind": "function",
+      "name": "getAgentStats",
+      "startLine": 203,
+      "startOffset": 5814,
+      "symbolId": "src/agents.js::getAgentStats::function"
+    },
+    {
+      "endLine": 274,
+      "endOffset": 7588,
+      "kind": "function",
+      "name": "selectAgent",
+      "startLine": 237,
+      "startOffset": 6586,
+      "symbolId": "src/agents.js::selectAgent::function"
+    },
+    {
+      "endLine": 282,
+      "endOffset": 7736,
+      "kind": "function",
+      "name": "clearAgentCache",
+      "startLine": 279,
+      "startOffset": 7656,
+      "symbolId": "src/agents.js::clearAgentCache::function"
+    },
+    {
+      "endLine": 311,
+      "endOffset": 8569,
+      "kind": "function",
+      "name": "cloneAgent",
+      "startLine": 290,
+      "startOffset": 7941,
+      "symbolId": "src/agents.js::cloneAgent::function"
+    },
+    {
+      "endLine": 353,
+      "endOffset": 9608,
+      "kind": "function",
+      "name": "buildAgentPrompt",
+      "startLine": 319,
+      "startOffset": 8743,
+      "symbolId": "src/agents.js::buildAgentPrompt::function"
+    }
+  ]
+}

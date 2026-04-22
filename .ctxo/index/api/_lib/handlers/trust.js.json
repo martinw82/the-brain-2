@@ -1,0 +1,125 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 14,
+      "symbolId": "api/_lib/handlers/trust.js::resumeWorkflow::function"
+    },
+    {
+      "cyclomatic": 19,
+      "symbolId": "api/_lib/handlers/trust.js::handleTrust::function"
+    }
+  ],
+  "contentHash": "26ef6d7aff172b49019b535354a199bbe655fdc3042744a0980ab59db7e5adc2",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/trust.js::resumeWorkflow::function",
+      "kind": "imports",
+      "to": "api/_lib/trustLadder.ts::recordGateDecision::function"
+    },
+    {
+      "from": "api/_lib/handlers/trust.js::handleTrust::function",
+      "kind": "calls",
+      "to": "api/_lib/trustLadder.ts::recordGateDecision::function"
+    },
+    {
+      "from": "api/_lib/handlers/trust.js::handleTrust::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/trust.js::resumeWorkflow::function"
+    },
+    {
+      "from": "api/_lib/handlers/trust.js::handleTrust::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/trust.js::resumeWorkflow::function"
+    },
+    {
+      "from": "api/_lib/handlers/trust.js::handleTrust::function",
+      "kind": "uses",
+      "to": "api/_lib/trustLadder.ts::recordGateDecision::function"
+    }
+  ],
+  "file": "api/_lib/handlers/trust.js",
+  "intent": [
+    {
+      "date": "2026-04-07T01:29:35+01:00",
+      "hash": "3e39836603f2daf973543c07fd0fd4f0dccc468f",
+      "kind": "commit",
+      "message": "fix: export resumeWorkflow function from trust.js"
+    },
+    {
+      "date": "2026-04-07T00:22:30+01:00",
+      "hash": "8dd0644f74a7c1cbdcfdb0985cd36adbf540ace4",
+      "kind": "commit",
+      "message": "feat(02-03): add manual pause/resume with state preservation and orphan detection"
+    },
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-02T08:59:50+01:00",
+      "hash": "54c1f8aee316cb3ee4c2b39a1dc6f62aed02449e",
+      "kind": "commit",
+      "message": "fix: add user_id filter to trust query and debug logging"
+    },
+    {
+      "date": "2026-04-01T14:51:26+01:00",
+      "hash": "d12ea1723c60e9e1f2b51656e192dae8987aea9a",
+      "kind": "commit",
+      "message": "fix: use correct column names in trust handler - started_at not created_at, removed updated_at"
+    },
+    {
+      "date": "2026-04-01T14:37:57+01:00",
+      "hash": "b897fb4b1a798206a80f1641aa4c514531927213",
+      "kind": "commit",
+      "message": "fix: add error handling to trust handler for better debugging"
+    },
+    {
+      "date": "2026-04-01T13:32:42+01:00",
+      "hash": "95241d06cdf90af9cd473da97c0154b2d3f5bf68",
+      "kind": "commit",
+      "message": "fix: trust gates, workflow progress, and topic passing"
+    },
+    {
+      "date": "2026-04-01T03:37:41+01:00",
+      "hash": "f4a2e2c4a2b679267ef1f146532ce18b09685002",
+      "kind": "commit",
+      "message": "fix: trust gates and empty file content issues"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 102,
+      "endOffset": 3824,
+      "kind": "function",
+      "name": "resumeWorkflow",
+      "startLine": 16,
+      "startOffset": 753,
+      "symbolId": "api/_lib/handlers/trust.js::resumeWorkflow::function"
+    },
+    {
+      "endLine": 229,
+      "endOffset": 7960,
+      "kind": "function",
+      "name": "handleTrust",
+      "startLine": 104,
+      "startOffset": 3826,
+      "symbolId": "api/_lib/handlers/trust.js::handleTrust::function"
+    }
+  ]
+}

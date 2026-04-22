@@ -1,0 +1,111 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.disconnect::method"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.startHeartbeat::method"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.scheduleReconnect::method"
+    }
+  ],
+  "contentHash": "ac747ee2bb0d8f418a338dae91044e220f2d89f6c0751ce8050e131b0f7ae233",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector::class",
+      "kind": "extends",
+      "to": "/packages/spine-worker/src/connector/SSEConnector.js::EventEmitter::class"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.startHeartbeat::method"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.scheduleReconnect::method"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.scheduleReconnect::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    }
+  ],
+  "file": "packages/spine-worker/src/connector/SSEConnector.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 128,
+      "endOffset": 3630,
+      "kind": "class",
+      "name": "SSEConnector",
+      "startLine": 12,
+      "startOffset": 295,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector::class"
+    },
+    {
+      "endLine": 66,
+      "endOffset": 1940,
+      "kind": "method",
+      "name": "SSEConnector.connect",
+      "startLine": 21,
+      "startOffset": 507,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method"
+    },
+    {
+      "endLine": 87,
+      "endOffset": 2387,
+      "kind": "method",
+      "name": "SSEConnector.disconnect",
+      "startLine": 68,
+      "startOffset": 1944,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.disconnect::method"
+    },
+    {
+      "endLine": 110,
+      "endOffset": 3133,
+      "kind": "method",
+      "name": "SSEConnector.startHeartbeat",
+      "startLine": 89,
+      "startOffset": 2391,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.startHeartbeat::method"
+    },
+    {
+      "endLine": 127,
+      "endOffset": 3628,
+      "kind": "method",
+      "name": "SSEConnector.scheduleReconnect",
+      "startLine": 112,
+      "startOffset": 3137,
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.scheduleReconnect::method"
+    }
+  ]
+}

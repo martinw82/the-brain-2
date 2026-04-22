@@ -1,0 +1,60 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "c2244cb354acf918a0443f9475215949d8f5e2981130a29ffccfc674112e9bcf",
+  "edges": [
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/frameworkRegistry.ts::getWizardSteps::function"
+    },
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/frameworkRegistry.ts::getPhaseConfig::function"
+    },
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/frameworkRegistry.ts::getFramework::function"
+    },
+    {
+      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/frameworkRegistry.ts::TEMPLATE_TO_FRAMEWORK::variable"
+    }
+  ],
+  "file": "src/components/BootstrapWizard.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-03-18T16:09:47+00:00",
+      "hash": "c58096b30c500bda3d602373c59af69873b2c262",
+      "kind": "commit",
+      "message": "fix: move Row and WIZARD_STEPS outside BootstrapWizard to prevent focus loss on input"
+    },
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

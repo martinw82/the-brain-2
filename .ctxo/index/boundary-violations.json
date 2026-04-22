@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "computedAt": "2026-04-20T20:13:11.943Z",
+  "commitSha": "e449061",
+  "confidence": "low",
+  "snapshotsAvailable": 0,
+  "hint": "Insufficient snapshot history — enable `ctxo init` hook or add `ctxo index --check` to CI for boundary-violation signal.",
+  "violations": [
+    {
+      "from": {
+        "symbolId": "src/uri.js::getParentURI::function",
+        "communityId": 300,
+        "label": "parseURI area"
+      },
+      "to": {
+        "symbolId": "src/uri.js::generateURI::function",
+        "communityId": 299,
+        "label": "src/uri.js"
+      },
+      "edgeKind": "calls",
+      "historicalEdgesBetweenClusters": -1,
+      "severity": "medium"
+    }
+  ]
+}

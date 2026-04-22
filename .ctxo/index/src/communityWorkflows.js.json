@@ -1,0 +1,212 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/communityWorkflows.js::listCommunityWorkflows::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::publishWorkflow::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::myCommunityWorkflows::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::forkWorkflow::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::starWorkflow::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::unstarWorkflow::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/communityWorkflows.js::rateWorkflow::function"
+    }
+  ],
+  "contentHash": "6c8fe76caa19f639060c31e123d66c7f85d3c82c56e4fe2662050485eec27218",
+  "edges": [
+    {
+      "from": "src/communityWorkflows.js::listCommunityWorkflows::function",
+      "kind": "imports",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::listCommunityWorkflows::function",
+      "kind": "imports",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::listCommunityWorkflows::function",
+      "kind": "calls",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::publishWorkflow::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::workflowAction::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::myCommunityWorkflows::function",
+      "kind": "calls",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::forkWorkflow::function",
+      "kind": "calls",
+      "to": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::starWorkflow::function",
+      "kind": "calls",
+      "to": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::unstarWorkflow::function",
+      "kind": "calls",
+      "to": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::rateWorkflow::function",
+      "kind": "calls",
+      "to": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::listCommunityWorkflows::function",
+      "kind": "uses",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::publishWorkflow::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::workflowAction::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/communityWorkflows.js::myCommunityWorkflows::function",
+      "kind": "uses",
+      "to": "src/api.ts::get::function"
+    }
+  ],
+  "file": "src/communityWorkflows.js",
+  "intent": [
+    {
+      "date": "2026-03-15T20:17:59+00:00",
+      "hash": "3953690d3bde15d94449c56a877acc12414ee57d",
+      "kind": "commit",
+      "message": "feat(community): add Phase 8.1 Community Workflows - Migration v27: community_workflows table - API: publish, star, unstar, fork, rate workflows - Client: src/communityWorkflows.js module - Search, filter by category, sort options"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 40,
+      "endOffset": 959,
+      "kind": "function",
+      "name": "listCommunityWorkflows",
+      "startLine": 32,
+      "startOffset": 576,
+      "symbolId": "src/communityWorkflows.js::listCommunityWorkflows::function"
+    },
+    {
+      "endLine": 49,
+      "endOffset": 1234,
+      "kind": "function",
+      "name": "publishWorkflow",
+      "startLine": 47,
+      "startOffset": 1109,
+      "symbolId": "src/communityWorkflows.js::publishWorkflow::function"
+    },
+    {
+      "endLine": 62,
+      "endOffset": 1740,
+      "kind": "function",
+      "name": "workflowAction",
+      "startLine": 58,
+      "startOffset": 1492,
+      "symbolId": "src/communityWorkflows.js::workflowAction::function"
+    },
+    {
+      "endLine": 70,
+      "endOffset": 1966,
+      "kind": "function",
+      "name": "myCommunityWorkflows",
+      "startLine": 68,
+      "startOffset": 1852,
+      "symbolId": "src/communityWorkflows.js::myCommunityWorkflows::function"
+    },
+    {
+      "endLine": 79,
+      "endOffset": 2239,
+      "kind": "function",
+      "name": "forkWorkflow",
+      "startLine": 77,
+      "startOffset": 2144,
+      "symbolId": "src/communityWorkflows.js::forkWorkflow::function"
+    },
+    {
+      "endLine": 88,
+      "endOffset": 2471,
+      "kind": "function",
+      "name": "starWorkflow",
+      "startLine": 86,
+      "startOffset": 2376,
+      "symbolId": "src/communityWorkflows.js::starWorkflow::function"
+    },
+    {
+      "endLine": 97,
+      "endOffset": 2711,
+      "kind": "function",
+      "name": "unstarWorkflow",
+      "startLine": 95,
+      "startOffset": 2612,
+      "symbolId": "src/communityWorkflows.js::unstarWorkflow::function"
+    },
+    {
+      "endLine": 107,
+      "endOffset": 3002,
+      "kind": "function",
+      "name": "rateWorkflow",
+      "startLine": 105,
+      "startOffset": 2891,
+      "symbolId": "src/communityWorkflows.js::rateWorkflow::function"
+    },
+    {
+      "endLine": 18,
+      "endOffset": 326,
+      "kind": "variable",
+      "name": "WORKFLOW_CATEGORIES",
+      "startLine": 9,
+      "startOffset": 183,
+      "symbolId": "src/communityWorkflows.js::WORKFLOW_CATEGORIES::variable"
+    },
+    {
+      "endLine": 25,
+      "endOffset": 436,
+      "kind": "variable",
+      "name": "SORT_OPTIONS",
+      "startLine": 20,
+      "startOffset": 342,
+      "symbolId": "src/communityWorkflows.js::SORT_OPTIONS::variable"
+    }
+  ]
+}

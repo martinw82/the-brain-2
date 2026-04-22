@@ -1,0 +1,95 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/relExplorer.js::getVisualState::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/relExplorer.js::getGraphData::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/relExplorer.js::getGraphStats::function"
+    }
+  ],
+  "contentHash": "d6edd91168fd6554ab5d55fe0ab8ab15c1823e6dd539362d099622f25e11337a",
+  "edges": [
+    {
+      "from": "src/relExplorer.js::getVisualState::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::queryGraph::function"
+    },
+    {
+      "from": "src/relExplorer.js::getGraphData::function",
+      "kind": "calls",
+      "to": "src/relExplorer.js::getVisualState::function"
+    },
+    {
+      "from": "src/relExplorer.js::getGraphData::function",
+      "kind": "calls",
+      "to": "src/relExplorer.js::getVisualState::function"
+    }
+  ],
+  "file": "src/relExplorer.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-11T02:34:15+01:00",
+      "hash": "91b5d940ec3b363e7da4e9c6b94a438420a667ce",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in all src modules"
+    },
+    {
+      "date": "2026-04-10T19:13:59+01:00",
+      "hash": "1f532ffd9810b39b57f861dd62bb3b9450cddd06",
+      "kind": "commit",
+      "message": "Phase 09-07: REL Explorer Visualization"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 45,
+      "endOffset": 1254,
+      "kind": "function",
+      "name": "getVisualState",
+      "startLine": 26,
+      "startOffset": 654,
+      "symbolId": "src/relExplorer.js::getVisualState::function"
+    },
+    {
+      "endLine": 172,
+      "endOffset": 4593,
+      "kind": "function",
+      "name": "getGraphData",
+      "startLine": 53,
+      "startOffset": 1461,
+      "symbolId": "src/relExplorer.js::getGraphData::function"
+    },
+    {
+      "endLine": 196,
+      "endOffset": 5396,
+      "kind": "function",
+      "name": "getGraphStats",
+      "startLine": 177,
+      "startOffset": 4634,
+      "symbolId": "src/relExplorer.js::getGraphStats::function"
+    },
+    {
+      "endLine": 21,
+      "endOffset": 606,
+      "kind": "variable",
+      "name": "NODE_COLORS",
+      "startLine": 16,
+      "startOffset": 389,
+      "symbolId": "src/relExplorer.js::NODE_COLORS::variable"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "antiPatterns": [
+    {
+      "date": "2026-04-11T04:00:37+01:00",
+      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
+      "message": "revert: back to working version"
+    },
+    {
+      "date": "2026-04-11T03:34:16+01:00",
+      "hash": "8fd4322f09d5a05bfa3c7b26ded04f6559f7d3e3",
+      "message": "revert: remove hardcoded LLM call, revert to fallback"
+    }
+  ],
+  "complexity": [
+    {
+      "cyclomatic": 275,
+      "symbolId": "api/_lib/handlers/entities.js::handleEntities::function"
+    }
+  ],
+  "contentHash": "95698450202bdff66379beefbe01122d87232bdc790c5d741fefdf5fa218f98a",
+  "edges": [],
+  "file": "api/_lib/handlers/entities.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-11T18:11:35+01:00",
+      "hash": "444ae0c9e82ba3d889f8434e2342c82dc4576d0b",
+      "kind": "commit",
+      "message": "fix: prevent template duplicates on create (check existing name first)"
+    },
+    {
+      "date": "2026-04-11T04:00:37+01:00",
+      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
+      "kind": "commit",
+      "message": "revert: back to working version"
+    },
+    {
+      "date": "2026-04-11T03:59:31+01:00",
+      "hash": "43d83f605d1a72f35aeef716e269658ce0951153",
+      "kind": "commit",
+      "message": "fix: remove stray brace"
+    },
+    {
+      "date": "2026-04-11T03:43:06+01:00",
+      "hash": "4fb368053cc50c946f3b90d0510450349d4df43a",
+      "kind": "commit",
+      "message": "feat: add internal synthesis with server LLM"
+    },
+    {
+      "date": "2026-04-11T03:34:16+01:00",
+      "hash": "8fd4322f09d5a05bfa3c7b26ded04f6559f7d3e3",
+      "kind": "commit",
+      "message": "revert: remove hardcoded LLM call, revert to fallback"
+    },
+    {
+      "date": "2026-04-11T02:19:53+01:00",
+      "hash": "c32a6ddf79030f01d8ed65b45dd2b604b15a27f9",
+      "kind": "commit",
+      "message": "fix: correct import paths for all src modules"
+    },
+    {
+      "date": "2026-04-11T02:17:11+01:00",
+      "hash": "99a2e7f9eeee2ce3e3fb6758c47528f4f7a27982",
+      "kind": "commit",
+      "message": "fix: correct smartDump.js import path"
+    },
+    {
+      "date": "2026-04-11T02:07:27+01:00",
+      "hash": "75a30e37a01b75d98bd0c3c2af3afbb58d2b537c",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in rel_entities query"
+    },
+    {
+      "date": "2026-04-10T19:13:59+01:00",
+      "hash": "1f532ffd9810b39b57f861dd62bb3b9450cddd06",
+      "kind": "commit",
+      "message": "Phase 09-07: REL Explorer Visualization"
+    },
+    {
+      "date": "2026-04-10T19:02:22+01:00",
+      "hash": "5f5e779642812a2449cb4fb30412b435b3455c69",
+      "kind": "commit",
+      "message": "Phase 09-05: Optional Vector Depth"
+    },
+    {
+      "date": "2026-04-10T18:56:19+01:00",
+      "hash": "e9f4f990ca446db51f2cbbb057c83857483c5f4e",
+      "kind": "commit",
+      "message": "Phase 09-04: Temporal Governance & Conflict Detection"
+    },
+    {
+      "date": "2026-04-10T18:41:47+01:00",
+      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
+      "kind": "commit",
+      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
+    },
+    {
+      "date": "2026-04-08T01:05:00+01:00",
+      "hash": "386af4bcda554dacd40ac6201643d1cf7db8db75",
+      "kind": "commit",
+      "message": "Fix: Prevent duplicate life areas on seeding (check existing before create)"
+    },
+    {
+      "date": "2026-04-06T21:27:14+01:00",
+      "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
+      "kind": "commit",
+      "message": "feat(01-rel-system-unification): implement REL system unification - Phase 1"
+    },
+    {
+      "date": "2026-03-30T18:50:11+01:00",
+      "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
+      "kind": "commit",
+      "message": "fix: add missing crypto import to API handlers"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 1169,
+      "endOffset": 37980,
+      "kind": "function",
+      "name": "handleEntities",
+      "startLine": 5,
+      "startOffset": 167,
+      "symbolId": "api/_lib/handlers/entities.js::handleEntities::function"
+    }
+  ]
+}

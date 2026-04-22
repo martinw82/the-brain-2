@@ -1,0 +1,60 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 17,
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.execute::method"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.listTools::method"
+    }
+  ],
+  "contentHash": "48c7b9af7852c79841fda8077c6edbde8c8a90be7575ec2ae34865797c5bb93d",
+  "edges": [],
+  "file": "api/_lib/executors/MCPAdapter.js",
+  "intent": [
+    {
+      "date": "2026-03-30T07:00:10+00:00",
+      "hash": "37e4ae7a008949094fe1516a7bc7987831c81a81",
+      "kind": "commit",
+      "message": "feat: replace OpenClaw WebSocket stub with HTTP/queue bridge"
+    },
+    {
+      "date": "2026-03-25T20:29:42+00:00",
+      "hash": "cc813bd157605d6c153aefe3ab257bd007dce5dd",
+      "kind": "commit",
+      "message": "fix: Vercel deployment - fix TypeScript errors, consolidate API endpoints, move libs to _lib/"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 168,
+      "endOffset": 4551,
+      "kind": "class",
+      "name": "MCPAdapter",
+      "startLine": 13,
+      "startOffset": 445,
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter::class"
+    },
+    {
+      "endLine": 130,
+      "endOffset": 3635,
+      "kind": "method",
+      "name": "MCPAdapter.execute",
+      "startLine": 26,
+      "startOffset": 857,
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.execute::method"
+    },
+    {
+      "endLine": 167,
+      "endOffset": 4549,
+      "kind": "method",
+      "name": "MCPAdapter.listTools",
+      "startLine": 138,
+      "startOffset": 3806,
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.listTools::method"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/components/DailyCheckinModal.jsx::DailyCheckinModal::function"
+    }
+  ],
+  "contentHash": "99c1092422a2701728d586656f32eff4739b982299d121a7c54d34630fb4d44f",
+  "edges": [],
+  "file": "src/components/DailyCheckinModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T10:25:20+00:00",
+      "hash": "bb7d34bbaf5a746905a9c4103b901adb511f3f7c",
+      "kind": "commit",
+      "message": "Phase 2.5 - Daily Check-in System"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 301,
+      "endOffset": 7533,
+      "kind": "function",
+      "name": "DailyCheckinModal",
+      "startLine": 157,
+      "startOffset": 3093,
+      "symbolId": "src/components/DailyCheckinModal.jsx::DailyCheckinModal::function"
+    }
+  ]
+}

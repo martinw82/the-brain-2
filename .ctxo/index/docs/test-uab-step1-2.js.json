@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "6d8380b01b6ec4c44f68d1ecf9e4b789fd6aa94fb4ed700dec5651ea381b4a70",
+  "edges": [
+    {
+      "from": "docs/test-uab-step1-2.js::test-uab-step1-2::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::storeTwoWaySyncState::function"
+    },
+    {
+      "from": "docs/test-uab-step1-2.js::test-uab-step1-2::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::getTwoWaySyncState::function"
+    },
+    {
+      "from": "docs/test-uab-step1-2.js::test-uab-step1-2::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::isPausedAwaitingBrain::function"
+    },
+    {
+      "from": "docs/test-uab-step1-2.js::test-uab-step1-2::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::resumeWithBrainDecision::function"
+    }
+  ],
+  "file": "docs/test-uab-step1-2.js",
+  "intent": [
+    {
+      "date": "2026-04-04T16:46:03+01:00",
+      "hash": "4fda120b6e8cd3eacf61dea55147643901e9378e",
+      "kind": "commit",
+      "message": "[S1-03] Documentation updates — Mark S1-00, S1-01, S1-02, S1-03 complete — Add test files and documentation"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

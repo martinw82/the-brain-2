@@ -11,6 +11,7 @@
 **Summary:** `01-01-SUMMARY.md` (10 min, 6 tasks)
 
 ### Key Files Created/Modified
+
 - `src/migrations/0011_add_entity_metrics.sql` - NEW
 - `api/_lib/relTracking.js` - Added ensureFileEntity()
 - `api/_lib/handlers/files.js` - POST/PUT handlers
@@ -19,6 +20,7 @@
 - `api/projects.js` - 4 locations (create, save-file, import)
 
 ### Key Functions
+
 - `ensureFileEntity()` - maps file to REL entity
 - `inferMemoryType()` - auto-classify semantic/episodic/policy/procedural
 - `inferAutoTags()` - auto-tag skeleton files
@@ -34,21 +36,26 @@
 **Summary:** 4 sub-plans (02-01 to 02-04)
 
 ### 02-01: Step Output Persistence
+
 - Added `last_activity_at` tracking
 - Modified: workflow_templates, workflow_runs, workflow_steps tables
 
 ### 02-02: Workflow State Query Interface
+
 - New DB queries for workflow state
 - Modified: api/workflow-job.js
 
 ### 02-03: Manual Pause/Resume + Orphan Detection
+
 - Added pause/resume handlers
 - Orphan detection logic
 
 ### 02-04: Cold-Start Resume
+
 - Resume from exact step on restart
 
 ### Key Files Modified
+
 - `api/workflow-job.js` - state handling
 - Database schema updates for workflow tables
 
@@ -60,18 +67,22 @@
 **Summary:** 3 sub-plans (03-01 to 03-03)
 
 ### 03-01: Retry Logic
+
 - Exponential backoff implementation
 - Configurable retry count
 
 ### 03-02: Dead Letter Queue
+
 - Failed steps moved to DLQ after max retries
 - New tracking in workflow_steps
 
 ### 03-03: Timeout Handling
+
 - Two-tier pause system
 - Timeout error handling
 
 ### Key Files Modified
+
 - `api/workflow-job.js`
 - `src/workflows.js`
 
@@ -83,15 +94,18 @@
 **Summary:** 2 sub-plans (04-01, 04-02)
 
 ### 04-01: DAG Schema + API
+
 - Conditional edges support
 - Parallel branch support
 
 ### 04-02: DAG Execution Engine
+
 - Conditional edge evaluation
 - Parallel branch execution
 - Cycle detection
 
 ### Key Files Modified
+
 - `src/workflows.js` - DAG execution logic
 - `api/_lib/handlers/workflows.js`
 
@@ -103,11 +117,13 @@
 **Summary:** 2 sub-plans (05-01, 05-02)
 
 ### 05-01: Base Workflow Builder
+
 - Drag-drop UI
 - Step properties editing
 - Import/export JSON
 
 ### 05-02: Expanded Features
+
 - Execution location dropdown
 - Step output definitions
 - Workflow input parameters
@@ -116,11 +132,13 @@
 - Visual edge editor (basic)
 
 ### Key Files Modified
+
 - `src/components/WorkflowBuilder.jsx` (or similar)
 - `src/workflows.js`
 - `api/_lib/handlers/workflows.js`
 
 ### Known Limitations (Future)
+
 - Visual DAG canvas (drawing edge lines) - deferred
 
 ---
@@ -131,21 +149,25 @@
 **Summary:** 3 sub-plans (06-01 to 06-03)
 
 ### 06-01: Cost Estimation + Provider Dropdown
+
 - Estimated cost displayed before execution
 - Provider selection per Brain step
 - Branch path selector
 
 ### 06-02: Trust Gate + Provider Tracking
+
 - Trustgate edge type
 - provider_used tracking in responses
 - Branch failure handling
 
 ### 06-03: Health Checks + Cost Guardrails
+
 - Pre-flight health checks
 - Provider cascade fallback
 - Cost guardrails
 
 ### Key Files Modified
+
 - `src/components/ProviderDiagnostics.jsx` or similar
 - `api/ai.js`
 - `api/_lib/handlers/trust.js`
@@ -158,11 +180,13 @@
 **Summary:** 1 sub-plan (07-01)
 
 ### 07-01: REL Graph Query Injection
+
 - AI step input includes relevant entities
 - "What worked before" context
 - Provenance trail for decisions
 
 ### Key Files Modified
+
 - `api/ai.js` - context injection
 - `src/entityGraph.js` - query functions
 
@@ -174,12 +198,14 @@
 **Summary:** 1 sub-plan (08-01)
 
 ### 08-01: Diagnostics Dashboard
+
 - Provider status dashboard
 - Per-model test cards with live API validation
 - Historical usage stats (calls, costs, failures)
 - Quick actions: test, disable, reorder
 
 ### Key Files Modified
+
 - `src/components/ProviderDiagnostics.jsx`
 - Tabs: Overview, Test, History, Synthesis
 
@@ -191,38 +217,46 @@
 **Summary:** 7 sub-plans (09-01 to 09-07)
 
 ### 09-01: Fast Capture API
+
 - POST /api/rel/capture - creates pending entities
 - L0/L1/L2 hierarchical summaries
 
 ### 09-02: Smart Dump
+
 - Structural processor (directories → part_of)
 - Distiller processor (sliding window synthesis)
 - Pre-flight cost estimation
 
 ### 09-03: Synthesis Worker ✅ FIXED 2026-04-13
+
 - Background worker generates L1 proposals
 - UI: 3-action review (Approve, Edit, Discard)
 - Now uses LLM (not fallback)
 
 ### 09-04: Temporal Governance
+
 - valid_from/valid_until on entity links
 - Stale status based on age/trust
 - Conflict detection
 
 ### 09-05: Vector Search
+
 - Embedding generation for L0 (default OFF)
 - Fallback to SQL/keyword search
 
 ### 09-06: Verification ✅ FIXED 2026-04-13
+
 - Raw source → L2 → L1 → L0 trace
 - Manual edit survival
 - valid_until hiding
 
 ### 09-07: REL Explorer
+
 - Force-graph visualization
 - Depth limits, hide stale toggles
 
 ### Key Files Modified
+
 - `src/synthesisWorker.js` - LLM integration
 - `src/relExplorer.js` - visualization
 - `src/temporalGovernance.js` - temporal features
@@ -234,9 +268,11 @@
 ## Quick Reference: All New/Modified Files
 
 ### Created (Migrations)
+
 - `src/migrations/0011_add_entity_metrics.sql`
 
 ### Modified (Core)
+
 - `api/_lib/relTracking.js`
 - `api/_lib/handlers/files.js`
 - `api/_lib/handlers/staging.js`
@@ -248,6 +284,7 @@
 - `api/_lib/handlers/trust.js`
 
 ### Frontend
+
 - Workflow Builder UI components
 - Provider Diagnostics UI components
 - REL Explorer components
@@ -267,4 +304,89 @@
 
 ---
 
-_Last updated: 2026-04-13_
+## Phase T1: Task System Overhaul (v2.0 from PROJECT_INTERVIEW)
+
+**Status:** ✅ COMPLETE (2026-04-21)  
+**Plans:** 4/4 (T1-01 to T1-04)
+
+### T1-01: TASKS.md ↔ REL Bidirectional Sync
+
+- UI → REL → TASKS.md (full bidirectional sync)
+- New endpoint `tasks-sync-file` for file→REL sync
+- UI button "↻ File" triggers reverse sync
+
+### T1-02: Task Scheduler
+
+- Due date field added to task form
+- Due date display in task list (📅 with color coding)
+- Overdue tasks shown in red
+
+### T1-03: Multi-source Task Aggregation
+
+- Already working (UI + REL + synthesis sources)
+- useTaskOps handles fallback loading
+
+### T1-04: Task → Workflow Auto-link
+
+- Auto-links tasks to workflows based on project domain
+- Displays workflow in TASKS.md
+
+### Key Files Modified
+
+- `src/TheBrain.jsx` - due_date field
+- `src/hooks/useTaskOps.js` - due_date mapping
+- `src/components/panels/BrainTabsPanel.jsx` - due date display, sync button
+- `api/_lib/handlers/tasks.js` - sync logic, auto-link
+- `api/data.js` - new resource registration
+
+---
+
+## Phase S1: Intelligent Sorting (v2.0)
+
+**Status:** ⏳ PLANS CREATED (0/4 executed)  
+**Plans:** 4 (S1-01 to S1-04)  
+**Plan files:** `.planning/phases/S1-intelligent-sorting/S1-*.md`
+
+### S1-01: Hybrid Dump Parser
+
+- Parse large chat dumps → Note entities (domain: chat_dump)
+- LLM extraction for task/action detection
+- **Plan file:** `S1-intelligent-sorting/S1-01-PLAN.md`
+- **Tasks:** Note CRUD handler, dump parser endpoint, synthesis worker integration, BrainDumpPanel UI
+
+### S1-02: Project Suggestion Engine
+
+- Query existing Projects → suggest matches
+- **Plan file:** `S1-intelligent-sorting/S1-02-PLAN.md`
+- **Tasks:** Project suggestion logic, note → project link handler, UI wiring
+
+### S1-03: Auto-categorize
+
+- Staging → Note with domain mapping
+- **Plan file:** `S1-intelligent-sorting/S1-03-PLAN.md`
+- **Tasks:** Domain classifier, auto-categorize on moveToFolder, synthesis trigger
+
+### S1-04: Content → REL Entity Linking
+
+- Create links to suggested project
+- **Plan file:** `S1-intelligent-sorting/S1-04-PLAN.md`
+- **Tasks:** Auto-link engine, link suggestion UI, integration test
+
+---
+
+## Phase W1: Working Workflows (v2.0)
+
+**Status:** ⏳ PENDING  
+**Plans:** 4 (W1-01 to W1-04)
+
+### W1-01: Fix/solidify YouTube pipeline E2E
+
+### W1-02: Content Factory
+
+### W1-03: Competition Hunter
+
+### W1-04: Workflow → Task → Metric handoff
+
+---
+
+_Last updated: 2026-04-22_

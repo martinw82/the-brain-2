@@ -1,0 +1,79 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/modeHelper.js::getMode::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/modeHelper.js::getBehavior::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/modeHelper.js::shouldShow::function"
+    }
+  ],
+  "contentHash": "1573d29e81247e376717dc5ce903b38a9b80123503253ff10150fdca9a700dec",
+  "edges": [
+    {
+      "from": "src/modeHelper.js::shouldShow::function",
+      "kind": "calls",
+      "to": "src/modeHelper.js::getBehavior::function"
+    }
+  ],
+  "file": "src/modeHelper.js",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T10:58:18+00:00",
+      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
+      "kind": "commit",
+      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 29,
+      "endOffset": 1224,
+      "kind": "function",
+      "name": "getMode",
+      "startLine": 25,
+      "startOffset": 1046,
+      "symbolId": "src/modeHelper.js::getMode::function"
+    },
+    {
+      "endLine": 41,
+      "endOffset": 1588,
+      "kind": "function",
+      "name": "getBehavior",
+      "startLine": 37,
+      "startOffset": 1447,
+      "symbolId": "src/modeHelper.js::getBehavior::function"
+    },
+    {
+      "endLine": 51,
+      "endOffset": 1904,
+      "kind": "function",
+      "name": "shouldShow",
+      "startLine": 49,
+      "startOffset": 1802,
+      "symbolId": "src/modeHelper.js::shouldShow::function"
+    },
+    {
+      "endLine": 73,
+      "endOffset": 2387,
+      "kind": "variable",
+      "name": "MODE_INFO",
+      "startLine": 56,
+      "startOffset": 1959,
+      "symbolId": "src/modeHelper.js::MODE_INFO::variable"
+    }
+  ]
+}

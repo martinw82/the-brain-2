@@ -1,0 +1,183 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/costGuard.js::getMonthlySpend::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/costGuard.js::checkBudget::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/costGuard.js::suggestProvider::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/costGuard.js::recordCost::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/costGuard.js::getProviderStats::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/costGuard.js::getWorkflowCostEstimate::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "api/_lib/costGuard.js::checkWorkflowBudget::function"
+    }
+  ],
+  "contentHash": "a06d89d46d34664c5a76936f59dbd95d6caba74a58aba1e92139c6bc14361f60",
+  "edges": [
+    {
+      "from": "api/_lib/costGuard.js::getMonthlySpend::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/_lib/costGuard.js::checkBudget::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.js::getMonthlySpend::function"
+    },
+    {
+      "from": "api/_lib/costGuard.js::suggestProvider::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.js::checkBudget::function"
+    },
+    {
+      "from": "api/_lib/costGuard.js::getWorkflowCostEstimate::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.js::estimateStepCost::function"
+    },
+    {
+      "from": "api/_lib/costGuard.js::checkWorkflowBudget::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.js::getWorkflowCostEstimate::function"
+    },
+    {
+      "from": "api/_lib/costGuard.js::checkWorkflowBudget::function",
+      "kind": "calls",
+      "to": "api/_lib/costGuard.js::checkBudget::function"
+    }
+  ],
+  "file": "api/_lib/costGuard.js",
+  "intent": [
+    {
+      "date": "2026-04-08T21:19:36+01:00",
+      "hash": "747b21c5ccff2bbb13535c2311dbd81819b09ca2",
+      "kind": "commit",
+      "message": "feat(06-03): enhance cost guardrails with workflow budget enforcement"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    }
+  ],
+  "lastModified": 1776715977,
+  "symbols": [
+    {
+      "endLine": 47,
+      "endOffset": 1665,
+      "kind": "function",
+      "name": "getMonthlySpend",
+      "startLine": 37,
+      "startOffset": 1277,
+      "symbolId": "api/_lib/costGuard.js::getMonthlySpend::function"
+    },
+    {
+      "endLine": 66,
+      "endOffset": 2276,
+      "kind": "function",
+      "name": "checkBudget",
+      "startLine": 55,
+      "startOffset": 1893,
+      "symbolId": "api/_lib/costGuard.js::checkBudget::function"
+    },
+    {
+      "endLine": 109,
+      "endOffset": 3690,
+      "kind": "function",
+      "name": "suggestProvider",
+      "startLine": 77,
+      "startOffset": 2691,
+      "symbolId": "api/_lib/costGuard.js::suggestProvider::function"
+    },
+    {
+      "endLine": 136,
+      "endOffset": 4610,
+      "kind": "function",
+      "name": "recordCost",
+      "startLine": 120,
+      "startOffset": 4021,
+      "symbolId": "api/_lib/costGuard.js::recordCost::function"
+    },
+    {
+      "endLine": 168,
+      "endOffset": 5720,
+      "kind": "function",
+      "name": "getProviderStats",
+      "startLine": 145,
+      "startOffset": 4932,
+      "symbolId": "api/_lib/costGuard.js::getProviderStats::function"
+    },
+    {
+      "endLine": 257,
+      "endOffset": 8511,
+      "kind": "function",
+      "name": "getWorkflowCostEstimate",
+      "startLine": 218,
+      "startOffset": 7523,
+      "symbolId": "api/_lib/costGuard.js::getWorkflowCostEstimate::function"
+    },
+    {
+      "endLine": 300,
+      "endOffset": 9903,
+      "kind": "function",
+      "name": "checkWorkflowBudget",
+      "startLine": 267,
+      "startOffset": 8874,
+      "symbolId": "api/_lib/costGuard.js::checkWorkflowBudget::function"
+    },
+    {
+      "endLine": 17,
+      "endOffset": 740,
+      "kind": "variable",
+      "name": "MONTHLY_BUDGET_GBP",
+      "startLine": 17,
+      "startOffset": 717,
+      "symbolId": "api/_lib/costGuard.js::MONTHLY_BUDGET_GBP::variable"
+    },
+    {
+      "endLine": 18,
+      "endOffset": 776,
+      "kind": "variable",
+      "name": "ALERT_THRESHOLD",
+      "startLine": 18,
+      "startOffset": 755,
+      "symbolId": "api/_lib/costGuard.js::ALERT_THRESHOLD::variable"
+    },
+    {
+      "endLine": 19,
+      "endOffset": 816,
+      "kind": "variable",
+      "name": "HARD_CAP_THRESHOLD",
+      "startLine": 19,
+      "startOffset": 791,
+      "symbolId": "api/_lib/costGuard.js::HARD_CAP_THRESHOLD::variable"
+    },
+    {
+      "endLine": 24,
+      "endOffset": 914,
+      "kind": "variable",
+      "name": "PROVIDER_FALLBACK_ORDER",
+      "startLine": 20,
+      "startOffset": 831,
+      "symbolId": "api/_lib/costGuard.js::PROVIDER_FALLBACK_ORDER::variable"
+    }
+  ]
+}

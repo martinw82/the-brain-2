@@ -1,0 +1,35 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ccd4e3967daea0ccd054ad5e2bf982cfd5e61fd5cdc097543a4f0c2884410548",
+  "edges": [],
+  "file": "docs/openclaw-worker.js",
+  "intent": [
+    {
+      "date": "2026-04-05T18:01:00+01:00",
+      "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
+      "kind": "commit",
+      "message": "Add smart vs dumb worker type distinction"
+    },
+    {
+      "date": "2026-04-05T13:30:05+01:00",
+      "hash": "66c8b6c443ba3b0813006fbc75a48ac40119c4f0",
+      "kind": "commit",
+      "message": "Add polling support to OpenClaw worker"
+    },
+    {
+      "date": "2026-04-04T22:13:14+01:00",
+      "hash": "2e61fad79fb7b8bc5221784430b8e59737f01670",
+      "kind": "commit",
+      "message": "Fix workflow: Only actual worker steps go to Worker"
+    },
+    {
+      "date": "2026-04-04T19:58:38+01:00",
+      "hash": "82ef0454d348965af165963d58755108d4a38da5",
+      "kind": "commit",
+      "message": "[1.5-01] Add OpenClaw generic worker + setup guide — Alignment to Anchor+Contract: yes — Worker executes SOP via Kilo AI"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": []
+}

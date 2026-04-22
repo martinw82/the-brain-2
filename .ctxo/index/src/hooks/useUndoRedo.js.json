@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e81558dc88f33abb921e40430c4da4685ecac1d78f2a5c2d6455754c2504e82b",
+  "edges": [],
+  "file": "src/hooks/useUndoRedo.js",
+  "intent": [
+    {
+      "date": "2026-03-17T00:19:47+00:00",
+      "hash": "06d5a35c430616b29eea9db085b7b5e500d718bf",
+      "kind": "commit",
+      "message": "refactor: update REFACTOR_TASKS.md with progress and begin component extraction"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

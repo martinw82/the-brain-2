@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "be4628f59a5c780797433325c3237a9ce0b54abad9b9a4f1a492b9e8d49c7285",
+  "edges": [
+    {
+      "from": "src/utils/constants.test.js::constants.test::variable",
+      "kind": "imports",
+      "to": "utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/utils/constants.test.js::constants.test::variable",
+      "kind": "imports",
+      "to": "utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/utils/constants.test.js::constants.test::variable",
+      "kind": "imports",
+      "to": "utils/constants.ts::BREAKPOINTS::variable"
+    },
+    {
+      "from": "src/utils/constants.test.js::constants.test::variable",
+      "kind": "imports",
+      "to": "utils/constants.ts::THAILAND_TARGET::variable"
+    },
+    {
+      "from": "src/utils/constants.test.js::constants.test::variable",
+      "kind": "imports",
+      "to": "utils/constants.ts::BUIDL_VERSION::variable"
+    }
+  ],
+  "file": "src/utils/constants.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

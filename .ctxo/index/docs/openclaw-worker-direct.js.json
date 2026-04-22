@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "b1481dc652e951ee30f1fa55b7b154c05a99a50347a1b63cb3a18f15c92167c5",
+  "edges": [],
+  "file": "docs/openclaw-worker-direct.js",
+  "intent": [
+    {
+      "date": "2026-04-05T15:23:28+01:00",
+      "hash": "45bc6ea5a66a937b8300cafbbc36aaa0a675b2e4",
+      "kind": "commit",
+      "message": "Add comprehensive session summary and architecture docs"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": []
+}

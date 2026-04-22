@@ -17,19 +17,45 @@ export const FRAMEWORKS = {
         description: 'Define the problem and validate it exists',
         activeFolders: ['project-artifacts', 'system', 'staging'],
         wizardSteps: [
-          { id: 'problem', label: 'What problem does this solve?', field: 'problem', required: true },
-          { id: 'solution', label: 'What is your solution?', field: 'solution', required: true },
-          { id: 'target_user', label: 'Who is the target user?', field: 'target_user' },
-          { id: 'revenue_model', label: 'How does it make money?', field: 'revenue_model' },
-          { id: 'mvp_scope', label: 'What is the MVP scope?', field: 'mvp_scope' },
-          { id: 'p0_task', label: 'What is the very first task?', field: 'p0_task' }
+          {
+            id: 'problem',
+            label: 'What problem does this solve?',
+            field: 'problem',
+            required: true,
+          },
+          {
+            id: 'solution',
+            label: 'What is your solution?',
+            field: 'solution',
+            required: true,
+          },
+          {
+            id: 'target_user',
+            label: 'Who is the target user?',
+            field: 'target_user',
+          },
+          {
+            id: 'revenue_model',
+            label: 'How does it make money?',
+            field: 'revenue_model',
+          },
+          {
+            id: 'mvp_scope',
+            label: 'What is the MVP scope?',
+            field: 'mvp_scope',
+          },
+          {
+            id: 'p0_task',
+            label: 'What is the very first task?',
+            field: 'p0_task',
+          },
         ],
         populates: [
           'PROJECT_OVERVIEW.md',
           'project-artifacts/BOOTSTRAP_BRIEF.md',
           'TASKS.md',
-          'DEVLOG.md'
-        ]
+          'DEVLOG.md',
+        ],
       },
       {
         id: 'unleash',
@@ -37,14 +63,23 @@ export const FRAMEWORKS = {
         description: 'Build the first working version',
         activeFolders: ['code-modules', 'design-assets', 'content-assets'],
         wizardSteps: [
-          { id: 'validated', label: 'What did you validate in Bootstrap?', field: 'validated' },
-          { id: 'first_version', label: 'What is the first working version?', field: 'first_version' },
-          { id: 'first_users', label: 'Who are your first users?', field: 'first_users' }
+          {
+            id: 'validated',
+            label: 'What did you validate in Bootstrap?',
+            field: 'validated',
+          },
+          {
+            id: 'first_version',
+            label: 'What is the first working version?',
+            field: 'first_version',
+          },
+          {
+            id: 'first_users',
+            label: 'Who are your first users?',
+            field: 'first_users',
+          },
         ],
-        populates: [
-          'project-artifacts/UNLEASH_BRIEF.md',
-          'TASKS.md'
-        ]
+        populates: ['project-artifacts/UNLEASH_BRIEF.md', 'TASKS.md'],
       },
       {
         id: 'innovate',
@@ -52,13 +87,18 @@ export const FRAMEWORKS = {
         description: 'Iterate and improve based on feedback',
         activeFolders: ['code-modules', 'analytics', 'content-assets'],
         wizardSteps: [
-          { id: 'feedback', label: 'What feedback did you get?', field: 'feedback' },
-          { id: 'iterations', label: 'What are you iterating on?', field: 'iterations' }
+          {
+            id: 'feedback',
+            label: 'What feedback did you get?',
+            field: 'feedback',
+          },
+          {
+            id: 'iterations',
+            label: 'What are you iterating on?',
+            field: 'iterations',
+          },
         ],
-        populates: [
-          'project-artifacts/INNOVATE_BRIEF.md',
-          'TASKS.md'
-        ]
+        populates: ['project-artifacts/INNOVATE_BRIEF.md', 'TASKS.md'],
       },
       {
         id: 'decentralize',
@@ -66,13 +106,18 @@ export const FRAMEWORKS = {
         description: 'Hand off to community or team',
         activeFolders: ['support', 'marketing', 'infrastructure'],
         wizardSteps: [
-          { id: 'handoff', label: 'What are you handing off?', field: 'handoff' },
-          { id: 'community', label: 'Who will take it over?', field: 'community' }
+          {
+            id: 'handoff',
+            label: 'What are you handing off?',
+            field: 'handoff',
+          },
+          {
+            id: 'community',
+            label: 'Who will take it over?',
+            field: 'community',
+          },
         ],
-        populates: [
-          'project-artifacts/DECENTRALIZE_BRIEF.md',
-          'TASKS.md'
-        ]
+        populates: ['project-artifacts/DECENTRALIZE_BRIEF.md', 'TASKS.md'],
       },
       {
         id: 'learn',
@@ -82,12 +127,13 @@ export const FRAMEWORKS = {
         wizardSteps: [
           { id: 'wins', label: 'What worked well?', field: 'wins' },
           { id: 'challenges', label: 'What was hard?', field: 'challenges' },
-          { id: 'next_time', label: 'What would you do differently?', field: 'next_time' }
+          {
+            id: 'next_time',
+            label: 'What would you do differently?',
+            field: 'next_time',
+          },
         ],
-        populates: [
-          'system/LESSONS_LEARNED.md',
-          'DEVLOG.md'
-        ]
+        populates: ['system/LESSONS_LEARNED.md', 'DEVLOG.md'],
       },
       {
         id: 'ship',
@@ -96,14 +142,15 @@ export const FRAMEWORKS = {
         activeFolders: ['marketing', 'system'],
         wizardSteps: [
           { id: 'launch', label: 'What is the launch plan?', field: 'launch' },
-          { id: 'metrics', label: 'How do you measure success?', field: 'metrics' }
+          {
+            id: 'metrics',
+            label: 'How do you measure success?',
+            field: 'metrics',
+          },
         ],
-        populates: [
-          'PROJECT_OVERVIEW.md',
-          'DEVLOG.md'
-        ]
-      }
-    ]
+        populates: ['PROJECT_OVERVIEW.md', 'DEVLOG.md'],
+      },
+    ],
   },
 
   life: {
@@ -117,15 +164,28 @@ export const FRAMEWORKS = {
         description: 'Gather information',
         activeFolders: ['content-assets', 'system', 'staging'],
         wizardSteps: [
-          { id: 'goal', label: 'What is the end goal?', field: 'goal', required: true },
-          { id: 'timeline', label: 'Target completion date?', field: 'timeline' },
-          { id: 'constraints', label: 'Key constraints?', field: 'constraints' }
+          {
+            id: 'goal',
+            label: 'What is the end goal?',
+            field: 'goal',
+            required: true,
+          },
+          {
+            id: 'timeline',
+            label: 'Target completion date?',
+            field: 'timeline',
+          },
+          {
+            id: 'constraints',
+            label: 'Key constraints?',
+            field: 'constraints',
+          },
         ],
         populates: [
           'PROJECT_OVERVIEW.md',
           'content-assets/RESEARCH_NOTES.md',
-          'TASKS.md'
-        ]
+          'TASKS.md',
+        ],
       },
       {
         id: 'planning',
@@ -134,12 +194,13 @@ export const FRAMEWORKS = {
         activeFolders: ['project-artifacts', 'analytics'],
         wizardSteps: [
           { id: 'milestones', label: 'Key milestones?', field: 'milestones' },
-          { id: 'resources', label: 'What resources needed?', field: 'resources' }
+          {
+            id: 'resources',
+            label: 'What resources needed?',
+            field: 'resources',
+          },
         ],
-        populates: [
-          'project-artifacts/PLAN.md',
-          'TASKS.md'
-        ]
+        populates: ['project-artifacts/PLAN.md', 'TASKS.md'],
       },
       {
         id: 'execution',
@@ -148,12 +209,9 @@ export const FRAMEWORKS = {
         activeFolders: ['project-artifacts', 'content-assets'],
         wizardSteps: [
           { id: 'progress', label: 'Current progress?', field: 'progress' },
-          { id: 'blocks', label: 'Any blockers?', field: 'blocks' }
+          { id: 'blocks', label: 'Any blockers?', field: 'blocks' },
         ],
-        populates: [
-          'TASKS.md',
-          'DEVLOG.md'
-        ]
+        populates: ['TASKS.md', 'DEVLOG.md'],
       },
       {
         id: 'settled',
@@ -162,14 +220,11 @@ export const FRAMEWORKS = {
         activeFolders: ['system'],
         wizardSteps: [
           { id: 'outcome', label: 'What was the outcome?', field: 'outcome' },
-          { id: 'lessons', label: 'Lessons learned?', field: 'lessons' }
+          { id: 'lessons', label: 'Lessons learned?', field: 'lessons' },
         ],
-        populates: [
-          'SYSTEM_INDEX.md',
-          'DEVLOG.md'
-        ]
-      }
-    ]
+        populates: ['SYSTEM_INDEX.md', 'DEVLOG.md'],
+      },
+    ],
   },
 
   content: {
@@ -183,13 +238,15 @@ export const FRAMEWORKS = {
         description: 'Gather素材 and ideas',
         activeFolders: ['content-assets', 'staging'],
         wizardSteps: [
-          { id: 'topic', label: 'What is the topic?', field: 'topic', required: true },
-          { id: 'sources', label: 'What sources?', field: 'sources' }
+          {
+            id: 'topic',
+            label: 'What is the topic?',
+            field: 'topic',
+            required: true,
+          },
+          { id: 'sources', label: 'What sources?', field: 'sources' },
         ],
-        populates: [
-          'content-assets/RESEARCH.md',
-          'TASKS.md'
-        ]
+        populates: ['content-assets/RESEARCH.md', 'TASKS.md'],
       },
       {
         id: 'drafting',
@@ -198,12 +255,9 @@ export const FRAMEWORKS = {
         activeFolders: ['content-assets', 'design-assets'],
         wizardSteps: [
           { id: 'format', label: 'What format?', field: 'format' },
-          { id: 'key_points', label: 'Key points?', field: 'key_points' }
+          { id: 'key_points', label: 'Key points?', field: 'key_points' },
         ],
-        populates: [
-          'content-assets/DRAFT.md',
-          'TASKS.md'
-        ]
+        populates: ['content-assets/DRAFT.md', 'TASKS.md'],
       },
       {
         id: 'review',
@@ -212,12 +266,9 @@ export const FRAMEWORKS = {
         activeFolders: ['content-assets', 'system'],
         wizardSteps: [
           { id: 'reviewers', label: 'Who reviews?', field: 'reviewers' },
-          { id: 'feedback', label: 'Feedback received?', field: 'feedback' }
+          { id: 'feedback', label: 'Feedback received?', field: 'feedback' },
         ],
-        populates: [
-          'content-assets/REVIEW.md',
-          'TASKS.md'
-        ]
+        populates: ['content-assets/REVIEW.md', 'TASKS.md'],
       },
       {
         id: 'published',
@@ -226,14 +277,12 @@ export const FRAMEWORKS = {
         activeFolders: ['marketing', 'system'],
         wizardSteps: [
           { id: 'platforms', label: 'Where published?', field: 'platforms' },
-          { id: 'response', label: 'How did it perform?', field: 'response' }
+          { id: 'response', label: 'How did it perform?', field: 'response' },
         ],
-        populates: [
-          'DEVLOG.md'
-        ]
-      }
-    ]
-  }
+        populates: ['DEVLOG.md'],
+      },
+    ],
+  },
 };
 
 // ── HELPER FUNCTIONS ────────────────────────────────────────
@@ -251,7 +300,7 @@ export function getFrameworkKeys() {
 /** Get phase config for a framework + phase */
 export function getPhaseConfig(frameworkKey, phaseId) {
   const fw = getFramework(frameworkKey);
-  return fw.phases.find(p => p.id === phaseId) || fw.phases[0];
+  return fw.phases.find((p) => p.id === phaseId) || fw.phases[0];
 }
 
 /** Get first phase of a framework */
@@ -263,7 +312,7 @@ export function getFirstPhase(frameworkKey) {
 /** Get next phase in sequence */
 export function getNextPhase(frameworkKey, currentPhaseId) {
   const fw = getFramework(frameworkKey);
-  const idx = fw.phases.findIndex(p => p.id === currentPhaseId);
+  const idx = fw.phases.findIndex((p) => p.id === currentPhaseId);
   return fw.phases[idx + 1] || null;
 }
 
@@ -283,8 +332,8 @@ export function getPhaseFiles(frameworkKey, phaseId) {
 export function buildTemplateConfig(frameworkKey, phaseId) {
   const phase = getPhaseConfig(frameworkKey, phaseId);
   return {
-    phases: getFramework(frameworkKey).phases.map(p => p.id),
-    folders: phase.activeFolders
+    phases: getFramework(frameworkKey).phases.map((p) => p.id),
+    folders: phase.activeFolders,
   };
 }
 
@@ -295,5 +344,5 @@ export const TEMPLATE_TO_FRAMEWORK = {
   'Software Project': 'buidl',
   'Content Project': 'content',
   'Health & Fitness': 'life',
-  'Blank': 'buidl' // fallback
+  Blank: 'buidl', // fallback
 };

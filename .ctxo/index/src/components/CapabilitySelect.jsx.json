@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/components/CapabilitySelect.jsx::CapabilitySelect::function"
+    }
+  ],
+  "contentHash": "1e633a2dd4e296fcc8074a9c889d5147a4c1ceae742b6eee9ca9b62c2bbbd60d",
+  "edges": [],
+  "file": "src/components/CapabilitySelect.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 352,
+      "endOffset": 11138,
+      "kind": "function",
+      "name": "CapabilitySelect",
+      "startLine": 196,
+      "startOffset": 6378,
+      "symbolId": "src/components/CapabilitySelect.jsx::CapabilitySelect::function"
+    }
+  ]
+}

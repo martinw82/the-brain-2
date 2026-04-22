@@ -1,0 +1,128 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 28,
+      "symbolId": "src/hooks/useFileCrud.js::useFileCrud::function"
+    }
+  ],
+  "contentHash": "88341837e0358a32950e8f439b7cfea712d89b56da67d7354b4792adbb4a4fa7",
+  "edges": [
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/summaries.ts::checkSummaryStatus::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/summaries.ts::storeSummaries::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/summaries.ts::L0_PROMPT::variable"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/summaries.ts::L1_PROMPT::variable"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/api.ts::ai::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::buildZipExport::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "calls",
+      "to": "src/summaries.ts::checkSummaryStatus::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "calls",
+      "to": "src/summaries.ts::storeSummaries::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "calls",
+      "to": "src/utils/fileHandlers.ts::buildZipExport::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "calls",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/summaries.ts::checkSummaryStatus::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/summaries.ts::L0_PROMPT::variable"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/summaries.ts::L1_PROMPT::variable"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/summaries.ts::storeSummaries::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/utils/fileHandlers.ts::buildZipExport::function"
+    },
+    {
+      "from": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "kind": "uses",
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
+    }
+  ],
+  "file": "src/hooks/useFileCrud.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 225,
+      "endOffset": 6498,
+      "kind": "function",
+      "name": "useFileCrud",
+      "startLine": 15,
+      "startOffset": 429,
+      "symbolId": "src/hooks/useFileCrud.js::useFileCrud::function"
+    }
+  ]
+}

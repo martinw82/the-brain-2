@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ba6795a9e0f778c0d27b58027e2a01617b344bcbeeda485338f9da4b49e71295",
+  "edges": [],
+  "file": "docs/test-execution-location.js",
+  "intent": [
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

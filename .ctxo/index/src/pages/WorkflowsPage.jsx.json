@@ -1,0 +1,73 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 18,
+      "symbolId": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function"
+    }
+  ],
+  "contentHash": "bd3653f4ebc4486312cc70fb7ca6bed7e20ce086e9594824853dd299926a27d6",
+  "edges": [
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "imports",
+      "to": "src/components/WorkflowList.tsx::WorkflowList::class"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "kind": "uses",
+      "to": "src/components/WorkflowList.tsx::WorkflowList::class"
+    }
+  ],
+  "file": "src/pages/WorkflowsPage.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T00:52:04+01:00",
+      "hash": "3a07301954e0d6183fa536f86c705df7f3ffdf07",
+      "kind": "commit",
+      "message": "feat(02-04): add WorkflowsPage with data fetching and filters"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 180,
+      "endOffset": 5405,
+      "kind": "function",
+      "name": "WorkflowsPage",
+      "startLine": 15,
+      "startOffset": 644,
+      "symbolId": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function"
+    }
+  ]
+}

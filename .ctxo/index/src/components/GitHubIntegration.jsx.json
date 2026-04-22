@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "cfb704ccc618b4148a9200e0596b1382ddaa9075ea680c05cc81eb3a626449cb",
+  "edges": [
+    {
+      "from": "src/components/GitHubIntegration.jsx::GitHubIntegration::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/GitHubIntegration.jsx::GitHubIntegration::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/GitHubIntegration.jsx::GitHubIntegration::variable",
+      "kind": "imports",
+      "to": "src/api.ts::integrations::function"
+    },
+    {
+      "from": "src/components/GitHubIntegration.jsx::GitHubIntegration::variable",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Modal::class"
+    }
+  ],
+  "file": "src/components/GitHubIntegration.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

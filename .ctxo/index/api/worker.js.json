@@ -1,0 +1,231 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 15,
+      "symbolId": "api/worker.js::handler::function"
+    }
+  ],
+  "contentHash": "a51a4a0f2e8b38f93d15cfe519cd953e63321f63a49c6af87540d4a4362524b8",
+  "edges": [
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::registerOutputFiles::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::applyFileMetadata::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::getDb::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::ensureTablesExist::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleRegister::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleSSE::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handlePoll::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleResult::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleHeartbeat::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleStatus::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleList::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleCreate::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleUpdate::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleDelete::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "calls",
+      "to": "api/worker.js::handleGenerateToken::function"
+    },
+    {
+      "from": "api/worker.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    }
+  ],
+  "file": "api/worker.js",
+  "intent": [
+    {
+      "date": "2026-04-05T22:37:38+01:00",
+      "hash": "a15a5d6bb18fdb97afc2cdb7764fd525b0353373",
+      "kind": "commit",
+      "message": "Fix TiDB JSON handling - job.payload may already be object not string"
+    },
+    {
+      "date": "2026-04-05T22:36:09+01:00",
+      "hash": "597dfac268b92a8cac7039fd4c1c966fdcbf8415",
+      "kind": "commit",
+      "message": "Add detailed debug logging to poll endpoint"
+    },
+    {
+      "date": "2026-04-05T22:17:56+01:00",
+      "hash": "a6f79618f40983be34ac49dd69cc1c402e524d2b",
+      "kind": "commit",
+      "message": "Add cache-control headers to poll endpoint to prevent 304 cached responses"
+    },
+    {
+      "date": "2026-04-05T19:06:26+01:00",
+      "hash": "1e8baef621024651d981deab9ab54b5dd1e8fc46",
+      "kind": "commit",
+      "message": "Add error handling to poll endpoint for debugging"
+    },
+    {
+      "date": "2026-04-05T18:42:05+01:00",
+      "hash": "c40d3d9a5a507c20a123e97c9edfb1f9f5cc7ce3",
+      "kind": "commit",
+      "message": "Add fallback for missing worker_type column in DB queries"
+    },
+    {
+      "date": "2026-04-05T18:17:05+01:00",
+      "hash": "50606440968637aef54bb144d5154c2d2472138a",
+      "kind": "commit",
+      "message": "Fix poll endpoint bug - destructure getWorkerCapabilities result"
+    },
+    {
+      "date": "2026-04-05T18:01:00+01:00",
+      "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
+      "kind": "commit",
+      "message": "Add smart vs dumb worker type distinction"
+    },
+    {
+      "date": "2026-04-05T15:30:58+01:00",
+      "hash": "acd518d9b3d0763dd8ff98a545b45dc5165d9330",
+      "kind": "commit",
+      "message": "Fix: Poll returns both pending and already-assigned jobs"
+    },
+    {
+      "date": "2026-04-05T13:45:36+01:00",
+      "hash": "5ca5c83a98f7b38d0f3abf00b9aa86109572d09b",
+      "kind": "commit",
+      "message": "Add Worker Management UI with token generation"
+    },
+    {
+      "date": "2026-04-04T21:28:20+01:00",
+      "hash": "5b775fcee8ca79e1d4166d7dfe9bf239a17a78b9",
+      "kind": "commit",
+      "message": "[1.5-01-fix] Handle TiDB JSON columns in worker status API"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    },
+    {
+      "date": "2026-03-30T15:35:51+00:00",
+      "hash": "b81f842bb5cf053656589d54427dd24029b26a5f",
+      "kind": "commit",
+      "message": "Fix worker table creation, workflow seeding, and project selector"
+    },
+    {
+      "date": "2026-03-30T07:35:54+00:00",
+      "hash": "8a975247ff05b9b2c1a70171920e2b0f46511c9a",
+      "kind": "commit",
+      "message": "feat: add capability-based job routing for light vs heavy workers"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T15:21:30+00:00",
+      "hash": "2b336ef5a7eb9579f916d058e07ef56efe4cc8d8",
+      "kind": "commit",
+      "message": "feat: auto-create worker tables on first API call"
+    },
+    {
+      "date": "2026-03-28T14:48:48+00:00",
+      "hash": "5c46fb047012c12c523e523ed8872ad38b3c837c",
+      "kind": "commit",
+      "message": "fix: workflows handler and user.id fixes"
+    },
+    {
+      "date": "2026-03-28T14:37:54+00:00",
+      "hash": "99297a00e25b974383901ac543e803cfe3dac27a",
+      "kind": "commit",
+      "message": "fix: use user.userId instead of user.id in worker APIs"
+    },
+    {
+      "date": "2026-03-28T14:28:45+00:00",
+      "hash": "6b3752a58d1418925e82c34cf0d9c0e64356bee7",
+      "kind": "commit",
+      "message": "fix: worker status SQL error and add video workflow to system workflows"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 243,
+      "endOffset": 7758,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 195,
+      "startOffset": 6202,
+      "symbolId": "api/worker.js::handler::function"
+    }
+  ]
+}

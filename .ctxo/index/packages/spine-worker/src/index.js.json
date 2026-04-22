@@ -1,0 +1,230 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.start::method"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.stop::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.register::method"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.reportResult::method"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleError::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleDisconnect::method"
+    }
+  ],
+  "contentHash": "daa14b0963e3e2b2e476fa6c544d16e23ca8758476a4ef68d8de36968ad5af23",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/connector/SSEConnector.ts::SSEConnector::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/connector/PollingConnector.ts::PollingConnector::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.ts::RemotionExecutor::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/executors/ShellExecutor.ts::ShellExecutor::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/capabilities/detector.ts::detectCapabilities::function"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "extends",
+      "to": "/packages/spine-worker/src/index.js::EventEmitter::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.ts::detectCapabilities::function"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.register::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.handleError::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.handleDisconnect::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/SSEConnector.ts::SSEConnector::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/PollingConnector.ts::PollingConnector::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.reportResult::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/index.js::SpineWorker.reportResult::method"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.ts::RemotionExecutor::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/executors/ShellExecutor.ts::ShellExecutor::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/capabilities/detector.ts::detectCapabilities::function"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/connector/SSEConnector.ts::SSEConnector::class"
+    },
+    {
+      "from": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/connector/PollingConnector.ts::PollingConnector::class"
+    }
+  ],
+  "file": "packages/spine-worker/src/index.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 214,
+      "endOffset": 6117,
+      "kind": "class",
+      "name": "SpineWorker",
+      "startLine": 16,
+      "startOffset": 563,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker::class"
+    },
+    {
+      "endLine": 83,
+      "endOffset": 2607,
+      "kind": "method",
+      "name": "SpineWorker.start",
+      "startLine": 33,
+      "startOffset": 1018,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.start::method"
+    },
+    {
+      "endLine": 99,
+      "endOffset": 2941,
+      "kind": "method",
+      "name": "SpineWorker.stop",
+      "startLine": 85,
+      "startOffset": 2611,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.stop::method"
+    },
+    {
+      "endLine": 128,
+      "endOffset": 3786,
+      "kind": "method",
+      "name": "SpineWorker.register",
+      "startLine": 101,
+      "startOffset": 2945,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.register::method"
+    },
+    {
+      "endLine": 169,
+      "endOffset": 4933,
+      "kind": "method",
+      "name": "SpineWorker.handleJob",
+      "startLine": 130,
+      "startOffset": 3790,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method"
+    },
+    {
+      "endLine": 193,
+      "endOffset": 5573,
+      "kind": "method",
+      "name": "SpineWorker.reportResult",
+      "startLine": 171,
+      "startOffset": 4937,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.reportResult::method"
+    },
+    {
+      "endLine": 208,
+      "endOffset": 6014,
+      "kind": "method",
+      "name": "SpineWorker.handleError",
+      "startLine": 195,
+      "startOffset": 5577,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleError::method"
+    },
+    {
+      "endLine": 213,
+      "endOffset": 6115,
+      "kind": "method",
+      "name": "SpineWorker.handleDisconnect",
+      "startLine": 210,
+      "startOffset": 6018,
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleDisconnect::method"
+    }
+  ]
+}

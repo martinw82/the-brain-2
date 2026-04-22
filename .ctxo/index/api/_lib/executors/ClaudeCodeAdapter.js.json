@@ -1,0 +1,77 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 8,
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter.execute::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter._runCommand::method"
+    }
+  ],
+  "contentHash": "2fd0568aff89e7dd10c1650ccbb37c726cb8cc0cb53a88eca585acfe37fa8666",
+  "edges": [
+    {
+      "from": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter.execute::method",
+      "kind": "calls",
+      "to": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter._runCommand::method"
+    },
+    {
+      "from": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter.execute::method",
+      "kind": "calls",
+      "to": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter._runCommand::method"
+    }
+  ],
+  "file": "api/_lib/executors/ClaudeCodeAdapter.js",
+  "intent": [
+    {
+      "date": "2026-03-25T20:43:37+00:00",
+      "hash": "0d9e56e704373c13015fdf5d6eaa3f4871114d8a",
+      "kind": "commit",
+      "message": "chore: clean up accidental Kimi merge, restore Claude v2.2 implementation"
+    },
+    {
+      "date": "2026-03-25T20:29:42+00:00",
+      "hash": "cc813bd157605d6c153aefe3ab257bd007dce5dd",
+      "kind": "commit",
+      "message": "fix: Vercel deployment - fix TypeScript errors, consolidate API endpoints, move libs to _lib/"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 106,
+      "endOffset": 2786,
+      "kind": "class",
+      "name": "ClaudeCodeAdapter",
+      "startLine": 12,
+      "startOffset": 356,
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter::class"
+    },
+    {
+      "endLine": 71,
+      "endOffset": 1830,
+      "kind": "method",
+      "name": "ClaudeCodeAdapter.execute",
+      "startLine": 24,
+      "startOffset": 708,
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter.execute::method"
+    },
+    {
+      "endLine": 105,
+      "endOffset": 2784,
+      "kind": "method",
+      "name": "ClaudeCodeAdapter._runCommand",
+      "startLine": 76,
+      "startOffset": 1895,
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter._runCommand::method"
+    }
+  ]
+}

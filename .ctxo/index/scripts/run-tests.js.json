@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "dc9375deade37763ad33f5303d37bb1018cfe423316a511c09d86f8175fe1457",
+  "edges": [],
+  "file": "scripts/run-tests.js",
+  "intent": [
+    {
+      "date": "2026-03-18T02:31:30+00:00",
+      "hash": "986524f01586efe567c53ed19e29f60aeb89ab68",
+      "kind": "commit",
+      "message": "test: implement comprehensive test suite (175+ tests)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

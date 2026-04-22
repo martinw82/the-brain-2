@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "a231bb8896c858bd344d20c7027ab6c0556797b9966b4d961137ee8d152b476c",
+  "edges": [
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::AreaPill::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::Modal::class"
+    },
+    {
+      "from": "src/components/UI/SmallComponents.test.jsx::SmallComponents.test::variable",
+      "kind": "imports",
+      "to": "components/UI/SmallComponents.tsx::Toast::class"
+    }
+  ],
+  "file": "src/components/UI/SmallComponents.test.jsx",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

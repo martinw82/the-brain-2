@@ -1,0 +1,133 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 41,
+      "symbolId": "api/agents.js::handler::function"
+    }
+  ],
+  "contentHash": "8e14853831a60e7b8a5b5edb622df00535ac8e9f3a7e537cde77cbe9e0d2fdb4",
+  "edges": [
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::getAuth::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::getDb::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::loadAgentDefinition::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::buildAgentPrompt::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::buildAgentPrompt::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::callAI::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::calculateCost::function"
+    },
+    {
+      "from": "api/agents.js::handler::function",
+      "kind": "calls",
+      "to": "api/agents.js::err::function"
+    }
+  ],
+  "file": "api/agents.js",
+  "intent": [
+    {
+      "date": "2026-03-18T17:18:48+00:00",
+      "hash": "7ee1570e513670e7cd7f1b8a6620ae2de835e96c",
+      "kind": "commit",
+      "message": "Fix: Move agents/ to public/agents/ so browser fetch works, add audit.security capability"
+    },
+    {
+      "date": "2026-03-15T10:58:18+00:00",
+      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
+      "kind": "commit",
+      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 455,
+      "endOffset": 16652,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 244,
+      "startOffset": 8590,
+      "symbolId": "api/agents.js::handler::function"
+    },
+    {
+      "endLine": 13,
+      "endOffset": 516,
+      "kind": "variable",
+      "name": "config",
+      "startLine": 13,
+      "startOffset": 488,
+      "symbolId": "api/agents.js::config::variable"
+    }
+  ]
+}

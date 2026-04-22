@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 34,
+      "symbolId": "src/components/WorkflowImportExport.jsx::WorkflowImportExport::function"
+    }
+  ],
+  "contentHash": "ab938f615a625111a7e9b03dfea424d62a3aca5c8c254ac7f5d7f61715967489",
+  "edges": [],
+  "file": "src/components/WorkflowImportExport.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 456,
+      "endOffset": 13672,
+      "kind": "function",
+      "name": "WorkflowImportExport",
+      "startLine": 80,
+      "startOffset": 1734,
+      "symbolId": "src/components/WorkflowImportExport.jsx::WorkflowImportExport::function"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "cbcbbc0847fb29bd0e4010c030750bf693a025c686e824c9ed8409ed83931469",
+  "edges": [
+    {
+      "from": "docs/test-1.5-01-resume-token.js::test-1.5-01-resume-token::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::executeViaUAB::function"
+    },
+    {
+      "from": "docs/test-1.5-01-resume-token.js::test-1.5-01-resume-token::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::resumeWithBrainDecision::function"
+    },
+    {
+      "from": "docs/test-1.5-01-resume-token.js::test-1.5-01-resume-token::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::isPausedAwaitingBrain::function"
+    },
+    {
+      "from": "docs/test-1.5-01-resume-token.js::test-1.5-01-resume-token::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::validateResumeToken::function"
+    },
+    {
+      "from": "docs/test-1.5-01-resume-token.js::test-1.5-01-resume-token::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::getTwoWaySyncState::function"
+    }
+  ],
+  "file": "docs/test-1.5-01-resume-token.js",
+  "intent": [
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

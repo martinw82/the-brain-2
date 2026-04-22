@@ -1,0 +1,107 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/utils/relRegistry.js::makeUri::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/relRegistry.js::getTypeConfig::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/relRegistry.js::getPhasesForFramework::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/relRegistry.js::getFrameworkLabel::function"
+    }
+  ],
+  "contentHash": "03966e143a574472b077f1a00af6fd19b0a8025599e4c842c6816b4ef33f774a",
+  "edges": [],
+  "file": "src/utils/relRegistry.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 102,
+      "endOffset": 3355,
+      "kind": "function",
+      "name": "makeUri",
+      "startLine": 92,
+      "startOffset": 3053,
+      "symbolId": "src/utils/relRegistry.js::makeUri::function"
+    },
+    {
+      "endLine": 106,
+      "endOffset": 3465,
+      "kind": "function",
+      "name": "getTypeConfig",
+      "startLine": 104,
+      "startOffset": 3357,
+      "symbolId": "src/utils/relRegistry.js::getTypeConfig::function"
+    },
+    {
+      "endLine": 111,
+      "endOffset": 3621,
+      "kind": "function",
+      "name": "getPhasesForFramework",
+      "startLine": 108,
+      "startOffset": 3467,
+      "symbolId": "src/utils/relRegistry.js::getPhasesForFramework::function"
+    },
+    {
+      "endLine": 116,
+      "endOffset": 3767,
+      "kind": "function",
+      "name": "getFrameworkLabel",
+      "startLine": 113,
+      "startOffset": 3623,
+      "symbolId": "src/utils/relRegistry.js::getFrameworkLabel::function"
+    },
+    {
+      "endLine": 30,
+      "endOffset": 1402,
+      "kind": "variable",
+      "name": "REL_TYPES",
+      "startLine": 4,
+      "startOffset": 202,
+      "symbolId": "src/utils/relRegistry.js::REL_TYPES::variable"
+    },
+    {
+      "endLine": 43,
+      "endOffset": 1940,
+      "kind": "variable",
+      "name": "REL_RELATIONS",
+      "startLine": 32,
+      "startOffset": 1418,
+      "symbolId": "src/utils/relRegistry.js::REL_RELATIONS::variable"
+    },
+    {
+      "endLine": 66,
+      "endOffset": 2394,
+      "kind": "variable",
+      "name": "URI_PREFIX",
+      "startLine": 45,
+      "startOffset": 1956,
+      "symbolId": "src/utils/relRegistry.js::URI_PREFIX::variable"
+    },
+    {
+      "endLine": 90,
+      "endOffset": 3050,
+      "kind": "variable",
+      "name": "FRAMEWORKS",
+      "startLine": 69,
+      "startOffset": 2466,
+      "symbolId": "src/utils/relRegistry.js::FRAMEWORKS::variable"
+    }
+  ]
+}

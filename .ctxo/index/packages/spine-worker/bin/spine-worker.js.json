@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ac766610f0209ffb7cba036a41296ec34694e22d9b5a3d76987b64c702727bea",
+  "edges": [
+    {
+      "from": "packages/spine-worker/bin/spine-worker.js::spine-worker::variable",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/index.ts::SpineWorker::class"
+    }
+  ],
+  "file": "packages/spine-worker/bin/spine-worker.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

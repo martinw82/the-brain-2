@@ -1,0 +1,222 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.createWorkspace::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.generateComposition::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.ensureRemotion::method"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.runRender::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.calculateChecksum::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.uploadVideo::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.cleanup::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.formatBytes::method"
+    }
+  ],
+  "contentHash": "b8298dd3e9a67ab88545d79f7fdab1135e55f4614855a3af16de2819541cc7ab",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/api.ts::SpineAPI::class"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.createWorkspace::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.generateComposition::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.ensureRemotion::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.runRender::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.formatBytes::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.calculateChecksum::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.uploadVideo::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.cleanup::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.cleanup::method"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.uploadVideo::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/utils/api.ts::SpineAPI::class"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/api.ts::SpineAPI::class"
+    }
+  ],
+  "file": "packages/spine-worker/src/executors/RemotionExecutor.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:50:09+00:00",
+      "hash": "c422182869e7671e7a9a1cb4b01d2168ff2c35a5",
+      "kind": "commit",
+      "message": "feat: complete Phase 1B - video upload and UI integration"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 432,
+      "endOffset": 11616,
+      "kind": "class",
+      "name": "RemotionExecutor",
+      "startLine": 14,
+      "startOffset": 324,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class"
+    },
+    {
+      "endLine": 83,
+      "endOffset": 2485,
+      "kind": "method",
+      "name": "RemotionExecutor.execute",
+      "startLine": 19,
+      "startOffset": 413,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method"
+    },
+    {
+      "endLine": 89,
+      "endOffset": 2643,
+      "kind": "method",
+      "name": "RemotionExecutor.createWorkspace",
+      "startLine": 85,
+      "startOffset": 2489,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.createWorkspace::method"
+    },
+    {
+      "endLine": 296,
+      "endOffset": 7970,
+      "kind": "method",
+      "name": "RemotionExecutor.generateComposition",
+      "startLine": 91,
+      "startOffset": 2647,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.generateComposition::method"
+    },
+    {
+      "endLine": 318,
+      "endOffset": 8607,
+      "kind": "method",
+      "name": "RemotionExecutor.ensureRemotion",
+      "startLine": 298,
+      "startOffset": 7974,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.ensureRemotion::method"
+    },
+    {
+      "endLine": 380,
+      "endOffset": 10228,
+      "kind": "method",
+      "name": "RemotionExecutor.runRender",
+      "startLine": 320,
+      "startOffset": 8611,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.runRender::method"
+    },
+    {
+      "endLine": 391,
+      "endOffset": 10573,
+      "kind": "method",
+      "name": "RemotionExecutor.calculateChecksum",
+      "startLine": 382,
+      "startOffset": 10232,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.calculateChecksum::method"
+    },
+    {
+      "endLine": 414,
+      "endOffset": 11132,
+      "kind": "method",
+      "name": "RemotionExecutor.uploadVideo",
+      "startLine": 393,
+      "startOffset": 10577,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.uploadVideo::method"
+    },
+    {
+      "endLine": 423,
+      "endOffset": 11346,
+      "kind": "method",
+      "name": "RemotionExecutor.cleanup",
+      "startLine": 416,
+      "startOffset": 11136,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.cleanup::method"
+    },
+    {
+      "endLine": 431,
+      "endOffset": 11614,
+      "kind": "method",
+      "name": "RemotionExecutor.formatBytes",
+      "startLine": 425,
+      "startOffset": 11350,
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.formatBytes::method"
+    }
+  ]
+}

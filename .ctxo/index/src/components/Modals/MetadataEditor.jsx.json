@@ -1,0 +1,34 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "6b1e0279faf4e975c2ce9c169d03820791007d4162c2f05b94d96a66df21a295",
+  "edges": [
+    {
+      "from": "src/components/Modals/MetadataEditor.jsx::MetadataEditor::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Modals/MetadataEditor.jsx::MetadataEditor::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/Modals/MetadataEditor.jsx",
+  "intent": [
+    {
+      "date": "2026-04-13T18:45:24+08:00",
+      "hash": "ae66cb0e3e00c8de706b681e9c473ae49c3ab35e",
+      "kind": "commit",
+      "message": "docs: complete documentation consolidation"
+    },
+    {
+      "date": "2026-03-17T00:19:47+00:00",
+      "hash": "06d5a35c430616b29eea9db085b7b5e500d718bf",
+      "kind": "commit",
+      "message": "refactor: update REFACTOR_TASKS.md with progress and begin component extraction"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

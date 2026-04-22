@@ -1,0 +1,79 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/components/ProviderTest.jsx::ProviderTest::function"
+    }
+  ],
+  "contentHash": "5e58d962d8246d071e0f878cdde5e39be43405886956f9ab39fa143f187987f6",
+  "edges": [
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "imports",
+      "to": "src/api.ts::userAISettings::function"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "imports",
+      "to": "src/api.ts::providerTest::function"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "uses",
+      "to": "src/api.ts::userAISettings::function"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "uses",
+      "to": "src/api.ts::providerTest::function"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/ProviderTest.jsx",
+  "intent": [
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 289,
+      "endOffset": 9797,
+      "kind": "function",
+      "name": "ProviderTest",
+      "startLine": 135,
+      "startOffset": 4466,
+      "symbolId": "src/components/ProviderTest.jsx::ProviderTest::function"
+    }
+  ]
+}

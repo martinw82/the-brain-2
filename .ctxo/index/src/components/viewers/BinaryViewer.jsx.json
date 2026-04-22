@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "9f87107a7b80013dd69291aff30091a191d091ffa57a988a97f21f424bd3d799",
+  "edges": [
+    {
+      "from": "src/components/viewers/BinaryViewer.jsx::BinaryViewer::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/viewers/BinaryViewer.jsx::BinaryViewer::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/viewers/BinaryViewer.jsx::BinaryViewer::variable",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/components/viewers/BinaryViewer.jsx::BinaryViewer::variable",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::formatFileSize::function"
+    }
+  ],
+  "file": "src/components/viewers/BinaryViewer.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

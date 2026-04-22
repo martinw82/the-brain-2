@@ -1,0 +1,151 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 8,
+      "symbolId": "api/workflow-job.js::handler::function"
+    }
+  ],
+  "contentHash": "5abfc964cb56463573dfc206821dc6065b9645066eb452ef54ab4f8ea02c2a6d",
+  "edges": [
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/workflow-job.js::getAuth::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/workflow-job.js::getDb::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/workflow-job.js::handleQueue::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/workflow-job.js::handleStatus::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "calls",
+      "to": "api/workflow-job.js::handleCheckWorker::function"
+    },
+    {
+      "from": "api/workflow-job.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    }
+  ],
+  "file": "api/workflow-job.js",
+  "intent": [
+    {
+      "date": "2026-04-05T23:28:55+01:00",
+      "hash": "175395e6727bda78ee826d78ede968443f4dcd3b",
+      "kind": "commit",
+      "message": "Fix payload handling in queueJob for TiDB JSON column"
+    },
+    {
+      "date": "2026-04-05T23:23:42+01:00",
+      "hash": "7fd9a066cfd44537114fed5b7b667e0911b79287",
+      "kind": "commit",
+      "message": "Add detailed debug logging for worker callback and job status"
+    },
+    {
+      "date": "2026-04-05T23:21:52+01:00",
+      "hash": "01b7b6640f7fcd5f48190f897522cb79f5704180",
+      "kind": "commit",
+      "message": "Fix TiDB JSON handling in getJobStatus - result may already be object"
+    },
+    {
+      "date": "2026-04-05T18:01:00+01:00",
+      "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
+      "kind": "commit",
+      "message": "Add smart vs dumb worker type distinction"
+    },
+    {
+      "date": "2026-04-05T14:17:24+01:00",
+      "hash": "d4cffa275942fde3cdf60b4c240873feeaf47f65",
+      "kind": "commit",
+      "message": "Fix: Check both online AND busy workers for availability"
+    },
+    {
+      "date": "2026-04-04T23:20:21+01:00",
+      "hash": "af32960154eb19c71691212dd9f67dc979da247c",
+      "kind": "commit",
+      "message": "Fix capability check: support both array and object formats"
+    },
+    {
+      "date": "2026-04-04T23:17:54+01:00",
+      "hash": "020e010b6260b2880f1a5d1d4b9aeb9bc1eea110",
+      "kind": "commit",
+      "message": "Add more debug logging to trace 503 error"
+    },
+    {
+      "date": "2026-04-04T23:09:28+01:00",
+      "hash": "498d8acfcbab2eb08d597fe4fdf2f192c0b43cde",
+      "kind": "commit",
+      "message": "Switch to console.log for Vercel log visibility"
+    },
+    {
+      "date": "2026-04-04T22:35:29+01:00",
+      "hash": "7d9ab9af5798de681a5a94113b44d31ffc0a0acd",
+      "kind": "commit",
+      "message": "Add detailed logging to worker availability check"
+    },
+    {
+      "date": "2026-04-04T22:27:00+01:00",
+      "hash": "f0baf7b36b7589c20cb79b2908e4c18703707545",
+      "kind": "commit",
+      "message": "Fix worker check: Use JS filtering instead of JSON_CONTAINS"
+    },
+    {
+      "date": "2026-04-04T22:07:08+01:00",
+      "hash": "1287314c13e48a56e4c7d2864cf3698ee335cdb3",
+      "kind": "commit",
+      "message": "Add debug logging to checkWorkerAvailability"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T14:37:54+00:00",
+      "hash": "99297a00e25b974383901ac543e803cfe3dac27a",
+      "kind": "commit",
+      "message": "fix: use user.userId instead of user.id in worker APIs"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 213,
+      "endOffset": 6639,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 178,
+      "startOffset": 5415,
+      "symbolId": "api/workflow-job.js::handler::function"
+    }
+  ]
+}

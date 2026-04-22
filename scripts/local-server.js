@@ -1,9 +1,9 @@
 /**
  * Local Server - Wraps Vercel API functions for local development
- * 
+ *
  * Usage:
  *   LOCAL_MODE=true node scripts/local-server.js
- * 
+ *
  * Or use the start script:
  *   npm run local
  */
@@ -11,6 +11,7 @@
 import express from 'express';
 import cors from 'cors';
 import { createServer } from 'http';
+import 'dotenv/config';
 
 // Import all the Vercel API handlers (relative path from scripts/)
 import dataHandler from '../api/data.js';
@@ -41,34 +42,50 @@ const wrapHandler = (vercelHandler) => {
       query: req.query,
       body: req.body,
       url: req.url,
-      json: () => Promise.resolve(req.body)
+      json: () => Promise.resolve(req.body),
     };
-    
+
     // Create Vercel-style response object
     let statusCode = 200;
     let headers = {};
     let body = null;
-    
+
     const vercelRes = {
       status: (code) => {
         statusCode = code;
         return {
-          json: (data) => { body = data; },
-          send: (data) => { body = data; },
-          setHeader: (key, value) => { headers[key] = value; },
-          end: () => { /* HEAD request - no body */ }
+          json: (data) => {
+            body = data;
+          },
+          send: (data) => {
+            body = data;
+          },
+          setHeader: (key, value) => {
+            headers[key] = value;
+          },
+          end: () => {
+            /* HEAD request - no body */
+          },
         };
       },
-      json: (data) => { body = data; },
-      send: (data) => { body = data; },
-      setHeader: (key, value) => { headers[key] = value; },
-      end: () => { /* HEAD request fallback */ }
+      json: (data) => {
+        body = data;
+      },
+      send: (data) => {
+        body = data;
+      },
+      setHeader: (key, value) => {
+        headers[key] = value;
+      },
+      end: () => {
+        /* HEAD request fallback */
+      },
     };
-    
+
     try {
       // Call the Vercel handler
       await vercelHandler(vercelReq, vercelRes);
-      
+
       // Send response
       res.status(statusCode).set(headers).json(body);
     } catch (error) {
@@ -109,7 +126,11 @@ app.all('/api/provider-diagnostics', wrapHandler(providerDiagnosticsHandler));
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', mode: 'local', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    mode: 'local',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // ==================== Start Server ====================

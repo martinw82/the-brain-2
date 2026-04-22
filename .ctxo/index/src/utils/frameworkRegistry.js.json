@@ -1,0 +1,182 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/frameworkRegistry.js::getFramework::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/frameworkRegistry.js::getFrameworkKeys::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseConfig::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/frameworkRegistry.js::getFirstPhase::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/frameworkRegistry.js::getNextPhase::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/frameworkRegistry.js::getWizardSteps::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseFiles::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/frameworkRegistry.js::buildTemplateConfig::function"
+    }
+  ],
+  "contentHash": "7e2d467ee1de50305b0805a42abafd0eae44b76573fe647922871c1f44559eef",
+  "edges": [
+    {
+      "from": "src/utils/frameworkRegistry.js::getFramework::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::getPhaseConfig::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getFramework::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::getFirstPhase::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getFramework::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::getNextPhase::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getFramework::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::getWizardSteps::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getPhaseConfig::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::getPhaseFiles::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getPhaseConfig::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::buildTemplateConfig::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getPhaseConfig::function"
+    },
+    {
+      "from": "src/utils/frameworkRegistry.js::buildTemplateConfig::function",
+      "kind": "calls",
+      "to": "src/utils/frameworkRegistry.js::getFramework::function"
+    }
+  ],
+  "file": "src/utils/frameworkRegistry.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 243,
+      "endOffset": 8120,
+      "kind": "function",
+      "name": "getFramework",
+      "startLine": 241,
+      "startOffset": 8037,
+      "symbolId": "src/utils/frameworkRegistry.js::getFramework::function"
+    },
+    {
+      "endLine": 248,
+      "endOffset": 8224,
+      "kind": "function",
+      "name": "getFrameworkKeys",
+      "startLine": 246,
+      "startOffset": 8152,
+      "symbolId": "src/utils/frameworkRegistry.js::getFrameworkKeys::function"
+    },
+    {
+      "endLine": 254,
+      "endOffset": 8436,
+      "kind": "function",
+      "name": "getPhaseConfig",
+      "startLine": 251,
+      "startOffset": 8274,
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseConfig::function"
+    },
+    {
+      "endLine": 260,
+      "endOffset": 8587,
+      "kind": "function",
+      "name": "getFirstPhase",
+      "startLine": 257,
+      "startOffset": 8476,
+      "symbolId": "src/utils/frameworkRegistry.js::getFirstPhase::function"
+    },
+    {
+      "endLine": 267,
+      "endOffset": 8828,
+      "kind": "function",
+      "name": "getNextPhase",
+      "startLine": 263,
+      "startOffset": 8623,
+      "symbolId": "src/utils/frameworkRegistry.js::getNextPhase::function"
+    },
+    {
+      "endLine": 273,
+      "endOffset": 9013,
+      "kind": "function",
+      "name": "getWizardSteps",
+      "startLine": 270,
+      "startOffset": 8866,
+      "symbolId": "src/utils/frameworkRegistry.js::getWizardSteps::function"
+    },
+    {
+      "endLine": 279,
+      "endOffset": 9199,
+      "kind": "function",
+      "name": "getPhaseFiles",
+      "startLine": 276,
+      "startOffset": 9055,
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseFiles::function"
+    },
+    {
+      "endLine": 288,
+      "endOffset": 9494,
+      "kind": "function",
+      "name": "buildTemplateConfig",
+      "startLine": 282,
+      "startOffset": 9266,
+      "symbolId": "src/utils/frameworkRegistry.js::buildTemplateConfig::function"
+    },
+    {
+      "endLine": 236,
+      "endOffset": 7922,
+      "kind": "variable",
+      "name": "FRAMEWORKS",
+      "startLine": 7,
+      "startOffset": 310,
+      "symbolId": "src/utils/frameworkRegistry.js::FRAMEWORKS::variable"
+    },
+    {
+      "endLine": 298,
+      "endOffset": 9812,
+      "kind": "variable",
+      "name": "TEMPLATE_TO_FRAMEWORK",
+      "startLine": 292,
+      "startOffset": 9631,
+      "symbolId": "src/utils/frameworkRegistry.js::TEMPLATE_TO_FRAMEWORK::variable"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "workflows": [
+    {
+      "id": "content-factory",
+      "name": "Content Factory Pipeline",
+      "description": "Multi-stage content creation: research → write → optimize → package. Adapts to any content type.",
+      "icon": "🏭",
+      "inputs": [
+        {
+          "key": "content_type",
+          "label": "Content Type",
+          "type": "select",
+          "options": ["article", "video", "social", "email"],
+          "required": true
+        },
+        { "key": "topic", "label": "Topic", "type": "text", "required": true },
+        {
+          "key": "target_audience",
+          "label": "Target Audience",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "research",
+          "label": "Research Topic",
+          "capability": "content.research",
+          "agent": "youtube-research",
+          "execution_location": "brain",
+          "sop": "Research topic comprehensively. Find data, statistics, expert quotes, unique angles. Output: RESEARCH_{topic}_{date}.md",
+          "auto_assign": true,
+          "trust_gate": true
+        },
+        {
+          "id": "write",
+          "label": "Write Content",
+          "capability": "content.write",
+          "agent": "youtube-script",
+          "execution_location": "brain",
+          "depends_on": ["research"],
+          "sop": "Write content based on research. Adapt format to content_type. Output: CONTENT_{topic}_{date}.md",
+          "auto_assign": true,
+          "trust_gate": true
+        },
+        {
+          "id": "optimize",
+          "label": "Optimize Content",
+          "capability": "content.optimize",
+          "agent": "youtube-retention",
+          "execution_location": "brain",
+          "depends_on": ["write"],
+          "sop": "Optimize content for engagement and retention. Output: OPTIMIZED_{topic}_{date}.md",
+          "auto_assign": true,
+          "trust_gate": true
+        },
+        {
+          "id": "package",
+          "label": "Package Content",
+          "capability": "content.package",
+          "agent": "youtube-storyboard",
+          "execution_location": "brain",
+          "depends_on": ["optimize"],
+          "sop": "Create visual storyboard and finalize. Output: PACKAGED_{topic}_{date}.md",
+          "auto_assign": true,
+          "trust_gate": false
+        }
+      ],
+      "edges": [
+        { "from_step_index": 0, "to_step_index": 1 },
+        { "from_step_index": 1, "to_step_index": 2 },
+        { "from_step_index": 2, "to_step_index": 3 }
+      ],
+      "domains": ["content"],
+      "created_at": "2026-04-22",
+      "version": "1.0"
+    }
+  ]
+}

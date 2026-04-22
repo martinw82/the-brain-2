@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "86ddd3fa3ba7f457a192cdb9a22840bcf68abba01aef0713636490319100db7a",
+  "edges": [],
+  "file": "docs/test-s1-03-step1-2-simple.js",
+  "intent": [
+    {
+      "date": "2026-04-04T16:46:03+01:00",
+      "hash": "4fda120b6e8cd3eacf61dea55147643901e9378e",
+      "kind": "commit",
+      "message": "[S1-03] Documentation updates — Mark S1-00, S1-01, S1-02, S1-03 complete — Add test files and documentation"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

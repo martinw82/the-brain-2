@@ -1,0 +1,206 @@
+{
+  "antiPatterns": [
+    {
+      "date": "2026-04-11T04:00:37+01:00",
+      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
+      "message": "revert: back to working version"
+    }
+  ],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/synthesisWorker.js::analyzeContentComplexity::function"
+    },
+    {
+      "cyclomatic": 68,
+      "symbolId": "src/synthesisWorker.js::runSynthesisWorker::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/synthesisWorker.js::getPendingCount::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/synthesisWorker.js::bulkApproveTrusted::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/synthesisWorker.js::dismissLowImportance::function"
+    }
+  ],
+  "contentHash": "019b10180fc238985717e90cb8d9f5490a489a44afaf3be7266bd425f0650a9b",
+  "edges": [
+    {
+      "from": "src/synthesisWorker.js::analyzeContentComplexity::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::createNode::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::analyzeContentComplexity::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::writeSyncLog::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::lightExtract::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::lightExtract::function"
+    }
+  ],
+  "file": "src/synthesisWorker.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-12T20:39:27+01:00",
+      "hash": "71ecb4e9e5f658c839bd200ef5e86524061cfcc8",
+      "kind": "commit",
+      "message": "Fix skip logic and enhance LLM cascade handling"
+    },
+    {
+      "date": "2026-04-11T16:01:05+01:00",
+      "hash": "530193bc1149977033c0888c19875a5883ae1e64",
+      "kind": "commit",
+      "message": "fix: remove duplicate code"
+    },
+    {
+      "date": "2026-04-11T15:47:42+01:00",
+      "hash": "fc5cfddaae96f3e0f6a8ad9bdb832ed827ed2624",
+      "kind": "commit",
+      "message": "fix: proper synthesis with aiCall support"
+    },
+    {
+      "date": "2026-04-11T04:00:37+01:00",
+      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
+      "kind": "commit",
+      "message": "revert: back to working version"
+    },
+    {
+      "date": "2026-04-11T03:54:43+01:00",
+      "hash": "0b939b0ec7c4ebe3ee5f7cb9fc724dd0396e43f4",
+      "kind": "commit",
+      "message": "fix: proper braces in synthesis"
+    },
+    {
+      "date": "2026-04-11T03:43:06+01:00",
+      "hash": "4fb368053cc50c946f3b90d0510450349d4df43a",
+      "kind": "commit",
+      "message": "feat: add internal synthesis with server LLM"
+    },
+    {
+      "date": "2026-04-11T03:21:27+01:00",
+      "hash": "f1012d57b59d0494cf8218981f5e6f01643c3ac2",
+      "kind": "commit",
+      "message": "fix: clean synthesis code using /api/agents"
+    },
+    {
+      "date": "2026-04-11T03:18:59+01:00",
+      "hash": "6e3ea3624a55be53a99186a1b0a5c8c4973ac68d",
+      "kind": "commit",
+      "message": "fix: use /api/agents endpoint for synthesis"
+    },
+    {
+      "date": "2026-04-11T03:09:01+01:00",
+      "hash": "c0c3555a1e05440e6d70bf5b2624e08192885f43",
+      "kind": "commit",
+      "message": "fix: properly structured synthesis with provider cascade"
+    },
+    {
+      "date": "2026-04-11T03:05:24+01:00",
+      "hash": "70f3e2ff5af4b15b61168bf2486834922430eef7",
+      "kind": "commit",
+      "message": "fix: proper synthesis code structure"
+    },
+    {
+      "date": "2026-04-11T03:01:23+01:00",
+      "hash": "5c323b77c859d53777e7fcd86b5faeb5d3ed9563",
+      "kind": "commit",
+      "message": "fix: use provider cascade from providers.js"
+    },
+    {
+      "date": "2026-04-11T02:52:38+01:00",
+      "hash": "b08ff99ca388b994921ebc2271eea9e07b41b3ba",
+      "kind": "commit",
+      "message": "fix: synthesize L1 even when L0 exists"
+    },
+    {
+      "date": "2026-04-11T02:48:33+01:00",
+      "hash": "8a63f5a8822385f3b0c24dfb9c418714fb3dc2bd",
+      "kind": "commit",
+      "message": "fix: integrate LLM calls into synthesis worker using established provider pattern"
+    },
+    {
+      "date": "2026-04-11T02:25:01+01:00",
+      "hash": "dccc6e36ea56830cea76508607c628d3d36d4245",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in synthesisWorker"
+    },
+    {
+      "date": "2026-04-10T18:41:47+01:00",
+      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
+      "kind": "commit",
+      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 220,
+      "endOffset": 8461,
+      "kind": "function",
+      "name": "analyzeContentComplexity",
+      "startLine": 206,
+      "startOffset": 7554,
+      "symbolId": "src/synthesisWorker.js::analyzeContentComplexity::function"
+    },
+    {
+      "endLine": 468,
+      "endOffset": 19428,
+      "kind": "function",
+      "name": "runSynthesisWorker",
+      "startLine": 307,
+      "startOffset": 11438,
+      "symbolId": "src/synthesisWorker.js::runSynthesisWorker::function"
+    },
+    {
+      "endLine": 477,
+      "endOffset": 19691,
+      "kind": "function",
+      "name": "getPendingCount",
+      "startLine": 472,
+      "startOffset": 19498,
+      "symbolId": "src/synthesisWorker.js::getPendingCount::function"
+    },
+    {
+      "endLine": 489,
+      "endOffset": 20093,
+      "kind": "function",
+      "name": "bulkApproveTrusted",
+      "startLine": 479,
+      "startOffset": 19693,
+      "symbolId": "src/synthesisWorker.js::bulkApproveTrusted::function"
+    },
+    {
+      "endLine": 499,
+      "endOffset": 20434,
+      "kind": "function",
+      "name": "dismissLowImportance",
+      "startLine": 491,
+      "startOffset": 20095,
+      "symbolId": "src/synthesisWorker.js::dismissLowImportance::function"
+    }
+  ]
+}

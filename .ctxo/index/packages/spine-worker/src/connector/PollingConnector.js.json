@@ -1,0 +1,88 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.connect::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.disconnect::method"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.startPolling::method"
+    }
+  ],
+  "contentHash": "ae8576263444f2a31b02f34e66d9cc22802fdbfbdb44a35627412ff0699a2b35",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector::class",
+      "kind": "imports",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector::class",
+      "kind": "extends",
+      "to": "/packages/spine-worker/src/connector/PollingConnector.js::EventEmitter::class"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.connect::method",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.startPolling::method"
+    },
+    {
+      "from": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector::class",
+      "kind": "uses",
+      "to": "packages/spine-worker/src/utils/logger.ts::logger::function"
+    }
+  ],
+  "file": "packages/spine-worker/src/connector/PollingConnector.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 78,
+      "endOffset": 1865,
+      "kind": "class",
+      "name": "PollingConnector",
+      "startLine": 10,
+      "startOffset": 215,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector::class"
+    },
+    {
+      "endLine": 23,
+      "endOffset": 547,
+      "kind": "method",
+      "name": "PollingConnector.connect",
+      "startLine": 18,
+      "startOffset": 396,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.connect::method"
+    },
+    {
+      "endLine": 35,
+      "endOffset": 800,
+      "kind": "method",
+      "name": "PollingConnector.disconnect",
+      "startLine": 25,
+      "startOffset": 551,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.disconnect::method"
+    },
+    {
+      "endLine": 77,
+      "endOffset": 1863,
+      "kind": "method",
+      "name": "PollingConnector.startPolling",
+      "startLine": 37,
+      "startOffset": 804,
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.startPolling::method"
+    }
+  ]
+}

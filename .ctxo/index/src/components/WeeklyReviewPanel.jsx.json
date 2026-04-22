@@ -1,0 +1,85 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 65,
+      "symbolId": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function"
+    }
+  ],
+  "contentHash": "25e8457b271663b59aee380ecf91643653d000d937e3f1e6c85521b591b03854",
+  "edges": [
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::getMonday::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::offsetWeek::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::offsetWeek::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::getMonday::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::getMonday::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::formatWeekLabel::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::getMonday::function"
+    },
+    {
+      "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "kind": "calls",
+      "to": "src/components/WeeklyReviewPanel.jsx::formatWeekLabel::function"
+    }
+  ],
+  "file": "src/components/WeeklyReviewPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T17:29:47+00:00",
+      "hash": "f7820dca165e5f4d2ec059413eadeae8c109329a",
+      "kind": "commit",
+      "message": "feat: Phase 2.9 — Weekly Review Automation"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 492,
+      "endOffset": 14868,
+      "kind": "function",
+      "name": "WeeklyReviewPanel",
+      "startLine": 173,
+      "startOffset": 4005,
+      "symbolId": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function"
+    }
+  ]
+}

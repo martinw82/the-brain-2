@@ -1,0 +1,269 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::listIntegrations::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::addIntegration::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::removeIntegration::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::githubSyncRepos::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::githubCreateIssue::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::githubLinkProject::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::calendarCreateEvent::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::calendarBlockTime::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/integrations.js::emailSendTaskUpdate::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/integrations.js::getSyncLogs::function"
+    }
+  ],
+  "contentHash": "0f83f27ed1d1bde6553bebb2a023162783456293f9c749da230f9fc3c4ea0964",
+  "edges": [
+    {
+      "from": "src/integrations.js::listIntegrations::function",
+      "kind": "imports",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/integrations.js::listIntegrations::function",
+      "kind": "imports",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::listIntegrations::function",
+      "kind": "calls",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/integrations.js::addIntegration::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::removeIntegration::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubSyncRepos::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubCreateIssue::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubLinkProject::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::calendarCreateEvent::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::calendarBlockTime::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::emailSendTaskUpdate::function",
+      "kind": "calls",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::getSyncLogs::function",
+      "kind": "calls",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/integrations.js::listIntegrations::function",
+      "kind": "uses",
+      "to": "src/api.ts::get::function"
+    },
+    {
+      "from": "src/integrations.js::addIntegration::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::removeIntegration::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubSyncRepos::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubCreateIssue::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::githubLinkProject::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::calendarCreateEvent::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::calendarBlockTime::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::emailSendTaskUpdate::function",
+      "kind": "uses",
+      "to": "src/api.ts::post::function"
+    },
+    {
+      "from": "src/integrations.js::getSyncLogs::function",
+      "kind": "uses",
+      "to": "src/api.ts::get::function"
+    }
+  ],
+  "file": "src/integrations.js",
+  "intent": [
+    {
+      "date": "2026-03-15T20:23:11+00:00",
+      "hash": "d520f32481f2412fcff72ee1ba366659ddff5ccc",
+      "kind": "commit",
+      "message": "feat(integrations): add Phase 8.2 Advanced Integrations - Migration v28: user_integrations and integration_sync_log tables - API: GitHub sync, Calendar sync, Email sync - Client: src/integrations.js module - v2.0 FULLY SHIPPED!"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 23,
+      "endOffset": 475,
+      "kind": "function",
+      "name": "listIntegrations",
+      "startLine": 21,
+      "startOffset": 375,
+      "symbolId": "src/integrations.js::listIntegrations::function"
+    },
+    {
+      "endLine": 32,
+      "endOffset": 729,
+      "kind": "function",
+      "name": "addIntegration",
+      "startLine": 30,
+      "startOffset": 606,
+      "symbolId": "src/integrations.js::addIntegration::function"
+    },
+    {
+      "endLine": 44,
+      "endOffset": 1000,
+      "kind": "function",
+      "name": "removeIntegration",
+      "startLine": 39,
+      "startOffset": 847,
+      "symbolId": "src/integrations.js::removeIntegration::function"
+    },
+    {
+      "endLine": 56,
+      "endOffset": 1282,
+      "kind": "function",
+      "name": "githubSyncRepos",
+      "startLine": 52,
+      "startOffset": 1150,
+      "symbolId": "src/integrations.js::githubSyncRepos::function"
+    },
+    {
+      "endLine": 72,
+      "endOffset": 1670,
+      "kind": "function",
+      "name": "githubCreateIssue",
+      "startLine": 65,
+      "startOffset": 1486,
+      "symbolId": "src/integrations.js::githubCreateIssue::function"
+    },
+    {
+      "endLine": 86,
+      "endOffset": 2032,
+      "kind": "function",
+      "name": "githubLinkProject",
+      "startLine": 80,
+      "startOffset": 1844,
+      "symbolId": "src/integrations.js::githubLinkProject::function"
+    },
+    {
+      "endLine": 100,
+      "endOffset": 2373,
+      "kind": "function",
+      "name": "calendarCreateEvent",
+      "startLine": 95,
+      "startOffset": 2214,
+      "symbolId": "src/integrations.js::calendarCreateEvent::function"
+    },
+    {
+      "endLine": 114,
+      "endOffset": 2764,
+      "kind": "function",
+      "name": "calendarBlockTime",
+      "startLine": 108,
+      "startOffset": 2540,
+      "symbolId": "src/integrations.js::calendarBlockTime::function"
+    },
+    {
+      "endLine": 130,
+      "endOffset": 3190,
+      "kind": "function",
+      "name": "emailSendTaskUpdate",
+      "startLine": 124,
+      "startOffset": 2994,
+      "symbolId": "src/integrations.js::emailSendTaskUpdate::function"
+    },
+    {
+      "endLine": 143,
+      "endOffset": 3630,
+      "kind": "function",
+      "name": "getSyncLogs",
+      "startLine": 139,
+      "startOffset": 3392,
+      "symbolId": "src/integrations.js::getSyncLogs::function"
+    },
+    {
+      "endLine": 15,
+      "endOffset": 276,
+      "kind": "variable",
+      "name": "PROVIDERS",
+      "startLine": 9,
+      "startOffset": 163,
+      "symbolId": "src/integrations.js::PROVIDERS::variable"
+    }
+  ]
+}

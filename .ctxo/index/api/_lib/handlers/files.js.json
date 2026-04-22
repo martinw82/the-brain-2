@@ -1,0 +1,59 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 43,
+      "symbolId": "api/_lib/handlers/files.js::handleFiles::function"
+    }
+  ],
+  "contentHash": "115e26cfbb7f277273a35acce312a85116047f8cdc55f96f51488696f8136d5e",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/files.js::handleFiles::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/_lib/handlers/files.js::handleFiles::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/_lib/handlers/files.js::handleFiles::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/_lib/handlers/files.js::handleFiles::function",
+      "kind": "uses",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    }
+  ],
+  "file": "api/_lib/handlers/files.js",
+  "intent": [
+    {
+      "date": "2026-04-06T21:27:14+01:00",
+      "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
+      "kind": "commit",
+      "message": "feat(01-rel-system-unification): implement REL system unification - Phase 1"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715978,
+  "symbols": [
+    {
+      "endLine": 184,
+      "endOffset": 6175,
+      "kind": "function",
+      "name": "handleFiles",
+      "startLine": 5,
+      "startOffset": 164,
+      "symbolId": "api/_lib/handlers/files.js::handleFiles::function"
+    }
+  ]
+}

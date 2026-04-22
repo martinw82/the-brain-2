@@ -1,0 +1,72 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 19,
+      "symbolId": "src/hooks/useTaskOps.js::useTaskOps::function"
+    }
+  ],
+  "contentHash": "0ce75c49a838653569bc2033ec08054d21212b4178c9ee26b0b83f1eb10bdccf",
+  "edges": [
+    {
+      "from": "src/hooks/useTaskOps.js::useTaskOps::function",
+      "kind": "imports",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/hooks/useTaskOps.js::useTaskOps::function",
+      "kind": "imports",
+      "to": "src/api.ts::agentExecution::function"
+    },
+    {
+      "from": "src/hooks/useTaskOps.js::useTaskOps::function",
+      "kind": "uses",
+      "to": "src/api.ts::tasks::function"
+    }
+  ],
+  "file": "src/hooks/useTaskOps.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T19:15:41+00:00",
+      "hash": "c1d0d87961404f4555df3b7eaee8d0e3dd0c38dd",
+      "kind": "commit",
+      "message": "fix: patch 4 bugs identified during pre-user-testing code review"
+    },
+    {
+      "date": "2026-03-17T18:13:17+00:00",
+      "hash": "0272f93a25a987e70bd7f90e534a974b2c1a54bd",
+      "kind": "commit",
+      "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 139,
+      "endOffset": 3775,
+      "kind": "function",
+      "name": "useTaskOps",
+      "startLine": 6,
+      "startOffset": 161,
+      "symbolId": "src/hooks/useTaskOps.js::useTaskOps::function"
+    }
+  ]
+}

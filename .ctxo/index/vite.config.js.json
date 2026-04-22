@@ -1,0 +1,35 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "a0e15cbf7e5d6b48a43093d2d65e9dc483799ad3159c1c642f1fe23c771c8647",
+  "edges": [],
+  "file": "vite.config.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-13T18:45:24+08:00",
+      "hash": "ae66cb0e3e00c8de706b681e9c473ae49c3ab35e",
+      "kind": "commit",
+      "message": "docs: complete documentation consolidation"
+    },
+    {
+      "date": "2026-04-04T20:05:38+01:00",
+      "hash": "b53d9ec36d9713a3c7c025dacf6487bca01b9e3f",
+      "kind": "commit",
+      "message": "[1.5-01-fix] Exclude server-side modules from Vite browser bundle — Fixes Vercel build error"
+    },
+    {
+      "date": "2026-03-08T11:20:14+00:00",
+      "hash": "e78ca29508ac4a4803bc43e281c10a720fa3f82c",
+      "kind": "commit",
+      "message": "Add Vite configuration for React project"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

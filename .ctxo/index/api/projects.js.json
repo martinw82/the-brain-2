@@ -1,0 +1,289 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 159,
+      "symbolId": "api/projects.js::handler::function"
+    }
+  ],
+  "contentHash": "dfd7f18db1bb0da0694b218d934eb7cecac06ba4f688847c8fbcd0769beb3644",
+  "edges": [
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::getAuth::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::checkRateLimit::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::sanitizeObject::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::getDb::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::safeJson::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::mapProject::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::mapProject::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::ok::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    }
+  ],
+  "file": "api/projects.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-06T21:27:14+01:00",
+      "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
+      "kind": "commit",
+      "message": "feat(01-rel-system-unification): implement REL system unification - Phase 1"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-15T20:30:48+00:00",
+      "hash": "b84952bd7abf30c958fb588c5a387a8bacddc8ea",
+      "kind": "commit",
+      "message": "feat(performance+security): add Phase 8.3-8.4 - Phase 8.3: Pagination helpers in API, virtual scroll ready - Phase 8.4: Rate limiting (30/min), input sanitization - All v2.0 phases now complete!"
+    },
+    {
+      "date": "2026-03-11T00:26:16+00:00",
+      "hash": "b6af728686ec1e8f2ec4171022634dcd9cf53297",
+      "kind": "commit",
+      "message": "Phase 2.1: Project Import — BUIDL, JSON, and Folder Support"
+    },
+    {
+      "date": "2026-03-08T21:21:43+00:00",
+      "hash": "dbe414b1c80f57528f0c82f9d84034b2b050400b",
+      "kind": "commit",
+      "message": "Restore login functionality and enhance schema resilience"
+    },
+    {
+      "date": "2026-03-08T20:35:28+00:00",
+      "hash": "3869cfefa2908f386fb6dbda53d02dc3858416c1",
+      "kind": "commit",
+      "message": "Implement Phase 1.0: Life Areas (\"Parts\")"
+    },
+    {
+      "date": "2026-03-08T20:07:01+00:00",
+      "hash": "9b36aff68452857f4008ae8ae76290b9940588dd",
+      "kind": "commit",
+      "message": "Fix file loading regression and implement DB migrations"
+    },
+    {
+      "date": "2026-03-08T19:57:41+00:00",
+      "hash": "1d8af90b501506601ef089f98c64256c95882a30",
+      "kind": "commit",
+      "message": "Resolve Phase 0 bug fixes and synchronize roadmap"
+    },
+    {
+      "date": "2026-03-08T18:47:17+00:00",
+      "hash": "d82992363a020449780cf1438c9f61d595cb018d",
+      "kind": "commit",
+      "message": "Refactor project data mapping and API responses"
+    },
+    {
+      "date": "2026-03-08T17:30:04+00:00",
+      "hash": "0680d871a9c91dd6d7604af25194395e59f710d3",
+      "kind": "commit",
+      "message": "fix: lazy load project files on demand"
+    },
+    {
+      "date": "2026-03-08T11:50:34+00:00",
+      "hash": "013d03ca08f364381082fc96ccbbe59301a7dc9e",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 773,
+      "endOffset": 26360,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 146,
+      "startOffset": 4249,
+      "symbolId": "api/projects.js::handler::function"
+    }
+  ]
+}

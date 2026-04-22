@@ -1,0 +1,28 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "53af3434018a45d3676bb11863827e0336e758325918249453d006c6484e62fb",
+  "edges": [
+    {
+      "from": "src/hooks/useTaskOps.test.js::useTaskOps.test::variable",
+      "kind": "imports",
+      "to": "hooks/useTaskOps.ts::useTaskOps::function"
+    },
+    {
+      "from": "src/hooks/useTaskOps.test.js::useTaskOps.test::variable",
+      "kind": "imports",
+      "to": "api.ts::tasks::function"
+    }
+  ],
+  "file": "src/hooks/useTaskOps.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}
