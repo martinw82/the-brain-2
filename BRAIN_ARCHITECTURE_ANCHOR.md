@@ -244,3 +244,22 @@ One sentence explanation: ___
 ```
 
 If either is "no", the ticket must be redesigned before work begins.
+
+---
+
+## Appendix: Post-Sprint 1 Documentation
+
+For detailed documentation of features built after Sprint 1, see:
+
+| Document | Contents |
+|----------|----------|
+| `.planning/ROADMAP.md` | Phase-based roadmap (current) |
+| `.planning/PHASE_INDEX.md` | All phases with code changes |
+| `SYSTEM_REFERENCE_V2.md` | Comprehensive reference |
+| `.planning/codebase/ARCHITECTURE.md` | Architecture patterns |
+
+**Important:** All new work should be documented in:
+- `.planning/PHASE_INDEX.md` - For the phase work
+- `SYSTEM_REFERENCE_V2.md` - For system reference
+
+See `DEVELOPMENT_DISCIPLINE.md` for update rituals.

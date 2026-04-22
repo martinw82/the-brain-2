@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   C,
   S,
@@ -9,6 +9,23 @@ import {
 } from '../../utils/constants.js';
 import { getFileType } from '../../utils/fileHandlers.js';
 import { renderMd, parseTasks } from '../../utils/renderers.js';
+
+// Helper to merge hub.files with disk files
+async function mergeWithDiskFiles(hub, setDiskFiles) {
+  if (!hub?.id) return;
+  try {
+    // Fetch disk files via API
+    const res = await fetch(
+      `http://localhost:3100/api/data?resource=file_metadata&project_id=${hub.id}`
+    );
+    const data = await res.json();
+    if (data.files) {
+      setDiskFiles(data.files);
+    }
+  } catch (e) {
+    // Silent fail
+  }
+}
 import FileTreeInline from '../FileTreeInline.jsx';
 import MarkdownEditor from '../MarkdownEditor.jsx';
 import ImageViewer from '../viewers/ImageViewer.jsx';
@@ -301,6 +318,9 @@ export default function HubEditorPanel({ ctx }) {
                   >
                     tags
                   </span>
+                  <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
+                    🧠 brain://{hubId}/{hub.activeFile}
+                  </div>
                   <QuickTagRow
                     entityType="file"
                     entityId={`${hubId}/${hub.activeFile}`}

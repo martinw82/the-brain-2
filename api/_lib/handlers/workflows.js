@@ -1180,5 +1180,70 @@ export default async function handleWorkflows(
     }
   }
 
+  // W1-01: Verify workflow template from file system
+  if (resource === 'verify-template' && req.method === 'GET') {
+    const { id } = req.query;
+
+    try {
+      const template = await import(
+        '../../public/agents/workflows/' + id + '.json'
+      ).catch(() => null);
+
+      if (!template) return err(res, 'Template not found', 404);
+
+      return ok(res, {
+        template: template,
+        validation: { valid: true },
+        in_database: false,
+      });
+    } catch (e) {
+      return err(res, e.message);
+    }
+  }
+
+  // W1-01: Create Asset entity on workflow complete
+  if (resource === 'workflow-complete' && req.method === 'POST') {
+    const { workflow_instance_id, template_id } = req.body || {};
+
+    if (!workflow_instance_id) return err(res, 'workflow_instance_id required');
+
+    const [instanceRows] = await db.execute(
+      'SELECT * FROM workflow_instances WHERE id = ?',
+      [workflow_instance_id]
+    );
+
+    if (!instanceRows.length) return err(res, 'Instance not found', 404);
+    const instance = instanceRows[0];
+
+    const stepOutputs = instance.step_outputs
+      ? JSON.parse(instance.step_outputs)
+      : {};
+    const outputUris = [];
+    for (const [, result] of Object.entries(stepOutputs)) {
+      if (result?.output_uris) outputUris.push(...result.output_uris);
+    }
+
+    const assetDomain = template_id?.includes('competition')
+      ? 'script'
+      : 'video';
+    const assetUri = `asset:${instance.id}-${Date.now()}`;
+
+    await db.execute(
+      `INSERT INTO rel_entities (uri, type, domain, l1_summary, status, metadata)
+       VALUES (?, 'Asset', ?, ?, 'complete', ?)`,
+      [
+        assetUri,
+        assetDomain,
+        `${template_id} workflow output`,
+        JSON.stringify({
+          workflow_instance_id: instance.id,
+          output_uris: outputUris,
+        }),
+      ]
+    );
+
+    return ok(res, { created: assetUri, outputs: outputUris });
+  }
+
   return err(res, 'Unknown resource');
 }

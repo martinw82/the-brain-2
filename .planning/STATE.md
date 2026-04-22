@@ -1,77 +1,74 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: active
-stopped_at: Phase 9 pending - REL Hardening & Memory Architecture
-last_updated: '2026-04-10T16:53:00+01:00'
-last_activity: 2026-04-10 -- Phase 9 added to roadmap (7 tickets)
-progress:
-  total_phases: 9
-  completed_phases: 8
-  total_plans: 24
-  completed_plans: 17
-  percent: 71
+milestone: v1.1
+milestone_name: Tuning & Bug Fixes
+status: executing
+last_updated: '2026-04-23T01:46:00+08:00'
+last_activity: 2026-04-23 -- Documentation consolidation (CHRONOLOGICAL moved, AGENTS.md/DEV_DISCIPLINE updated)
 ---
 
-# Project State: v1.0 Complete 🎉
+# Project State: v1.1 Tuning & Bug Fixes
 
-## ✅ Milestone Status: COMPLETE
+## ✅ Milestone Status: IN PROGRESS
 
-All 8 phases executed successfully. Now in **tuning & debugging** phase before production.
+All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
 
-## Project Reference
+## Documentation Structure
 
-See: .planning/PROJECT.md (updated 2026-04-06)
+| File                         | Purpose                        |
+| ---------------------------- | ------------------------------ |
+| `.planning/SESSION.md`       | Last session summary (1-liner) |
+| `.planning/PAIN_LOG.md`      | Open issues (moved from root)  |
+| `.planning/CHRONOLOGICAL.md` | Full session history           |
+| `.planning/PHASE_INDEX.md`   | Phase registry with plan links |
+| `.planning/ROADMAP.md`       | Active roadmap                 |
+| `.planning/ROADMAP_V2.md`    | Updated v2.0 roadmap           |
+| `.planning/phases/{name}/`   | Phase plans and summaries      |
 
-**Core value:** REL entity graph as the backbone for contextual memory — the system always knows "all things" and their relationships, enabling intelligent recommendations with provenance
+## Task ↔ Plan Linkage
+
+- **Tasks:** Stored in REL (`rel_entities` type=Task) and `brain:/the-brain-2026/TASKS.md`
+- **Plans:** Stored in `.planning/phases/{name}/{plan-id}-PLAN.md`
+- **Link:** PHASE_INDEX.md maps tasks to phase plans
 
 ## Current Position
 
-Phase: 9 (Pending) - REL Hardening & Memory Architecture
-Status: Ready to discuss
-Last activity: 2026-04-10 -- Phase 9 added (7 tickets from v2-new-tickets.md)
+Phase: ALL CORE COMPLETE → Ready for Debugging or New Phase
+Status: v1.1 Tuning & Bug Fixes
+Last activity: 2026-04-23 -- Documentation consolidation
 
-Progress: [██████████] 100%
+### Completed Phases
 
----
+| Phase | Name                | Status         | Plans  |
+| ----- | ------------------- | -------------- | ------ |
+| 01-09 | Core phases         | ✅ Complete    | ~20/20 |
+| T1    | Task System         | ✅ Complete    | 4/4    |
+| S1    | Intelligent Sorting | ✅ Complete    | 4/4    |
+| W1    | Working Workflows   | ✅ Complete    | 4/4    |
+| U1    | UI Overhaul         | ⏳ In Progress | 2/5    |
 
-## Known Issues (Tuning Phase)
-
-| Priority  | Issue                   | Description                                      |
-| --------- | ----------------------- | ------------------------------------------------ |
-| 🔴 High   | Login double-click      | First login attempt gives error, second succeeds |
-| 🟡 Medium | Workflow Builder UI     | Some UI refinements needed                       |
-| 🟡 Medium | Project/Tagging/Folders | Need verification of full integration            |
-| 🟢 Low    | Various                 | Small refinements as we test                     |
-
----
-
-## v1.0 Completed Phases
-
-| Phase | Name                       | Plans | Status      |
-| ----- | -------------------------- | ----- | ----------- |
-| 01    | REL System Unification     | 1/1   | ✅ Complete |
-| 02    | Workflow State Persistence | 4/4   | ✅ Complete |
-| 03    | Workflow Retry & Timeout   | 3/3   | ✅ Complete |
-| 04    | DAG Execution Engine       | 2/2   | ✅ Complete |
-| 05    | Workflow Builder UI        | 2/2   | ✅ Complete |
-| 06    | AI Provider Stability      | 3/3   | ✅ Complete |
-| 07    | Entity Context Injection   | 1/1   | ✅ Complete |
-| 08    | Provider Diagnostics UI    | 1/1   | ✅ Complete |
-
-## Performance Metrics
-
-**Velocity:**
-
-- Total plans completed: 17
-- Average duration: 2 min/plan
-- Total execution time: ~0.5 hours
+**TOTAL: 12/12 S1/W1/T1 plans complete ✓**
 
 ---
 
-## Session Continuity
+## Known Issues (from .planning/PAIN_LOG.md)
 
-Last session: 2026-04-08T23:18:00.000Z
-Status: All phases complete - tuning phase
-Next: Test each feature, fix known issues, prepare for production
+| Priority  | Issue                           | Description                                     |
+| --------- | ------------------------------- | ----------------------------------------------- |
+| 🔴 High   | Page Load API Calls             | 10+ simultaneous calls, rate limit hits         |
+| 🟡 Medium | Orphan Cleanup                  | Clean orphans reports 0, UI shows old workflows |
+| 🟡 Medium | Aborted workflows shown running | Status not updating on abort                    |
+| 🟢 Low    | Template duplicates             | Data cleanup needed (code fix applied)          |
+
+---
+
+## Session Start Ritual
+
+Per DEVELOPMENT_DISCIPLINE.md:
+
+1. Read `.planning/SESSION.md` — last session summary
+2. Read `.planning/PAIN_LOG.md` — open issues
+3. Read `.planning/ROADMAP_V2.md` — current phase and next steps
+4. Check `git log --oneline -10` — verify recent commits
+
+Also: When STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence.

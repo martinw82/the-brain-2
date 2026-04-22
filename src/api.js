@@ -384,6 +384,14 @@ export const tags = {
       entity_id: entityId,
     }),
 
+  // NEW: URI-based tagging (preferred method)
+  attachByUri: (tagName, uri, color) =>
+    post(`${BASE}/api/data?resource=entity-tags`, {
+      tag_name: tagName,
+      tag_color: color,
+      uri: uri, // Uses new REL-based tagging
+    }),
+
   detach: (tagId, entityType, entityId) =>
     del(
       `${BASE}/api/data?resource=entity-tags&tag_id=${tagId}&entity_type=${entityType}&entity_id=${encodeURIComponent(entityId)}`
@@ -517,11 +525,28 @@ export const providerTest = {
 // ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────
 export const providerDiagnostics = {
   getAll: () => req('GET', '/api/provider-diagnostics'),
-  test: (providerId, modelId) => req('POST', '/api/provider-diagnostics?action=test', { providerId, modelId }),
-  toggle: (providerId, enabled) => req('POST', '/api/provider-diagnostics?action=toggle', { providerId, enabled }),
-  reorder: (providerIds) => req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
-  getHistory: (params) => req('GET', `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`),
-  synthesizeTest: (prompt) => req('POST', '/api/provider-diagnostics?action=synthesize', { prompt }),
+  test: (providerId, modelId) =>
+    req('POST', '/api/provider-diagnostics?action=test', {
+      providerId,
+      modelId,
+    }),
+  toggle: (providerId, enabled) =>
+    req('POST', '/api/provider-diagnostics?action=toggle', {
+      providerId,
+      enabled,
+    }),
+  reorder: (providerIds) =>
+    req('POST', '/api/provider-diagnostics?action=reorder', { providerIds }),
+  getHistory: (params) =>
+    req(
+      'GET',
+      `/api/provider-diagnostics?action=history${params?.providerId ? `&providerId=${params.providerId}` : ''}`
+    ),
+  synthesizeTest: (prompt, opts = {}) =>
+    req('POST', '/api/provider-diagnostics?action=synthesize', {
+      prompt,
+      ...opts,
+    }),
 };
 
 // ── INTEGRATIONS (Phase 4.3) ─────────────────────────────────
@@ -700,6 +725,9 @@ export const tasks = {
   // Create task from proposed
   createFromProposed: (task) =>
     post(`${BASE}/api/data?resource=create-from-proposed`, task),
+
+  // Sync from TASKS.md file to REL
+  syncFromFile: () => post(`${BASE}/api/data?resource=tasks-sync-file`, {}),
 };
 
 // ── FILE SUMMARIES (Phase 5.2) ───────────────────────────────
@@ -818,6 +846,17 @@ export const workflowInstances = {
   // Delete instance
   delete: (instanceId) =>
     del(`${BASE}/api/data?resource=workflow-instances&id=${instanceId}`),
+
+  // W1-01: Verify workflow template from file system
+  verifyTemplate: (templateId) =>
+    get(`${BASE}/api/data?resource=verify-template&id=${templateId}`),
+
+  // W1-01: Complete workflow and create Asset entity
+  completeWorkflow: (instanceId, templateId) =>
+    post(`${BASE}/api/data?resource=workflow-complete`, {
+      workflow_instance_id: instanceId,
+      template_id: templateId,
+    }),
 };
 
 // ── AGENT EXECUTION (Phase 5.6) ──────────────────────────────
@@ -1033,6 +1072,60 @@ export const worker = {
 
   generateToken: (worker_id) =>
     post(`${BASE}/api/worker?action=token`, { worker_id }),
+};
+
+// ── NOTES API ───────────────────────────────────────────────
+export const notes = {
+  list: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return get(`${BASE}/api/data?resource=notes&${qs}`);
+  },
+  create: (noteData) => post(`${BASE}/api/data?resource=notes`, noteData),
+  update: (uri, data) =>
+    put(`${BASE}/api/data?resource=notes&id=${encodeURIComponent(uri)}`, data),
+  delete: (uri) =>
+    del(`${BASE}/api/data?resource=notes&id=${encodeURIComponent(uri)}`),
+  suggestProjects: (noteId) =>
+    get(
+      `${BASE}/api/data?resource=notes-suggest&note_id=${encodeURIComponent(noteId)}`
+    ),
+  autoLink: (noteUri) =>
+    post(`${BASE}/api/data?resource=notes-auto-link`, { note_uri: noteUri }),
+  getLinkSuggestions: (noteUri) =>
+    get(
+      `${BASE}/api/data?resource=notes-suggest-links&note_uri=${encodeURIComponent(noteUri)}`
+    ),
+  approveLink: (noteUri, targetUri, relationType) =>
+    post(`${BASE}/api/data?resource=notes-link-approve`, {
+      note_uri: noteUri,
+      target_uri: targetUri,
+      relation_type: relationType,
+    }),
+};
+
+export const extractDump = (text, options = {}) =>
+  post(`${BASE}/api/data?resource=notes-extract`, { text, ...options });
+
+export const linkNotes = (noteUri, projectUri, relationType = 'part_of') =>
+  post(`${BASE}/api/data?resource=notes-link-project`, {
+    note_uri: noteUri,
+    project_uri: projectUri,
+    relation_type: relationType,
+  });
+
+export const linkProjects = {
+  autoLink: (noteUri) =>
+    post(`${BASE}/api/data?resource=notes-auto-link`, { note_uri: noteUri }),
+  suggestLinks: (noteUri) =>
+    get(
+      `${BASE}/api/data?resource=notes-auto-link&note_uri=${encodeURIComponent(noteUri)}`
+    ),
+  approveLink: (noteUri, targetUri, relationType) =>
+    post(`${BASE}/api/data?resource=notes-link-approve`, {
+      note_uri: noteUri,
+      target_uri: targetUri,
+      relation_type: relationType,
+    }),
 };
 
 // ── DATA API (generic) ───────────────────────────────────────────

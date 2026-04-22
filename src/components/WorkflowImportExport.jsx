@@ -83,7 +83,28 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
   const [importData, setImportData] = useState(null);
   const [importError, setImportError] = useState(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const [pasteMode, setPasteMode] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Save to REL on workflow import
+  const saveToREL = async (wf) => {
+    try {
+      await fetch(`${window.location.origin}/api/data?resource=rel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uri: `workflow:${wf.id}`,
+          name: wf.name,
+          type: 'Note',
+          domain: 'workflow',
+          l1_summary: wf.name,
+        }),
+      });
+    } catch (e) {
+      console.error('[REL]', e.message);
+    }
+  };
 
   const validateImportData = (data) => {
     // Check required fields
@@ -146,12 +167,50 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
     }
   };
 
-  const handleConfirmImport = () => {
+  const handleConfirmImport = async () => {
     if (!importData) return;
-    onImport(importData);
+    try {
+      const res = await fetch(
+        `${window.location.origin}/api/data?resource=workflows`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(importData),
+        }
+      );
+      const saved = await res.json();
+      await saveToREL(saved.template || importData);
+      onImport(importData);
+    } catch (e) {
+      setImportError('Save failed: ' + e.message);
+      return;
+    }
     setShowImportModal(false);
     setImportData(null);
+    setPasteText('');
     setPreviewMode(false);
+  };
+
+  const handleExportJSON = () => {
+    if (!currentTemplate) return;
+    const exportData = {
+      id: currentTemplate.id,
+      name: currentTemplate.name,
+      description: currentTemplate.description,
+      icon: currentTemplate.icon,
+      steps: currentTemplate.steps,
+      inputs: currentTemplate.inputs,
+      edges: currentTemplate.edges,
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentTemplate.id || 'workflow'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleCancelImport = () => {
@@ -199,10 +258,10 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
         {/* Export button */}
         <button
           style={{ ...S.btn('ghost'), width: '100%' }}
-          onClick={handleCopyToClipboard}
+          onClick={handleExportJSON}
           disabled={!currentTemplate}
         >
-          📋 Copy JSON
+          📥 Export JSON
         </button>
       </div>
 
@@ -285,6 +344,66 @@ export default function WorkflowImportExport({ onImport, currentTemplate }) {
                     Choose File
                   </label>
                 </div>
+
+                <button
+                  style={{ ...S.btn('ghost'), width: '100%', marginTop: 12 }}
+                  onClick={() => setPasteMode(!pasteMode)}
+                >
+                  {pasteMode ? '📁 From File' : '📋 Paste JSON'}
+                </button>
+
+                {pasteMode && (
+                  <div style={{ marginTop: 12 }}>
+                    <textarea
+                      value={pasteText}
+                      onChange={(e) => {
+                        setPasteText(e.target.value);
+                        if (!e.target.value.trim()) {
+                          setImportData(null);
+                          return;
+                        }
+                        try {
+                          const d = JSON.parse(e.target.value);
+                          const err = validateImportData(d);
+                          if (err) {
+                            setImportError(err);
+                            setImportData(null);
+                          } else {
+                            setImportData(d);
+                            setImportError(null);
+                          }
+                        } catch {
+                          setImportError('Invalid JSON');
+                          setImportData(null);
+                        }
+                      }}
+                      placeholder="{...workflow JSON...}"
+                      style={{
+                        width: '100%',
+                        height: 160,
+                        background: C.bg,
+                        color: C.text,
+                        border: `1px solid ${importError ? C.red : C.border}`,
+                        borderRadius: 6,
+                        padding: 12,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      }}
+                    />
+                    {importData && (
+                      <button
+                        style={{
+                          ...S.btn('primary'),
+                          width: '100%',
+                          marginTop: 8,
+                        }}
+                        onClick={handleConfirmImport}
+                      >
+                        Import
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {importError && (
                   <div

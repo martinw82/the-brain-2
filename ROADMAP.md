@@ -1,8 +1,72 @@
 # ROADMAP.md
-**Last updated:** 2026-04-06 — Sprint 1.5 COMPLETE (Brain-Worker handshake verified)  
+
+> ⚠️ **RECENT CHANGES (2026-04-16):**
+> - Synthesis cascade fully working (free tier fallback → paid)
+> - Custom synthesis prompt editor in Diagnostics UI
+> - L-level fields renamed: l0_summary → l1_summary, l1_operational → l2_insight, l2_full → l0_raw
+> - 8 free providers configured (Kilo, Mistral, Google, Groq, OpenRouter)
+> - ProviderDiagnostics API endpoint added (was missing)
+> - Capture→Synthesize→Brief cycle documented below
+
+---
+
+> ⚠️ **NOTE (2026-04-13):** This file is maintained for historical reference. 
+> **For current roadmap, see:** `.planning/ROADMAP.md` (phase-based, up-to-date)
+
+**Last updated:** 2026-04-16 — Synthesis pipeline complete  
 **Alignment to Anchor + Contract:** All sprints keep workflow definitions and relational linking in the Brain. Workers execute, report, and remain subordinate. **Smart Worker architecture proven in production.**
 
 ---
+
+## The Capture → Synthesize → Brief Cycle (Phase 10)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ 1. CAPTURE: POST /api/data?resource=rel {text, type, tags}    │
+│    → Creates rel_entity with status=pending_synthesis          │
+│    → If <500 chars + has type → status=complete (auto_captured)│
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ 2. SYNTHESIZE: synthesisWorker.js processes pending entities   │
+│    → Light extraction: first 200 chars as l1_summary           │
+│    → LLM extraction: generates l1_summary, l2_insight, l0_raw  │
+│    → status_detail = 'llm_synthesis' on success                 │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ 3. BRIEF: Query /api/data?resource=rel&status=complete          │
+│    → Returns entities with l1_summary, l2_insight              │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Confidence Logic (entities.js:633)
+```javascript
+const isConfident = textLength > 10 && textLength < 500 && type && type.length > 0;
+// Confident → status='complete', status_detail='auto_captured'
+// Uncertain → status='pending_synthesis' → triggers LLM synthesis
+```
+
+### Key Files
+| File | Purpose |
+|------|---------|
+| `src/synthesisWorker.js` | LLM cascade + extraction |
+| `src/components/ProviderDiagnostics.jsx` | Test UI with prompt editor |
+| `api/provider-diagnostics.js` | Server-side cascade for diagnostics |
+| `api/_lib/handlers/entities.js` | Fast Capture API |
+
+### Status Values
+| status | status_detail | Meaning |
+|--------|---------------|---------|
+| pending_synthesis | (none) | Awaiting LLM processing |
+| complete | llm_synthesis | Successfully synthesized |
+| complete | llm_fallback | LLM failed, light extraction used |
+| complete | auto_captured | Short content, no LLM needed |
+| orphaned | dismissed | Manually rejected |
+
+---
+
+
 
 ## Goal
 

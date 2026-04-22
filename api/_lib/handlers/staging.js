@@ -7,7 +7,7 @@ import { ensureFileEntity } from '../relTracking.js';
 export default async function handleStaging(
   req,
   res,
-  { db, userId, ok, err, safeJson }
+  { db, userId, ok, err, safeJson, captureToREL }
 ) {
   const { resource, id: resourceId, project_id } = req.query;
 
@@ -50,6 +50,36 @@ export default async function handleStaging(
           added || new Date().toISOString().slice(0, 7),
         ]
       );
+
+      // ── REL SHADOW COPY ───────────────────────────────────────
+      const relUri = `staging:${newId}`;
+      await db.execute(
+        `INSERT INTO rel_entities 
+         (uri, name, type, domain, status, status_detail, l0_raw, metadata) 
+         VALUES (?, ?, 'Staging', 'intake', 'complete', 'pending_synthesis', ?, ?)
+         ON DUPLICATE KEY UPDATE l0_raw = VALUES(l0_raw), updated_at = NOW()`,
+        [
+          relUri,
+          name,
+          notes || '',
+          JSON.stringify({
+            project_id: pid,
+            tag: tag || 'IDEA_',
+            status: status || 'in-review',
+            folder_path: null,
+            source: 'staging-ui',
+          }),
+        ]
+      );
+      // Link to project
+      const projectUri = `project:${pid}`;
+      await db.execute(
+        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+         VALUES (?, ?, 'part_of')
+         ON DUPLICATE KEY UPDATE relation_type = 'part_of'`,
+        [relUri, projectUri]
+      );
+
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
@@ -119,6 +149,24 @@ export default async function handleStaging(
             },
           });
 
+          // ── REL UPDATE + MARK FOR SYNTHESIS ───────────────────────
+          const relUri = `staging:${resourceId}`;
+          await db.execute(
+            `UPDATE rel_entities 
+             SET status_detail = 'pending_synthesis', 
+                 metadata = JSON_SET(metadata, '$.folder_path', ?, '$.filed_at', ?)
+             WHERE uri = ?`,
+            [finalPath, filedAt, relUri]
+          );
+
+          // ── AUTO-CATEGORIZE STAGING CONTENT ─────────────────────
+          await autoCategorizeStagingContent(
+            db,
+            stagingItem,
+            stagingFileRows[0],
+            relUri
+          );
+
           return ok(res, {
             success: true,
             folder_path: finalPath,
@@ -184,6 +232,19 @@ export default async function handleStaging(
           added || new Date().toISOString().slice(0, 7),
         ]
       );
+
+      // Also write to REL (shadow copy)
+      if (captureToREL) {
+        await captureToREL(db, {
+          type: 'Idea',
+          name: title,
+          content: title,
+          metadata: { score: score || 5, tags: tags || [], status: 'banked' },
+          area_uri: 'area:creative',
+          userId,
+        });
+      }
+
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
@@ -204,4 +265,78 @@ export default async function handleStaging(
   }
 
   return null; // Not handled
+}
+
+// ── AUTO-CATEGORIZE STAGING CONTENT ────────────────────────────────
+async function autoCategorizeStagingContent(
+  db,
+  stagingItem,
+  stagingFile,
+  relUri
+) {
+  const content = stagingFile?.content || stagingItem?.notes || '';
+  if (content.length < 20) return null;
+
+  const domain = classifyStagingContent(content);
+  if (domain.confidence < 0.3) return null;
+
+  const noteUri = `note:${crypto.randomUUID()}`;
+  await db.execute(
+    `INSERT INTO rel_entities (uri, type, domain, l1_summary, l2_insight, status, status_detail, metadata)
+     VALUES (?, 'Note', ?, ?, ?, ?, ?, ?)`,
+    [
+      noteUri,
+      domain.value,
+      content.substring(0, 200),
+      content.substring(200, 500),
+      domain.value === 'idea' || domain.value === 'insight'
+        ? 'pending_synthesis'
+        : 'pending',
+      'staging_auto',
+      JSON.stringify({
+        source: 'staging_auto',
+        confidence: domain.confidence,
+        signals: domain.signals,
+        staging_id: stagingItem.id,
+      }),
+    ]
+  );
+
+  // Link staging to note
+  await db.execute(
+    `INSERT INTO rel_entity_links (from_uri, to_uri, relation_type, metadata)
+     VALUES (?, ?, 'generated_by', ?)`,
+    [relUri, noteUri, JSON.stringify({ source: 'staging_auto' })]
+  );
+
+  return { noteUri, domain };
+}
+
+function classifyStagingContent(content) {
+  const text = content.toLowerCase();
+
+  const signals = {
+    chat_dump: [/chat \d+|conversation|meeting|session|discord|slack/i],
+    idea: [/idea| brainstorm|what if|concept|could we/i],
+    insight: [/realized|discovered|figured out|found that/i],
+    decision: [/decided|going with|choosing|going to|i will/i],
+    action: [/todo|need to|should|must|action item|task/i],
+  };
+
+  const matchedSignals = [];
+  for (const [domain, patterns] of Object.entries(signals)) {
+    for (const pattern of patterns) {
+      if (pattern.test(text)) {
+        matchedSignals.push(domain);
+      }
+    }
+  }
+
+  const score = Math.min(matchedSignals.length * 0.2, 1.0);
+
+  return {
+    value: matchedSignals[0] || 'unclassified',
+    confidence: score,
+    signals: matchedSignals,
+  };
 }

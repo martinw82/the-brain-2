@@ -9,15 +9,17 @@
 
 | Position | Provider | Model | Free Tier Limits | Tool Calling |
 |----------|----------|-------|------------------|--------------|
-| 1 | Kilo | `minimax/minimax-m2.1:free` | Varies by upstream | ✅ |
-| 2 | Kilo | `kilo-auto/free` | Varies by upstream | ✅ |
-| 3 | Mistral | `mistral-small-latest` | ~1B tokens/month (Experiment plan) | ✅ |
-| 4 | Google | `gemini-2.5-flash-lite` | 15 RPM, 1000 RPD | ✅ |
-| 5 | DeepSeek | `deepseek-chat` | 5M tokens (signup bonus), no rate limit | ✅ |
+| 1 | Kilo | `kilo-auto/free` | Varies by upstream | ✅ |
+| 2 | Kilo | `elephant-alpha` | Via Kilo gateway | ✅ |
+| 3 | Kilo | `bytedance-seed/dola-seed-2.0-pro:free` | Via Kilo gateway | ✅ |
+| 4 | Mistral | `mistral-small-latest` | ~1B tokens/month | ✅ |
+| 5 | Google | `gemini-2.5-flash-lite` | 15 RPM, 1000 RPD | ✅ |
 | 6 | Groq | `llama-3.3-70b-versatile` | 30 RPM | ✅ |
 | 7 | Google | `gemini-2.5-flash` | 10 RPM, 250 RPD | ✅ |
 | 8 | OpenRouter | `meta-llama/llama-3.3-70b-instruct:free` | Shared 1000/day pool | ✅ |
 | 9 | OpenRouter | `auto` | Varies by availability | ✅ |
+
+**Paid Fallback:** If all free tiers fail → `kilo-auto/balanced` → `claude-3-5-haiku` → `gpt-4o-mini`
 
 **Note:** User-selected provider (if configured in settings) is attempted before the cascade.
 
@@ -183,3 +185,23 @@ The system classifies provider errors for intelligent fallback:
 - `api/agent-execute.js` — Execution logic with two-step cascade
 - `CURRENT_PAIN_LOG.md` — Observed provider failures and resolutions
 - `sprints/SPRINT_1_STABILISATION.md` — Sprint 1 tickets
+
+
+---
+
+## Synthesis Output Format (L-Level Fields)
+
+The synthesis worker extracts structured data from raw content:
+
+| Field | Key | Description |
+|-------|-----|-------------|
+| **L0 (Raw)** | `l0_raw` | First ~500 chars of raw content |
+| **L1 (Summary)** | `l1_summary` | One sentence capturing main topic |
+| **L2 (Insight)** | `l2_insight` | 2-3 bullet points: decisions, actions, outcomes |
+
+**Prompt generates JSON:**
+```
+{"l1_summary":"...","l2_insight":["..."],"l0_raw":"..."}
+```
+
+**Status flow:** `pending_synthesis` → (LLM processes) → `llm_synthesis` → `complete`

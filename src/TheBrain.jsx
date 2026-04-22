@@ -30,6 +30,7 @@ import {
   STATUS_MAP,
 } from './utils/constants.js';
 import { calcHealth } from './utils/projectFactory.js';
+import { FRAMEWORKS } from './utils/relRegistry.js';
 
 // ============================================================
 // THE BRAIN v2.0 — Orchestrator Edition
@@ -211,6 +212,7 @@ export default function TheBrain({
     name: '',
     emoji: '📁',
     phase: 'BOOTSTRAP',
+    framework: 'buidl',
     desc: '',
     areaId: '',
     incomeTarget: 0,
@@ -282,6 +284,7 @@ export default function TheBrain({
     project_id: '',
     assignee_type: 'human',
     assignee_id: 'user',
+    due_date: '',
   });
   const [taskAgents, setTaskAgents] = useState([]);
   const [taskLoadingAgents, setTaskLoadingAgents] = useState(false);
@@ -2433,6 +2436,24 @@ export default function TheBrain({
               </option>
             ))}
           </select>
+          {/* Framework selection */}
+          <select
+            style={{ ...S.sel, marginBottom: 8 }}
+            value={newProjForm.framework}
+            onChange={(e) =>
+              setNewProjForm((f) => ({
+                ...f,
+                framework: e.target.value,
+                phase: e.target.value === 'buidl' ? 'BOOTSTRAP' : 'TODO',
+              }))
+            }
+          >
+            <option value="buidl">BUIDL (Business)</option>
+            <option value="life">Life / Relocation</option>
+            <option value="content">Content Production</option>
+            <option value="admin">Simple Admin</option>
+            <option value="learning">Learning</option>
+          </select>
           {(!newProjForm.templateId ||
             templates.find((t) => t.id === newProjForm.templateId)?.config
               ?.phases?.length > 0) && (
@@ -2447,7 +2468,10 @@ export default function TheBrain({
                 ? templates
                     .find((t) => t.id === newProjForm.templateId)
                     .config.phases.map((p) => <option key={p}>{p}</option>)
-                : BUIDL_PHASES.map((p) => <option key={p}>{p}</option>)}
+                : (
+                    FRAMEWORKS[newProjForm.framework]?.phases ||
+                    FRAMEWORKS.buidl.phases
+                  ).map((p) => <option key={p}>{p}</option>)}
             </select>
           )}
           <textarea
@@ -3239,6 +3263,26 @@ export default function TheBrain({
                   <option value="high">High</option>
                   <option value="critical">Critical</option>
                 </select>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label
+                  style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 4,
+                    display: 'block',
+                  }}
+                >
+                  Due Date
+                </label>
+                <input
+                  type="date"
+                  style={S.input}
+                  value={taskForm.due_date}
+                  onChange={(e) =>
+                    setTaskForm((f) => ({ ...f, due_date: e.target.value }))
+                  }
+                />
               </div>
             </div>
 

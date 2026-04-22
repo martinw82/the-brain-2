@@ -268,21 +268,59 @@ const MetadataEditor = ({
             </div>
           )}
 
-          {/* Category */}
+          {/* Category - Dropdown with predefined options */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Category</label>
-            <input
-              type="text"
-              style={{ ...S.input, fontSize: 9, width: '100%' }}
-              placeholder="design, docs..."
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Category
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="What type of content is this file?"
+              >
+                (?)
+              </span>
+            </label>
+            <select
+              style={{ ...S.sel, fontSize: 9, width: '100%' }}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-            />
+            >
+              <option value="">(Select category)</option>
+              <option value="document">Document</option>
+              <option value="image">Image</option>
+              <option value="video">Video</option>
+              <option value="audio">Audio</option>
+              <option value="asset">Asset</option>
+              <option value="workflow">Workflow</option>
+              <option value="task">Task</option>
+              <option value="project">Project</option>
+              <option value="brief">Brief</option>
+              <option value="script">Script</option>
+              <option value="research">Research</option>
+              <option value="other">Other</option>
+            </select>
           </div>
 
           {/* Status */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Status</label>
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Status
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="Current progress of this file's work"
+              >
+                (?)
+              </span>
+            </label>
             <select
               style={{ ...S.sel, fontSize: 9, width: '100%' }}
               value={status}
@@ -298,7 +336,20 @@ const MetadataEditor = ({
 
           {/* Custom Fields */}
           <div style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 9, color: C.dim }}>Custom Fields</label>
+            <label style={{ fontSize: 9, color: C.dim }}>
+              Custom Fields
+              <span
+                style={{
+                  fontSize: 8,
+                  color: C.blue,
+                  marginLeft: 4,
+                  cursor: 'help',
+                }}
+                title="Add your own key-value pairs for custom tagging (e.g. priority:high, owner:martin)"
+              >
+                (?)
+              </span>
+            </label>
             {Object.entries(customFields).map(([key, value]) => (
               <div
                 key={key}

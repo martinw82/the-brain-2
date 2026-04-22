@@ -37,7 +37,8 @@ const ENV_API_KEYS = {
 // Attempt free tier first, paid only as last resort
 const FREE_CASCADE = [
   { provider: 'kilocode', model: 'kilo-auto/free' },
-  { provider: 'kilocode', model: 'corethink:free' },
+  { provider: 'kilocode', model: 'elephant-alpha' },
+  { provider: 'kilocode', model: 'bytedance-seed/dola-seed-2.0-pro:free' },
   { provider: 'mistral',  model: 'mistral-small-latest' },
   { provider: 'google',   model: 'gemini-2.5-flash-lite' },
   { provider: 'groq',     model: 'llama-3.3-70b-versatile' },
@@ -115,7 +116,8 @@ async function testProvider(providerKey, modelId) {
 // ── SYNTHESIS CASCADE — tries free tier then paid, logs every attempt ──
 // NOTE: This is ONLY for the Diagnostics "Test LLM Cascade" button.
 //       Real user synthesis uses handleEntities → user's saved provider settings.
-async function runSynthesisCascade(prompt) {
+async function runSynthesisCascade(prompt, options = {}) {
+  const { customPrompt } = options;
   const log = [];
   const timestamp = () => new Date().toISOString();
 
@@ -148,12 +150,45 @@ async function runSynthesisCascade(prompt) {
     log.push(`  [TRY] ${providerKey}/${model} (${tier})`);
 
     const messages = [{ role: 'user', content: prompt }];
-    const settings = { model, max_tokens: 500 };
+    const settings = { model, max_tokens: 8000 };
+
+    // Better synthesis prompt for useful output - use custom if provided
+    const defaultPrompt = `You are The Brain's Synthesis Worker.
+Input = raw L0 content (chat transcripts, notes, logs — often long and mixed).
+
+Your job: extract clean, structured insights. A single input can contain multiple entity types.
+
+Output ONLY valid JSON with this exact structure:
+
+{
+  "l1_summary": "one short sentence (max 180 chars) — the overall takeaway",
+  "l2_insight": "the most critical steering insight. What must the user NOT forget or DO next?",
+  "tags": ["tag1", "tag2", "tag3"],
+  "extractedEntities": [
+    {
+      "type": "Decision | Action | Idea | TrainingLog | DailyCheckin | OutreachLog | Goal | Note | Insight | Blocker",
+      "title": "short title",
+      "content": "key details",
+      "metadata": { "score": 5, "energy": 3, "duration": 90 }
+    }
+  ]
+}
+
+Rules:
+- Use ONLY these types: Project, SubProject, DailyCheckin, TrainingLog, OutreachLog, Idea, Goal, LifeArea, Note, Session, Decision, Insight, Blocker, Action, Person.
+- If the input is messy or has multiple topics, split them cleanly into separate extractedEntities.
+- Ignore filler ("lol", greetings, off-topic rambling).
+- If something is unclear, put it in blockers.`;
+
+    const systemPrompt = customPrompt || defaultPrompt;
+    if (customPrompt) {
+      log.push(`[INFO] Using custom prompt (${customPrompt.length} chars)`);
+    }
 
     let requestBody;
     try {
       requestBody = config.formatRequest(
-        'You are a helpful summarisation assistant. Be concise.',
+        systemPrompt,
         messages,
         settings,
         null
@@ -375,19 +410,18 @@ async function handleGetHistory(req, res) {
 // DIAGNOSTICS-ONLY: Server-side LLM cascade test for Synthesis tab
 // Does NOT affect real synthesis flow (handleEntities → user settings)
 async function handleSynthesizeTest(req, res) {
-  const { prompt } = req.body || {};
+  const { prompt, dryRun, maxTokens, customPrompt } = req.body || {};
 
   if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
     return res.status(400).json({ error: 'Missing or empty prompt' });
   }
 
-  if (prompt.length > 2000) {
-    return res.status(400).json({ error: 'Prompt too long (max 2000 chars for diagnostics)' });
-  }
+  // Removed 2000 char limit - diagnostics can now handle full synthesis test
+  const promptLen = prompt.length;
+  console.log(`[SynthesizeTest] Starting cascade for prompt: "${prompt.substring(0, 60)}..." (${promptLen} chars)`);
+  console.log(`[SynthesizeTest] customPrompt received: " + (customPrompt ? 'yes (' + customPrompt.length + ' chars)' : 'null') + ', dryRun=${!!dryRun}, maxTokens=${maxTokens || 'default'}`);;
 
-  console.log(`[SynthesizeTest] Starting cascade for prompt: "${prompt.substring(0, 60)}..."`);
-
-  const result = await runSynthesisCascade(prompt.trim());
+  const result = await runSynthesisCascade(prompt.trim(), { customPrompt });
 
   console.log(`[SynthesizeTest] Result: success=${result.success}, provider=${result.provider || 'none'}`);
 

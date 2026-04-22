@@ -19,8 +19,29 @@ export default function useTaskOps(deps) {
     try {
       setTasksLoading(true);
       const data = await tasksApi.myTasks();
-      if (data && data.tasks) {
+      if (data && data.tasks && data.tasks.length > 0) {
         setTasks(data.tasks);
+      } else {
+        // Fallback: load from REL if tasks API empty
+        const relRes = await fetch(
+          'http://localhost:3100/api/data?resource=rel&type=Task'
+        );
+        const relData = await relRes.json();
+        if (relData.entities) {
+          const relTasks = relData.entities
+            .filter((t) => t.status !== 'complete')
+            .map((t) => ({
+              id: t.uri.replace('task:', ''),
+              title: t.l1_summary,
+              project_id: t.domain,
+              priority: t.metadata?.priority || 'medium',
+              due_date: t.metadata?.due_date || '',
+              status: t.status,
+              assignee_type: t.metadata?.assignee_type || 'human',
+              assignee_id: t.metadata?.assignee_id || 'user',
+            }));
+          setTasks(relTasks);
+        }
       }
     } catch (e) {
       console.error('Tasks load error:', e);
@@ -87,6 +108,7 @@ export default function useTaskOps(deps) {
           project_id: '',
           assignee_type: 'human',
           assignee_id: 'user',
+          due_date: '',
         });
         setTaskAgents([]);
       }
