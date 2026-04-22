@@ -1,0 +1,120 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 41,
+      "symbolId": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function"
+    }
+  ],
+  "contentHash": "03fe83ee142a89ede66f1997b0d48ea4787ffdd04187aef0aa3c7d54ef2e8b2e",
+  "edges": [
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "imports",
+      "to": "src/config/trustLadder.ts::TIER_LABELS::variable"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "imports",
+      "to": "src/workflows.ts::onTaskComplete::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "calls",
+      "to": "src/components/TrustApprovalPanel.jsx::parsePendingGate::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "calls",
+      "to": "src/workflows.ts::onTaskComplete::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "calls",
+      "to": "src/components/TrustApprovalPanel.jsx::parseBrainUri::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "calls",
+      "to": "src/components/TrustApprovalPanel.jsx::parsePendingGate::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "calls",
+      "to": "src/components/TrustApprovalPanel.jsx::parseBrainUri::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "uses",
+      "to": "src/workflows.ts::onTaskComplete::function"
+    },
+    {
+      "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "kind": "uses",
+      "to": "src/config/trustLadder.ts::TIER_LABELS::variable"
+    }
+  ],
+  "file": "src/components/TrustApprovalPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-02T21:18:32+01:00",
+      "hash": "d8bfab3f0ea21be37fc4de7798c5be26840a3643",
+      "kind": "commit",
+      "message": "Fix approval tab sync and UI display after trust gates"
+    },
+    {
+      "date": "2026-04-02T14:53:50+01:00",
+      "hash": "65271f89cb41b467d2bcb61b7fa8aafd866de847",
+      "kind": "commit",
+      "message": "Fix trust gate approval sync and add file links to WorkflowRunner approval UI"
+    },
+    {
+      "date": "2026-04-02T08:33:33+01:00",
+      "hash": "cb1f1c399a103da48d088e19565a799432cd6505",
+      "kind": "commit",
+      "message": "fix: show warning when no output files in trust gate, add file count"
+    },
+    {
+      "date": "2026-04-02T07:44:17+01:00",
+      "hash": "3aaeade25222d95e92a3be2a1782340ba49788d4",
+      "kind": "commit",
+      "message": "fix: reduce trust gate polling frequency and handle 429 errors silently"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 397,
+      "endOffset": 12231,
+      "kind": "function",
+      "name": "TrustApprovalPanel",
+      "startLine": 60,
+      "startOffset": 1451,
+      "symbolId": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function"
+    }
+  ]
+}

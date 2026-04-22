@@ -1,0 +1,131 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "2e5477de4e53b05c7eb7c9f9d8f84d59c0fa88bb5b133a7ce1ab69e8f62d34ad",
+  "edges": [],
+  "file": "scripts/migrate.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-10T19:02:22+01:00",
+      "hash": "5f5e779642812a2449cb4fb30412b435b3455c69",
+      "kind": "commit",
+      "message": "Phase 09-05: Optional Vector Depth"
+    },
+    {
+      "date": "2026-04-10T18:56:19+01:00",
+      "hash": "e9f4f990ca446db51f2cbbb057c83857483c5f4e",
+      "kind": "commit",
+      "message": "Phase 09-04: Temporal Governance & Conflict Detection"
+    },
+    {
+      "date": "2026-04-10T18:41:47+01:00",
+      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
+      "kind": "commit",
+      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
+    },
+    {
+      "date": "2026-04-07T02:12:04+01:00",
+      "hash": "ac7d01d9a9b133916f33871df80fbcd3a7833d14",
+      "kind": "commit",
+      "message": "fix: add missing migrations (35-36) to migrate.js - entity_metrics and last_activity_at"
+    },
+    {
+      "date": "2026-04-01T13:32:42+01:00",
+      "hash": "95241d06cdf90af9cd473da97c0154b2d3f5bf68",
+      "kind": "commit",
+      "message": "fix: trust gates, workflow progress, and topic passing"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    },
+    {
+      "date": "2026-03-31T22:36:00+01:00",
+      "hash": "c1e8bfc11abdc8849a2286d556e3de14b2c08065",
+      "kind": "commit",
+      "message": "fix: add connectTimeout to migrate.js to prevent build hangs on Vercel"
+    },
+    {
+      "date": "2026-03-30T19:05:56+01:00",
+      "hash": "8f41dd400289d91131e576b9c714f561003332ba",
+      "kind": "commit",
+      "message": "fix: simplify migration v31 for ai_settings columns"
+    },
+    {
+      "date": "2026-03-30T18:53:44+01:00",
+      "hash": "2ac05d1594b4d247d69d979383434ca9a04527ee",
+      "kind": "commit",
+      "message": "fix: remove remaining IF NOT EXISTS from ALTER TABLE statements"
+    },
+    {
+      "date": "2026-03-30T18:53:05+01:00",
+      "hash": "2915427c891a452d0fcddaa717f64044831f30bd",
+      "kind": "commit",
+      "message": "fix: remove IF NOT EXISTS from ALTER TABLE and handle duplicate column errors gracefully"
+    },
+    {
+      "date": "2026-03-30T18:51:57+01:00",
+      "hash": "9930df27caece48810d631e2e7c3aab2c6c6bf1f",
+      "kind": "commit",
+      "message": "fix: add migration for ai_provider and ai_settings columns in users table"
+    },
+    {
+      "date": "2026-03-30T17:33:02+01:00",
+      "hash": "f8d5d6e76212205863dad3a707bd85eb8e8eb9c2",
+      "kind": "commit",
+      "message": "fix: workflow 500 error - missing trust_tier and pending_gate columns"
+    },
+    {
+      "date": "2026-03-28T15:10:59+00:00",
+      "hash": "ec655f46797ba3f58e54a7943d3617b0a4850946",
+      "kind": "commit",
+      "message": "fix: add migration API endpoint and worker tables migration"
+    },
+    {
+      "date": "2026-03-25T09:55:10+00:00",
+      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
+      "kind": "commit",
+      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
+    },
+    {
+      "date": "2026-03-15T21:43:10+00:00",
+      "hash": "1e95bdd471c304db11449ba6372c10aa066d4c41",
+      "kind": "commit",
+      "message": "fix(build): resolve migration and duplicate declaration errors"
+    },
+    {
+      "date": "2026-03-15T21:29:13+00:00",
+      "hash": "8ab0588ddf3e9e25cc5369ce95670cd399024519",
+      "kind": "commit",
+      "message": "feat(db): add memories table migrations"
+    },
+    {
+      "date": "2026-03-15T21:22:00+00:00",
+      "hash": "9a0ef0dc156adff7eb0b9792db9fd1696938ce16",
+      "kind": "commit",
+      "message": "fix(migrate): add try/catch around migrations to log failures"
+    },
+    {
+      "date": "2026-03-15T20:23:11+00:00",
+      "hash": "d520f32481f2412fcff72ee1ba366659ddff5ccc",
+      "kind": "commit",
+      "message": "feat(integrations): add Phase 8.2 Advanced Integrations - Migration v28: user_integrations and integration_sync_log tables - API: GitHub sync, Calendar sync, Email sync - Client: src/integrations.js module - v2.0 FULLY SHIPPED!"
+    },
+    {
+      "date": "2026-03-15T20:17:59+00:00",
+      "hash": "3953690d3bde15d94449c56a877acc12414ee57d",
+      "kind": "commit",
+      "message": "feat(community): add Phase 8.1 Community Workflows - Migration v27: community_workflows table - API: publish, star, unstar, fork, rate workflows - Client: src/communityWorkflows.js module - Search, filter by category, sort options"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

@@ -1,0 +1,66 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 49,
+      "symbolId": "api/_lib/handlers/staging.js::handleStaging::function"
+    }
+  ],
+  "contentHash": "c5c94f0f46da8b859d86ac635a55dec3036ac8cc48d138a95fbef433b912a173",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/staging.js::handleStaging::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/_lib/handlers/staging.js::handleStaging::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    },
+    {
+      "from": "api/_lib/handlers/staging.js::handleStaging::function",
+      "kind": "uses",
+      "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
+    }
+  ],
+  "file": "api/_lib/handlers/staging.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-06T21:27:14+01:00",
+      "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
+      "kind": "commit",
+      "message": "feat(01-rel-system-unification): implement REL system unification - Phase 1"
+    },
+    {
+      "date": "2026-03-30T18:50:11+01:00",
+      "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
+      "kind": "commit",
+      "message": "fix: add missing crypto import to API handlers"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 259,
+      "endOffset": 8535,
+      "kind": "function",
+      "name": "handleStaging",
+      "startLine": 6,
+      "startOffset": 158,
+      "symbolId": "api/_lib/handlers/staging.js::handleStaging::function"
+    }
+  ]
+}

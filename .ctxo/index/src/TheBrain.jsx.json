@@ -1,0 +1,712 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 343,
+      "symbolId": "src/TheBrain.jsx::TheBrain::function"
+    }
+  ],
+  "contentHash": "698037107db7ba7635bf15d6356e174dd8f1c0eb01ab422026bf56b23d2421e7",
+  "edges": [
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/contexts/UserContext.tsx::useUser::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::comments::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::links::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::settings::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::drift::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/sync.ts::sync::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/SyncReviewModal.tsx::SyncReviewModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/DailyCheckinModal.tsx::DailyCheckinModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/TrainingLogModal.tsx::TrainingLogModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/OutreachLogModal.tsx::OutreachLogModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/workflows.ts::seedSystemWorkflows::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/modeHelper.ts::MODE_INFO::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BREAKPOINTS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BUIDL_VERSION::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::THAILAND_TARGET::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BUIDL_PHASES::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDER_IDS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::ITEM_TAGS::interface"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STATUS_MAP::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/utils/relRegistry.ts::FRAMEWORKS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useUndoRedo.ts::useUndoRedo::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useBreakpoint.ts::useBreakpoint::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useFileCrud.ts::useFileCrud::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useProjectLifecycle.ts::useProjectLifecycle::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useProjectBootstrap.ts::useProjectBootstrap::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useStagingOps.ts::useStagingOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useSessionOps.ts::useSessionOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useNotifications.ts::useNotifications::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useTaskOps.ts::useTaskOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useAI.ts::useAI::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useTagOps.tsx::useTagOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useMetadata.ts::useMetadata::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/hooks/useDataSync.ts::useDataSync::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::AreaPill::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Modal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Toast::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/Modals/KeyboardShortcutsModal.tsx::SHORTCUTS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/Modals/KeyboardShortcutsModal.tsx::KeyboardShortcutsModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/Modals/AIProviderSettings.tsx::AIProviderSettings::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/Modals/SearchModal.tsx::SearchModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/panels/HubEditorPanel.tsx::HubEditorPanel::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/panels/BrainTabsPanel.tsx::BrainTabsPanel::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/OnboardingWizard.tsx::OnboardingWizard::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/BootstrapWizard.tsx::BootstrapWizard::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/TourTooltip.tsx::TourTooltip::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/contexts/UserContext.tsx::useUser::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/workflows.ts::seedSystemWorkflows::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "calls",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/contexts/UserContext.tsx::useUser::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useUndoRedo.ts::useUndoRedo::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useBreakpoint.ts::useBreakpoint::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::comments::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useTagOps.tsx::useTagOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useDataSync.ts::useDataSync::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::links::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::settings::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/workflows.ts::seedSystemWorkflows::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useStagingOps.ts::useStagingOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useFileCrud.ts::useFileCrud::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useProjectLifecycle.ts::useProjectLifecycle::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useProjectBootstrap.ts::useProjectBootstrap::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useMetadata.ts::useMetadata::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useSessionOps.ts::useSessionOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useNotifications.ts::useNotifications::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useTaskOps.ts::useTaskOps::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/hooks/useAI.ts::useAI::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::Toast::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/Modals/KeyboardShortcutsModal.tsx::KeyboardShortcutsModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::Modal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/utils/relRegistry.ts::FRAMEWORKS::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/BootstrapWizard.tsx::BootstrapWizard::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/OnboardingWizard.tsx::OnboardingWizard::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/TourTooltip.tsx::TourTooltip::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/modeHelper.ts::MODE_INFO::variable"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/Modals/AIProviderSettings.tsx::AIProviderSettings::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/SyncReviewModal.tsx::SyncReviewModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/DailyCheckinModal.tsx::DailyCheckinModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/TrainingLogModal.tsx::TrainingLogModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/OutreachLogModal.tsx::OutreachLogModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/Modals/SearchModal.tsx::SearchModal::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/panels/HubEditorPanel.tsx::HubEditorPanel::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
+      "to": "src/components/panels/BrainTabsPanel.tsx::BrainTabsPanel::class"
+    }
+  ],
+  "file": "src/TheBrain.jsx",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    },
+    {
+      "date": "2026-04-07T00:52:14+01:00",
+      "hash": "729e6ed30dcfd85f21ba90fd246c7a26ad38a0b5",
+      "kind": "commit",
+      "message": "feat(02-04): wire WorkflowsPage into app navigation"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    },
+    {
+      "date": "2026-04-04T01:30:38+01:00",
+      "hash": "a0c1d88013a2abe07a4603ecb82c9d7699f1c0fa",
+      "kind": "commit",
+      "message": "S1-01 Complete — Remove temporary test hooks from TheBrain.jsx"
+    },
+    {
+      "date": "2026-04-04T01:25:58+01:00",
+      "hash": "621f43328e754799a3417ba841d7db39bc81d42d",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Complete: All 5 steps, 13 tests, 12-step pipeline executed"
+    },
+    {
+      "date": "2026-04-04T01:24:52+01:00",
+      "hash": "b35d1b2fe4a050bae91a1c577933e81a4588340a",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 4: Contract violation detection, 13 tests passing"
+    },
+    {
+      "date": "2026-04-04T01:18:15+01:00",
+      "hash": "5941407dc440b65e7e42a8dbd2c4c4f2f95457e4",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 3: executeWorkflow with Execution Package logging and dry-run mode"
+    },
+    {
+      "date": "2026-04-04T01:12:19+01:00",
+      "hash": "dd1ac0cfeb76930b1c5d75b305a3611794f5aa74",
+      "kind": "commit",
+      "message": "S1-01 Alignment to Anchor+Contract: yes — Add test hook for loadWorkflow() validation"
+    },
+    {
+      "date": "2026-04-02T07:55:31+01:00",
+      "hash": "093fc289cc864a78855bb319b7802d9ff3ab09db",
+      "kind": "commit",
+      "message": "fix: reduce API polling to stay under Vercel 1000 calls/day limit"
+    },
+    {
+      "date": "2026-04-02T07:44:17+01:00",
+      "hash": "3aaeade25222d95e92a3be2a1782340ba49788d4",
+      "kind": "commit",
+      "message": "fix: reduce trust gate polling frequency and handle 429 errors silently"
+    },
+    {
+      "date": "2026-04-01T03:37:41+01:00",
+      "hash": "f4a2e2c4a2b679267ef1f146532ce18b09685002",
+      "kind": "commit",
+      "message": "fix: trust gates and empty file content issues"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T16:57:41+00:00",
+      "hash": "a9f9923eb9aca9edd2157311d11c50dea4738466",
+      "kind": "commit",
+      "message": "fix: pass setHubTab through ctx so folder file clicks navigate to editor"
+    },
+    {
+      "date": "2026-03-18T16:45:28+00:00",
+      "hash": "82d7c1bfe89e14a0914082fe59bd1302002721c3",
+      "kind": "commit",
+      "message": "fix: pass commentsLoading through ctx to HubEditorPanel"
+    },
+    {
+      "date": "2026-03-18T16:04:49+00:00",
+      "hash": "e078ab304c87d59f9930f29062ca551540b41c51",
+      "kind": "commit",
+      "message": "fix: add missing BootstrapWizard import in TheBrain"
+    },
+    {
+      "date": "2026-03-18T13:28:01+00:00",
+      "hash": "63e43ea2d545d7b252d8225f4bcfef948312aefb",
+      "kind": "commit",
+      "message": "fix: pass saving state to HubEditorPanel ctx"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 4059,
+      "endOffset": 138038,
+      "kind": "function",
+      "name": "TheBrain",
+      "startLine": 86,
+      "startOffset": 3210,
+      "symbolId": "src/TheBrain.jsx::TheBrain::function"
+    }
+  ]
+}

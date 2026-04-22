@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "47bda755410bb5275a1532ce5f53961e776099206a3c22903575b44805ff8879",
+  "edges": [],
+  "file": "docs/simple-worker-example.js",
+  "intent": [
+    {
+      "date": "2026-04-04T16:02:50+01:00",
+      "hash": "222f209ec30cf11844381fad3e2fe62a5828e6e6",
+      "kind": "commit",
+      "message": "[S1-03] Add worker-callback endpoint and async HTTP pattern - Alignment to Anchor+Contract: yes"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": []
+}

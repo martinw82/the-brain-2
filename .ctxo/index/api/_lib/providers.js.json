@@ -1,0 +1,294 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/providers.js::getProvider::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/providers.js::getAllProviders::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/providers.js::getCheapestProvider::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/providers.js::getFreeTierProviders::function"
+    },
+    {
+      "cyclomatic": 22,
+      "symbolId": "api/_lib/providers.js::checkProviderHealth::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/providers.js::checkMultipleProviders::function"
+    },
+    {
+      "cyclomatic": 20,
+      "symbolId": "api/_lib/providers.js::classifyProviderError::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "api/_lib/providers.js::formatProviderLog::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "api/_lib/providers.js::modelSupportsTools::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/providers.js::getNextToolCapableModel::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/providers.js::maskProviderUrl::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/providers.js::maskApiKey::function"
+    },
+    {
+      "cyclomatic": 9,
+      "symbolId": "api/_lib/providers.js::logProviderForensic::function"
+    }
+  ],
+  "contentHash": "d93add7a8f510abddfa3b1f68853580fffaa1bc5882949b76663b22d0f8508c5",
+  "edges": [
+    {
+      "from": "api/_lib/providers.js::checkMultipleProviders::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.js::checkProviderHealth::function"
+    },
+    {
+      "from": "api/_lib/providers.js::logProviderForensic::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.js::maskProviderUrl::function"
+    },
+    {
+      "from": "api/_lib/providers.js::logProviderForensic::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.js::maskApiKey::function"
+    }
+  ],
+  "file": "api/_lib/providers.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-08T21:19:16+01:00",
+      "hash": "3b4d0ab3003fa045dcfe44ba87fc8cbaf03afc34",
+      "kind": "commit",
+      "message": "feat(06-03): add checkProviderHealth function with 60s cache"
+    },
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-06T00:58:41+00:00",
+      "hash": "7d23192ef0719f1dd59c99605ab26b5013b56fcd",
+      "kind": "commit",
+      "message": "[1.6-01-analysis] Alignment to Anchor+Contract: yes — ghost API root cause confirmed, security fix + cascade cleanup"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    },
+    {
+      "date": "2026-04-03T23:21:29+01:00",
+      "hash": "38eef12d245e76d1b1de8ae7ce3c4363a03dc293",
+      "kind": "commit",
+      "message": "S1-00 Provider cascade finalised — user-selected first, 9-position free cascade, Kilo endpoints corrected, token logging added — Alignment to Anchor + Contract v1.2: yes"
+    },
+    {
+      "date": "2026-04-03T22:38:00+01:00",
+      "hash": "de504dd8b88c54d8c03a38a4464ef9f2d9305639",
+      "kind": "commit",
+      "message": "S1-00 Step 3b: Provider config updated to direct stacked free tiers — Alignment to Anchor + Contract v1.2: yes — removed moonshot from free tier, enabled deepseek tool calling, reordered fallback chain per independent limits"
+    },
+    {
+      "date": "2026-04-03T21:29:12+01:00",
+      "hash": "aac6978651161c2d3762f70b03932fd135ab214e",
+      "kind": "commit",
+      "message": "S1-00 Step 1+2: Provider error classifier + tool_calling flags — Alignment to Anchor + Contract v1.2: yes — added classifyProviderError() and tool_calling flags to all models for intelligent fallback decisions"
+    },
+    {
+      "date": "2026-04-03T14:10:40+01:00",
+      "hash": "59c27208d9feb21dd89abcee755ba44b60d8169e",
+      "kind": "commit",
+      "message": "Fix: Tool calling improvements for workflow steps"
+    },
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-04-02T21:39:09+00:00",
+      "hash": "2dcdff8cba0ee6bbc69c7287bbe15baffa1aaef6",
+      "kind": "commit",
+      "message": "Fix AI provider fallback: use correct model per provider and fix tool message format"
+    },
+    {
+      "date": "2026-03-30T20:40:18+01:00",
+      "hash": "0544d57146b93be7d95c861c9b1bde9875b7efed",
+      "kind": "commit",
+      "message": "feat: complete AI provider system with 10 providers, correct endpoints, and full ai.js proxy support"
+    },
+    {
+      "date": "2026-03-30T18:08:35+01:00",
+      "hash": "ec43d832c92b6c2ae17073b791854598fca011e2",
+      "kind": "commit",
+      "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 764,
+      "endOffset": 22268,
+      "kind": "function",
+      "name": "getProvider",
+      "startLine": 762,
+      "startOffset": 22196,
+      "symbolId": "api/_lib/providers.js::getProvider::function"
+    },
+    {
+      "endLine": 777,
+      "endOffset": 22581,
+      "kind": "function",
+      "name": "getAllProviders",
+      "startLine": 767,
+      "startOffset": 22300,
+      "symbolId": "api/_lib/providers.js::getAllProviders::function"
+    },
+    {
+      "endLine": 786,
+      "endOffset": 22886,
+      "kind": "function",
+      "name": "getCheapestProvider",
+      "startLine": 780,
+      "startOffset": 22619,
+      "symbolId": "api/_lib/providers.js::getCheapestProvider::function"
+    },
+    {
+      "endLine": 797,
+      "endOffset": 23162,
+      "kind": "function",
+      "name": "getFreeTierProviders",
+      "startLine": 789,
+      "startOffset": 22915,
+      "symbolId": "api/_lib/providers.js::getFreeTierProviders::function"
+    },
+    {
+      "endLine": 952,
+      "endOffset": 28446,
+      "kind": "function",
+      "name": "checkProviderHealth",
+      "startLine": 811,
+      "startOffset": 23697,
+      "symbolId": "api/_lib/providers.js::checkProviderHealth::function"
+    },
+    {
+      "endLine": 968,
+      "endOffset": 29042,
+      "kind": "function",
+      "name": "checkMultipleProviders",
+      "startLine": 960,
+      "startOffset": 28754,
+      "symbolId": "api/_lib/providers.js::checkMultipleProviders::function"
+    },
+    {
+      "endLine": 1126,
+      "endOffset": 34117,
+      "kind": "function",
+      "name": "classifyProviderError",
+      "startLine": 991,
+      "startOffset": 29889,
+      "symbolId": "api/_lib/providers.js::classifyProviderError::function"
+    },
+    {
+      "endLine": 1161,
+      "endOffset": 35306,
+      "kind": "function",
+      "name": "formatProviderLog",
+      "startLine": 1136,
+      "startOffset": 34418,
+      "symbolId": "api/_lib/providers.js::formatProviderLog::function"
+    },
+    {
+      "endLine": 1184,
+      "endOffset": 36001,
+      "kind": "function",
+      "name": "modelSupportsTools",
+      "startLine": 1169,
+      "startOffset": 35491,
+      "symbolId": "api/_lib/providers.js::modelSupportsTools::function"
+    },
+    {
+      "endLine": 1210,
+      "endOffset": 36927,
+      "kind": "function",
+      "name": "getNextToolCapableModel",
+      "startLine": 1192,
+      "startOffset": 36241,
+      "symbolId": "api/_lib/providers.js::getNextToolCapableModel::function"
+    },
+    {
+      "endLine": 1220,
+      "endOffset": 37250,
+      "kind": "function",
+      "name": "maskProviderUrl",
+      "startLine": 1217,
+      "startOffset": 37131,
+      "symbolId": "api/_lib/providers.js::maskProviderUrl::function"
+    },
+    {
+      "endLine": 1231,
+      "endOffset": 37558,
+      "kind": "function",
+      "name": "maskApiKey",
+      "startLine": 1227,
+      "startOffset": 37400,
+      "symbolId": "api/_lib/providers.js::maskApiKey::function"
+    },
+    {
+      "endLine": 1272,
+      "endOffset": 39182,
+      "kind": "function",
+      "name": "logProviderForensic",
+      "startLine": 1247,
+      "startOffset": 38255,
+      "symbolId": "api/_lib/providers.js::logProviderForensic::function"
+    },
+    {
+      "endLine": 759,
+      "endOffset": 22170,
+      "kind": "variable",
+      "name": "AI_PROVIDERS",
+      "startLine": 3,
+      "startOffset": 139,
+      "symbolId": "api/_lib/providers.js::AI_PROVIDERS::variable"
+    },
+    {
+      "endLine": 981,
+      "endOffset": 29457,
+      "kind": "variable",
+      "name": "PROVIDER_ERROR_TYPES",
+      "startLine": 971,
+      "startOffset": 29109,
+      "symbolId": "api/_lib/providers.js::PROVIDER_ERROR_TYPES::variable"
+    }
+  ]
+}

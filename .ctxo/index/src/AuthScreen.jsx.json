@@ -1,0 +1,59 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 20,
+      "symbolId": "src/AuthScreen.jsx::AuthScreen::function"
+    }
+  ],
+  "contentHash": "4f0b12cda6fc54c680ce58d353140ceb376bac69e4f5da47fe8f2757db176a01",
+  "edges": [
+    {
+      "from": "src/AuthScreen.jsx::AuthScreen::function",
+      "kind": "imports",
+      "to": "src/api.ts::auth::function"
+    },
+    {
+      "from": "src/AuthScreen.jsx::AuthScreen::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/AuthScreen.jsx::AuthScreen::function",
+      "kind": "uses",
+      "to": "src/api.ts::auth::function"
+    },
+    {
+      "from": "src/AuthScreen.jsx::AuthScreen::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    }
+  ],
+  "file": "src/AuthScreen.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-08T11:15:33+00:00",
+      "hash": "40bc80c3e4b0d84d93052c1ba6bbf8941b29ed56",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 257,
+      "endOffset": 6811,
+      "kind": "function",
+      "name": "AuthScreen",
+      "startLine": 20,
+      "startOffset": 424,
+      "symbolId": "src/AuthScreen.jsx::AuthScreen::function"
+    }
+  ]
+}

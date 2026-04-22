@@ -1,0 +1,570 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/api.js::writeWithQueue::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/api.js::parseBuildlFormat::function"
+    },
+    {
+      "cyclomatic": 14,
+      "symbolId": "src/api.js::validateImportJson::function"
+    },
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/api.js::parseFileSystemEntries::function"
+    }
+  ],
+  "contentHash": "3ebcacdc565a62a6673a3cad3a4e9d5b7a85cd22f23388caf13c6aec6262f553",
+  "edges": [
+    {
+      "from": "src/api.js::writeWithQueue::function",
+      "kind": "imports",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/api.js::writeWithQueue::function",
+      "kind": "calls",
+      "to": "src/api.js::req::function"
+    },
+    {
+      "from": "src/api.js::writeWithQueue::function",
+      "kind": "uses",
+      "to": "src/cache.ts::cache::function"
+    }
+  ],
+  "file": "src/api.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-12T18:14:09+01:00",
+      "hash": "a2566035bfdfed7b71bc8ea187276650401952de",
+      "kind": "commit",
+      "message": "Refactor providerDiagnostics to use req function"
+    },
+    {
+      "date": "2026-04-12T00:52:44+01:00",
+      "hash": "94a257dd8bc6aaab225658a6ae254976527509d9",
+      "kind": "commit",
+      "message": "Update api.js"
+    },
+    {
+      "date": "2026-04-11T04:31:20+01:00",
+      "hash": "bcdea28d2281d2787f1668d35d26954082b081c2",
+      "kind": "commit",
+      "message": "feat: add synthesis test to provider diagnostics UI"
+    },
+    {
+      "date": "2026-04-08T23:12:11+01:00",
+      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "kind": "commit",
+      "message": "feat(phase-8): add Provider Diagnostics UI"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    },
+    {
+      "date": "2026-04-05T13:45:36+01:00",
+      "hash": "5ca5c83a98f7b38d0f3abf00b9aa86109572d09b",
+      "kind": "commit",
+      "message": "Add Worker Management UI with token generation"
+    },
+    {
+      "date": "2026-04-02T08:31:22+01:00",
+      "hash": "274fc9e64926f9e1be882e91f2a21511af7cd21a",
+      "kind": "commit",
+      "message": "fix: add updateStatus method to workflowInstances API"
+    },
+    {
+      "date": "2026-04-02T07:38:05+01:00",
+      "hash": "f0abeafbeeb1ad5e344247bff0aff7349a525891",
+      "kind": "commit",
+      "message": "fix: add workflowInstances.update API method and handler"
+    },
+    {
+      "date": "2026-04-01T13:32:42+01:00",
+      "hash": "95241d06cdf90af9cd473da97c0154b2d3f5bf68",
+      "kind": "commit",
+      "message": "fix: trust gates, workflow progress, and topic passing"
+    },
+    {
+      "date": "2026-03-30T23:10:13+01:00",
+      "hash": "a37c5f3bbca9bcae4fd242e3c06e3fda6ebf6fed",
+      "kind": "commit",
+      "message": "fix: workflow execution stuck — 4 bugs blocking agent pipeline"
+    },
+    {
+      "date": "2026-03-30T20:40:18+01:00",
+      "hash": "0544d57146b93be7d95c861c9b1bde9875b7efed",
+      "kind": "commit",
+      "message": "feat: complete AI provider system with 10 providers, correct endpoints, and full ai.js proxy support"
+    },
+    {
+      "date": "2026-03-30T18:08:35+01:00",
+      "hash": "ec43d832c92b6c2ae17073b791854598fca011e2",
+      "kind": "commit",
+      "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
+    },
+    {
+      "date": "2026-03-29T18:22:36+00:00",
+      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "kind": "commit",
+      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    },
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-16T17:41:08+00:00",
+      "hash": "6dcf00da1e86f7271fa55c20e86649dee10b121a",
+      "kind": "commit",
+      "message": "feat(api): add wipe-user endpoint and wrappers to delete user data"
+    },
+    {
+      "date": "2026-03-15T22:34:51+00:00",
+      "hash": "cbc119430f0280a1bfe2f8af8227447f8d0346ae",
+      "kind": "commit",
+      "message": "feat(api): add agent stats endpoint and API wrappers"
+    },
+    {
+      "date": "2026-03-15T21:43:10+00:00",
+      "hash": "1e95bdd471c304db11449ba6372c10aa066d4c41",
+      "kind": "commit",
+      "message": "fix(build): resolve migration and duplicate declaration errors"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 169,
+      "endOffset": 4810,
+      "kind": "function",
+      "name": "writeWithQueue",
+      "startLine": 139,
+      "startOffset": 3950,
+      "symbolId": "src/api.js::writeWithQueue::function"
+    },
+    {
+      "endLine": 895,
+      "endOffset": 29200,
+      "kind": "function",
+      "name": "parseBuildlFormat",
+      "startLine": 856,
+      "startOffset": 27872,
+      "symbolId": "src/api.js::parseBuildlFormat::function"
+    },
+    {
+      "endLine": 937,
+      "endOffset": 30395,
+      "kind": "function",
+      "name": "validateImportJson",
+      "startLine": 897,
+      "startOffset": 29202,
+      "symbolId": "src/api.js::validateImportJson::function"
+    },
+    {
+      "endLine": 1002,
+      "endOffset": 32010,
+      "kind": "function",
+      "name": "parseFileSystemEntries",
+      "startLine": 939,
+      "startOffset": 30397,
+      "symbolId": "src/api.js::parseFileSystemEntries::function"
+    },
+    {
+      "endLine": 11,
+      "endOffset": 399,
+      "kind": "variable",
+      "name": "token",
+      "startLine": 7,
+      "startOffset": 229,
+      "symbolId": "src/api.js::token::variable"
+    },
+    {
+      "endLine": 189,
+      "endOffset": 5340,
+      "kind": "variable",
+      "name": "auth",
+      "startLine": 172,
+      "startOffset": 4891,
+      "symbolId": "src/api.js::auth::variable"
+    },
+    {
+      "endLine": 228,
+      "endOffset": 6498,
+      "kind": "variable",
+      "name": "projects",
+      "startLine": 192,
+      "startOffset": 5422,
+      "symbolId": "src/api.js::projects::variable"
+    },
+    {
+      "endLine": 239,
+      "endOffset": 6861,
+      "kind": "variable",
+      "name": "areas",
+      "startLine": 231,
+      "startOffset": 6580,
+      "symbolId": "src/api.js::areas::variable"
+    },
+    {
+      "endLine": 258,
+      "endOffset": 7459,
+      "kind": "variable",
+      "name": "goals",
+      "startLine": 241,
+      "startOffset": 6877,
+      "symbolId": "src/api.js::goals::variable"
+    },
+    {
+      "endLine": 269,
+      "endOffset": 7788,
+      "kind": "variable",
+      "name": "templates",
+      "startLine": 260,
+      "startOffset": 7475,
+      "symbolId": "src/api.js::templates::variable"
+    },
+    {
+      "endLine": 289,
+      "endOffset": 8404,
+      "kind": "variable",
+      "name": "staging",
+      "startLine": 272,
+      "startOffset": 7870,
+      "symbolId": "src/api.js::staging::variable"
+    },
+    {
+      "endLine": 304,
+      "endOffset": 8907,
+      "kind": "variable",
+      "name": "fileMetadata",
+      "startLine": 292,
+      "startOffset": 8483,
+      "symbolId": "src/api.js::fileMetadata::variable"
+    },
+    {
+      "endLine": 315,
+      "endOffset": 9270,
+      "kind": "variable",
+      "name": "ideas",
+      "startLine": 307,
+      "startOffset": 8989,
+      "symbolId": "src/api.js::ideas::variable"
+    },
+    {
+      "endLine": 323,
+      "endOffset": 9529,
+      "kind": "variable",
+      "name": "sessions",
+      "startLine": 318,
+      "startOffset": 9352,
+      "symbolId": "src/api.js::sessions::variable"
+    },
+    {
+      "endLine": 343,
+      "endOffset": 10120,
+      "kind": "variable",
+      "name": "comments",
+      "startLine": 326,
+      "startOffset": 9610,
+      "symbolId": "src/api.js::comments::variable"
+    },
+    {
+      "endLine": 355,
+      "endOffset": 10641,
+      "kind": "variable",
+      "name": "search",
+      "startLine": 346,
+      "startOffset": 10202,
+      "symbolId": "src/api.js::search::variable"
+    },
+    {
+      "endLine": 398,
+      "endOffset": 11981,
+      "kind": "variable",
+      "name": "tags",
+      "startLine": 358,
+      "startOffset": 10723,
+      "symbolId": "src/api.js::tags::variable"
+    },
+    {
+      "endLine": 417,
+      "endOffset": 12564,
+      "kind": "variable",
+      "name": "links",
+      "startLine": 401,
+      "startOffset": 12063,
+      "symbolId": "src/api.js::links::variable"
+    },
+    {
+      "endLine": 427,
+      "endOffset": 12899,
+      "kind": "variable",
+      "name": "settings",
+      "startLine": 420,
+      "startOffset": 12646,
+      "symbolId": "src/api.js::settings::variable"
+    },
+    {
+      "endLine": 435,
+      "endOffset": 13252,
+      "kind": "variable",
+      "name": "dailyCheckins",
+      "startLine": 430,
+      "startOffset": 12981,
+      "symbolId": "src/api.js::dailyCheckins::variable"
+    },
+    {
+      "endLine": 447,
+      "endOffset": 13736,
+      "kind": "variable",
+      "name": "outreachLog",
+      "startLine": 438,
+      "startOffset": 13333,
+      "symbolId": "src/api.js::outreachLog::variable"
+    },
+    {
+      "endLine": 459,
+      "endOffset": 14250,
+      "kind": "variable",
+      "name": "trainingLogs",
+      "startLine": 450,
+      "startOffset": 13817,
+      "symbolId": "src/api.js::trainingLogs::variable"
+    },
+    {
+      "endLine": 469,
+      "endOffset": 14628,
+      "kind": "variable",
+      "name": "weeklyReview",
+      "startLine": 462,
+      "startOffset": 14332,
+      "symbolId": "src/api.js::weeklyReview::variable"
+    },
+    {
+      "endLine": 474,
+      "endOffset": 14782,
+      "kind": "variable",
+      "name": "drift",
+      "startLine": 472,
+      "startOffset": 14710,
+      "symbolId": "src/api.js::drift::variable"
+    },
+    {
+      "endLine": 486,
+      "endOffset": 15163,
+      "kind": "variable",
+      "name": "aiMetadata",
+      "startLine": 477,
+      "startOffset": 14864,
+      "symbolId": "src/api.js::aiMetadata::variable"
+    },
+    {
+      "endLine": 497,
+      "endOffset": 15462,
+      "kind": "variable",
+      "name": "scripts",
+      "startLine": 489,
+      "startOffset": 15245,
+      "symbolId": "src/api.js::scripts::variable"
+    },
+    {
+      "endLine": 503,
+      "endOffset": 15647,
+      "kind": "variable",
+      "name": "ai",
+      "startLine": 500,
+      "startOffset": 15544,
+      "symbolId": "src/api.js::ai::variable"
+    },
+    {
+      "endLine": 517,
+      "endOffset": 16248,
+      "kind": "variable",
+      "name": "userAISettings",
+      "startLine": 506,
+      "startOffset": 15728,
+      "symbolId": "src/api.js::userAISettings::variable"
+    },
+    {
+      "endLine": 522,
+      "endOffset": 16412,
+      "kind": "variable",
+      "name": "providerTest",
+      "startLine": 520,
+      "startOffset": 16331,
+      "symbolId": "src/api.js::providerTest::variable"
+    },
+    {
+      "endLine": 532,
+      "endOffset": 17176,
+      "kind": "variable",
+      "name": "providerDiagnostics",
+      "startLine": 525,
+      "startOffset": 16497,
+      "symbolId": "src/api.js::providerDiagnostics::variable"
+    },
+    {
+      "endLine": 554,
+      "endOffset": 17886,
+      "kind": "variable",
+      "name": "integrations",
+      "startLine": 535,
+      "startOffset": 17257,
+      "symbolId": "src/api.js::integrations::variable"
+    },
+    {
+      "endLine": 573,
+      "endOffset": 18615,
+      "kind": "variable",
+      "name": "notifications",
+      "startLine": 557,
+      "startOffset": 17967,
+      "symbolId": "src/api.js::notifications::variable"
+    },
+    {
+      "endLine": 582,
+      "endOffset": 18922,
+      "kind": "variable",
+      "name": "modeSuggestions",
+      "startLine": 576,
+      "startOffset": 18695,
+      "symbolId": "src/api.js::modeSuggestions::variable"
+    },
+    {
+      "endLine": 593,
+      "endOffset": 19363,
+      "kind": "variable",
+      "name": "workflowPatterns",
+      "startLine": 585,
+      "startOffset": 19002,
+      "symbolId": "src/api.js::workflowPatterns::variable"
+    },
+    {
+      "endLine": 610,
+      "endOffset": 20055,
+      "kind": "variable",
+      "name": "memories",
+      "startLine": 596,
+      "startOffset": 19444,
+      "symbolId": "src/api.js::memories::variable"
+    },
+    {
+      "endLine": 645,
+      "endOffset": 21317,
+      "kind": "variable",
+      "name": "communityWorkflows",
+      "startLine": 613,
+      "startOffset": 20136,
+      "symbolId": "src/api.js::communityWorkflows::variable"
+    },
+    {
+      "endLine": 710,
+      "endOffset": 23480,
+      "kind": "variable",
+      "name": "tasks",
+      "startLine": 648,
+      "startOffset": 21398,
+      "symbolId": "src/api.js::tasks::variable"
+    },
+    {
+      "endLine": 737,
+      "endOffset": 24316,
+      "kind": "variable",
+      "name": "fileSummaries",
+      "startLine": 713,
+      "startOffset": 23561,
+      "symbolId": "src/api.js::fileSummaries::variable"
+    },
+    {
+      "endLine": 761,
+      "endOffset": 25019,
+      "kind": "variable",
+      "name": "workflows",
+      "startLine": 740,
+      "startOffset": 24398,
+      "symbolId": "src/api.js::workflows::variable"
+    },
+    {
+      "endLine": 828,
+      "endOffset": 27060,
+      "kind": "variable",
+      "name": "workflowInstances",
+      "startLine": 763,
+      "startOffset": 25035,
+      "symbolId": "src/api.js::workflowInstances::variable"
+    },
+    {
+      "endLine": 844,
+      "endOffset": 27514,
+      "kind": "variable",
+      "name": "agentExecution",
+      "startLine": 831,
+      "startOffset": 27141,
+      "symbolId": "src/api.js::agentExecution::variable"
+    },
+    {
+      "endLine": 853,
+      "endOffset": 27803,
+      "kind": "variable",
+      "name": "agents",
+      "startLine": 847,
+      "startOffset": 27596,
+      "symbolId": "src/api.js::agents::variable"
+    },
+    {
+      "endLine": 1018,
+      "endOffset": 32509,
+      "kind": "variable",
+      "name": "workflowJob",
+      "startLine": 1005,
+      "startOffset": 32090,
+      "symbolId": "src/api.js::workflowJob::variable"
+    },
+    {
+      "endLine": 1043,
+      "endOffset": 33338,
+      "kind": "variable",
+      "name": "worker",
+      "startLine": 1021,
+      "startOffset": 32590,
+      "symbolId": "src/api.js::worker::variable"
+    },
+    {
+      "endLine": 1053,
+      "endOffset": 33688,
+      "kind": "variable",
+      "name": "dataApi",
+      "startLine": 1046,
+      "startOffset": 33423,
+      "symbolId": "src/api.js::dataApi::variable"
+    }
+  ]
+}

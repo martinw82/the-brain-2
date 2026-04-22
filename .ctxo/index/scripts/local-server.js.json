@@ -1,0 +1,69 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "51fa6f823ef17abac317644baa9cc50ff46543723ec10f81b969916785de6b96",
+  "edges": [
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/data.ts::dataHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/agent-execute.ts::agentExecuteHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/ai.ts::aiHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/agents.ts::agentsHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/projects.ts::projectsHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/worker.ts::workerHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/workflow-job.ts::workflowJobHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/worker-callback.ts::workerCallbackHandler::function"
+    },
+    {
+      "from": "scripts/local-server.js::local-server::variable",
+      "kind": "imports",
+      "to": "api/provider-diagnostics.ts::providerDiagnosticsHandler::function"
+    }
+  ],
+  "file": "scripts/local-server.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-13T18:45:24+08:00",
+      "hash": "ae66cb0e3e00c8de706b681e9c473ae49c3ab35e",
+      "kind": "commit",
+      "message": "docs: complete documentation consolidation"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

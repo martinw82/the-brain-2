@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "bf88123e9e9b40ca6d7fd56ae5650b74474613bd39fc56444fe78df4bd75f240",
+  "edges": [
+    {
+      "from": "src/hooks/useBreakpoint.js::useBreakpoint::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::BREAKPOINTS::variable"
+    }
+  ],
+  "file": "src/hooks/useBreakpoint.js",
+  "intent": [
+    {
+      "date": "2026-03-17T00:21:32+00:00",
+      "hash": "a819f3f94b6c1693d379851baa0592100855dd47",
+      "kind": "commit",
+      "message": "refactor: extract useBreakpoint hook from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

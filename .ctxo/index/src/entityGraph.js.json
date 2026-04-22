@@ -1,0 +1,326 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/entityGraph.js::createNode::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/entityGraph.js::realizeNode::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/entityGraph.js::linkNodes::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/entityGraph.js::getDependencies::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/entityGraph.js::getDependents::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/entityGraph.js::propagateTags::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/entityGraph.js::getLineage::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/entityGraph.js::pruneOrphans::function"
+    },
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/entityGraph.js::queryGraph::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/entityGraph.js::getEntitiesByTag::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/entityGraph.js::queryGraphWithLimit::function"
+    },
+    {
+      "cyclomatic": 13,
+      "symbolId": "src/entityGraph.js::getContextForStep::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/entityGraph.js::getSuccessfulWorkflowPatterns::function"
+    },
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/entityGraph.js::getStepProvenance::function"
+    }
+  ],
+  "contentHash": "8627bb8b2645086ea11921b9d6ad09e0fb8260a160c7e90e498581829ed6aedc",
+  "edges": [
+    {
+      "from": "src/entityGraph.js::createNode::function",
+      "kind": "imports",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::createNode::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::realizeNode::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::linkNodes::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::linkNodes::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getDependencies::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getDependents::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::propagateTags::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getLineage::function",
+      "kind": "calls",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::queryGraphWithLimit::function",
+      "kind": "calls",
+      "to": "src/entityGraph.js::queryGraph::function"
+    },
+    {
+      "from": "src/entityGraph.js::getContextForStep::function",
+      "kind": "calls",
+      "to": "src/entityGraph.js::getEntitiesByTag::function"
+    },
+    {
+      "from": "src/entityGraph.js::getContextForStep::function",
+      "kind": "calls",
+      "to": "src/entityGraph.js::queryGraph::function"
+    },
+    {
+      "from": "src/entityGraph.js::getContextForStep::function",
+      "kind": "calls",
+      "to": "src/entityGraph.js::generateEntitySummary::function"
+    },
+    {
+      "from": "src/entityGraph.js::createNode::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::realizeNode::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::linkNodes::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getDependencies::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getDependents::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::propagateTags::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    },
+    {
+      "from": "src/entityGraph.js::getLineage::function",
+      "kind": "uses",
+      "to": "src/uri.ts::isValidURI::function"
+    }
+  ],
+  "file": "src/entityGraph.js",
+  "intent": [
+    {
+      "date": "2026-04-11T02:34:15+01:00",
+      "hash": "91b5d940ec3b363e7da4e9c6b94a438420a667ce",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in all src modules"
+    },
+    {
+      "date": "2026-04-08T22:20:50+01:00",
+      "hash": "1ea599cf974229755d296d54e778b61c1b8c742d",
+      "kind": "commit",
+      "message": "feat(07): Entity Context Injection - REL graph context for AI steps"
+    },
+    {
+      "date": "2026-03-25T20:43:37+00:00",
+      "hash": "0d9e56e704373c13015fdf5d6eaa3f4871114d8a",
+      "kind": "commit",
+      "message": "chore: clean up accidental Kimi merge, restore Claude v2.2 implementation"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-25T01:14:18+00:00",
+      "hash": "c223ebd638ff814bfac5fd5ac92fed4e95f851e3",
+      "kind": "commit",
+      "message": "feat: REL foundation - entityGraph, migrations, tests, maintainer agent"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 104,
+      "endOffset": 2651,
+      "kind": "function",
+      "name": "createNode",
+      "startLine": 65,
+      "startOffset": 1736,
+      "symbolId": "src/entityGraph.js::createNode::function"
+    },
+    {
+      "endLine": 153,
+      "endOffset": 3973,
+      "kind": "function",
+      "name": "realizeNode",
+      "startLine": 115,
+      "startOffset": 3019,
+      "symbolId": "src/entityGraph.js::realizeNode::function"
+    },
+    {
+      "endLine": 197,
+      "endOffset": 5242,
+      "kind": "function",
+      "name": "linkNodes",
+      "startLine": 165,
+      "startOffset": 4377,
+      "symbolId": "src/entityGraph.js::linkNodes::function"
+    },
+    {
+      "endLine": 221,
+      "endOffset": 5858,
+      "kind": "function",
+      "name": "getDependencies",
+      "startLine": 207,
+      "startOffset": 5500,
+      "symbolId": "src/entityGraph.js::getDependencies::function"
+    },
+    {
+      "endLine": 245,
+      "endOffset": 6497,
+      "kind": "function",
+      "name": "getDependents",
+      "startLine": 231,
+      "startOffset": 6141,
+      "symbolId": "src/entityGraph.js::getDependents::function"
+    },
+    {
+      "endLine": 295,
+      "endOffset": 7881,
+      "kind": "function",
+      "name": "propagateTags",
+      "startLine": 256,
+      "startOffset": 6847,
+      "symbolId": "src/entityGraph.js::propagateTags::function"
+    },
+    {
+      "endLine": 341,
+      "endOffset": 9110,
+      "kind": "function",
+      "name": "getLineage",
+      "startLine": 306,
+      "startOffset": 8218,
+      "symbolId": "src/entityGraph.js::getLineage::function"
+    },
+    {
+      "endLine": 376,
+      "endOffset": 10238,
+      "kind": "function",
+      "name": "pruneOrphans",
+      "startLine": 350,
+      "startOffset": 9390,
+      "symbolId": "src/entityGraph.js::pruneOrphans::function"
+    },
+    {
+      "endLine": 428,
+      "endOffset": 11800,
+      "kind": "function",
+      "name": "queryGraph",
+      "startLine": 392,
+      "startOffset": 10822,
+      "symbolId": "src/entityGraph.js::queryGraph::function"
+    },
+    {
+      "endLine": 451,
+      "endOffset": 12306,
+      "kind": "function",
+      "name": "getEntitiesByTag",
+      "startLine": 437,
+      "startOffset": 12012,
+      "symbolId": "src/entityGraph.js::getEntitiesByTag::function"
+    },
+    {
+      "endLine": 470,
+      "endOffset": 12808,
+      "kind": "function",
+      "name": "queryGraphWithLimit",
+      "startLine": 462,
+      "startOffset": 12618,
+      "symbolId": "src/entityGraph.js::queryGraphWithLimit::function"
+    },
+    {
+      "endLine": 581,
+      "endOffset": 15789,
+      "kind": "function",
+      "name": "getContextForStep",
+      "startLine": 512,
+      "startOffset": 14023,
+      "symbolId": "src/entityGraph.js::getContextForStep::function"
+    },
+    {
+      "endLine": 615,
+      "endOffset": 16850,
+      "kind": "function",
+      "name": "getSuccessfulWorkflowPatterns",
+      "startLine": 592,
+      "startOffset": 16146,
+      "symbolId": "src/entityGraph.js::getSuccessfulWorkflowPatterns::function"
+    },
+    {
+      "endLine": 656,
+      "endOffset": 17853,
+      "kind": "function",
+      "name": "getStepProvenance",
+      "startLine": 624,
+      "startOffset": 17086,
+      "symbolId": "src/entityGraph.js::getStepProvenance::function"
+    }
+  ]
+}

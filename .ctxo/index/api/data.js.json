@@ -1,0 +1,312 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 24,
+      "symbolId": "api/data.js::handler::function"
+    }
+  ],
+  "contentHash": "626e346e45bcf13653167712b2ff3ad60f2338102dd7229668b52b6e666d7cd7",
+  "edges": [
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/crypto.ts::encryptApiKey::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/staging.ts::handleStaging::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/entities.ts::handleEntities::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/sessions.ts::handleSessions::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/tasks.ts::handleTasks::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/files.ts::handleFiles::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/settings.ts::handleSettings::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/sync.ts::handleSync::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/admin.ts::handleAdmin::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/workflows.ts::handleWorkflows::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/notifications.ts::handleNotifications::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/trust.ts::handleTrust::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/auth.ts::handleAuth::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/upload.ts::handleUpload::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/integrations.ts::handleIntegrations::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/startup.ts::initStartup::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::initTables::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::getAuth::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::checkRateLimit::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::sanitizeObject::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::getDb::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/startup.ts::initStartup::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::handleAISettingsInline::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "calls",
+      "to": "api/data.js::err::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/data.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/startup.ts::initStartup::function"
+    }
+  ],
+  "file": "api/data.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-10T19:13:59+01:00",
+      "hash": "1f532ffd9810b39b57f861dd62bb3b9450cddd06",
+      "kind": "commit",
+      "message": "Phase 09-07: REL Explorer Visualization"
+    },
+    {
+      "date": "2026-04-10T19:02:22+01:00",
+      "hash": "5f5e779642812a2449cb4fb30412b435b3455c69",
+      "kind": "commit",
+      "message": "Phase 09-05: Optional Vector Depth"
+    },
+    {
+      "date": "2026-04-10T18:56:19+01:00",
+      "hash": "e9f4f990ca446db51f2cbbb057c83857483c5f4e",
+      "kind": "commit",
+      "message": "Phase 09-04: Temporal Governance & Conflict Detection"
+    },
+    {
+      "date": "2026-04-10T18:41:47+01:00",
+      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
+      "kind": "commit",
+      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
+    },
+    {
+      "date": "2026-04-08T23:30:31+01:00",
+      "hash": "d9cac5eba5d315f8811ab96d690d056769a3c034",
+      "kind": "commit",
+      "message": "fix(login): remove .catch() chaining on initStartup that caused 'Cannot read properties of undefined' error"
+    },
+    {
+      "date": "2026-04-07T00:22:30+01:00",
+      "hash": "8dd0644f74a7c1cbdcfdb0985cd36adbf540ace4",
+      "kind": "commit",
+      "message": "feat(02-03): add manual pause/resume with state preservation and orphan detection"
+    },
+    {
+      "date": "2026-04-06T04:27:07+00:00",
+      "hash": "c95f467942a0478cb87aad15eccb3188d612d0ea",
+      "kind": "commit",
+      "message": "[1.6-01] sync docs: pain log updated with baseline run 2 findings, sprint tickets marked complete"
+    },
+    {
+      "date": "2026-04-06T04:20:51+00:00",
+      "hash": "6039f1d1869044c637f6a311b55eaac4ac4f3640",
+      "kind": "commit",
+      "message": "[1.6-01] remove 6 dead free models, add free flags to Groq/Mistral, promote kilo-auto/free to cascade position 1"
+    },
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-06T00:58:41+00:00",
+      "hash": "7d23192ef0719f1dd59c99605ab26b5013b56fcd",
+      "kind": "commit",
+      "message": "[1.6-01-analysis] Alignment to Anchor+Contract: yes — ghost API root cause confirmed, security fix + cascade cleanup"
+    },
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-04-02T14:29:03+01:00",
+      "hash": "9b24790fa25c6ef03ba86b751e114b982b58172b",
+      "kind": "commit",
+      "message": "Fix critical bug: SQL sanitization was stripping UPDATE from action field"
+    },
+    {
+      "date": "2026-04-02T14:27:49+01:00",
+      "hash": "94cb48d9faff3166d29dfb4cc037e08a62f205c8",
+      "kind": "commit",
+      "message": "Increase rate limit to 100 req/min to prevent workflow polling issues"
+    },
+    {
+      "date": "2026-03-31T11:22:01+01:00",
+      "hash": "3a42ec19f018ab15e3ff30262005b22b10104a44",
+      "kind": "commit",
+      "message": "feat: setup-db endpoint, delete instances, topic input for workflows"
+    },
+    {
+      "date": "2026-03-30T22:14:33+01:00",
+      "hash": "b3e1eff822b11295265cb2b0004c2648dc903ace",
+      "kind": "commit",
+      "message": "fix: use fresh DB connection in user-ai-settings handler to avoid closed connection error"
+    },
+    {
+      "date": "2026-03-30T22:00:57+01:00",
+      "hash": "575ca70a7c21a900bf603811c64e8f35f262554d",
+      "kind": "commit",
+      "message": "fix: use existing users.settings JSON column instead of missing ai_provider/ai_settings columns"
+    },
+    {
+      "date": "2026-03-30T21:39:06+01:00",
+      "hash": "7888869d1fdef22049f8cc2cf214e4e057216929",
+      "kind": "commit",
+      "message": "fix: use users.ai_settings JSON column instead of missing user_ai_settings table"
+    },
+    {
+      "date": "2026-03-30T21:27:05+01:00",
+      "hash": "af744decba0df48f85158234e48a611f86b76130",
+      "kind": "commit",
+      "message": "debug: add verbose logging and error details to data API for troubleshooting"
+    },
+    {
+      "date": "2026-03-30T21:16:55+01:00",
+      "hash": "2e00d4b7e0eb575f6938cafaac95bb84bfaa2809",
+      "kind": "commit",
+      "message": "fix: allow user-ai-settings to pass handler registry check"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 990,
+      "endOffset": 30359,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 903,
+      "startOffset": 27535,
+      "symbolId": "api/data.js::handler::function"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 18,
+      "symbolId": "src/components/WorkflowInputsEditor.jsx::WorkflowInputsEditor::function"
+    }
+  ],
+  "contentHash": "a29179549f9fdd5273c1b5d12f9324e4c37055157410ada5987792ae38a63be5",
+  "edges": [],
+  "file": "src/components/WorkflowInputsEditor.jsx",
+  "intent": [
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 417,
+      "endOffset": 12865,
+      "kind": "function",
+      "name": "WorkflowInputsEditor",
+      "startLine": 74,
+      "startOffset": 1746,
+      "symbolId": "src/components/WorkflowInputsEditor.jsx::WorkflowInputsEditor::function"
+    }
+  ]
+}

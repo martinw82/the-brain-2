@@ -1,0 +1,60 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 13,
+      "symbolId": "src/hooks/useMetadata.js::useMetadata::function"
+    }
+  ],
+  "contentHash": "3259b7468882502af36e6cda32acf18f2260b605e8f8e216c8ec7cc7da8e7164",
+  "edges": [
+    {
+      "from": "src/hooks/useMetadata.js::useMetadata::function",
+      "kind": "imports",
+      "to": "src/api.ts::fileMetadata::function"
+    },
+    {
+      "from": "src/hooks/useMetadata.js::useMetadata::function",
+      "kind": "imports",
+      "to": "src/api.ts::aiMetadata::function"
+    },
+    {
+      "from": "src/hooks/useMetadata.js::useMetadata::function",
+      "kind": "imports",
+      "to": "src/api.ts::tags::function"
+    }
+  ],
+  "file": "src/hooks/useMetadata.js",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T18:39:03+00:00",
+      "hash": "fe082516d745f99a5fea480e5dcc4d9dc82fdd8b",
+      "kind": "commit",
+      "message": "refactor: Step D cleanup — extract useMetadata/useDataSync hooks, remove 40+ unused imports"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 117,
+      "endOffset": 3041,
+      "kind": "function",
+      "name": "useMetadata",
+      "startLine": 10,
+      "startOffset": 229,
+      "symbolId": "src/hooks/useMetadata.js::useMetadata::function"
+    }
+  ]
+}

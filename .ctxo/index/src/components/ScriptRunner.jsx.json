@@ -1,0 +1,45 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "41e6b724dfc7d6647407b670eeba32156e99e0b7dce83d771be7593993af63b3",
+  "edges": [
+    {
+      "from": "src/components/ScriptRunner.jsx::ScriptRunner::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ScriptRunner.jsx::ScriptRunner::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ScriptRunner.jsx::ScriptRunner::variable",
+      "kind": "imports",
+      "to": "src/api.ts::scripts::function"
+    }
+  ],
+  "file": "src/components/ScriptRunner.jsx",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "31aa3ad714b3ce4341eec1de135d52bda292a49d7c8b7e8be1b53fcc993e7ac1",
+  "edges": [],
+  "file": "scripts/test-critical.js",
+  "intent": [
+    {
+      "date": "2026-03-15T10:19:39+00:00",
+      "hash": "fca6064c2d91cedf5d1558fb6342957e92b22f85",
+      "kind": "commit",
+      "message": "Stabilize: fix critical path tests and refresh documentation"
+    },
+    {
+      "date": "2026-03-13T01:09:11+00:00",
+      "hash": "b9ece335bd87f860de58f911aef468e85ee7afbc",
+      "kind": "commit",
+      "message": "Phase A & B: Critical fixes, UX improvements, Multi-Provider AI"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

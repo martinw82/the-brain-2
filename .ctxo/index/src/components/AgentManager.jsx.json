@@ -1,0 +1,142 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 78,
+      "symbolId": "src/components/AgentManager.jsx::AgentManager::function"
+    }
+  ],
+  "contentHash": "108efd962523f5706de4c5209e869ca38ee9ffa983b36c47c961c0c7093c9c63",
+  "edges": [
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/agents.ts::getAgents::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/agents.ts::getAgentStats::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/agents.ts::cloneAgent::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/agents.ts::clearAgentCache::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/api.ts::agentExecution::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "imports",
+      "to": "src/uri.ts::fileURI::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "calls",
+      "to": "src/agents.ts::clearAgentCache::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "calls",
+      "to": "src/agents.ts::getAgents::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "calls",
+      "to": "src/agents.ts::getAgentStats::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "calls",
+      "to": "src/agents.ts::cloneAgent::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/agents.ts::clearAgentCache::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/agents.ts::getAgents::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/agents.ts::getAgentStats::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/api.ts::tasks::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/api.ts::agentExecution::function"
+    },
+    {
+      "from": "src/components/AgentManager.jsx::AgentManager::function",
+      "kind": "uses",
+      "to": "src/agents.ts::cloneAgent::function"
+    }
+  ],
+  "file": "src/components/AgentManager.jsx",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T10:58:18+00:00",
+      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
+      "kind": "commit",
+      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
+    },
+    {
+      "date": "2026-03-15T02:25:31+00:00",
+      "hash": "034fd886bbeefb16eb2453e7c9338adcaa741037",
+      "kind": "commit",
+      "message": "Phase 5.3: Complete UI - AgentManager component and capability-based task assignment"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 916,
+      "endOffset": 29285,
+      "kind": "function",
+      "name": "AgentManager",
+      "startLine": 160,
+      "startOffset": 3373,
+      "symbolId": "src/components/AgentManager.jsx::AgentManager::function"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function"
+    }
+  ],
+  "contentHash": "2d13fb0a2f93d1d281e5027841fe6443511f0dc7258e3cb9e1c9068552a0fae0",
+  "edges": [
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectRemotion::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectFFmpeg::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectCommand::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectCommand::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectCommand::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectCommand::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectBrowser::function"
+    },
+    {
+      "from": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "kind": "calls",
+      "to": "packages/spine-worker/src/capabilities/detector.js::detectGPU::function"
+    }
+  ],
+  "file": "packages/spine-worker/src/capabilities/detector.js",
+  "intent": [
+    {
+      "date": "2026-03-30T07:35:54+00:00",
+      "hash": "8a975247ff05b9b2c1a70171920e2b0f46511c9a",
+      "kind": "commit",
+      "message": "feat: add capability-based job routing for light vs heavy workers"
+    },
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 51,
+      "endOffset": 1328,
+      "kind": "function",
+      "name": "detectCapabilities",
+      "startLine": 10,
+      "startOffset": 179,
+      "symbolId": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "931869e2cd1a699c965fe1083eebe5f2d495f7f10a0ddc2a3002717a503dc72c",
+  "edges": [],
+  "file": "seed-projects.js",
+  "intent": [
+    {
+      "date": "2026-03-08T13:43:12+00:00",
+      "hash": "742ee58169f1b37cc1d313436b0140fabe71a65e",
+      "kind": "commit",
+      "message": "Change dotenv config to use .env.local file"
+    },
+    {
+      "date": "2026-03-08T13:26:57+00:00",
+      "hash": "26d428807e3834591e0fb11bc28e6882d09745b1",
+      "kind": "commit",
+      "message": "Seed 7 projects into TiDB database"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

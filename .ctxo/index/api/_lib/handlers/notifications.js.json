@@ -1,0 +1,44 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 16,
+      "symbolId": "api/_lib/handlers/notifications.js::handleNotifications::function"
+    }
+  ],
+  "contentHash": "c88350d71b175ce89fd31944645b8ae95410bee941349591896c03b0eb018abd",
+  "edges": [],
+  "file": "api/_lib/handlers/notifications.js",
+  "intent": [
+    {
+      "date": "2026-03-31T15:01:31+01:00",
+      "hash": "75fdc5d1222ac8e14fc91ad8e7378e8edf523d32",
+      "kind": "commit",
+      "message": "fix: duplicate code outside function body in notifications.js causing SyntaxError"
+    },
+    {
+      "date": "2026-03-31T14:13:01+01:00",
+      "hash": "6fa8231720f8b16d55f25e7dbf4bec798c58bc73",
+      "kind": "commit",
+      "message": "fix: 4 blocking bugs — user.userId, updated_at, seed re-seed, settings handler"
+    },
+    {
+      "date": "2026-03-30T19:04:23+01:00",
+      "hash": "d56752497c35e2e19408691334830f070fea9edf",
+      "kind": "commit",
+      "message": "fix: add notifications handler and register in data.js"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 57,
+      "endOffset": 1729,
+      "kind": "function",
+      "name": "handleNotifications",
+      "startLine": 2,
+      "startOffset": 30,
+      "symbolId": "api/_lib/handlers/notifications.js::handleNotifications::function"
+    }
+  ]
+}

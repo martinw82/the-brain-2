@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "00de30cd257492339951230d70ddb0571f42b2ff5d0c3f63f6bce998f62e1557",
+  "edges": [
+    {
+      "from": "src/components/FileTreeInline.jsx::FileTreeInline::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/FileTreeInline.jsx::FileTreeInline::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/FileTreeInline.jsx::FileTreeInline::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
+    },
+    {
+      "from": "src/components/FileTreeInline.jsx::FileTreeInline::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::STANDARD_FOLDER_IDS::variable"
+    }
+  ],
+  "file": "src/components/FileTreeInline.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

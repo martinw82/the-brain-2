@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "1118aa20ed3ad42d4944726b4b0599cb8716436f88e2df931b51b4e4d533b536",
+  "edges": [
+    {
+      "from": "src/utils/renderers.js::renderMd::variable",
+      "kind": "imports",
+      "to": "src/utils/fileHandlers.ts::getFileType::function"
+    },
+    {
+      "from": "src/utils/renderers.js::renderMd::variable",
+      "kind": "imports",
+      "to": "src/utils/sanitize.ts::sanitizeHtml::function"
+    }
+  ],
+  "file": "src/utils/renderers.js",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 73,
+      "endOffset": 3119,
+      "kind": "variable",
+      "name": "renderMd",
+      "startLine": 4,
+      "startOffset": 175,
+      "symbolId": "src/utils/renderers.js::renderMd::variable"
+    },
+    {
+      "endLine": 85,
+      "endOffset": 3447,
+      "kind": "variable",
+      "name": "parseTasks",
+      "startLine": 75,
+      "startOffset": 3135,
+      "symbolId": "src/utils/renderers.js::parseTasks::variable"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "api/_lib/cors.js::getCorsHeaders::function"
+    }
+  ],
+  "contentHash": "c6ecb34907a9f2bd10bc799890804f5e5a3f71228e33a14c33eab23e8e151f17",
+  "edges": [],
+  "file": "api/_lib/cors.js",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    }
+  ],
+  "lastModified": 1776715977,
+  "symbols": [
+    {
+      "endLine": 11,
+      "endOffset": 542,
+      "kind": "function",
+      "name": "getCorsHeaders",
+      "startLine": 0,
+      "startOffset": 0,
+      "symbolId": "api/_lib/cors.js::getCorsHeaders::function"
+    }
+  ]
+}

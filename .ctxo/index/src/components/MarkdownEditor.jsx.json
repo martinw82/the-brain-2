@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "41c1c9358e3e9b91c2e25f5594bae77ef7db138fd1807c2d2a3b14d8aaa0eaf4",
+  "edges": [
+    {
+      "from": "src/components/MarkdownEditor.jsx::MarkdownEditor::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/MarkdownEditor.jsx::MarkdownEditor::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/MarkdownEditor.jsx::MarkdownEditor::variable",
+      "kind": "imports",
+      "to": "src/components/MarkdownPreview.tsx::MarkdownPreview::class"
+    }
+  ],
+  "file": "src/components/MarkdownEditor.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

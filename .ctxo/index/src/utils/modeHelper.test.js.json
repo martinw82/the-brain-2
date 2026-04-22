@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "60626aaa68f1bcd34454e5665c5abb5a22c43f41684912a24308dc9be9bf1b6e",
+  "edges": [
+    {
+      "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
+      "kind": "imports",
+      "to": "modeHelper.ts::getMode::function"
+    },
+    {
+      "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
+      "kind": "imports",
+      "to": "modeHelper.ts::getBehavior::function"
+    },
+    {
+      "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
+      "kind": "imports",
+      "to": "modeHelper.ts::shouldShow::function"
+    },
+    {
+      "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
+      "kind": "imports",
+      "to": "modeHelper.ts::MODE_INFO::variable"
+    },
+    {
+      "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
+      "kind": "imports",
+      "to": "modeHelper.ts::MODE_MATRIX::variable"
+    }
+  ],
+  "file": "src/utils/modeHelper.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

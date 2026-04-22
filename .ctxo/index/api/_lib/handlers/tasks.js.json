@@ -1,0 +1,62 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 63,
+      "symbolId": "api/_lib/handlers/tasks.js::handleTasks::function"
+    }
+  ],
+  "contentHash": "890afd3fed3bf393dcbe2a117318e267a91e35ef149a08c85198c78b4b2be716",
+  "edges": [],
+  "file": "api/_lib/handlers/tasks.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-02T21:18:32+01:00",
+      "hash": "d8bfab3f0ea21be37fc4de7798c5be26840a3643",
+      "kind": "commit",
+      "message": "Fix approval tab sync and UI display after trust gates"
+    },
+    {
+      "date": "2026-03-31T23:28:27+01:00",
+      "hash": "0401029d499cf4f6be48226d6f8ca0f2d340bf76",
+      "kind": "commit",
+      "message": "feat: orphan cleanup, refresh buttons, richer execution log"
+    },
+    {
+      "date": "2026-03-30T23:10:13+01:00",
+      "hash": "a37c5f3bbca9bcae4fd242e3c06e3fda6ebf6fed",
+      "kind": "commit",
+      "message": "fix: workflow execution stuck — 4 bugs blocking agent pipeline"
+    },
+    {
+      "date": "2026-03-30T18:50:11+01:00",
+      "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
+      "kind": "commit",
+      "message": "fix: add missing crypto import to API handlers"
+    },
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 310,
+      "endOffset": 10525,
+      "kind": "function",
+      "name": "handleTasks",
+      "startLine": 5,
+      "startOffset": 140,
+      "symbolId": "api/_lib/handlers/tasks.js::handleTasks::function"
+    }
+  ]
+}

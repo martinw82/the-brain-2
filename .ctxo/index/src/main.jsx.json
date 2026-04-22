@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "5c7cc011c70133c3452b864b084f093e8da4f226da0440a54cea75cf6ad3081b",
+  "edges": [
+    {
+      "from": "src/main.jsx::main::variable",
+      "kind": "imports",
+      "to": "src/App.tsx::App::class"
+    }
+  ],
+  "file": "src/main.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-08T11:15:33+00:00",
+      "hash": "40bc80c3e4b0d84d93052c1ba6bbf8941b29ed56",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

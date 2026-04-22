@@ -1,0 +1,783 @@
+# CURRENT_PAIN_LOG.md
+
+Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
+
+---
+
+## STATUS KEY
+
+- ✅ RESOLVED — fixed and confirmed working
+- ⚠️ PARTIAL — partially fixed, needs verification
+- 🔴 OPEN — not resolved, active problem
+- 📋 DEFERRED — known, accepted, moved to later sprint
+- ❓ UNCONFIRMED — fix was applied but never verified with logs/queries
+
+---
+
+## RESOLVED ITEMS
+
+### ✅ S1-00: AI Provider "All providers failed" with no diagnostic info
+
+**Resolved:** 2026-04-03
+**Fix:** `classifyProviderError()` implemented with 9 error types. Two-step cascade with retry logic. Verbose logging per provider attempt.
+**Evidence:** Steps 1-8 of YouTube pipeline completed with classified provider errors visible in logs.
+
+### ✅ S1-00: Mistral tool calling bug (`content: null` fix)
+
+**Resolved:** 2026-04-03
+**Fix:** Assistant message now uses `content: null` when `tool_calls` present (not empty string).
+**Note:** Fix was committed and deployed. Considered resolved because the end-to-end 12-step workflow completed successfully in Sprint 1.5. If Mistral errors resurface, re-investigate.
+
+### ✅ Sprint 1.5: TiDB JSON double-parse (`JSON.parse([object Object])`)
+
+**Resolved:** 2026-04-05
+**Fix:** Added type-check before parsing — `if (typeof payload === 'string') { JSON.parse(payload) }` — applied to `job_queue` payload handling in `api/workflow-job.js`.
+**Evidence:** End-to-end 12-step YouTube workflow completed without JSON parse errors.
+
+### ✅ Sprint 1.5: Brain-Worker handshake (polling, job assignment, callback, workflow continuation)
+
+**Resolved:** 2026-04-05
+**Fix:** Full polling loop, async callback pattern, worker-callback endpoint, workflow advancement after worker job completes.
+**Evidence:** Full 12-step YouTube pipeline (topic: alpha dog) executed end-to-end with Smart Worker (OpenClaw on Fly.io). All 12 steps completed.
+
+### ✅ Sprint 1.5: Worker shows "busy" with stuck job
+
+**Resolved:** 2026-04-05
+**Fix:** "Reset Worker" button added to WorkerManagement UI. SQL reset also available.
+**Evidence:** Worker reset flow tested during Sprint 1.5 session.
+
+### ✅ Sprint 1.5: `api/worker-callback.js` column name bug (`context` vs `step_results`)
+
+**Resolved:** 2026-04-04
+**Fix:** Changed column reference from `context` to `step_results` in callback handler. Removed `context LIKE` filter, replaced with `status = 'running'`.
+**Evidence:** Callback acknowledged correctly during real network test (localtunnel → Vercel).
+
+### ✅ Sprint 1.5: `execution_location` field not respected by workflow engine
+
+**Resolved:** 2026-04-05
+**Fix:** `src/workflows.js` updated — `const isWorkerStep = step.worker_required === true || step.execution_location === 'worker'`
+**Evidence:** Assumed resolved because end-to-end worker flow completed correctly. Unconfirmed with explicit per-step routing log — add to 1.6-03 audit.
+
+---
+
+## OPEN ITEMS
+
+### 🔴 Template Duplication Bug
+
+**Opened:** 2026-04-11 | **Status:** FIXED (code), DATA STILL DUPLICATED
+
+**Problem:**
+
+- Templates table has massive duplicates: 46 rows = only 5 unique templates!
+- "BUIDL Framework" appears 10 times, "Blank" 10 times, etc.
+
+**Root cause (FIXED):**
+
+- POST to `/api/data?resource=templates` always inserts without checking if template with same name exists
+- No duplicate checking on create
+
+**Fix applied (2026-04-11):**
+
+- Code now checks for existing template by name before inserting
+- If exists, updates instead of creating duplicate
+
+**Data cleanup needed:**
+
+- Run SQL to keep only most recent per template name
+
+---
+
+### 🔴 04-12: Workflow Input Form Missing (Skipped to Immediate Start)
+
+**Opened:** 2026-04-12 | **Status:** ✅ RESOLVED (code fix applied)
+
+**Problem:**
+
+- When starting video-auto-pipeline workflow, workflow skipped the input modal (topic, niche, audience) and went straight to execution
+- Console showed "No inputs needed, starting immediately" — but the workflow HAS 3 input fields defined in JSON
+- This is a REGRESSION — it worked before Phase 9 (REL Hardening), broke after
+
+**Root cause:**
+
+- `workflow_templates` table `inputs` column was not being populated during `seedSystemWorkflows()`
+- The JSON file has correct inputs, but database had empty `inputs` field
+- The code was using `ON DUPLICATE KEY UPDATE` but missing `is_system` in the update clause, so system workflows were not being properly upserted
+
+**Fix applied (2026-04-12):**
+
+1. **api/\_lib/handlers/workflows.js** — Added auto-reload on GET:
+   - When loading system workflows, if `inputs` is empty, fetch from `/agents/workflows/{id}.json` and update the database
+   - Also added `is_system` to the UPDATE clause
+
+2. **src/components/WorkflowRunner.jsx** — Added debug logging to trace input parsing
+
+**Files changed:**
+
+- `api/_lib/handlers/workflows.js` — Lines ~149-176 (reload inputs), ~208-230 (upsert fix)
+- `src/components/WorkflowRunner.jsx` — Lines ~178-196 (debug logging)
+
+---
+
+### 🔴 04-14: Orphan Cleanup Not Working
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- "Clean orphans" button runs but logs show "Cleaned 0 orphan approval(s)"
+- Orphaned workflows still display in UI after cleanup
+- Aborted workflows still show status "running"
+
+**Where to check:**
+
+- Browser console: `Cleaned 0 orphan approval(s)`
+- UI: Instances tab shows old terminated workflows
+
+**Potential causes:**
+
+1. Orphan detection logic not finding the right criteria
+2. Status not being updated on abort
+3. UI filtering issue - showing "running" when should be "aborted"
+
+**Files to investigate:**
+
+- `WorkflowRunner.jsx` - orphan cleanup function
+- `src/workflows.js` - abort handler status update
+
+---
+
+### 🔴 04-15: Aborted Workflows Still Show as "Running"
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- User aborts workflow
+- Instance still shows status "running" in UI
+
+**Root cause:**
+
+- Abort may only update `status` column, not the UI's computed status
+- Or abort handler missing status update entirely
+
+**Files to investigate:**
+
+- `api/_lib/handlers/workflows.js` - abort/update handler
+- UI status computation logic
+
+---
+
+## 📋 UNIFICATION SESSION - Technical Debt Cleanup
+
+**Proposed Date:** Soon
+
+**Goal:** Map dependencies, remove redundancies, ensure REL/tags working
+
+### Session Agenda:
+
+**1. Database Schema Audit**
+
+- [ ] Query all tables with JSON columns
+- [ ] Check REL tables are being populated (rel_entities, rel_entity_links)
+- [ ] Verify tags flow correctly
+
+**2. Duplicate Code Detection**
+
+- [ ] Check for multiple job_queue definitions
+- [ ] Check for duplicate workflow loading paths
+- [ ] Verify seedSystemWorkflows only runs once
+
+**3. Workflow State Machine**
+
+- [ ] Document all valid statuses
+- [ ] Verify abort updates status correctly
+- [ ] Verify orphan cleanup finds correct criteria
+
+**4. UI Cleanup**
+
+- [ ] Check instances tab filtering
+- [ ] Verify abort button updates UI
+- [ ] Check task cleanup on instance delete
+
+**5. Test Coverage**
+
+- [ ] Run full workflow 1-12
+- [ ] Verify REL entries created
+- [ ] Verify tags created
+
+**Evidence:**
+
+- Console log now shows: `[WorkflowRunner] Raw template.inputs: [...]` and `[WorkflowAPI] Reloaded inputs for video-auto-pipeline: 3 fields`
+
+---
+
+### ✅ 09-03: Synthesis Worker LLM Integration — FIXED (2026-04-13)
+
+**Opened:** 2026-04-11 | **Status:** OPEN
+
+**Problem:**
+
+- Synthesis worker attempts to call `/api/agents` for LLM synthesis but fails silently from server context (no browser cookies)
+- Falls back to light extraction which produces basic L1 summaries but doesn't use actual LLM
+- UI shows "5 skipped" with no visibility into what happened
+
+**Why it's confusing:**
+
+- User clicks "Run Synthesis" with 5 pending entities
+- Result shows "Processed: 0, Skipped: 5" - no indication of failure
+- Entities that should be processed are skipped because the `/api/agents` call fails silently
+
+**Technical root cause:**
+
+- Server-side synthesis runs in Vercel serverless context
+- `/api/agents` endpoint requires browser authentication (cookies)
+- No server-to-server auth path exists
+
+**Fixes needed:**
+
+1. Add verbose logging to Synthesis UI showing: what was sent to LLM, what failed, fallback used
+2. Create internal synthesis endpoint with server-side env API keys, OR
+3. Add auth header passing to synthesis worker
+
+**Evidence:** Phase 9 testing session 2026-04-11
+
+---
+
+### ✅ 1.6-01: AI Provider Ghost API Problem — Root Cause Identified and Fixed
+
+**Opened:** 2026-04-05 | **Resolved:** 2026-04-06
+**Root cause:** Providers ARE being hit. The "ghost" appearance was caused by broken configs (out-of-credits, wrong model IDs, rate limits), not phantom routing. Brain never sends requests to the void.
+
+**Baseline Run 1 (prompt: "who is awake"):**
+
+- Mistral ✅ HTTP 200 | Kilo AI ✅ HTTP 200 | Google Gemini ✅ HTTP 200 | Groq ✅ HTTP 200
+- DeepSeek ❌ HTTP 402 (out of credits) | OpenRouter ❌ HTTP 429 (rate-limited) | Together AI ❌ HTTP 400 (wrong model) | Moonshot — not implemented
+
+**Baseline Run 2 — Free model deep test (prompt: "wagwan jiggabon"):**
+
+- Working: `kilo-auto/free` ✅, `corethink:free` ✅, `arcee-ai/trinity-large-preview:free` ✅, `openrouter/free` ✅, `mistral-tiny` ✅, `gemini-2.5-flash` ✅
+- Dead (removed): `minimax/minimax-m2.1:free` (free period ended), `z-ai/glm-5:free` (free period ended), `giga-potato` (free period ended), `nvidia/llama-3.1-nemotron-70b-instruct:free` (404), `qwen/qwen3-32b:free` (404), `gemini-2.0-flash-thinking-exp` (404)
+- Rate-limited (kept as fallback): `meta-llama/llama-3.3-70b-instruct:free` (429 upstream Venice)
+
+**All fixes applied:**
+
+- SECURITY: `maskProviderUrl()` — Google API key masked in all logs and UI responses
+- DeepSeek, Moonshot, Together AI removed from cascade/advertised list
+- 6 dead free models removed from `api/data.js`
+- `free: true` added to Groq models + `mistral-small-latest` (were invisible in "Free only" test mode)
+- `openrouter/free` added as free auto-router (like `kilo-auto/free`)
+- FREE_CASCADE restructured: `kilo-auto/free` (P1) → `corethink:free` (P2) → Mistral (P3) → Google Flash Lite (P4) → Groq (P5) → Google Flash (P6) → `openrouter/free` (P7) → Llama 3.3 fallback (P8)
+
+**Evidence:** Provider Test page with per-model cards, two baseline runs
+
+### ✅ 1.6-02: SQL Schema Audit — Complete
+
+**Opened:** 2026-04-05 | **Resolved:** 2026-04-06
+**Result:** All 46 tables documented in `SQL_SCHEMA_STATE.md`. See Observations section for key findings.
+
+### ⚠️ 1.6-03: REL Foundation Audit — Trust Fixed, Unification In Progress
+
+**Opened:** 2026-04-06 | **Status:** IN PROGRESS
+
+**Phase 1 findings (SQL baseline):**
+
+- REL entity system: ✅ WORKING (108 entities, 364 links, 0 orphans)
+- Task workflow linkage: ✅ WORKING (all tasks have workflow_instance_id + workflow_step_id)
+- Trust event logging: ✅ WORKING (10 trust_events from video-auto-pipeline gates)
+- Trust aggregation: ✅ FIXED (was 0 rows, now working — root cause: missing `initWorkflowTrust()` call)
+
+**Phase 2 finding — TWO DISCONNECTED SYSTEMS:**
+
+- **System A (User-Facing):** `tags`, `entity_tags`, `entity_links`, `file_metadata` — ALL 0 ROWS, never used. Has full CRUD handlers + UI hook + AI suggestion support.
+- **System B (REL Graph):** `rel_entities`, `rel_entity_links`, `rel_entity_tags` — 108/364/0 rows. Only captures workflow output files.
+- **Gap:** Nothing connects them. User tags → System A, workflow outputs → System B.
+- **Impact:** "Everything knows everything" vision impossible without bridging these systems.
+
+**Plan (not yet implemented):**
+
+1. Bridge 1: ALL project files → REL entities on creation (not just workflow outputs)
+2. Bridge 2: User tags ↔ REL entity tags (bidirectional sync)
+3. Bridge 3: file_metadata → REL entity metadata (sync category/status)
+4. See full plan in `SPRINT_1_6_FOUNDATION_HARDENING.md` ticket 1.6-03 Phase 2
+
+### ✅ Kilo API misleading error messages — Clarified
+
+**Opened:** 2026-04-03 | **Resolved:** 2026-04-06
+**Finding:** Kilo's "free period ended" messages are accurate — those specific models (`minimax-m2.1:free`, `glm-5:free`, `giga-potato`) genuinely had their free period expire. The `kilo-auto/free` auto-router still works and routes to available free models. `corethink:free` and `arcee-ai/trinity-large-preview:free` also confirmed working.
+**Action taken:** Dead models removed from data.js. `kilo-auto/free` promoted to CASCADE position 1.
+
+---
+
+## DEFERRED ITEMS
+
+### ✅ DeepSeek API key verification — Confirmed out of credits
+
+**Resolved:** 2026-04-06
+**Finding:** DeepSeek returns HTTP 402 "Insufficient Balance" on every call. Confirmed via Provider Test baseline. Removed from FREE_CASCADE. Key still in Vercel env if user tops up credits later.
+
+### 📋 No pre-flight provider health check before workflow start
+
+**Deferred:** From Sprint 1.5 pain log
+**Context:** Workflow fails silently mid-run when providers are exhausted. User has no warning before starting.
+**Sprint:** Sprint 2 — provider health UI panel and pre-flight check in `executeWorkflow()`
+
+### 📋 Video render step missing from pipeline (workflow stops at upload prep)
+
+**Deferred:** From Sprint 1.5
+**Context:** 12-step YouTube workflow generates storyboard but no actual rendered video. Remotion PoC scaffolding exists but not executed. GPU worker or Smart Worker with render capability needed.
+**Sprint:** Sprint 3 or when Remotion PoC is validated
+
+### 📋 Dumb Worker unproven in production
+
+**Deferred:** From Sprint 1.5
+**Context:** Smart Worker (OpenClaw) proven. Dumb Worker architecture documented but never tested end-to-end. Will be needed for GPU nodes and specialised hardware.
+**Sprint:** Sprint 3
+
+### 📋 Workflow Builder UI missing
+
+**Deferred:** From Sprint 1.5
+**Context:** All workflow step configuration requires direct JSON editing. No UI for assigning steps to Brain vs Worker, setting gates, or editing SOPs. Accepted constraint for Sprint 2.
+**Sprint:** Sprint 3
+
+### 📋 Localtunnel not suitable for production worker access
+
+**Deferred:** From Sprint 1.5
+**Context:** Tunnel dies after ~30 min inactivity. Production needs static IP, proper worker registry, or Cloudflare tunnel with stable subdomain.
+**Sprint:** Sprint 2 (confirm Cloudflare tunnel is stable) or Sprint 3
+
+### 📋 Callback reliability — no retry if Brain is down when worker POSTs
+
+**Deferred:** From Sprint 1.5
+**Context:** If Vercel is redeploying or cold-starting when worker tries to POST its result, the job result is lost. No retry queue.
+**Sprint:** Sprint 3
+
+### 📋 Trust Ladder T2/T3 escalation untested
+
+**Deferred:** Sprint 2 planning
+**Context:** Trust Ladder code exists and T1 gates work. T1→T2 promotion logic (20 runs, 90% approval) has not been validated with real runs. T3 not implemented yet.
+**Sprint:** Sprint 2 (validate T1→T2 only, as part of pipeline testing)
+
+### 📋 TrustApprovalPanel full UI integration untested
+
+**Deferred:** From Sprint 1.5
+**Context:** Code exists for gate pause → UI surface → user approve → resume flow. Was not fully tested in real gate flow during Sprint 1.5 (only unit-test simulated). S1-04 dry-run auto-approved gates.
+**Sprint:** Sprint 2 — first real pipeline test will validate this
+
+### 📋 Competition Hunter and B2B Outreach pipelines not ported to generic lego format
+
+**Deferred:** Pipeline Expansion to Sprint 2
+**Context:** Both pipelines exist as original JSON format. Need converting to generic format with `execution_location`, `relational_constraints`, `gates`, `success_criteria` per step. Neither has been run through the generic runner.
+**Sprint:** Sprint 2 — E-01, E-02
+
+### 📋 REL entity pruning (orphan detection) not implemented
+
+**Deferred:** From Sprint 2 stub
+**Context:** `pruneOrphans()` function exists in `entityGraph.js` but no UI to surface flagged entities for human review.
+**Sprint:** Sprint 2 (after REL foundation audited in 1.6-03)
+
+---
+
+## UNCONFIRMED FIXES (need verification in Sprint 1.6)
+
+### ❓ `execution_location` routing — confirmed in code but never explicitly verified with per-step logs
+
+**Fix applied:** `src/workflows.js` — `isWorkerStep` now checks both `worker_required` and `execution_location === 'worker'`
+**Gap:** No log entry from the Sprint 1.5 run that explicitly shows per-step routing decisions. Assumed correct because end-to-end flow worked, but the routing may have been coincidental (all worker steps were already `worker_required: true` in the original JSON).
+**Verify in:** 1.6-03 audit — add a log line for step routing decision and confirm Worker steps vs Brain steps are correctly classified
+
+### ❓ JSON column type-check applied to all relevant tables — only confirmed for `job_queue`
+
+**Fix applied:** Sprint 1.5 — type-check before JSON.parse in job_queue handler
+**Gap:** The TiDB JSON column list was never queried. Other tables with JSON columns (e.g., `workflow_instances.step_results`, `workflow_instances.pending_gate`, `worker_connections.capabilities`) may have the same issue in other handlers.
+**Verify in:** 1.6-02 — query all JSON columns, cross-reference with handlers
+
+### 📋 Moonshot AI (Kimi) — no implementation in providers.js
+
+**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)
+**Context:** Moonshot was listed in `api/data.js` provider catalog but has no entry in `api/_lib/providers.js` (AI_PROVIDERS). Removed from data.js advertised list. To add Moonshot support: add an OpenAI-compatible config block to providers.js (it uses the same API format). Moonshot API key env var: `MOONSHOT_API_KEY`.
+**Sprint:** Post Sprint 2, if Moonshot access is needed
+
+### 📋 Together AI — model strings require dedicated endpoints
+
+**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)
+**Context:** Together AI returned HTTP 400 "Unable to access non-serverless model". Current model strings (`meta-llama/Llama-3.2-3B-Instruct-Turbo`, etc.) require a paid dedicated endpoint. Serverless Together AI models use different IDs. Removed from data.js advertised list until correct serverless model IDs are confirmed.
+**Sprint:** Post Sprint 2, if Together AI is needed for GPU/generation work
+
+---
+
+## OBSERVATIONS (not bugs, but worth tracking)
+
+### Smart Worker is the practical pattern — Dumb Worker theoretical only
+
+**Noted:** 2026-04-05
+**Context:** OpenClaw running with `*` wildcard capabilities on Fly.io executed the full 12-step workflow without explicit capability updates. Smart Worker auto-upgrades when Brain adds new capabilities. Dumb Worker requires manual updates per capability and has never been tested in production. This is accepted and documented in SYSTEM_REFERENCE.md §4.5.
+
+### Free provider quota exhaustion is a constraint, not a bug
+
+**Noted:** 2026-04-05
+**Context:** After ~4 Brain-side steps, free tier providers (Google, Kilo free models, DeepSeek) are exhausted. This is expected behaviour of free tiers. The architectural response is: Worker handles heavy lifting (research, generation), Brain handles orchestration and gates. This is now the documented execution philosophy.
+**Note:** This is separate from the Ghost API problem (1.6-01). Quota exhaustion is real — but we cannot confirm it until Ghost API is debugged and we know which calls are actually hitting providers.
+
+### Brain-side AI reliability is lower than Worker-side
+
+**Noted:** 2026-04-06
+**Context:** Vercel serverless + free provider limits = unreliable for sustained AI work. Fly.io + OpenClaw + Kilo CLI free balancer = reliable. This informs the execution philosophy: Worker does the work, Brain does the coordination.
+
+### ✅ 1.6-02: Full schema audit complete — 46 tables documented
+
+**Noted:** 2026-04-06
+**Verified table count:** 46 (was estimated as 39+). All documented in SQL_SCHEMA_STATE.md.
+
+### ✅ Phase 1-2 Bootstrap Resource 500 Errors
+
+**Verified FIXED:** 2026-04-13
+
+All 5 endpoints now return valid responses (not 500):
+
+- `/api/data?resource=entity-tags` → `{"entity_tags":[]}`
+- `/api/data?resource=tags` → `{"tags":[]}`
+- `/api/data?resource=outreach-log` → `{"logs":[]}`
+- `/api/data?resource=training-logs` → `{"logs":[]}`
+- `/api/data?resource=notification-check` → `{"has_notifications":false}`
+
+**Note:** These now require JWT auth (return "Unauthorised" without token) - this is expected behavior. The original 500 errors were likely due to missing DB tables or code bugs that have since been fixed.
+
+---
+
+### ✅ Phase 2 finding — TWO DISCONNECTED SYSTEMS (Design, Not Bug)
+
+**Noted:** 2026-04-07 | **Status:** KNOWN DESIGN - Not a bug
+
+- **System A (User-Facing):** `tags`, `entity_tags` — empty tables (0 rows)
+- **System B (REL Graph):** `rel_entities` (108 rows), `rel_entity_links` (364 rows)
+- **Gap:** Deliberate - user tags → System A, workflow outputs → System B
+
+**Resolution:** This is by design per `.planning/ROADMAP.md` Phase 9. The "bridge" to unify them is a future Phase 9 task, not a bug. Updated `.planning/ROADMAP.md` to reflect this.
+
+- **Phantom tables in old docs**: `workflows` (real: `workflow_templates`), `agents`, `agent_executions`, `files` (real: `project_files`), `relationships` (real: `entity_links`/`rel_entity_links`). All corrected.
+- **Two REL graph systems**: Legacy (`entities`, `entity_links`, `entity_tags` — all 0 rows) and Active (`rel_entities` 108 rows, `rel_entity_links` 364 rows). REL graph IS populated from Sprint 1.5. Good news for 1.6-03.
+- **workflow_trust aggregation gap**: `trust_events` has 10 rows but `workflow_trust` has 0 rows. Trust Ladder fires and logs events but never writes the aggregate state. T1→T2 promotion logic cannot fire without this. Must investigate in 1.6-03.
+- **worker_capabilities orphan**: A `worker_capabilities` table exists with 0 rows. Capability tracking lives in `worker_connections.capabilities` JSON. `worker_capabilities` appears to be unused/legacy — candidate for archive.
+- **Legacy date convention**: Several tables store dates as VARCHAR(8) YYYYMMDD or VARCHAR(10) YYYY-MM-DD instead of DATETIME. Inconsistent. Sprint 2 should not add new VARCHAR date columns.
+- **Active tables confirmed**: `project_files` (143), `rel_entity_links` (364), `rel_entities` (108), `schema_migrations` (34), `templates` (15), `workflow_templates` (12), `trust_events` (10), `life_areas` (10), `goals` (1).
+- **JSON column note**: TiDB double-parse fix (Sprint 1.5) was applied to `job_queue`. Other JSON columns in the live DB (`rel_entities.metadata`, `workflow_instances.step_results`, `workflow_instances.pending_gate`, `worker_connections.capabilities`, `templates.config`, etc.) need the same type-check verification in their handlers.
+
+---
+
+### 🔴 04-20: Page Load Makes Too Many API Calls
+
+**Opened:** 2026-04-20 | **Status:** OPEN
+
+**Problem:**
+
+- Page load triggers 10+ simultaneous API requests
+- Rate limit (30 req/min) hits immediately
+- Console floods with 429 errors on fresh load
+- Calls include: outreach-log, workflows (multiple), notifications, tasks, projects, etc.
+
+**Fix applied (PARTIAL):**
+
+- Increased RATE_LIMIT_MAX from 30 to 100 in api/projects.js
+
+**Root cause (ARCHITECTURE):**
+
+- No batching or lazy loading
+- Every component fetches its own data on mount
+- Multiple workflows loaded individually
+
+**Fix needed:**
+
+- Batch related fetches (e.g., single "/api/status" for all counts)
+- Lazy load non-critical data
+- Single endpoint for page skeleton, fill in later
+
+---
+
+### ✅ T1-01: TASKS.md ↔ REL Bidirectional Sync — IMPLEMENTED (2026-04-21)
+
+**Status:** COMPLETE
+
+**Implemented:**
+
+1. **Due date field added to task form** (`src/TheBrain.jsx`)
+   - Added `due_date` field to taskForm state
+   - Added date picker to task modal UI
+
+2. **Task creation → REL sync** (`api/_lib/handlers/tasks.js`)
+   - Tasks created via UI are automatically inserted into `rel_entities` with type=Task
+   - Includes metadata: priority, due_date, assignee, workflow links
+
+3. **Task creation → TASKS.md sync** (`api/_lib/handlers/tasks.js`)
+   - New tasks automatically added to project_files with path=TASKS.md
+   - Format: `- [ ] **title** (project) - URI, Priority, Assignee, Due`
+
+4. **Task completion → TASKS.md sync** (`api/_lib/handlers/tasks.js`)
+   - Completed tasks moved from Active to Completed section in TASKS.md
+   - Format changed from `- [ ]` to `- [x]`
+
+**Files Modified:**
+
+- `src/TheBrain.jsx` — due_date field + UI
+- `src/hooks/useTaskOps.js` — reset form includes due_date
+- `api/_lib/handlers/tasks.js` — REL + TASKS.md sync on create/complete
+
+**Success Criteria (from ROADMAP_V2.md):**
+
+- [x] Create task in UI → rel_entities type=Task → appears in TASKS.md
+- [x] Edit TASKS.md → syncs to REL Task entities (2026-04-21 implemented)
+- [x] Tasks have due dates from metadata.due_date (T1-02 implemented)
+- [x] Tasks auto-link to workflows via domain (T1-04 implemented)
+
+### ✅ T1-02: Task Scheduler — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **Due date display in task list** (`src/components/panels/BrainTabsPanel.jsx`)
+   - Shows 📅 date next to priority
+   - Overdue dates shown in red
+   - Future dates shown in dim color
+
+2. **Due date loading from REL** (`src/hooks/useTaskOps.js`)
+   - Maps `t.metadata?.due_date` to task object
+
+**Files Modified:**
+
+- `src/components/panels/BrainTabsPanel.jsx` — due date display with color coding
+- `src/hooks/useTaskOps.js` — due_date mapping
+
+---
+
+### ✅ T1-03: Multi-source Task Aggregation — IMPLEMENTED (2026-04-21)
+
+**Status:** ALREADY WORKING (no code changes needed)
+
+**Sources aggregated:**
+
+1. **UI tasks**: Created in task modal → stored in `tasks` table
+2. **REL tasks**: Extracted via synthesis → stored in `rel_entities` type=Task
+3. **File tasks**: TASKS.md synced on create/complete (T1-01)
+
+**Aggregation logic** (`src/hooks/useTaskOps.js`):
+
+- Primary: Load from `tasks` table (tasksApi.myTasks)
+- Fallback: Load from `rel_entities` type=Task if tasks table empty
+
+**No additional code required** - existing flow already handles multi-source.
+
+---
+
+### ✅ TASKS.md → REL Reverse Sync — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **New endpoint** (`resource=tasks-sync-file`)
+   - Parses TASKS.md Active Tasks section
+   - Creates missing tasks in REL
+   - Marks completed tasks as complete in REL
+
+2. **UI Button** (`src/components/panels/BrainTabsPanel.jsx`)
+   - "↻ File" button in task list
+   - Triggers sync on click
+   - Shows count of synced tasks
+
+3. **API method** (`src/api.js`)
+   - `tasksApi.syncFromFile()` calls the endpoint
+
+**Files Modified:**
+
+- `api/data.js` — registered new resource
+- `api/_lib/handlers/tasks.js` — sync logic
+- `src/api.js` — syncFromFile method
+- `src/components/panels/BrainTabsPanel.jsx` — sync button
+
+---
+
+### ✅ T1-04: Task → Workflow Auto-link — IMPLEMENTED (2026-04-21)
+
+**Implemented:**
+
+1. **Auto-link logic** (`api/_lib/handlers/tasks.js`)
+   - When task created with project_id but no workflow_instance_id
+   - Auto-links to most recent system workflow for that project
+   - Displays workflow in TASKS.md output
+
+2. **Domain matching** - Uses project_id as domain key
+   - Tasks with `project_id` → links to workflow with matching `project_id`
+   - Falls back to first available system workflow
+
+**Files Modified:**
+
+- `api/_lib/handlers/tasks.js` — added auto-link query and TASKS.md update
+
+---
+
+## SESSION: 2026-04-22 — S1 Intelligent Sorting Resume
+
+**Session Start:** 2026-04-22T06:18:27+08:00
+**Resuming:** T1 Complete → S1 Intelligent Sorting
+
+### Session Status
+
+| Phase                   | Status      | Notes                |
+| ----------------------- | ----------- | -------------------- |
+| T1: Task System         | ✅ COMPLETE | 4/4 plans done       |
+| S1: Intelligent Sorting | ⏳ PENDING  | 0/4 plans - starting |
+
+### S1 Plan Breakdown (from ROADMAP_V2.md)
+
+1. **S1-01: Hybrid Dump Parser** — Parse large chat dumps → Note entities (domain: chat_dump)
+2. **S1-02: Project Suggestion Engine** — Query existing Projects → suggest matches
+3. **S1-03: Auto-categorize** — Staging → Note with domain mapping
+4. **S1-04: Content → REL Entity Linking** — Create links to suggested project
+
+### Next Action
+
+- Create `.planning/phases/S1-intelligent-sorting/` directory
+- Write S1-01-PLAN.md: Hybrid dump parser
+- Write S1-02-PLAN.md: Project suggestion engine
+- Write S1-03-PLAN.md: Auto-categorize
+- Write S1-04-PLAN.md: Content → REL entity linking
+
+### Key Files to Create/Modify
+
+- `api/_lib/handlers/notes.js` — Note entity CRUD (new)
+- `api/_lib/handlers/dumpParser.js` — LLM extraction from chat dumps (new)
+- `api/_lib/handlers/staging.js` — Auto-categorize on moveToFolder (existing, extend)
+- `api/_lib/handlers/entities.js` — Note → Project linking (existing, extend)
+- `src/components/BrainDumpPanel.jsx` — UI for dump analysis (new)
+
+---
+
+## 2026-04-23 — Session Start: Additional Bugs Reported
+
+### ✅ Diagnostics UI: REL Entries tab shows "no entries" — FIXED
+
+**Opened:** 2026-04-23
+**Fixed:** 2026-04-23 (commit 593f069)
+
+**Root cause:**
+
+- `api/_lib/handlers/entities.js` had `entity: handleEntities` registered in data.js
+- But no handler case existed for `resource === 'entity'` in entities.js
+- Function fell through to `return null;` at line 1191
+- UI received empty response, showed "no entries"
+
+**Fix:**
+
+- Added handler for `resource === 'entity'` at entities.js:733-760
+- Queries `rel_entities` table like the 'rel' resource does
+- Returns `{ entities: rows, count: rows.length }`
+
+**Files Modified:**
+
+- `api/_lib/handlers/entities.js`
+
+---
+
+### 🔴 My Tasks: Missing "Show All" button for REL tasks
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- Brain Command tab has "My Tasks" section
+- Shows some tasks but no "Show All" button to display ALL tasks from REL database
+- Need to toggle between "pending only" and "all tasks"
+
+**Files to investigate:**
+
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/hooks/useTaskOps.js`
+- `api/data.js` (tasks endpoint)
+
+---
+
+### 🔴 Diagnostics UI: REL Entries tab shows "no entries"
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- New REL Entries tab added to Diagnostics UI
+- Shows "no entries to display" but REL database has entries (108 entities)
+- Likely query returning 0 rows or incorrect endpoint
+
+**Files to investigate:**
+
+- `api/_lib/handlers/entities.js` (rel endpoint)
+- `src/components/diagnostics/...` (REL Entries component)
+
+---
+
+### ⚠️ REL Logging Format: Verify correct format
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- Need to confirm all entity writes to REL use correct format
+- Check: `rel_entities` columns, metadata structure, link format
+- Some handlers may be writing with wrong schema
+
+**Files to investigate:**
+
+- `api/_lib/handlers/entities.js`
+- `api/_lib/handlers/tasks.js`
+- `api/_lib/relTracking.js`
+- `src/synthesisWorker.js`
+
+---
+
+### 🔴 Provider Diagnostics: All tests return 404
+
+**Opened:** 2026-04-23
+
+**Problem:**
+
+- In Diagnostics UI, all "Provider Tests" return error 404
+- Endpoint likely changed or route mapping broken
+
+**Files to investigate:**
+
+- `api/_lib/providers.js`
+- `api/data.js` (provider test endpoint)
+- Route mapping in Next.js
+
+---
+
+### 🔴 Page Load: Too Many API Calls (documented)
+
+**Opened:** 2026-04-20 | **Status:** OPEN
+
+**Problem:**
+
+- 10+ simultaneous API calls on page load
+- Rate limit hits immediately
+- 429 errors flood console
+
+**Fix needed:**
+
+- Batch into single `/api/status` endpoint
+- Lazy load non-critical data
+
+---
+
+### 🟡 Orphan Cleanup: Reports 0, UI shows old
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- "Clean orphans" button logs "Cleaned 0 orphan approval(s)"
+- Old workflows still show in UI
+
+---
+
+### 🟡 Aborted Workflows: Status not updating
+
+**Opened:** 2026-04-12 | **Status:** OPEN
+
+**Problem:**
+
+- User aborts workflow, status still shows "running"
+- Abort handler not updating status column correctly

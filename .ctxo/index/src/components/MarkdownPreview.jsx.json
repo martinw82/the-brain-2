@@ -1,0 +1,39 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "d458c46907f74d8b8b6b3c437db109f4a781239663a848ad97058827c3d87169",
+  "edges": [
+    {
+      "from": "src/components/MarkdownPreview.jsx::MarkdownPreview::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/MarkdownPreview.jsx::MarkdownPreview::variable",
+      "kind": "imports",
+      "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/MarkdownPreview.jsx::MarkdownPreview::variable",
+      "kind": "imports",
+      "to": "src/components/MermaidRenderer.tsx::MermaidRenderer::class"
+    }
+  ],
+  "file": "src/components/MarkdownPreview.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T13:41:30+00:00",
+      "hash": "963b76dbd99490fabf6bb5af867ddf5c47966167",
+      "kind": "commit",
+      "message": "refactor: remove 5029 lines of extracted code from TheBrain.jsx"
+    },
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

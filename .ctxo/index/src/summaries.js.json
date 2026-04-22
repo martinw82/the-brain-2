@@ -1,0 +1,146 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/summaries.js::checkSummaryStatus::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/summaries.js::storeSummaries::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/summaries.js::getProjectOverview::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/summaries.js::buildSummaryContext::function"
+    }
+  ],
+  "contentHash": "9b1f3ccdd8f275e659b5c0a2b885606a9f36f127d3956d2ec0e558b9111fd020",
+  "edges": [
+    {
+      "from": "src/summaries.js::checkSummaryStatus::function",
+      "kind": "imports",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/summaries.js::checkSummaryStatus::function",
+      "kind": "imports",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.js::checkSummaryStatus::function",
+      "kind": "calls",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.js::storeSummaries::function",
+      "kind": "calls",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.js::checkSummaryStatus::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/summaries.js::checkSummaryStatus::function",
+      "kind": "uses",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.js::storeSummaries::function",
+      "kind": "uses",
+      "to": "src/uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.js::storeSummaries::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/summaries.js::getProjectOverview::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/summaries.js::buildSummaryContext::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    }
+  ],
+  "file": "src/summaries.js",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T01:39:12+00:00",
+      "hash": "53ceaadabf5825980792558825dd7feec93cd13d",
+      "kind": "commit",
+      "message": "Phase 5.2: Complete hierarchical context summarization with UI and auto-generation"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 56,
+      "endOffset": 2058,
+      "kind": "function",
+      "name": "checkSummaryStatus",
+      "startLine": 40,
+      "startOffset": 1529,
+      "symbolId": "src/summaries.js::checkSummaryStatus::function"
+    },
+    {
+      "endLine": 76,
+      "endOffset": 2699,
+      "kind": "function",
+      "name": "storeSummaries",
+      "startLine": 66,
+      "startOffset": 2318,
+      "symbolId": "src/summaries.js::storeSummaries::function"
+    },
+    {
+      "endLine": 101,
+      "endOffset": 3401,
+      "kind": "function",
+      "name": "getProjectOverview",
+      "startLine": 83,
+      "startOffset": 2845,
+      "symbolId": "src/summaries.js::getProjectOverview::function"
+    },
+    {
+      "endLine": 144,
+      "endOffset": 4703,
+      "kind": "function",
+      "name": "buildSummaryContext",
+      "startLine": 109,
+      "startOffset": 3622,
+      "symbolId": "src/summaries.js::buildSummaryContext::function"
+    },
+    {
+      "endLine": 18,
+      "endOffset": 697,
+      "kind": "variable",
+      "name": "L0_PROMPT",
+      "startLine": 16,
+      "startOffset": 498,
+      "symbolId": "src/summaries.js::L0_PROMPT::variable"
+    },
+    {
+      "endLine": 31,
+      "endOffset": 1234,
+      "kind": "variable",
+      "name": "L1_PROMPT",
+      "startLine": 24,
+      "startOffset": 825,
+      "symbolId": "src/summaries.js::L1_PROMPT::variable"
+    }
+  ]
+}

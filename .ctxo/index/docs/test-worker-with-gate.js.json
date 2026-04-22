@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "dd37a4c9ad46ce081d7cc286b80d5069cb55b800d2b5b59acc2f0c132bee1d1c",
+  "edges": [],
+  "file": "docs/test-worker-with-gate.js",
+  "intent": [
+    {
+      "date": "2026-04-04T17:09:55+01:00",
+      "hash": "33956e827818caf54223ed0089d408c1e06b706f",
+      "kind": "commit",
+      "message": "[S1-05] Sprint 1 documentation complete — Sprint 1 ARCHIVED, Sprint 1.5 created — Alignment to Anchor+Contract: yes"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

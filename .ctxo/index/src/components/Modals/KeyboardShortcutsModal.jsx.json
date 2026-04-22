@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "56a75e3a1f7fd79ebaac1137306633abf70af3ee5f0e3ccd0ea066f2d8aa9200",
+  "edges": [
+    {
+      "from": "src/components/Modals/KeyboardShortcutsModal.jsx::SHORTCUTS::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Modals/KeyboardShortcutsModal.jsx::SHORTCUTS::variable",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Modal::class"
+    }
+  ],
+  "file": "src/components/Modals/KeyboardShortcutsModal.jsx",
+  "intent": [
+    {
+      "date": "2026-03-17T00:23:48+00:00",
+      "hash": "78dbcecf790a8f4053af1d29660993817ff11412",
+      "kind": "commit",
+      "message": "refactor: extract KeyboardShortcutsModal and fix ProgressTrends import"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 29,
+      "endOffset": 1210,
+      "kind": "variable",
+      "name": "SHORTCUTS",
+      "startLine": 3,
+      "startOffset": 111,
+      "symbolId": "src/components/Modals/KeyboardShortcutsModal.jsx::SHORTCUTS::variable"
+    }
+  ]
+}

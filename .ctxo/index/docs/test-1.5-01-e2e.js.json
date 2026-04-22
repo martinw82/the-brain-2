@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "0f98104bedb396f4cbb81cc59c10924b4c0999b2eb1f018cebfe3bcf52cb9fbd",
+  "edges": [
+    {
+      "from": "docs/test-1.5-01-e2e.js::test-1.5-01-e2e::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::executeViaUAB::function"
+    },
+    {
+      "from": "docs/test-1.5-01-e2e.js::test-1.5-01-e2e::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::resumeWithBrainDecision::function"
+    },
+    {
+      "from": "docs/test-1.5-01-e2e.js::test-1.5-01-e2e::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::isPausedAwaitingBrain::function"
+    },
+    {
+      "from": "docs/test-1.5-01-e2e.js::test-1.5-01-e2e::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::getTwoWaySyncState::function"
+    },
+    {
+      "from": "docs/test-1.5-01-e2e.js::test-1.5-01-e2e::variable",
+      "kind": "imports",
+      "to": "api/_lib/executors/UniversalAgentBridge.ts::getPausedExecutions::function"
+    }
+  ],
+  "file": "docs/test-1.5-01-e2e.js",
+  "intent": [
+    {
+      "date": "2026-04-04T19:26:52+01:00",
+      "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
+      "kind": "commit",
+      "message": "[1.5-01-option1] execution_location support + resume_token — Alignment to Anchor+Contract: yes — Brain/Worker routing fixed, schema updated, tests added"
+    }
+  ],
+  "lastModified": 1776715980,
+  "symbols": []
+}

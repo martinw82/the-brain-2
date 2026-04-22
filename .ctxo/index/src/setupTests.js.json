@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "047d2ef3bb11273ad1dc16596994c4d225db77eba3d9b264fd4e804cc8904cc1",
+  "edges": [],
+  "file": "src/setupTests.js",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T02:31:30+00:00",
+      "hash": "986524f01586efe567c53ed19e29f60aeb89ab68",
+      "kind": "commit",
+      "message": "test: implement comprehensive test suite (175+ tests)"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

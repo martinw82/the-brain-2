@@ -1,0 +1,81 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e546363e084b801eb9e3e6f263f2a17ee4fc897f696679d5f504c1a3b79d8ac2",
+  "edges": [
+    {
+      "from": "src/components/Modals/AIProviderSettings.jsx::AIProviderSettings::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Modals/AIProviderSettings.jsx::AIProviderSettings::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/Modals/AIProviderSettings.jsx::AIProviderSettings::variable",
+      "kind": "imports",
+      "to": "src/api.ts::userAISettings::function"
+    }
+  ],
+  "file": "src/components/Modals/AIProviderSettings.jsx",
+  "intent": [
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-03-30T20:40:18+01:00",
+      "hash": "0544d57146b93be7d95c861c9b1bde9875b7efed",
+      "kind": "commit",
+      "message": "feat: complete AI provider system with 10 providers, correct endpoints, and full ai.js proxy support"
+    },
+    {
+      "date": "2026-03-30T19:39:02+01:00",
+      "hash": "e26ed481a9ddf856db5b3d890f7dd8d0c12df840",
+      "kind": "commit",
+      "message": "feat: full AI provider settings with availability checks and warnings"
+    },
+    {
+      "date": "2026-03-30T18:46:22+01:00",
+      "hash": "f69912e02b73db1cafa95dac773b5863d64da41e",
+      "kind": "commit",
+      "message": "fix: correct JSX comment syntax error"
+    },
+    {
+      "date": "2026-03-30T18:41:16+01:00",
+      "hash": "147ee55fc4c4768f830b5a4e562f289fb17bebb9",
+      "kind": "commit",
+      "message": "fix: improve AI provider settings UI with cost estimates and loading states"
+    },
+    {
+      "date": "2026-03-30T18:08:35+01:00",
+      "hash": "ec43d832c92b6c2ae17073b791854598fca011e2",
+      "kind": "commit",
+      "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T00:22:41+00:00",
+      "hash": "4f1468423235079fb0a52a68fd2a3b924420edb0",
+      "kind": "commit",
+      "message": "refactor: extract AIProviderSettings component from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

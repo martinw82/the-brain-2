@@ -1,0 +1,79 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.getDerivedStateFromError::method"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.componentDidCatch::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.render::method"
+    }
+  ],
+  "contentHash": "2bce676c0431e89d9542b25355fee58212f1f35b5812e614bb47b88000c72983",
+  "edges": [
+    {
+      "from": "src/components/ErrorBoundary.jsx::ErrorBoundary::class",
+      "kind": "extends",
+      "to": "/src/components/ErrorBoundary.jsx::Component::class"
+    }
+  ],
+  "file": "src/components/ErrorBoundary.jsx",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 59,
+      "endOffset": 1507,
+      "kind": "class",
+      "name": "ErrorBoundary",
+      "startLine": 2,
+      "startOffset": 36,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary::class"
+    },
+    {
+      "endLine": 7,
+      "endOffset": 220,
+      "kind": "method",
+      "name": "ErrorBoundary.getDerivedStateFromError",
+      "startLine": 5,
+      "startOffset": 138,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.getDerivedStateFromError::method"
+    },
+    {
+      "endLine": 11,
+      "endOffset": 321,
+      "kind": "method",
+      "name": "ErrorBoundary.componentDidCatch",
+      "startLine": 9,
+      "startOffset": 224,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.componentDidCatch::method"
+    },
+    {
+      "endLine": 58,
+      "endOffset": 1505,
+      "kind": "method",
+      "name": "ErrorBoundary.render",
+      "startLine": 13,
+      "startOffset": 325,
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.render::method"
+    }
+  ]
+}

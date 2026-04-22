@@ -1,0 +1,75 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 58,
+      "symbolId": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function"
+    }
+  ],
+  "contentHash": "b2349aa8a5da06ec5681746fc0dd030772be320a2d9e68e8ca772587b9f84b08",
+  "edges": [
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "imports",
+      "to": "src/components/StepOutputsEditor.tsx::StepOutputsEditor::class"
+    },
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "imports",
+      "to": "src/components/CapabilitySelect.tsx::CapabilitySelect::class"
+    },
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::userAISettings::function"
+    },
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::userAISettings::function"
+    },
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "uses",
+      "to": "src/components/CapabilitySelect.tsx::CapabilitySelect::class"
+    },
+    {
+      "from": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "kind": "uses",
+      "to": "src/components/StepOutputsEditor.tsx::StepOutputsEditor::class"
+    }
+  ],
+  "file": "src/components/StepPropertiesPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-08T22:20:50+01:00",
+      "hash": "1ea599cf974229755d296d54e778b61c1b8c742d",
+      "kind": "commit",
+      "message": "feat(07): Entity Context Injection - REL graph context for AI steps"
+    },
+    {
+      "date": "2026-04-08T21:10:09+01:00",
+      "hash": "644e8925ee345161e880c78a47512c536b17671a",
+      "kind": "commit",
+      "message": "feat(06-ai-provider-stability): add provider dropdown, cost estimation, and branch path selector"
+    },
+    {
+      "date": "2026-04-07T23:06:32+01:00",
+      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "kind": "commit",
+      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 823,
+      "endOffset": 24565,
+      "kind": "function",
+      "name": "StepPropertiesPanel",
+      "startLine": 93,
+      "startOffset": 2236,
+      "symbolId": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 22,
+      "symbolId": "src/components/FileSummaryViewer.jsx::FileSummaryViewer::function"
+    }
+  ],
+  "contentHash": "fef1006ab850d39628694a91ec42663fabf780cc50547c3e974eb54d41dc302d",
+  "edges": [
+    {
+      "from": "src/components/FileSummaryViewer.jsx::FileSummaryViewer::function",
+      "kind": "imports",
+      "to": "src/api.ts::fileSummaries::function"
+    },
+    {
+      "from": "src/components/FileSummaryViewer.jsx::FileSummaryViewer::function",
+      "kind": "uses",
+      "to": "src/api.ts::fileSummaries::function"
+    }
+  ],
+  "file": "src/components/FileSummaryViewer.jsx",
+  "intent": [
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-15T01:39:12+00:00",
+      "hash": "53ceaadabf5825980792558825dd7feec93cd13d",
+      "kind": "commit",
+      "message": "Phase 5.2: Complete hierarchical context summarization with UI and auto-generation"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 253,
+      "endOffset": 6907,
+      "kind": "function",
+      "name": "FileSummaryViewer",
+      "startLine": 50,
+      "startOffset": 992,
+      "symbolId": "src/components/FileSummaryViewer.jsx::FileSummaryViewer::function"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 39,
+      "symbolId": "src/components/WorkerManagement.jsx::WorkerManagement::function"
+    }
+  ],
+  "contentHash": "a66dd4f8c9be240b1c855b24611c6e2cf34cdf4276f642e0c688a16af9498200",
+  "edges": [
+    {
+      "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "kind": "imports",
+      "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "kind": "uses",
+      "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/WorkerManagement.jsx",
+  "intent": [
+    {
+      "date": "2026-04-05T18:01:00+01:00",
+      "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
+      "kind": "commit",
+      "message": "Add smart vs dumb worker type distinction"
+    },
+    {
+      "date": "2026-04-05T14:12:35+01:00",
+      "hash": "5e67565fc411d6069376db32e73874b3ecdb6f50",
+      "kind": "commit",
+      "message": "Add Reset Worker button to clear stuck jobs"
+    },
+    {
+      "date": "2026-04-05T13:45:36+01:00",
+      "hash": "5ca5c83a98f7b38d0f3abf00b9aa86109572d09b",
+      "kind": "commit",
+      "message": "Add Worker Management UI with token generation"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": [
+    {
+      "endLine": 528,
+      "endOffset": 20861,
+      "kind": "function",
+      "name": "WorkerManagement",
+      "startLine": 21,
+      "startOffset": 851,
+      "symbolId": "src/components/WorkerManagement.jsx::WorkerManagement::function"
+    }
+  ]
+}

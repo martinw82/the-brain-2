@@ -1,0 +1,86 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 7,
+      "symbolId": "api/_lib/relTracking.js::registerOutputFiles::function"
+    },
+    {
+      "cyclomatic": 18,
+      "symbolId": "api/_lib/relTracking.js::applyFileMetadata::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "api/_lib/relTracking.js::ensureFileEntity::function"
+    }
+  ],
+  "contentHash": "a54ba0a14b429a21f315a63e3b68ab51579cd2582036f5f4cd659ddd956e4d59",
+  "edges": [
+    {
+      "from": "api/_lib/relTracking.js::registerOutputFiles::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.js::inferAssetClass::function"
+    },
+    {
+      "from": "api/_lib/relTracking.js::ensureFileEntity::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.js::inferMemoryType::function"
+    },
+    {
+      "from": "api/_lib/relTracking.js::ensureFileEntity::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.js::inferAutoTags::function"
+    }
+  ],
+  "file": "api/_lib/relTracking.js",
+  "intent": [
+    {
+      "date": "2026-04-06T21:27:14+01:00",
+      "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
+      "kind": "commit",
+      "message": "feat(01-rel-system-unification): implement REL system unification - Phase 1"
+    },
+    {
+      "date": "2026-04-03T14:01:08+01:00",
+      "hash": "b7efd8ab3b458f67a4f044147db4834bf8196384",
+      "kind": "commit",
+      "message": "Fix: Correct column names in rel_entity_tags INSERT"
+    },
+    {
+      "date": "2026-04-01T03:21:07+01:00",
+      "hash": "48565a30f89bb0404e234a19a483eb16461b3a85",
+      "kind": "commit",
+      "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 77,
+      "endOffset": 2819,
+      "kind": "function",
+      "name": "registerOutputFiles",
+      "startLine": 15,
+      "startOffset": 711,
+      "symbolId": "api/_lib/relTracking.js::registerOutputFiles::function"
+    },
+    {
+      "endLine": 135,
+      "endOffset": 4600,
+      "kind": "function",
+      "name": "applyFileMetadata",
+      "startLine": 86,
+      "startOffset": 3103,
+      "symbolId": "api/_lib/relTracking.js::applyFileMetadata::function"
+    },
+    {
+      "endLine": 235,
+      "endOffset": 8235,
+      "kind": "function",
+      "name": "ensureFileEntity",
+      "startLine": 193,
+      "startOffset": 6819,
+      "symbolId": "api/_lib/relTracking.js::ensureFileEntity::function"
+    }
+  ]
+}

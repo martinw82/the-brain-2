@@ -1,0 +1,205 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 22,
+      "symbolId": "api/provider-test.js::handler::function"
+    }
+  ],
+  "contentHash": "adce06fa6670b4da1636f04d9a4be68bc37f5e0c4ce03fc8f5dd10534b5d063b",
+  "edges": [
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/provider-test.js::getAuth::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::maskApiKey::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/provider-test.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::maskProviderUrl::function"
+    }
+  ],
+  "file": "api/provider-test.js",
+  "intent": [
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-06T00:58:41+00:00",
+      "hash": "7d23192ef0719f1dd59c99605ab26b5013b56fcd",
+      "kind": "commit",
+      "message": "[1.6-01-analysis] Alignment to Anchor+Contract: yes — ghost API root cause confirmed, security fix + cascade cleanup"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 220,
+      "endOffset": 6685,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 33,
+      "startOffset": 1123,
+      "symbolId": "api/provider-test.js::handler::function"
+    }
+  ]
+}

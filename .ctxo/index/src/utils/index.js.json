@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "3f70328ec4cf7bfa8293103dafd4e2cfe44d41d9ce9248bb27c9dc8e90398ca7",
+  "edges": [],
+  "file": "src/utils/index.js",
+  "intent": [
+    {
+      "date": "2026-03-16T23:45:14+00:00",
+      "hash": "bfd7e3e09cf76d2bcbb1882f1258c674af4f2e30",
+      "kind": "commit",
+      "message": "refactor: setup module folders for hooks/, utils/, components/ extraction"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

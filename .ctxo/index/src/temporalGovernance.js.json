@@ -1,0 +1,155 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/temporalGovernance.js::isTimeSensitive::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/temporalGovernance.js::isEternal::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/temporalGovernance.js::getStaleEntities::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/temporalGovernance.js::flagStaleEntities::function"
+    },
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/temporalGovernance.js::detectRuleConflicts::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/temporalGovernance.js::checkConflicts::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/temporalGovernance.js::queryWithTemporal::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/temporalGovernance.js::setTemporalBounds::function"
+    }
+  ],
+  "contentHash": "263a523255df3f34d01a75b93876622f6f7263b03b6056f583bb68a9f8969625",
+  "edges": [
+    {
+      "from": "src/temporalGovernance.js::isTimeSensitive::function",
+      "kind": "imports",
+      "to": "src/entityGraph.ts::queryGraph::function"
+    },
+    {
+      "from": "src/temporalGovernance.js::checkConflicts::function",
+      "kind": "calls",
+      "to": "src/temporalGovernance.js::detectRuleConflicts::function"
+    }
+  ],
+  "file": "src/temporalGovernance.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-11T02:34:15+01:00",
+      "hash": "91b5d940ec3b363e7da4e9c6b94a438420a667ce",
+      "kind": "commit",
+      "message": "fix: correct LIMIT clause in all src modules"
+    },
+    {
+      "date": "2026-04-10T18:56:19+01:00",
+      "hash": "e9f4f990ca446db51f2cbbb057c83857483c5f4e",
+      "kind": "commit",
+      "message": "Phase 09-04: Temporal Governance & Conflict Detection"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": [
+    {
+      "endLine": 27,
+      "endOffset": 764,
+      "kind": "function",
+      "name": "isTimeSensitive",
+      "startLine": 25,
+      "startOffset": 666,
+      "symbolId": "src/temporalGovernance.js::isTimeSensitive::function"
+    },
+    {
+      "endLine": 31,
+      "endOffset": 851,
+      "kind": "function",
+      "name": "isEternal",
+      "startLine": 29,
+      "startOffset": 766,
+      "symbolId": "src/temporalGovernance.js::isEternal::function"
+    },
+    {
+      "endLine": 47,
+      "endOffset": 1306,
+      "kind": "function",
+      "name": "getStaleEntities",
+      "startLine": 36,
+      "startOffset": 915,
+      "symbolId": "src/temporalGovernance.js::getStaleEntities::function"
+    },
+    {
+      "endLine": 65,
+      "endOffset": 1791,
+      "kind": "function",
+      "name": "flagStaleEntities",
+      "startLine": 52,
+      "startOffset": 1342,
+      "symbolId": "src/temporalGovernance.js::flagStaleEntities::function"
+    },
+    {
+      "endLine": 136,
+      "endOffset": 3836,
+      "kind": "function",
+      "name": "detectRuleConflicts",
+      "startLine": 71,
+      "startOffset": 1881,
+      "symbolId": "src/temporalGovernance.js::detectRuleConflicts::function"
+    },
+    {
+      "endLine": 162,
+      "endOffset": 4560,
+      "kind": "function",
+      "name": "checkConflicts",
+      "startLine": 141,
+      "startOffset": 3899,
+      "symbolId": "src/temporalGovernance.js::checkConflicts::function"
+    },
+    {
+      "endLine": 199,
+      "endOffset": 5451,
+      "kind": "function",
+      "name": "queryWithTemporal",
+      "startLine": 167,
+      "startOffset": 4615,
+      "symbolId": "src/temporalGovernance.js::queryWithTemporal::function"
+    },
+    {
+      "endLine": 217,
+      "endOffset": 5791,
+      "kind": "function",
+      "name": "setTemporalBounds",
+      "startLine": 204,
+      "startOffset": 5494,
+      "symbolId": "src/temporalGovernance.js::setTemporalBounds::function"
+    },
+    {
+      "endLine": 23,
+      "endOffset": 663,
+      "kind": "variable",
+      "name": "TYPE_TEMPORAL",
+      "startLine": 18,
+      "startOffset": 420,
+      "symbolId": "src/temporalGovernance.js::TYPE_TEMPORAL::variable"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ac30f591b8b6d4f019d04cef477d5ca629cc2974b99adae1497ecc4f9c43ee55",
+  "edges": [
+    {
+      "from": "src/components/MermaidRenderer.jsx::MermaidRenderer::variable",
+      "kind": "imports",
+      "to": "src/utils/sanitize.ts::sanitizeSvg::function"
+    }
+  ],
+  "file": "src/components/MermaidRenderer.jsx",
+  "intent": [
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-17T00:45:26+00:00",
+      "hash": "e715cbdb32d8efd00bd5d8c177b991ff489543b4",
+      "kind": "commit",
+      "message": "refactor: extract renderer, chart, and tree components from TheBrain.jsx"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

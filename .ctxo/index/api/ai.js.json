@@ -1,0 +1,201 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 27,
+      "symbolId": "api/ai.js::handler::function"
+    }
+  ],
+  "contentHash": "5ae88ec1339c321d221349c2b9b6f318759e81c0b179ce0b3c87ab8f92f04ae6",
+  "edges": [
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/crypto.ts::decryptApiKey::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::getAuth::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::getDb::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::getUserAISettings::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/crypto.ts::decryptApiKey::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::buildSystemPrompt::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::logAIUsage::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "calls",
+      "to": "api/ai.js::err::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/ai.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/crypto.ts::decryptApiKey::function"
+    }
+  ],
+  "file": "api/ai.js",
+  "intent": [
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-03-30T22:00:57+01:00",
+      "hash": "575ca70a7c21a900bf603811c64e8f35f262554d",
+      "kind": "commit",
+      "message": "fix: use existing users.settings JSON column instead of missing ai_provider/ai_settings columns"
+    },
+    {
+      "date": "2026-03-30T21:39:06+01:00",
+      "hash": "7888869d1fdef22049f8cc2cf214e4e057216929",
+      "kind": "commit",
+      "message": "fix: use users.ai_settings JSON column instead of missing user_ai_settings table"
+    },
+    {
+      "date": "2026-03-30T20:40:18+01:00",
+      "hash": "0544d57146b93be7d95c861c9b1bde9875b7efed",
+      "kind": "commit",
+      "message": "feat: complete AI provider system with 10 providers, correct endpoints, and full ai.js proxy support"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-15T20:30:48+00:00",
+      "hash": "b84952bd7abf30c958fb588c5a387a8bacddc8ea",
+      "kind": "commit",
+      "message": "feat(performance+security): add Phase 8.3-8.4 - Phase 8.3: Pagination helpers in API, virtual scroll ready - Phase 8.4: Rate limiting (30/min), input sanitization - All v2.0 phases now complete!"
+    },
+    {
+      "date": "2026-03-15T10:58:18+00:00",
+      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
+      "kind": "commit",
+      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
+    },
+    {
+      "date": "2026-03-14T21:41:10+00:00",
+      "hash": "fb018f74cdec07cfa5f92cf0cd1f9e61c973c1fe",
+      "kind": "commit",
+      "message": "Phase 5.1 + 5.4: URI Scheme and Task Delegation System"
+    },
+    {
+      "date": "2026-03-13T01:09:11+00:00",
+      "hash": "b9ece335bd87f860de58f911aef468e85ee7afbc",
+      "kind": "commit",
+      "message": "Phase A & B: Critical fixes, UX improvements, Multi-Provider AI"
+    },
+    {
+      "date": "2026-03-11T20:06:18+00:00",
+      "hash": "359716ba0d6c77b39ad90b4e8c579be1b5c8327d",
+      "kind": "commit",
+      "message": "feat: Phase 2.10 — Drift Detection [Session 034]"
+    },
+    {
+      "date": "2026-03-11T17:19:04+00:00",
+      "hash": "f6e7ab0a999f71e64a80290a7120e35badc92af7",
+      "kind": "commit",
+      "message": "feat: Phase 2.8 — Agent system prompt upgrade + context compression"
+    },
+    {
+      "date": "2026-03-10T23:50:23+00:00",
+      "hash": "7cd60e28c52415c3743d02fbf541714980ce5e16",
+      "kind": "commit",
+      "message": "feat: Phase 0.9 complete — prompt caching + token logging + model upgrade"
+    },
+    {
+      "date": "2026-03-08T20:35:28+00:00",
+      "hash": "3869cfefa2908f386fb6dbda53d02dc3858416c1",
+      "kind": "commit",
+      "message": "Implement Phase 1.0: Life Areas (\"Parts\")"
+    },
+    {
+      "date": "2026-03-08T19:57:41+00:00",
+      "hash": "1d8af90b501506601ef089f98c64256c95882a30",
+      "kind": "commit",
+      "message": "Resolve Phase 0 bug fixes and synchronize roadmap"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 865,
+      "endOffset": 28875,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 726,
+      "startOffset": 25060,
+      "symbolId": "api/ai.js::handler::function"
+    }
+  ]
+}

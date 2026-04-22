@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "9d173fa5ef6078c8187aa1c6af562e9ba4b4223a6d2b33a5a23a84b6e6a6fbd4",
+  "edges": [
+    {
+      "from": "src/hooks/useBreakpoint.test.js::useBreakpoint.test::variable",
+      "kind": "imports",
+      "to": "hooks/useBreakpoint.ts::useBreakpoint::function"
+    }
+  ],
+  "file": "src/hooks/useBreakpoint.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}

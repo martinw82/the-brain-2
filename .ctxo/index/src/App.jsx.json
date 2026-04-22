@@ -1,0 +1,238 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 36,
+      "symbolId": "src/App.jsx::App::function"
+    }
+  ],
+  "contentHash": "6ec37920f6d14a2798b71a314a0b95d9a2157ff6e27e680b9daf0f690a16243a",
+  "edges": [
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::auth::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::staging::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::ideas::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::areas::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/api.ts::tags::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/sync.ts::sync::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/AuthScreen.tsx::AuthScreen::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/TheBrain.tsx::TheBrain::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/components/ErrorBoundary.tsx::ErrorBoundary::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "imports",
+      "to": "src/contexts/UserContext.tsx::UserProvider::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::projects::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::staging::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::ideas::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::areas::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::goals::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::templates::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/api.ts::tags::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/sync.ts::sync::function"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/AuthScreen.tsx::AuthScreen::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/components/ErrorBoundary.tsx::ErrorBoundary::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/contexts/UserContext.tsx::UserProvider::class"
+    },
+    {
+      "from": "src/App.jsx::App::function",
+      "kind": "uses",
+      "to": "src/TheBrain.tsx::TheBrain::class"
+    }
+  ],
+  "file": "src/App.jsx",
+  "intent": [
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    },
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-15T13:33:09+00:00",
+      "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
+      "kind": "commit",
+      "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
+    },
+    {
+      "date": "2026-03-11T09:45:27+00:00",
+      "hash": "d7037a0bd5037f8bfb5f9a344634bf88431e521f",
+      "kind": "commit",
+      "message": "feat: Integrate cache initialization and sync in App.jsx bootstrap"
+    },
+    {
+      "date": "2026-03-10T01:07:03+00:00",
+      "hash": "13553e68167bf8a766330b9b6215701e9ccbe708",
+      "kind": "commit",
+      "message": "feat: Phase 1.3 — Tagging and Linking system"
+    },
+    {
+      "date": "2026-03-09T18:45:33+00:00",
+      "hash": "b38b552d2f9a322fb0191efee1913a889a92b3eb",
+      "kind": "commit",
+      "message": "Implement Phase 1.2: Template system"
+    },
+    {
+      "date": "2026-03-08T21:57:01+00:00",
+      "hash": "9669aa6b89519a62b4d01085b589c16a29ba4477",
+      "kind": "commit",
+      "message": "Implement Phase 1.1: Generic goal system"
+    },
+    {
+      "date": "2026-03-08T21:21:43+00:00",
+      "hash": "dbe414b1c80f57528f0c82f9d84034b2b050400b",
+      "kind": "commit",
+      "message": "Restore login functionality and enhance schema resilience"
+    },
+    {
+      "date": "2026-03-08T20:35:28+00:00",
+      "hash": "3869cfefa2908f386fb6dbda53d02dc3858416c1",
+      "kind": "commit",
+      "message": "Implement Phase 1.0: Life Areas (\"Parts\")"
+    },
+    {
+      "date": "2026-03-08T11:15:33+00:00",
+      "hash": "40bc80c3e4b0d84d93052c1ba6bbf8941b29ed56",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 193,
+      "endOffset": 5924,
+      "kind": "function",
+      "name": "App",
+      "startLine": 24,
+      "startOffset": 764,
+      "symbolId": "src/App.jsx::App::function"
+    }
+  ]
+}

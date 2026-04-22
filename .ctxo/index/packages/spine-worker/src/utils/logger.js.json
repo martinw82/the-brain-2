@@ -1,0 +1,27 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "896264d5fcf36889be1fd6f05f2b65f9bbe865c992048ee233708e7f4a5a28af",
+  "edges": [],
+  "file": "packages/spine-worker/src/utils/logger.js",
+  "intent": [
+    {
+      "date": "2026-03-28T13:41:24+00:00",
+      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
+      "kind": "commit",
+      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": [
+    {
+      "endLine": 88,
+      "endOffset": 1865,
+      "kind": "variable",
+      "name": "logger",
+      "startLine": 88,
+      "startOffset": 1844,
+      "symbolId": "packages/spine-worker/src/utils/logger.js::logger::variable"
+    }
+  ]
+}

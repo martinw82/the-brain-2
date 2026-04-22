@@ -1,0 +1,56 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "98ee1c087bc5ee43dab2d3b560f54171dc3620f9933fafaafe670a5245ff4b64",
+  "edges": [
+    {
+      "from": "src/components/FileSystem.jsx::FileSystem::variable",
+      "kind": "imports",
+      "to": "src/TheBrain.tsx::C::class"
+    },
+    {
+      "from": "src/components/FileSystem.jsx::FileSystem::variable",
+      "kind": "imports",
+      "to": "src/TheBrain.tsx::S::class"
+    },
+    {
+      "from": "src/components/FileSystem.jsx::FileSystem::variable",
+      "kind": "imports",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    },
+    {
+      "from": "src/components/FileSystem.jsx::FileSystem::variable",
+      "kind": "imports",
+      "to": "src/components/FileTree.tsx::FileTree::class"
+    }
+  ],
+  "file": "src/components/FileSystem.jsx",
+  "intent": [
+    {
+      "date": "2026-03-25T08:13:59+00:00",
+      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "kind": "commit",
+      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+    },
+    {
+      "date": "2026-03-18T03:21:29+00:00",
+      "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
+      "kind": "commit",
+      "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
+    },
+    {
+      "date": "2026-03-16T19:34:55+00:00",
+      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
+      "kind": "commit",
+      "message": "fix(build): resolve build errors, add wipe-user button to settings"
+    },
+    {
+      "date": "2026-03-15T15:35:29+00:00",
+      "hash": "6803bfdd94a958c829fa9240abd22165752a0b73",
+      "kind": "commit",
+      "message": "feat(ui): introduce Editor, FileSystem, ProjectHub components"
+    }
+  ],
+  "lastModified": 1776715982,
+  "symbols": []
+}

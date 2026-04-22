@@ -1,0 +1,467 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 188,
+      "symbolId": "api/agent-execute.js::handler::function"
+    }
+  ],
+  "contentHash": "3e673791cc10257641a30abf4f91e99feaa6a82b291f0cbc12ebc6262d85b20f",
+  "edges": [
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::getProvider::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::modelSupportsTools::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::getNextToolCapableModel::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::PROVIDER_ERROR_TYPES::variable"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::registerOutputFiles::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "imports",
+      "to": "api/_lib/relTracking.ts::applyFileMetadata::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::getAuth::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::err::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::err::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::err::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::getDb::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::getUserAISettings::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::buildAgentPrompt::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::modelSupportsTools::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::getNextToolCapableModel::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::modelSupportsTools::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::getNextToolCapableModel::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/agent-execute.js::executeFunction::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.ts::registerOutputFiles::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/cors.ts::getCorsHeaders::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::formatProviderLog::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::modelSupportsTools::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::getNextToolCapableModel::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::logProviderForensic::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::classifyProviderError::function"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/providers.ts::PROVIDER_ERROR_TYPES::variable"
+    },
+    {
+      "from": "api/agent-execute.js::handler::function",
+      "kind": "uses",
+      "to": "api/_lib/relTracking.ts::registerOutputFiles::function"
+    }
+  ],
+  "file": "api/agent-execute.js",
+  "intent": [
+    {
+      "date": "2026-04-21T03:40:29+08:00",
+      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "kind": "commit",
+      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+    },
+    {
+      "date": "2026-04-06T04:20:51+00:00",
+      "hash": "6039f1d1869044c637f6a311b55eaac4ac4f3640",
+      "kind": "commit",
+      "message": "[1.6-01] remove 6 dead free models, add free flags to Groq/Mistral, promote kilo-auto/free to cascade position 1"
+    },
+    {
+      "date": "2026-04-06T04:08:36+00:00",
+      "hash": "76d668474b4b755b173ceb642b8c200a90af3ca0",
+      "kind": "commit",
+      "message": "[1.6-01-fixes] mask Google key on success path, per-model test cards, openrouter/free in cascade, forensic logging in provider-test, JSON double-parse safety"
+    },
+    {
+      "date": "2026-04-06T00:58:41+00:00",
+      "hash": "7d23192ef0719f1dd59c99605ab26b5013b56fcd",
+      "kind": "commit",
+      "message": "[1.6-01-analysis] Alignment to Anchor+Contract: yes — ghost API root cause confirmed, security fix + cascade cleanup"
+    },
+    {
+      "date": "2026-04-06T00:43:11+00:00",
+      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "kind": "commit",
+      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+    },
+    {
+      "date": "2026-04-04T22:00:20+01:00",
+      "hash": "fed1480edf6afe22429012a45152c72c87b71398",
+      "kind": "commit",
+      "message": "Sprint 1.5: Fix orderedProviders bug + route ALL non-trust steps to Worker"
+    },
+    {
+      "date": "2026-04-04T21:35:49+01:00",
+      "hash": "bedfa64737fc6bf7ee03225e1e11b2f5ca119812",
+      "kind": "commit",
+      "message": "[1.5-01-fix] Add missing id field to task INSERTs in agent-execute.js — Fixes Field 'id' doesn't have a default value"
+    },
+    {
+      "date": "2026-04-04T00:24:38+01:00",
+      "hash": "4449e0025015117a09d0e50237d26e62e9172f88",
+      "kind": "commit",
+      "message": "S1-00: Fix Mistral tool-calling bug (content must be null), document provider issues in pain log — Alignment to Anchor + Contract v1.2: yes"
+    },
+    {
+      "date": "2026-04-03T23:21:29+01:00",
+      "hash": "38eef12d245e76d1b1de8ae7ce3c4363a03dc293",
+      "kind": "commit",
+      "message": "S1-00 Provider cascade finalised — user-selected first, 9-position free cascade, Kilo endpoints corrected, token logging added — Alignment to Anchor + Contract v1.2: yes"
+    },
+    {
+      "date": "2026-04-03T22:38:00+01:00",
+      "hash": "de504dd8b88c54d8c03a38a4464ef9f2d9305639",
+      "kind": "commit",
+      "message": "S1-00 Step 3b: Provider config updated to direct stacked free tiers — Alignment to Anchor + Contract v1.2: yes — removed moonshot from free tier, enabled deepseek tool calling, reordered fallback chain per independent limits"
+    },
+    {
+      "date": "2026-04-03T22:03:37+01:00",
+      "hash": "6ae0547d78e4f8b742a4cfa5a43a04f535ee427c",
+      "kind": "commit",
+      "message": "S1-00 Step 3: Smart fallback chain with error classification — Alignment to Anchor + Contract v1.2: yes — implemented intelligent retry logic for rate limits, credit errors, timeouts, and tool-calling support checks"
+    },
+    {
+      "date": "2026-04-03T14:10:40+01:00",
+      "hash": "59c27208d9feb21dd89abcee755ba44b60d8169e",
+      "kind": "commit",
+      "message": "Fix: Tool calling improvements for workflow steps"
+    },
+    {
+      "date": "2026-04-03T13:49:58+01:00",
+      "hash": "01018bb8e2381b185dab02b1b132952352f8a1de",
+      "kind": "commit",
+      "message": "Fix: Change assigned_by from 'agent' to 'ai' to match ENUM constraint"
+    },
+    {
+      "date": "2026-04-03T13:40:03+01:00",
+      "hash": "1dd214872a98bd304b164635dbd75da512371759",
+      "kind": "commit",
+      "message": "Fix: Change mark_complete task_id type from integer to string - The tasks table uses UUID strings (VARCHAR) for IDs, not integers. This was causing 'Truncated incorrect INTEGER value' SQL errors when the LLM called mark_complete with a UUID task_id. Fixes workflow failure at Step 4 (Retention Analysis)."
+    },
+    {
+      "date": "2026-04-03T11:50:21+00:00",
+      "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
+      "kind": "commit",
+      "message": "Update deprecated model IDs and add model-retry on 404"
+    },
+    {
+      "date": "2026-04-02T21:39:09+00:00",
+      "hash": "2dcdff8cba0ee6bbc69c7287bbe15baffa1aaef6",
+      "kind": "commit",
+      "message": "Fix AI provider fallback: use correct model per provider and fix tool message format"
+    },
+    {
+      "date": "2026-04-02T22:12:35+01:00",
+      "hash": "825acc6582f7092831ab007d784f745c3e2e593d",
+      "kind": "commit",
+      "message": "Fix AI provider selection logic"
+    },
+    {
+      "date": "2026-04-02T21:59:31+01:00",
+      "hash": "61042d4dcc2e1f0956663869e50f87eb7a22a9d9",
+      "kind": "commit",
+      "message": "Add detailed provider selection logging"
+    },
+    {
+      "date": "2026-04-02T21:44:09+01:00",
+      "hash": "cf78d9424826d781b575787231940f398ded7b27",
+      "kind": "commit",
+      "message": "Fix double-encoding of tool call arguments"
+    },
+    {
+      "date": "2026-04-02T21:25:12+01:00",
+      "hash": "edef05de40f05da260c1e43f383508bc84b0f148",
+      "kind": "commit",
+      "message": "Fix JSON parsing error in agent-execute tool call handling"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 1590,
+      "endOffset": 58155,
+      "kind": "function",
+      "name": "handler",
+      "startLine": 603,
+      "startOffset": 19609,
+      "symbolId": "api/agent-execute.js::handler::function"
+    }
+  ]
+}

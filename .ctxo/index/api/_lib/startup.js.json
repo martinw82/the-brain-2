@@ -1,0 +1,72 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 7,
+      "symbolId": "api/_lib/startup.js::runOrphanRecovery::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "api/_lib/startup.js::initStartup::function"
+    }
+  ],
+  "contentHash": "3d5d1e0e5d9041be3d03bd1a1f73afead7d0c5419440241eea40791a3c588f06",
+  "edges": [
+    {
+      "from": "api/_lib/startup.js::runOrphanRecovery::function",
+      "kind": "imports",
+      "to": "api/_lib/handlers/trust.ts::resumeWorkflow::function"
+    },
+    {
+      "from": "api/_lib/startup.js::runOrphanRecovery::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/trust.ts::resumeWorkflow::function"
+    },
+    {
+      "from": "api/_lib/startup.js::initStartup::function",
+      "kind": "calls",
+      "to": "api/_lib/startup.js::runOrphanRecovery::function"
+    },
+    {
+      "from": "api/_lib/startup.js::runOrphanRecovery::function",
+      "kind": "uses",
+      "to": "api/_lib/handlers/trust.ts::resumeWorkflow::function"
+    }
+  ],
+  "file": "api/_lib/startup.js",
+  "intent": [
+    {
+      "date": "2026-04-07T01:51:45+01:00",
+      "hash": "09a29db7d7e1029bd17268992f984e9c202ea340",
+      "kind": "commit",
+      "message": "fix: gracefully handle missing last_activity_at column - skip orphan recovery if column not migrated yet"
+    },
+    {
+      "date": "2026-04-07T00:22:30+01:00",
+      "hash": "8dd0644f74a7c1cbdcfdb0985cd36adbf540ace4",
+      "kind": "commit",
+      "message": "feat(02-03): add manual pause/resume with state preservation and orphan detection"
+    }
+  ],
+  "lastModified": 1776715979,
+  "symbols": [
+    {
+      "endLine": 110,
+      "endOffset": 3418,
+      "kind": "function",
+      "name": "runOrphanRecovery",
+      "startLine": 12,
+      "startOffset": 490,
+      "symbolId": "api/_lib/startup.js::runOrphanRecovery::function"
+    },
+    {
+      "endLine": 129,
+      "endOffset": 4035,
+      "kind": "function",
+      "name": "initStartup",
+      "startLine": 118,
+      "startOffset": 3659,
+      "symbolId": "api/_lib/startup.js::initStartup::function"
+    }
+  ]
+}

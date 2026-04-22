@@ -1,0 +1,39 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "f9ccc665d3a5bd1c95bc66fd7c94295c8c73d58824e2ab27a4823b85ad92d58f",
+  "edges": [
+    {
+      "from": "src/components/OnboardingWizard.jsx::OnboardingWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/OnboardingWizard.jsx::OnboardingWizard::variable",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/OnboardingWizard.jsx::OnboardingWizard::variable",
+      "kind": "imports",
+      "to": "src/contexts/UserContext.tsx::useUser::function"
+    }
+  ],
+  "file": "src/components/OnboardingWizard.jsx",
+  "intent": [
+    {
+      "date": "2026-03-28T13:01:24+00:00",
+      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "kind": "commit",
+      "message": "refactor: complete P2-P3 architecture audit tasks"
+    },
+    {
+      "date": "2026-03-17T13:37:24+00:00",
+      "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
+      "kind": "commit",
+      "message": "refactor: add extracted large component and viewer files"
+    }
+  ],
+  "lastModified": 1776715983,
+  "symbols": []
+}

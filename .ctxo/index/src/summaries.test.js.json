@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "c0befb9fdf2459594d9a81b92a3f46a23868be5c1f383444564d81caeb1237d4",
+  "edges": [
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "summaries.ts::checkSummaryStatus::function"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "summaries.ts::storeSummaries::function"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "summaries.ts::buildSummaryContext::function"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "summaries.ts::L0_PROMPT::variable"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "summaries.ts::L1_PROMPT::variable"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "uri.ts::contentHash::function"
+    },
+    {
+      "from": "src/summaries.test.js::summaries.test::variable",
+      "kind": "imports",
+      "to": "api.ts::fileSummaries::function"
+    }
+  ],
+  "file": "src/summaries.test.js",
+  "intent": [
+    {
+      "date": "2026-03-28T11:54:59+00:00",
+      "hash": "0dce87175efab3c2733399fc74ca33692f324639",
+      "kind": "commit",
+      "message": "refactor: complete architecture audit P0-P2 items"
+    }
+  ],
+  "lastModified": 1776715984,
+  "symbols": []
+}
