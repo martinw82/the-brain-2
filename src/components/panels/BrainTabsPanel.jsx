@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { HealthBar, BadgeStatus, Dots } from '../UI/SmallComponents.jsx';
 import ProgressTrends from '../ProgressTrends.jsx';
 import WeeklyReviewPanel from '../WeeklyReviewPanel.jsx';
@@ -104,6 +104,8 @@ export default function BrainTabsPanel({ ctx }) {
     copy,
     showToast,
   } = ctx;
+
+  const [showAllTasks, setShowAllTasks] = useState(false);
 
   return (
     <>
@@ -620,6 +622,19 @@ export default function BrainTabsPanel({ ctx }) {
                 ↻ File
               </button>
             </div>
+            {tasks.filter((t) => t.status !== 'complete').length > 5 && (
+              <button
+                style={{
+                  ...S.btn('ghost'),
+                  fontSize: 8,
+                  padding: '2px 4px',
+                }}
+                onClick={() => setShowAllTasks(!showAllTasks)}
+                title={showAllTasks ? 'Show less' : 'Show all pending tasks'}
+              >
+                {showAllTasks ? '▲ Less' : '▼ All'}
+              </button>
+            )}
             {tasksLoading ? (
               <div style={{ fontSize: 10, color: C.dim }}>Loading tasks...</div>
             ) : tasks.filter((t) => t.status !== 'complete').length === 0 ? (
@@ -636,7 +651,10 @@ export default function BrainTabsPanel({ ctx }) {
               >
                 {tasks
                   .filter((t) => t.status !== 'complete')
-                  .slice(0, 5)
+                  .slice(
+                    showAllTasks ? undefined : 0,
+                    showAllTasks ? undefined : 5
+                  )
                   .map((task) => {
                     const project = projects.find(
                       (p) => p.id === task.project_id
