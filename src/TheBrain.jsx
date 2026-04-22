@@ -284,6 +284,7 @@ export default function TheBrain({
     project_id: '',
     assignee_type: 'human',
     assignee_id: 'user',
+    due_date: '',
   });
   const [taskAgents, setTaskAgents] = useState([]);
   const [taskLoadingAgents, setTaskLoadingAgents] = useState(false);
@@ -2440,7 +2441,11 @@ export default function TheBrain({
             style={{ ...S.sel, marginBottom: 8 }}
             value={newProjForm.framework}
             onChange={(e) =>
-              setNewProjForm((f) => ({ ...f, framework: e.target.value, phase: e.target.value === 'buidl' ? 'BOOTSTRAP' : 'TODO' }))
+              setNewProjForm((f) => ({
+                ...f,
+                framework: e.target.value,
+                phase: e.target.value === 'buidl' ? 'BOOTSTRAP' : 'TODO',
+              }))
             }
           >
             <option value="buidl">BUIDL (Business)</option>
@@ -2463,7 +2468,10 @@ export default function TheBrain({
                 ? templates
                     .find((t) => t.id === newProjForm.templateId)
                     .config.phases.map((p) => <option key={p}>{p}</option>)
-                : (FRAMEWORKS[newProjForm.framework]?.phases || FRAMEWORKS.buidl.phases).map((p) => <option key={p}>{p}</option>)}
+                : (
+                    FRAMEWORKS[newProjForm.framework]?.phases ||
+                    FRAMEWORKS.buidl.phases
+                  ).map((p) => <option key={p}>{p}</option>)}
             </select>
           )}
           <textarea
@@ -3255,6 +3263,26 @@ export default function TheBrain({
                   <option value="high">High</option>
                   <option value="critical">Critical</option>
                 </select>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label
+                  style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 4,
+                    display: 'block',
+                  }}
+                >
+                  Due Date
+                </label>
+                <input
+                  type="date"
+                  style={S.input}
+                  value={taskForm.due_date}
+                  onChange={(e) =>
+                    setTaskForm((f) => ({ ...f, due_date: e.target.value }))
+                  }
+                />
               </div>
             </div>
 

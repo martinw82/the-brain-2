@@ -115,7 +115,8 @@ export default function useProjectLifecycle(deps) {
     const template = templates.find((t) => t.id === form.templateId);
     // Use framework registry to determine initial phase + active folders
     const templateName = template?.name || 'BUIDL Framework';
-    const frameworkKey = TEMPLATE_TO_FRAMEWORK[templateName] || form.framework || 'buidl';
+    const frameworkKey =
+      TEMPLATE_TO_FRAMEWORK[templateName] || form.framework || 'buidl';
     const firstPhase = getFirstPhase(frameworkKey);
     const phase = firstPhase?.id || form.phase || 'bootstrap';
     const phaseConfig = getPhaseConfig(frameworkKey, phase);
@@ -138,13 +139,24 @@ export default function useProjectLifecycle(deps) {
       ['dev', 'strategy'],
       [],
       // Use template config for phases, but framework phases for active folders
-      template?.config || { phases: getFirstPhase(frameworkKey)?.id ? [getFirstPhase(frameworkKey).id] : [], folders: phaseConfig?.activeFolders || ['system', 'project-artifacts'] },
+      template?.config || {
+        phases: getFirstPhase(frameworkKey)?.id
+          ? [getFirstPhase(frameworkKey).id]
+          : [],
+        folders: phaseConfig?.activeFolders || ['system', 'project-artifacts'],
+      }
     );
     proj.areaId = form.areaId || null;
     setProjects((prev) => [...prev, proj]);
     setFocusId(id);
     setModal(null);
-    setNewProjForm({ name: '', emoji: '📁', phase: phase, framework: frameworkKey, desc: '' });
+    setNewProjForm({
+      name: '',
+      emoji: '📁',
+      phase: phase,
+      framework: frameworkKey,
+      desc: '',
+    });
     try {
       await projectsApi.create(proj);
       for (const [path, content] of Object.entries(proj.files)) {

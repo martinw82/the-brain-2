@@ -58,7 +58,12 @@ function parsePendingGate(pendingGate) {
   }
 }
 
-export default function TrustApprovalPanel({ token, projectFilter = null, onFileClick = null, onNavigateToProject = null }) {
+export default function TrustApprovalPanel({
+  token,
+  projectFilter = null,
+  onFileClick = null,
+  onNavigateToProject = null,
+}) {
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -111,7 +116,7 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
     setDecidingId(item.instance_id);
     try {
       const gateData = parsePendingGate(item.pending_gate);
-      
+
       // Step 1: Record the trust decision
       const res = await fetch('/api/data?resource=trust', {
         method: 'POST',
@@ -130,41 +135,53 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
       });
 
       if (!res.ok) throw new Error('Decision failed');
-      
+
       // Step 2: If approved, also notify the workflow runner to continue
       if (decision === 'approved') {
         // Find and complete the associated approval task
         try {
-          const tasksRes = await fetch(`/api/data?resource=tasks&workflow_instance_id=${item.instance_id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          const tasksRes = await fetch(
+            `/api/data?resource=tasks&workflow_instance_id=${item.instance_id}`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
           if (tasksRes.ok) {
             const tasksData = await tasksRes.json();
-            const approvalTask = tasksData.tasks?.find(t => 
-              t.workflow_instance_id === item.instance_id && 
-              t.status !== 'complete' &&
-              t.status !== 'cancelled'
+            const approvalTask = tasksData.tasks?.find(
+              (t) =>
+                t.workflow_instance_id === item.instance_id &&
+                t.status !== 'complete' &&
+                t.status !== 'cancelled'
             );
             if (approvalTask) {
               // Complete the task to trigger workflow advancement
-              await fetch(`/api/data?resource=tasks&id=${approvalTask.id}&action=complete`, {
-                method: 'PUT',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ result_summary: notes || 'Approved via Trust Panel' }),
-              });
+              await fetch(
+                `/api/data?resource=tasks&id=${approvalTask.id}&action=complete`,
+                {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({
+                    result_summary: notes || 'Approved via Trust Panel',
+                  }),
+                }
+              );
               // Notify workflow runner
               await onTaskComplete(approvalTask.id);
             }
           }
         } catch (taskErr) {
-          console.warn('[TrustPanel] Failed to complete approval task:', taskErr);
+          console.warn(
+            '[TrustPanel] Failed to complete approval task:',
+            taskErr
+          );
           // Don't fail the whole approval if task completion fails
         }
       }
-      
+
       setNotes('');
       await fetchPending();
     } catch (e) {
@@ -256,141 +273,159 @@ export default function TrustApprovalPanel({ token, projectFilter = null, onFile
       {pending.map((item) => {
         const gateData = parsePendingGate(item.pending_gate);
         return (
-        <div
-          key={item.instance_id}
-          style={{
-            background: C.surface,
-            border: `1px solid ${C.border}`,
-            borderRadius: 8,
-            padding: 14,
-            marginBottom: 10,
-          }}
-        >
           <div
+            key={item.instance_id}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 8,
+              background: C.surface,
+              border: `1px solid ${C.border}`,
+              borderRadius: 8,
+              padding: 14,
+              marginBottom: 10,
             }}
           >
-            <span
+            <div
               style={{
-                background: tierColors[item.current_tier] || C.muted,
-                color: '#000',
-                padding: '1px 6px',
-                borderRadius: 4,
-                fontSize: 10,
-                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                marginBottom: 8,
               }}
             >
-              Tier {item.current_tier} —{' '}
-              {TIER_LABELS[item.current_tier] || 'Unknown'}
-            </span>
-            <span style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>
-              {gateData?.step_label || gateData?.step_id || 'Unknown Step'}
-            </span>
-          </div>
-
-          <div style={{ color: C.muted, fontSize: 11, marginBottom: 8 }}>
-            Workflow: {item.workflow_id}
-            {item.project_id && ` | Project: ${item.project_id}`}
-            {` | Runs: ${item.run_count} | Approvals: ${item.approval_count}`}
-            {gateData?.paused_at && ` | Paused: ${new Date(gateData.paused_at).toLocaleString()}`}
-          </div>
-
-          {/* Output Files Section */}
-          {gateData?.output_uris && gateData.output_uris.length > 0 ? (
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ color: C.muted, fontSize: 10, marginBottom: 4, textTransform: 'uppercase' }}>
-                Output Files ({gateData.output_uris.length}):
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {gateData.output_uris.map((uri, idx) => {
-                  const filePath = parseBrainUri(uri);
-                  const displayName = filePath ? filePath.split('/').pop() : uri;
-                  return (
-                    <div
-                      key={idx}
-                      onClick={() => handleFileClick(uri, item.project_id)}
-                      style={{
-                        color: C.blue2,
-                        fontSize: 11,
-                        cursor: onFileClick || onNavigateToProject ? 'pointer' : 'default',
-                        textDecoration: onFileClick || onNavigateToProject ? 'underline' : 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                      }}
-                      title={filePath || uri}
-                    >
-                      <span>📄</span>
-                      <span>{displayName}</span>
-                    </div>
-                  );
-                })}
-              </div>
+              <span
+                style={{
+                  background: tierColors[item.current_tier] || C.muted,
+                  color: '#000',
+                  padding: '1px 6px',
+                  borderRadius: 4,
+                  fontSize: 10,
+                  fontWeight: 600,
+                }}
+              >
+                Tier {item.current_tier} —{' '}
+                {TIER_LABELS[item.current_tier] || 'Unknown'}
+              </span>
+              <span style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>
+                {gateData?.step_label || gateData?.step_id || 'Unknown Step'}
+              </span>
             </div>
-          ) : (
-            <div style={{ marginBottom: 12, color: C.amber, fontSize: 11 }}>
-              ⚠️ No output files recorded for this step
-            </div>
-          )}
 
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <input
-              type="text"
-              placeholder="Notes (optional)"
-              value={decidingId === item.instance_id ? notes : ''}
-              onChange={(e) => {
-                setDecidingId(item.instance_id);
-                setNotes(e.target.value);
-              }}
-              style={{
-                flex: 1,
-                background: C.bg,
-                border: `1px solid ${C.border}`,
-                color: C.text,
-                padding: '5px 8px',
-                borderRadius: 4,
-                fontSize: 11,
-                fontFamily: 'monospace',
-              }}
-            />
-            <button
-              onClick={() => handleDecision(item, 'approved')}
-              disabled={decidingId === item.instance_id}
-              style={{
-                background: C.green,
-                color: '#000',
-                border: 'none',
-                padding: '5px 12px',
-                borderRadius: 4,
-                cursor: 'pointer',
-                fontSize: 11,
-                fontWeight: 600,
-              }}
-            >
-              Approve
-            </button>
-            <button
-              onClick={() => handleDecision(item, 'rejected')}
-              disabled={decidingId === item.instance_id}
-              style={{
-                background: C.red,
-                color: '#fff',
-                border: 'none',
-                padding: '5px 12px',
-                borderRadius: 4,
-                cursor: 'pointer',
-                fontSize: 11,
-                fontWeight: 600,
-              }}
-            >
-              Reject
-            </button>
+            <div style={{ color: C.muted, fontSize: 11, marginBottom: 8 }}>
+              Workflow: {item.workflow_id}
+              {item.project_id && ` | Project: ${item.project_id}`}
+              {` | Runs: ${item.run_count} | Approvals: ${item.approval_count}`}
+              {gateData?.paused_at &&
+                ` | Paused: ${new Date(gateData.paused_at).toLocaleString()}`}
+            </div>
+
+            {/* Output Files Section */}
+            {gateData?.output_uris && gateData.output_uris.length > 0 ? (
+              <div style={{ marginBottom: 12 }}>
+                <div
+                  style={{
+                    color: C.muted,
+                    fontSize: 10,
+                    marginBottom: 4,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Output Files ({gateData.output_uris.length}):
+                </div>
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+                >
+                  {gateData.output_uris.map((uri, idx) => {
+                    const filePath = parseBrainUri(uri);
+                    const displayName = filePath
+                      ? filePath.split('/').pop()
+                      : uri;
+                    return (
+                      <div
+                        key={idx}
+                        onClick={() => handleFileClick(uri, item.project_id)}
+                        style={{
+                          color: C.blue2,
+                          fontSize: 11,
+                          cursor:
+                            onFileClick || onNavigateToProject
+                              ? 'pointer'
+                              : 'default',
+                          textDecoration:
+                            onFileClick || onNavigateToProject
+                              ? 'underline'
+                              : 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 6,
+                        }}
+                        title={filePath || uri}
+                      >
+                        <span>📄</span>
+                        <span>{displayName}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div style={{ marginBottom: 12, color: C.amber, fontSize: 11 }}>
+                ⚠️ No output files recorded for this step
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="text"
+                placeholder="Notes (optional)"
+                value={decidingId === item.instance_id ? notes : ''}
+                onChange={(e) => {
+                  setDecidingId(item.instance_id);
+                  setNotes(e.target.value);
+                }}
+                style={{
+                  flex: 1,
+                  background: C.bg,
+                  border: `1px solid ${C.border}`,
+                  color: C.text,
+                  padding: '5px 8px',
+                  borderRadius: 4,
+                  fontSize: 11,
+                  fontFamily: 'monospace',
+                }}
+              />
+              <button
+                onClick={() => handleDecision(item, 'approved')}
+                disabled={decidingId === item.instance_id}
+                style={{
+                  background: C.green,
+                  color: '#000',
+                  border: 'none',
+                  padding: '5px 12px',
+                  borderRadius: 4,
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                Approve
+              </button>
+              <button
+                onClick={() => handleDecision(item, 'rejected')}
+                disabled={decidingId === item.instance_id}
+                style={{
+                  background: C.red,
+                  color: '#fff',
+                  border: 'none',
+                  padding: '5px 12px',
+                  borderRadius: 4,
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                Reject
+              </button>
+            </div>
           </div>
-        </div>
         );
       })}
     </div>

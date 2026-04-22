@@ -104,8 +104,7 @@ export async function hybridSearch(db, query, options = {}) {
 
   // Fallback: SQL/keyword search on l1_summary
   const searchTerm = `%${query}%`;
-  const [rows] = await db.execute(
-    const limitVal = Math.max(1, Math.min(100, limit || 50));
+  const limitVal = Math.max(1, Math.min(100, limit || 50));
   const [rows] = await db.execute(
     `SELECT re.*, 'sql' as method 
      FROM rel_entities re

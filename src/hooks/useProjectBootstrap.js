@@ -118,7 +118,7 @@ export default function useProjectBootstrap(deps) {
         { ...s, id: res.id || s.id, project: projId },
       ]);
       showToast('✓ Bootstrap files saved');
-      
+
       // ── SYNC TO REL ───────────────────────────────────────────────
       // Update project phase in REL after bootstrap completes
       try {

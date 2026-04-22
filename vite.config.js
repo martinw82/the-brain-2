@@ -1,11 +1,12 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  
+
   // Proxy API requests to local server when developing locally
   server: {
+    host: '0.0.0.0',
     proxy: {
       '/api/': {
         target: 'http://localhost:3100',
@@ -13,8 +14,8 @@ export default defineConfig({
       },
     },
   },
-  
-  build: { 
+
+  build: {
     outDir: 'dist',
     rollupOptions: {
       // Mark Node.js built-ins as external so they're not bundled
@@ -39,13 +40,11 @@ export default defineConfig({
         'timers',
         'dgram',
         'dns',
-      ]
-    }
+      ],
+    },
   },
   // Don't try to bundle server-side code
   optimizeDeps: {
-    exclude: [
-      'api',
-    ]
-  }
-})
+    exclude: ['api'],
+  },
+});
