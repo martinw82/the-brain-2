@@ -63,6 +63,7 @@ import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
 import handleNotes from './_lib/handlers/notes.js';
+import handleProviders from './provider-diagnostics.js';
 import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -460,6 +461,15 @@ ${content}
   'notes-link-project': handleNotes,
   'notes-suggest': handleNotes,
   'notes-auto-link': handleNotes,
+
+  // provider diagnostics
+  'provider-diagnostics': handleProviders,
+  'provider-test': handleProviders,
+  'provider-diagnostics-test': handleProviders,
+  'provider-diagnostics-history': handleProviders,
+  'provider-diagnostics-toggle': handleProviders,
+  'provider-diagnostics-reorder': handleProviders,
+  'provider-diagnostics-synthesize': handleProviders,
 };
 
 // Inline handler for user-ai-settings to avoid cached build issues

@@ -519,7 +519,26 @@ export const userAISettings = {
 
 // ── PROVIDER TEST (Sprint 1.6-01) ──────────────────────────────
 export const providerTest = {
-  test: (params) => post(`${BASE}/api/provider-test`, params),
+  test: ({ provider, model, prompt, timeoutMs = 20000 }) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error('Request timeout after 20s'));
+      }, timeoutMs);
+
+      post(`${BASE}/api/provider-diagnostics?action=test`, {
+        providerId: provider,
+        modelId: model,
+        prompt,
+      })
+        .then((result) => {
+          clearTimeout(timer);
+          resolve(result);
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+    }),
 };
 
 // ── PROVIDER DIAGNOSTICS (Phase 8) ───────────────────────────────

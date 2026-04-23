@@ -824,11 +824,14 @@ export default async function handleWorkflows(
     }
 
     // DELETE /api/data?resource=workflow-instances&action=cleanup-stale
-    // Cleanup stale workflow instances stuck in awaiting_approval (orphaned approvals)
+    // Cleanup stale/orphaned workflow instances:
+    // 1. Stuck in awaiting_approval with a newer instance (orphaned approvals)
+    // 2. Stale running instances with no recent activity
     if (req.method === 'DELETE' && action === 'cleanup-stale') {
-      // Find instances in awaiting_approval that have a newer running instance
-      // for the same workflow template and project
-      const [staleInstances] = await db.execute(
+      let deletedCount = 0;
+
+      // 1. Find orphaned approvals (awaiting_approval that have a newer instance)
+      const [staleApprovals] = await db.execute(
         `SELECT wi.id 
          FROM workflow_instances wi
          INNER JOIN workflow_instances newer ON 
@@ -842,14 +845,36 @@ export default async function handleWorkflows(
         [userId]
       );
 
-      let deletedCount = 0;
-      for (const { id: staleId } of staleInstances) {
-        // Cascade delete tasks first
+      for (const { id: staleId } of staleApprovals) {
+        // Cascade delete associated tasks first
         await db.execute(
           'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
           [staleId, userId]
         );
         // Delete the stale instance
+        const [result] = await db.execute(
+          'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        if (result.affectedRows > 0) {
+          deletedCount++;
+        }
+      }
+
+      // 2. Find stale running instances (no activity for 5+ minutes)
+      const [staleRunning] = await db.execute(
+        `SELECT id FROM workflow_instances 
+         WHERE user_id = ? 
+           AND status = 'running' 
+           AND (last_activity_at IS NULL OR last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`,
+        [userId]
+      );
+
+      for (const { id: staleId } of staleRunning) {
+        await db.execute(
+          'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
         const [result] = await db.execute(
           'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
           [staleId, userId]

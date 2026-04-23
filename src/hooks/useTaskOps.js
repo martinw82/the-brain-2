@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { tasks as tasksApi, agentExecution } from '../api.js';
 
 /**
@@ -15,34 +15,54 @@ export default function useTaskOps(deps) {
     showToast,
   } = deps;
 
+  // Map REL entity to UI task shape
+  const mapRelTaskToUiShape = (t) => ({
+    id: t.uri.replace('task:', ''),
+    title: t.l1_summary,
+    project_id: t.domain,
+    priority: t.metadata?.priority || 'medium',
+    due_date: t.metadata?.due_date || '',
+    status: t.status,
+    assignee_type: t.metadata?.assignee_type || 'human',
+    assignee_id: t.metadata?.assignee_id || 'user',
+  });
+
+  // Fetch all tasks from both sources and merge
+  const fetchAllTasks = async () => {
+    // Load UI tasks from tasks table
+    const data = await tasksApi.myTasks();
+    const uiTasks = data && data.tasks ? data.tasks : [];
+
+    // Load REL tasks (type=Task) from knowledge graph
+    let relTasks = [];
+    try {
+      const relRes = await fetch('/api/data?resource=rel&type=Task');
+      const relData = await relRes.json();
+      if (relData.entities) {
+        relTasks = relData.entities
+          .filter((t) => t.status !== 'complete')
+          .map(mapRelTaskToUiShape);
+      }
+    } catch (e) {
+      console.error('REL tasks load error:', e);
+    }
+
+    // Merge with deduplication (UI tasks take precedence on id conflict)
+    const tasksMap = new Map();
+    relTasks.forEach((t) => {
+      tasksMap.set(t.id, t);
+    });
+    uiTasks.forEach((t) => {
+      tasksMap.set(t.id, t);
+    });
+    return Array.from(tasksMap.values());
+  };
+
   const loadTasks = async () => {
     try {
       setTasksLoading(true);
-      const data = await tasksApi.myTasks();
-      if (data && data.tasks && data.tasks.length > 0) {
-        setTasks(data.tasks);
-      } else {
-        // Fallback: load from REL if tasks API empty
-        const relRes = await fetch(
-          'http://localhost:3100/api/data?resource=rel&type=Task'
-        );
-        const relData = await relRes.json();
-        if (relData.entities) {
-          const relTasks = relData.entities
-            .filter((t) => t.status !== 'complete')
-            .map((t) => ({
-              id: t.uri.replace('task:', ''),
-              title: t.l1_summary,
-              project_id: t.domain,
-              priority: t.metadata?.priority || 'medium',
-              due_date: t.metadata?.due_date || '',
-              status: t.status,
-              assignee_type: t.metadata?.assignee_type || 'human',
-              assignee_id: t.metadata?.assignee_id || 'user',
-            }));
-          setTasks(relTasks);
-        }
-      }
+      const merged = await fetchAllTasks();
+      setTasks(merged);
     } catch (e) {
       console.error('Tasks load error:', e);
     } finally {
@@ -73,10 +93,8 @@ export default function useTaskOps(deps) {
       pollCountRef.current++;
 
       try {
-        const data = await tasksApi.myTasks();
-        if (data?.tasks) {
-          setTasks(data.tasks);
-        }
+        const merged = await fetchAllTasks();
+        setTasks(merged);
       } catch (e) {
         console.error('[TaskOps] Poll error:', e.message);
       }

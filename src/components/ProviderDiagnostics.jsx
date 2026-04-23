@@ -460,15 +460,24 @@ function TestTab() {
 
   const testSingleCard = async (card) => {
     const key = card.cardKey;
+    console.log('[ProviderDiag] Starting test for', key);
     setTestingCards((prev) => new Set([...prev, key]));
     try {
+      console.log('[ProviderDiag] Calling providerTest.test for', key);
       const result = await providerTest.test({
         provider: card.providerKey,
         model: card.model.id,
         prompt: testPrompt,
       });
+      console.log(
+        '[ProviderDiag] Result for',
+        key,
+        'status:',
+        result?.status || result?.success
+      );
       setResults((prev) => ({ ...prev, [key]: result }));
     } catch (err) {
+      console.error('[ProviderDiag] Error for', key, err);
       setResults((prev) => ({
         ...prev,
         [key]: {
@@ -480,12 +489,13 @@ function TestTab() {
           durationMs: 0,
         },
       }));
+    } finally {
+      setTestingCards((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
     }
-    setTestingCards((prev) => {
-      const next = new Set(prev);
-      next.delete(key);
-      return next;
-    });
   };
 
   const testAllCards = async () => {

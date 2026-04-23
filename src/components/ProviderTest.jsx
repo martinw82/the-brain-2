@@ -223,15 +223,28 @@ export default function ProviderTest() {
 
   const testSingleCard = async (card) => {
     const key = card.cardKey;
+    console.log('[ProviderTest] Starting test for', key);
     setTestingCards((prev) => new Set([...prev, key]));
     try {
+      console.log('[ProviderTest] Calling providerTest.test for', key);
       const result = await providerTest.test({
         provider: card.providerKey,
         model: card.model.id,
         prompt: testPrompt,
       });
-      setResults((prev) => ({ ...prev, [key]: result }));
+      console.log('[ProviderTest] RAW result for', key, ':', result);
+      console.log(
+        '[ProviderTest] result.status:',
+        result?.status,
+        'result.success:',
+        result?.success
+      );
+      setResults((prev) => {
+        console.log('[ProviderTest] Setting result for', key, result);
+        return { ...prev, [key]: result };
+      });
     } catch (err) {
+      console.error('[ProviderTest] Error for', key, err);
       setResults((prev) => ({
         ...prev,
         [key]: {
@@ -243,12 +256,13 @@ export default function ProviderTest() {
           durationMs: 0,
         },
       }));
+    } finally {
+      setTestingCards((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
     }
-    setTestingCards((prev) => {
-      const next = new Set(prev);
-      next.delete(key);
-      return next;
-    });
   };
 
   const testAllCards = async () => {
