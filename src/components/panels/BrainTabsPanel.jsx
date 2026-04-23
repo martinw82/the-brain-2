@@ -188,6 +188,19 @@ export default function BrainTabsPanel({ ctx }) {
     }
   };
 
+  const handleDeleteIdea = async () => {
+    if (!editingIdea) return;
+    try {
+      await ideasApi.delete(editingIdea.id);
+      setIdeas((prev) => prev.filter((i) => i.id !== editingIdea.id));
+      showToast('✓ Idea deleted');
+      closeIdeaModal();
+    } catch (e) {
+      console.error('Idea delete error:', e);
+      showToast('⚠ Failed to delete idea');
+    }
+  };
+
   return (
     <>
       {mainTab === 'command' && (
