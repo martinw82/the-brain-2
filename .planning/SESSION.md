@@ -1,8 +1,39 @@
 ---
-last_updated: 2026-04-23T01:46:00+08:00
+last_updated: 2026-04-24T01:40:00+08:00
 ---
 
-## Session: 2026-04-23 — Multi-Area Bug Fixes & Idea Banking Improvements
+## Session: 2026-04-24 — Staging Actions Fix & Continued Debugging
+
+**What:** Fixed missing `updateStagingStatus` prop causing Staging tab buttons (Approve/Reject/Defer) to throw `ReferenceError` and do nothing. Continued systematic debugging of remaining tabs.
+
+**Bugs fixed:**
+
+13. **Staging actions broken** — approve/reject/defer buttons did nothing due to missing function in context (commit `ba0fb4f`)
+
+**Root cause:**
+
+- `BrainTabsPanel.jsx` called `updateStagingStatus(item.id, s)` for staging item actions.
+- `TheBrain.jsx` did not include `updateStagingStatus` in the `ctx` object passed to `BrainTabsPanel`.
+- Function was in `useStagingOps` and passed to `HubEditorPanel`, but not to `BrainTabsPanel`.
+
+**Fix:**
+
+- Added `updateStagingStatus` to both:
+  - `BrainTabsPanel.jsx` destructured `ctx` props
+  - `TheBrain.jsx` spread when rendering `BrainTabsPanel`
+
+**Files changed:**
+
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+
+**Commits:** `ba0fb4f`
+
+**Next:** Continue tab-by-tab UI audit (Projects, Tasks, etc.) to catch any remaining missing props or bugs.
+
+---
+
+## Session: 2026-04-23 — Orphaned waiting_for_worker & Ghost Pending Jobs Fix
 
 **What:** Fixed Provider Test UI, orphan cleanup, aborted status, rate limits, Weekly Review aggregation, REL Entries display, then consolidated documentation. Finally, addressed Ideas tab: added project linking on creation and "Promote to Staging" button for enrichment.
 

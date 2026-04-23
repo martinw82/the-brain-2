@@ -348,6 +348,40 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
+### ✅ 04-24: Staging actions (Approve/Reject/Defer) broken — RESOLVED
+
+**Opened:** 2026-04-24 | **Resolved:** 2026-04-24
+
+**Problem:**
+
+- In the Staging tab, clicking any action button (Approve, Reject, Defer) does nothing.
+- Browser console: `ReferenceError: UpdateStagingStatus is not defined` (onclick)
+- The staging item status never changes.
+
+**Root cause:**
+
+- `BrainTabsPanel.jsx` uses `updateStagingStatus(item.id, s)` in button onClick handlers (line ~1712).
+- `updateStagingStatus` is provided via `ctx` prop from `TheBrain.jsx` (from `useStagingOps`).
+- `TheBrain.jsx` did not include `updateStagingStatus` in the `ctx` object passed to `BrainTabsPanel` (only passed addStaging, addIdea, etc.).
+- Result: The identifier was not in scope → ReferenceError.
+
+**Fix applied:**
+
+- Added `updateStagingStatus` to the destructured props in `BrainTabsPanel.jsx`.
+- Added `updateStagingStatus` to the `ctx` spread in `TheBrain.jsx` when rendering `BrainTabsPanel`.
+
+**Files Modified:**
+
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+
+**Evidence:**
+
+- Staging action buttons now trigger status changes (Approve/Reject/Defer) without console errors.
+- UI updates accordingly; items move between columns.
+
+---
+
 ## 📋 UNIFICATION SESSION - Technical Debt Cleanup
 
 **Proposed Date:** Soon
