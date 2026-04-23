@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { worker } from '../api.js';
+import { worker, token } from '../api.js';
 import { C, S } from '../utils/constants.js';
 import WorkerManagement from './WorkerManagement.jsx';
 
@@ -44,6 +44,28 @@ export default function WorkerStatusPanel({ projectId }) {
     if (seconds < 60) return 'just now';
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
     return `${Math.floor(seconds / 3600)}h ago`;
+  };
+
+  const cleanOrphanedJobs = async () => {
+    try {
+      const res = await fetch(
+        '/api/data?resource=workflow-instances&action=cleanup-stale',
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token.get()}` },
+        }
+      );
+      if (!res.ok) throw new Error('Cleanup failed');
+      const data = await res.json();
+      showToast(`Cleaned ${data.deleted || 0} orphaned item(s)`);
+      // Refresh both worker status and parent workflow list
+      await loadWorkerStatus();
+      if (window.refreshTrustPanel) window.refreshTrustPanel();
+      // Also try to refresh WorkflowRunner if present
+      if (window.refreshWorkflows) window.refreshWorkflows();
+    } catch (e) {
+      showToast('Cleanup failed: ' + e.message);
+    }
   };
 
   const getStatusIcon = (status) => {
@@ -95,6 +117,23 @@ export default function WorkerStatusPanel({ projectId }) {
             >
               {pendingJobs} pending
             </span>
+          )}
+          {pendingJobs > 0 && (
+            <button
+              style={{
+                fontSize: 9,
+                color: C.red,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '2px 6px',
+                textDecoration: 'underline',
+              }}
+              onClick={cleanOrphanedJobs}
+              title="Clear orphaned job queue entries"
+            >
+              Clear
+            </button>
           )}
           <button
             onClick={() => setShowManageModal(true)}
