@@ -256,6 +256,7 @@ export default async function handleSessions(
         const start = new Date(weekStart);
         const end = new Date(start);
         end.setDate(start.getDate() + 7);
+        const nextMondayStr = end.toISOString().split('T')[0];
 
         // Aggregation queries (all in parallel)
         const [
