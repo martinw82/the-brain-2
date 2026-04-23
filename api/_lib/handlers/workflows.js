@@ -945,16 +945,16 @@ export default async function handleWorkflows(
 
       return ok(res, { success: true, deleted: deletedCount });
     }
-  }
 
-  // Additional cleanup: brute-force clear all pending jobs for user
-  if (req.method === 'DELETE' && action === 'clear-pending-jobs') {
-    const [result] = await db.execute(
-      `DELETE FROM job_queue WHERE user_id = ? AND status = 'pending'`,
-      [userId]
-    );
-    const deletedCount = result.affectedRows || 0;
-    return ok(res, { success: true, deleted: deletedCount });
+    // Additional cleanup: brute-force clear all pending jobs for user
+    if (req.method === 'DELETE' && action === 'clear-pending-jobs') {
+      const [result] = await db.execute(
+        `DELETE FROM job_queue WHERE user_id = ? AND status = 'pending'`,
+        [userId]
+      );
+      const deletedCount = result.affectedRows || 0;
+      return ok(res, { success: true, deleted: deletedCount });
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════
