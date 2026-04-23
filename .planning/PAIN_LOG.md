@@ -930,6 +930,8 @@ All queries run in parallel via `Promise.all`. Date boundaries use week start (M
 
 **Note:** The DB `staging` table lacks `folder_path`/`filed_at` columns (migration incomplete). Staging completion now uses `status` change (approved/rejected/deferred) as proxy. This will become accurate once schema is fully migrated.
 
+**Hotfix (2026-04-23):** Fixed `ReferenceError: nextMondayStr is not defined` — added missing variable declaration before use in aggregation queries.
+
 ---
 
 ### ✅ 04-23: Weekly Review Tab Shows Empty Stats/Sessions — RESOLVED
