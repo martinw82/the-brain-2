@@ -885,6 +885,53 @@ All 5 endpoints now return valid responses (not 500):
 
 ---
 
+### ✅ 04-23: Review Tab Shows No Checkin Data — RESOLVED
+
+**Opened:** 2026-04-23 | **Resolved:** 2026-04-23
+
+**Problem:**
+
+- Review (Weekly Review) tab displayed empty stats and no session list
+- Despite daily checkins existing in REL and `daily_checkins` table
+- UI showed "—" for all metrics
+
+**Root cause:**
+
+`api/_lib/handlers/sessions.js` GET handler for `weekly-review` only returned `{ review }`. It did not compute or include the `stats` and `sessions` fields that `WeeklyReviewPanel.jsx` expects (lines 197, 264-265, 300). The aggregation logic was missing entirely.
+
+Additionally, the initial aggregation attempt referenced `staging.filed_at` column which does not exist in the TiDB `staging` table, causing a SQL error that prevented any response.
+
+**Fix:**
+
+Enhanced the weekly-review GET handler to aggregate data from multiple tables:
+
+- **Sessions:** sum duration_minutes, list with project names (week → +7 days)
+- **Training logs:** count + total minutes from `training_logs` (date range)
+- **Outreach log:** count from `outreach_log`
+- **Daily checkins:** count, average energy, average sleep (user has 3 checkins this week)
+- **Staging done:** count of staging items with `status != 'in-review'` and `updated_at` in week (fallback since `filed_at` column missing)
+
+All queries run in parallel via `Promise.all`. Date boundaries use week start (Monday) to next Monday.
+
+**Files Modified:**
+
+- `api/_lib/handlers/sessions.js` — weekly-review GET block (lines ~250-332)
+
+**Evidence:**
+
+- Weekly Review tab now shows:
+  - Sessions: 0 (no work sessions logged this week yet)
+  - Training: 0
+  - Outreach: 0
+  - Checkins: 3/7, avg energy ~5, avg sleep ~4h
+  - Staging done: 0
+- Session list empty (expected, no sessions)
+- All stats display numbers; no more "—"
+
+**Note:** The DB `staging` table lacks `folder_path`/`filed_at` columns (migration incomplete). Staging completion now uses `status` change (approved/rejected/deferred) as proxy. This will become accurate once schema is fully migrated.
+
+---
+
 ### ✅ 04-23: Weekly Review Tab Shows Empty Stats/Sessions — RESOLVED
 
 **Opened:** 2026-04-23 | **Resolved:** 2026-04-23
