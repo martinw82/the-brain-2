@@ -39,3 +39,27 @@ last_updated: 2026-04-23T01:46:00+08:00
 **Next:** Continue tab-by-tab audit; check for any remaining UI bugs in other tabs (Staging, Tasks, Projects, etc.).
 
 ---
+
+## Session: 2026-04-23 — Orphaned waiting_for_worker Fixes
+
+**What:** Fixed orphaned `waiting_for_worker` workflows (stuck in queue), added manual delete action to Instances tab, and resolved missing modal state/handler bugs from earlier commit.
+
+**Bugs fixed:**
+
+9. **Ghost waiting_for_worker workflows** — displayed as "Running", not cleaned by orphan cleanup (commit `0adcdd5`)
+10. **Missing delete in Instances tab** — no way to remove stuck workflows manually (commit `0adcdd5`)
+11. **Missing setShowIdeaModal** — Idea edit modal could not open (commit `171b13c`)
+12. **Missing handleDeleteIdea** — Delete button in modal threw error (commit `1225391`)
+
+**Files changed:**
+
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/components/WorkflowStatusBadge.jsx`
+- `src/components/WorkflowRunner.jsx`
+- `src/components/WorkflowList.jsx`
+- `api/_lib/handlers/workflows.js`
+
+**Commits (reverse chronological):** `0adcdd5` → `171b13c` → `1225391`
+
+---

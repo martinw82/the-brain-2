@@ -999,4 +999,29 @@ This creates a staging item that inherits the idea's intent and enters the stand
 
 ---
 
+## 2026-04-23 — Orphaned waiting_for_worker Fixes
+
+### Session: Post-Crash Recovery — Orphaned Workflow Cleanup
+
+**Completed:**
+
+- Added `waiting_for_worker` status support: WorkflowStatusBadge, WorkflowRunner.
+- Extended cleanup-stale handler to delete stale `waiting_for_worker` instances.
+- Added manual delete action to WorkflowList table.
+- Fixed missing `setShowIdeaModal` state in TheBrain.jsx.
+- Fixed missing `handleDeleteIdea` in BrainTabsPanel.jsx (Idea edit modal).
+
+**Files Changed:**
+
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/components/WorkflowStatusBadge.jsx`
+- `src/components/WorkflowRunner.jsx`
+- `src/components/WorkflowList.jsx`
+- `api/_lib/handlers/workflows.js`
+
+**Next:** Verify no other orphaned statuses (e.g., `revision_needed`) need cleanup. Continue UI audit for other tabs.
+
+---
+
 _Last consolidated: 2026-04-23_

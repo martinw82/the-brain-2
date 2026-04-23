@@ -260,6 +260,74 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
+### ✅ 04-23: Stuck waiting_for_worker workflows — RESOLVED
+
+**Opened:** 2026-04-23 | **Resolved:** 2026-04-23
+
+**Problem:**
+
+- `waiting_for_worker` instances displayed as "Running" (badge fallback) and were not filterable.
+- "Clean Orphans" ignored them.
+- No manual delete action existed.
+
+**Root cause:**
+
+- Missing `waiting_for_worker` in `STATUS_CONFIG` and `STATUS_COLORS`.
+- `cleanup-stale` only covered `running` and `awaiting_approval`.
+- `WorkflowList` lacked delete button.
+
+**Fix applied:**
+
+1. Added `waiting_for_worker` to status configs (badge + runner).
+2. Extended `cleanup-stale` to delete stale `waiting_for_worker` instances.
+3. Added trash button to `WorkflowList` table; new `handleDelete` sends DELETE request.
+
+**Files Modified:**
+
+- `src/components/WorkflowStatusBadge.jsx`
+- `src/components/WorkflowRunner.jsx`
+- `api/_lib/handlers/workflows.js`
+- `src/components/WorkflowList.jsx`
+
+**Evidence:**
+
+- Stale queued workflows now removed via cleanup or manual delete; status displays correctly as amber "Waiting for Worker".
+
+---
+
+### ✅ 04-23: Stuck waiting_for_worker workflows — RESOLVED
+
+**Opened:** 2026-04-23 | **Resolved:** 2026-04-23
+
+**Problem:**
+
+- `waiting_for_worker` instances displayed as "Running" (badge fallback) and were not filterable.
+- "Clean Orphans" ignored them.
+- No manual delete action existed.
+
+**Root cause:**
+
+- Missing `waiting_for_worker` in `STATUS_CONFIG` and `STATUS_COLORS`.
+- `cleanup-stale` only covered `running` and `awaiting_approval`.
+- `WorkflowList` lacked delete button.
+
+**Fix applied:**
+
+1. Added `waiting_for_worker` to status configs (badge + runner).
+2. Extended `cleanup-stale` to delete stale `waiting_for_worker` instances.
+3. Added trash button to `WorkflowList` table; new `handleDelete` sends DELETE request.
+
+**Files Modified:**
+
+- `src/components/WorkflowStatusBadge.jsx`
+- `src/components/WorkflowRunner.jsx`
+- `api/_lib/handlers/workflows.js`
+- `src/components/WorkflowList.jsx`
+
+**Evidence:** Cleanup and manual delete verified; status badge shows correctly.
+
+---
+
 ## 📋 UNIFICATION SESSION - Technical Debt Cleanup
 
 **Proposed Date:** Soon
