@@ -279,27 +279,28 @@ export default async function handleSessions(
           db
             .execute(
               `SELECT duration_minutes FROM training_logs WHERE user_id = ? AND date >= ? AND date < ?`,
-              [userId, weekStart, end.toISOString().split('T')[0]]
+              [userId, weekStart, nextMondayStr]
             )
             .then((r) => r[0]),
           // Outreach log
           db
             .execute(
               `SELECT * FROM outreach_log WHERE user_id = ? AND date >= ? AND date < ?`,
-              [userId, weekStart, end.toISOString().split('T')[0]]
+              [userId, weekStart, nextMondayStr]
             )
             .then((r) => r[0]),
           // Daily checkins
           db
             .execute(
               `SELECT sleep_hours, energy_level FROM daily_checkins WHERE user_id = ? AND date >= ? AND date < ?`,
-              [userId, weekStart, end.toISOString().split('T')[0]]
+              [userId, weekStart, nextMondayStr]
             )
             .then((r) => r[0]),
-          // Staging done count (using filed_at as completion marker)
+          // Staging done count: items that left 'in-review' (approved/rejected/deferred) in this week
+          // Note: staging table may not have filed_at/folder_path columns in TiDB yet, so fall back to status + updated_at
           db
             .execute(
-              `SELECT COUNT(*) as cnt FROM staging WHERE user_id = ? AND filed_at >= ? AND filed_at < ?`,
+              `SELECT COUNT(*) as cnt FROM staging WHERE user_id = ? AND status != 'in-review' AND updated_at >= ? AND updated_at < ?`,
               [userId, start, end]
             )
             .then((r) => r[0][0]?.cnt || 0),
