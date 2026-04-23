@@ -295,7 +295,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
-### ✅ 04-23: Stuck waiting_for_worker workflows — RESOLVED
+### ✅ 04-23: Stuck waiting_for_worker workflows & ghost pending jobs — RESOLVED
 
 **Opened:** 2026-04-23 | **Resolved:** 2026-04-23
 
@@ -304,27 +304,38 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 - `waiting_for_worker` instances displayed as "Running" (badge fallback) and were not filterable.
 - "Clean Orphans" ignored them.
 - No manual delete action existed.
+- Job queue (`job_queue` table) retained orphaned pending entries after workflow deletion → Worker Status panel showed phantom "pending jobs" count even when no workers/jobs existed.
 
 **Root cause:**
 
 - Missing `waiting_for_worker` in `STATUS_CONFIG` and `STATUS_COLORS`.
-- `cleanup-stale` only covered `running` and `awaiting_approval`.
+- `cleanup-stale` only covered `running` and `awaiting_approval`; did not include `waiting_for_worker`.
+- Workflow instance DELETE handler did not cascade to `job_queue`.
 - `WorkflowList` lacked delete button.
+- Orphaned `job_queue` rows from pre-fix deletions remained in DB.
 
 **Fix applied:**
 
 1. Added `waiting_for_worker` to status configs (badge + runner).
-2. Extended `cleanup-stale` to delete stale `waiting_for_worker` instances.
-3. Added trash button to `WorkflowList` table; new `handleDelete` sends DELETE request.
+2. Extended `cleanup-stale` to:
+   - Delete stale `waiting_for_worker` instances (no activity >5min)
+   - Cascade delete associated tasks **and** `job_queue` entries
+   - Perform orphan sweep: delete ANY `job_queue` row where `workflow_id` no longer exists in `workflow_instances` (catches legacy orphaned jobs)
+3. Added manual DELETE action to `WorkflowList` table; DELETE handler now cascades to `job_queue` as well.
+4. `WorkflowStatusBadge` and `WorkflowRunner` display `waiting_for_worker` correctly (amber "Waiting for Worker").
 
 **Files Modified:**
 
+- `api/_lib/handlers/workflows.js` (DELETE handler, cleanup-stale action)
 - `src/components/WorkflowStatusBadge.jsx`
 - `src/components/WorkflowRunner.jsx`
-- `api/_lib/handlers/workflows.js`
 - `src/components/WorkflowList.jsx`
 
-**Evidence:** Cleanup and manual delete verified; status badge shows correctly.
+**Evidence:**
+
+- Stale queued workflows (including `waiting_for_worker`) are removed via Clean Orphans or manual delete.
+- Pending jobs count now accurate after cleanup; no phantom counts.
+- Orphaned `job_queue` rows purged automatically.
 
 ---
 

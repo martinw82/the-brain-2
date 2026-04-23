@@ -995,32 +995,32 @@ This creates a staging item that inherits the idea's intent and enters the stand
 
 **Next:** Continue debugging or start new phase. Check `.planning/ROADMAP_V2.md`.
 
-**Open issues:** See `.planning/PAIN_LOG.md`
+## **Open issues:** See `.planning/PAIN_LOG.md`
 
----
+## 2026-04-23 — Orphaned waiting_for_worker & Ghost Pending Jobs Fix
 
-## 2026-04-23 — Orphaned waiting_for_worker Fixes
-
-### Session: Post-Crash Recovery — Orphaned Workflow Cleanup
+### Session: Post-Crash Recovery — Workflow Queue Cleanup
 
 **Completed:**
 
-- Added `waiting_for_worker` status support: WorkflowStatusBadge, WorkflowRunner.
-- Extended cleanup-stale handler to delete stale `waiting_for_worker` instances.
-- Added manual delete action to WorkflowList table.
-- Fixed missing `setShowIdeaModal` state in TheBrain.jsx.
-- Fixed missing `handleDeleteIdea` in BrainTabsPanel.jsx (Idea edit modal).
+- Added `waiting_for_worker` status support (badge + runner)
+- Extended `cleanup-stale` to delete stale `waiting_for_worker` instances + cascade `job_queue`
+- Integrated orphaned `job_queue` sweep into `cleanup-stale` (deletes rows with missing workflow)
+- Manual DELETE of workflow instances now cascades to `job_queue`
+- Added manual delete button to Instances tab (`WorkflowList`)
+- Fixed missing `setShowIdeaModal` state in TheBrain.jsx
+- Fixed missing `handleDeleteIdea` in BrainTabsPanel.jsx
 
 **Files Changed:**
 
-- `src/TheBrain.jsx`
-- `src/components/panels/BrainTabsPanel.jsx`
+- `api/_lib/handlers/workflows.js`
 - `src/components/WorkflowStatusBadge.jsx`
 - `src/components/WorkflowRunner.jsx`
 - `src/components/WorkflowList.jsx`
-- `api/_lib/handlers/workflows.js`
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
 
-**Next:** Verify no other orphaned statuses (e.g., `revision_needed`) need cleanup. Continue UI audit for other tabs.
+**Next:** Verify pending_jobs count resets after cleanup; monitor for any other orphaned statuses.
 
 ---
 
