@@ -927,6 +927,9 @@ export default async function handleWorkflows(
 
       // 4. Also clean up orphaned job_queue entries (workflow_id no longer exists)
       // This catches any job_queue rows left over from manual deletions before cascade was added
+      console.log(
+        `[Cleanup-stale] Starting orphan sweep for user ${userId}...`
+      );
       const [orphanResult] = await db.execute(
         `DELETE FROM job_queue 
           WHERE user_id = ? 
@@ -935,10 +938,23 @@ export default async function handleWorkflows(
         [userId, userId]
       );
       const orphanDeleted = orphanResult.affectedRows || 0;
+      console.log(
+        `[Cleanup-stale] Orphan sweep deleted ${orphanDeleted} job_queue rows`
+      );
       deletedCount += orphanDeleted;
 
       return ok(res, { success: true, deleted: deletedCount });
     }
+  }
+
+  // Additional cleanup: brute-force clear all pending jobs for user
+  if (req.method === 'DELETE' && action === 'clear-pending-jobs') {
+    const [result] = await db.execute(
+      `DELETE FROM job_queue WHERE user_id = ? AND status = 'pending'`,
+      [userId]
+    );
+    const deletedCount = result.affectedRows || 0;
+    return ok(res, { success: true, deleted: deletedCount });
   }
 
   // ═══════════════════════════════════════════════════════════════

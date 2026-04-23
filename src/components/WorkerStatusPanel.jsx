@@ -16,6 +16,13 @@ export default function WorkerStatusPanel({ projectId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showManageModal, setShowManageModal] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  // Helper to show a temporary toast message
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3000);
+  };
 
   useEffect(() => {
     loadWorkerStatus();
@@ -48,21 +55,25 @@ export default function WorkerStatusPanel({ projectId }) {
 
   const cleanOrphanedJobs = async () => {
     try {
+      // Option 1: full cleanup (instances + orphan sweep)
+      // const res = await fetch('/api/data?resource=workflow-instances&action=cleanup-stale', {
+      //   method: 'DELETE',
+      //   headers: { Authorization: `Bearer ${token.get()}` },
+      // });
+
+      // Option 2: direct pending jobs clear (brute-force)
       const res = await fetch(
-        '/api/data?resource=workflow-instances&action=cleanup-stale',
+        '/api/data?resource=workflow-instances&action=clear-pending-jobs',
         {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token.get()}` },
         }
       );
+
       if (!res.ok) throw new Error('Cleanup failed');
       const data = await res.json();
-      showToast(`Cleaned ${data.deleted || 0} orphaned item(s)`);
-      // Refresh both worker status and parent workflow list
+      showToast(`Cleared ${data.deleted || 0} pending job(s)`);
       await loadWorkerStatus();
-      if (window.refreshTrustPanel) window.refreshTrustPanel();
-      // Also try to refresh WorkflowRunner if present
-      if (window.refreshWorkflows) window.refreshWorkflows();
     } catch (e) {
       showToast('Cleanup failed: ' + e.message);
     }
@@ -95,6 +106,22 @@ export default function WorkerStatusPanel({ projectId }) {
 
   return (
     <div style={S.card(false)}>
+      {/* Toast notification */}
+      {toastMsg && (
+        <div
+          style={{
+            padding: '6px 10px',
+            marginBottom: 8,
+            background: C.green + '20',
+            color: C.green,
+            borderRadius: 4,
+            fontSize: 10,
+          }}
+        >
+          {toastMsg}
+        </div>
+      )}
+
       <div
         style={{
           display: 'flex',
