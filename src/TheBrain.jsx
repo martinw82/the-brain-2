@@ -4059,6 +4059,7 @@ export default function TheBrain({
                 saveFile,
                 exportProject,
                 addStaging,
+                updateStagingStatus,
                 addIdea,
                 askAI,
                 completeTask,
