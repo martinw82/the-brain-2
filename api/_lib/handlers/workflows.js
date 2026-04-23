@@ -815,6 +815,11 @@ export default async function handleWorkflows(
         'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
         [id, userId]
       );
+      // Delete associated job queue entries (pending jobs for this workflow)
+      await db.execute(
+        'DELETE FROM job_queue WHERE workflow_id = ? AND user_id = ?',
+        [id, userId]
+      );
       // Then delete the instance
       await db.execute(
         'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
@@ -851,6 +856,11 @@ export default async function handleWorkflows(
           'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
           [staleId, userId]
         );
+        // Cascade delete associated job queue entries
+        await db.execute(
+          'DELETE FROM job_queue WHERE workflow_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
         // Delete the stale instance
         const [result] = await db.execute(
           'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
@@ -873,6 +883,10 @@ export default async function handleWorkflows(
       for (const { id: staleId } of staleRunning) {
         await db.execute(
           'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        await db.execute(
+          'DELETE FROM job_queue WHERE workflow_id = ? AND user_id = ?',
           [staleId, userId]
         );
         const [result] = await db.execute(
@@ -898,6 +912,10 @@ export default async function handleWorkflows(
           'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
           [staleId, userId]
         );
+        await db.execute(
+          'DELETE FROM job_queue WHERE workflow_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
         const [result] = await db.execute(
           'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
           [staleId, userId]
@@ -906,6 +924,18 @@ export default async function handleWorkflows(
           deletedCount++;
         }
       }
+
+      // 4. Also clean up orphaned job_queue entries (workflow_id no longer exists)
+      // This catches any job_queue rows left over from manual deletions before cascade was added
+      const [orphanResult] = await db.execute(
+        `DELETE FROM job_queue 
+          WHERE user_id = ? 
+            AND workflow_id IS NOT NULL 
+            AND workflow_id NOT IN (SELECT id FROM workflow_instances WHERE user_id = ?)`,
+        [userId, userId]
+      );
+      const orphanDeleted = orphanResult.affectedRows || 0;
+      deletedCount += orphanDeleted;
 
       return ok(res, { success: true, deleted: deletedCount });
     }
