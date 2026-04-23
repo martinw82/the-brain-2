@@ -297,7 +297,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ### ✅ 04-23: Stuck waiting_for_worker workflows & ghost pending jobs — RESOLVED
 
-**Opened:** 2026-04-23 | **Resolved:** 2026-04-23 (plus UI enhancement 2026-04-24)
+**Opened:** 2026-04-23 | **Resolved:** 2026-04-24
 
 **Problem:**
 
@@ -305,6 +305,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 - "Clean Orphans" button hidden when no pending approvals; orphaned `job_queue` entries not purged.
 - No manual delete action existed for instances.
 - Worker Status panel showed phantom "pending jobs" count from orphaned `job_queue` rows with no valid workflow.
+- Clear button initially returned 400 due to handler scope error.
 
 **Root cause:**
 
@@ -312,7 +313,8 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 - `cleanup-stale` only covered `running` and `awaiting_approval`; did not include `waiting_for_worker`.
 - Workflow instance DELETE handler did not cascade to `job_queue`.
 - `WorkflowList` lacked delete button.
-- Orphaned `job_queue` rows from pre-fix deletions remained in DB; cleanup-stale didn't purge them.
+- Orphaned `job_queue` rows from pre-fix deletions remained in DB.
+- `clear-pending-jobs` handler was placed inside `workflow-instances` block but after a stray closing brace causing unreachable code (400 error).
 
 **Fix applied:**
 
@@ -320,24 +322,27 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 2. Extended `cleanup-stale` to:
    - Delete stale `waiting_for_worker` instances (no activity >5min)
    - Cascade delete associated tasks **and** `job_queue` entries for all stale categories
-   - Perform orphan sweep: delete ANY `job_queue` row where `workflow_id` no longer exists in `workflow_instances` (catches legacy orphaned jobs)
-3. Added manual DELETE action to `WorkflowList` table; DELETE handler now cascades to `job_queue` as well.
-4. **UI Enhancement:** Added "Clear" button to Worker Status panel when `pendingJobs > 0` — triggers same cleanup and immediately refreshes count.
+   - Perform orphan sweep: delete ANY `job_queue` row where `workflow_id` no longer exists in `workflow_instances`
+3. Added manual DELETE action to `WorkflowList` table; DELETE handler now cascades to `job_queue`.
+4. **UI:** Added "Clear" button to Worker Status panel when `pendingJobs > 0` — calls `clear-pending-jobs` action.
+5. **Backend:** Added `clear-pending-jobs` DELETE action (brute-force: delete all pending jobs for user).
+6. **Deploy fix:** Moved `clear-pending-jobs` handler inside correct `workflow-instances` block scope (commit `c0a2056`) — resolves 400 error.
+7. `WorkerStatusPanel` now has local `showToast` implementation.
 
 **Files Modified:**
 
-- `api/_lib/handlers/workflows.js` (DELETE + cleanup-stale expanded)
+- `api/_lib/handlers/workflows.js` (cascades + orphan sweep + clear-pending-jobs)
 - `src/components/WorkflowStatusBadge.jsx`
 - `src/components/WorkflowRunner.jsx`
 - `src/components/WorkflowList.jsx`
-- `src/components/WorkerStatusPanel.jsx` (new Clear button)
+- `src/components/WorkerStatusPanel.jsx`
 - `src/TheBrain.jsx` (state fix)
 - `src/components/panels/BrainTabsPanel.jsx` (handler fix)
 
 **Evidence:**
 
-- Stale queued workflows (including `waiting_for_worker`) removed via Clean Orphans (when visible) or Worker Status "Clear" button.
-- Pending jobs count now accurate after cleanup; no phantom counts.
+- Stale queued workflows (including `waiting_for_worker`) removed via Clean Orphans or manual delete.
+- Pending jobs count now accurate; "Clear" button successfully deletes orphaned jobs (tested 2026-04-24).
 - Orphaned `job_queue` rows purged automatically.
 - Manual instance deletion fully cascades.
 
