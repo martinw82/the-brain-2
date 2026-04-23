@@ -864,13 +864,36 @@ export default async function handleWorkflows(
       // 2. Find stale running instances (no activity for 5+ minutes)
       const [staleRunning] = await db.execute(
         `SELECT id FROM workflow_instances 
-         WHERE user_id = ? 
-           AND status = 'running' 
-           AND (last_activity_at IS NULL OR last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`,
+          WHERE user_id = ? 
+            AND status = 'running' 
+            AND (last_activity_at IS NULL OR last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`,
         [userId]
       );
 
       for (const { id: staleId } of staleRunning) {
+        await db.execute(
+          'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        const [result] = await db.execute(
+          'DELETE FROM workflow_instances WHERE id = ? AND user_id = ?',
+          [staleId, userId]
+        );
+        if (result.affectedRows > 0) {
+          deletedCount++;
+        }
+      }
+
+      // 3. Find stale waiting_for_worker instances (no activity for 5+ minutes)
+      const [staleWaiting] = await db.execute(
+        `SELECT id FROM workflow_instances 
+          WHERE user_id = ? 
+            AND status = 'waiting_for_worker' 
+            AND (last_activity_at IS NULL OR last_activity_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))`,
+        [userId]
+      );
+
+      for (const { id: staleId } of staleWaiting) {
         await db.execute(
           'DELETE FROM tasks WHERE workflow_instance_id = ? AND user_id = ?',
           [staleId, userId]

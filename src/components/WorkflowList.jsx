@@ -59,6 +59,32 @@ export default function WorkflowList({ instances, onStatusChange }) {
     }
   };
 
+  const handleDelete = async (instanceId) => {
+    if (!confirm('Delete this workflow instance? This cannot be undone.'))
+      return;
+    setActionLoading((prev) => ({ ...prev, [instanceId]: 'delete' }));
+    try {
+      const res = await fetch(
+        `/api/data?resource=workflow-instances&id=${instanceId}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token.get()}` },
+        }
+      );
+      if (!res.ok) throw new Error('Delete failed');
+      if (onStatusChange) onStatusChange();
+    } catch (e) {
+      console.error('Delete error:', e);
+      alert('Failed to delete instance');
+    } finally {
+      setActionLoading((prev) => {
+        const next = { ...prev };
+        delete next[instanceId];
+        return next;
+      });
+    }
+  };
+
   if (instances.length === 0) {
     return (
       <div style={{ padding: 24, textAlign: 'center', color: C.dim }}>
@@ -182,6 +208,19 @@ export default function WorkflowList({ instances, onStatusChange }) {
                       {actionLoading[instance.id] ? '...' : 'Resume'}
                     </button>
                   )}
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    fontSize: 9,
+                    padding: '4px 8px',
+                    color: C.red,
+                  }}
+                  onClick={() => handleDelete(instance.id)}
+                  disabled={!!actionLoading[instance.id]}
+                  title="Delete instance"
+                >
+                  {actionLoading[instance.id] === 'delete' ? '...' : '🗑'}
+                </button>
               </td>
             </tr>
           ))}

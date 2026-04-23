@@ -8,6 +8,7 @@ const STATUS_CONFIG = {
   failed: { label: 'Failed', color: C.red },
   awaiting_approval: { label: 'Awaiting Approval', color: C.purple },
   aborted: { label: 'Aborted', color: C.red },
+  waiting_for_worker: { label: 'Waiting for Worker', color: C.amber },
 };
 
 export default function WorkflowStatusBadge({ status, stale }) {

@@ -81,6 +81,7 @@ const STATUS_COLORS = {
   completed: C.green,
   failed: C.red,
   aborted: C.red,
+  waiting_for_worker: C.amber,
 };
 
 export default function WorkflowRunner({ projectId, project, agents }) {
