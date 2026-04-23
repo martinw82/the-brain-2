@@ -313,6 +313,9 @@ export default function TheBrain({
   const [todayOutreach, setTodayOutreach] = useState([]); // today's entries
   const [weeklyOutreach, setWeeklyOutreach] = useState(0); // total this week
 
+  // Idea modal state (Phase 2.8 — Idea Banking)
+  const [showIdeaModal, setShowIdeaModal] = useState(false);
+
   // Drift detection state (Phase 2.10)
   const [driftFlags, setDriftFlags] = useState([]);
   const [driftExpanded, setDriftExpanded] = useState(false);
