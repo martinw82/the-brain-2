@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { HealthBar, BadgeStatus, Dots } from '../UI/SmallComponents.jsx';
+import { HealthBar, BadgeStatus, Dots, Modal } from '../UI/SmallComponents.jsx';
 import ProgressTrends from '../ProgressTrends.jsx';
 import WeeklyReviewPanel from '../WeeklyReviewPanel.jsx';
 import TrustApprovalPanel from '../TrustApprovalPanel.jsx';
@@ -24,7 +24,7 @@ import {
 } from '../../utils/constants.js';
 import { calcHealth } from '../../utils/projectFactory.js';
 import { BOOTSTRAP_STEPS } from '../SkillsWorkflows.jsx';
-import { token, ai, tasks as tasksApi } from '../../api.js';
+import { token, ai, tasks as tasksApi, ideas as ideasApi } from '../../api.js';
 
 /**
  * BrainTabsPanel — all mainTab content panels.
@@ -86,6 +86,7 @@ export default function BrainTabsPanel({ ctx }) {
     selectedTagId,
     setSelectedTagId,
     projectsById,
+    setIdeas,
     // functions
     openHub,
     saveFile,
@@ -106,6 +107,86 @@ export default function BrainTabsPanel({ ctx }) {
   } = ctx;
 
   const [showAllTasks, setShowAllTasks] = useState(false);
+
+  // Idea modal state
+  const [showIdeaModal, setShowIdeaModal] = useState(false);
+  const [editingIdea, setEditingIdea] = useState(null);
+  const [ideaForm, setIdeaForm] = useState({
+    title: '',
+    score: 5,
+    tags: ['new'],
+    project_id: '',
+  });
+
+  // Idea modal handlers
+  const openIdeaModal = (idea = null) => {
+    if (idea) {
+      setEditingIdea(idea);
+      setIdeaForm({
+        title: idea.title,
+        score: idea.score,
+        tags: idea.tags || ['new'],
+        project_id: idea.project_id || '',
+      });
+    } else {
+      setEditingIdea(null);
+      setIdeaForm({ title: '', score: 5, tags: ['new'], project_id: '' });
+    }
+    setShowIdeaModal(true);
+  };
+
+  const closeIdeaModal = () => {
+    setShowIdeaModal(false);
+    setEditingIdea(null);
+    setIdeaForm({ title: '', score: 5, tags: ['new'], project_id: '' });
+  };
+
+  const handleIdeaSubmit = async () => {
+    if (!ideaForm.title.trim()) {
+      showToast('⚠ Title required');
+      return;
+    }
+    try {
+      if (editingIdea) {
+        // Update existing idea
+        const updateData = {
+          title: ideaForm.title,
+          score: ideaForm.score,
+          tags: ideaForm.tags,
+          project_id: ideaForm.project_id || null,
+        };
+        await ideasApi.update(editingIdea.id, updateData);
+        setIdeas((prev) =>
+          prev.map((i) =>
+            i.id === editingIdea.id ? { ...i, ...updateData } : i
+          )
+        );
+        showToast('✓ Idea updated');
+      } else {
+        // Create new idea
+        const res = await ideasApi.create({
+          title: ideaForm.title,
+          score: ideaForm.score,
+          tags: ideaForm.tags,
+          project_id: ideaForm.project_id || null,
+        });
+        const newIdea = {
+          id: res.id,
+          title: ideaForm.title,
+          score: ideaForm.score,
+          tags: ideaForm.tags,
+          project_id: ideaForm.project_id || null,
+          added: new Date().toISOString().slice(0, 7),
+        };
+        setIdeas((prev) => [newIdea, ...prev]);
+        showToast('✓ Idea created');
+      }
+      closeIdeaModal();
+    } catch (e) {
+      console.error('Idea save error:', e);
+      showToast('⚠ Failed to save idea');
+    }
+  };
 
   return (
     <>
@@ -1766,6 +1847,22 @@ export default function BrainTabsPanel({ ctx }) {
             >
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 11, color: C.text }}>{idea.title}</div>
+                <div style={{ fontSize: 9, color: C.dim, marginTop: 2 }}>
+                  {idea.project_id ? (
+                    <span>
+                      {(() => {
+                        const proj = projects.find(
+                          (p) => p.id === idea.project_id
+                        );
+                        return proj
+                          ? `${proj.emoji} ${proj.name}`
+                          : 'Unassigned';
+                      })()}
+                    </span>
+                  ) : (
+                    <span style={{ fontStyle: 'italic' }}>Unassigned</span>
+                  )}
+                </div>
                 <div
                   style={{
                     display: 'flex',
@@ -1794,21 +1891,234 @@ export default function BrainTabsPanel({ ctx }) {
               </div>
               <div
                 style={{
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color:
-                    idea.score >= 7
-                      ? C.green
-                      : idea.score >= 5
-                        ? C.amber
-                        : C.red,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
                 }}
               >
-                {idea.score}/10
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    fontSize: 12,
+                    padding: '2px 6px',
+                    opacity: 0.7,
+                  }}
+                  onClick={() => {
+                    const proj = idea.project_id || focusId;
+                    if (!proj) {
+                      showToast('⚠ No project: focus a project first');
+                      return;
+                    }
+                    addStaging({
+                      name: idea.title,
+                      project: proj,
+                      tag: 'IDEA_',
+                    });
+                    showToast('✓ Promoted to Staging');
+                  }}
+                  title="Promote to Staging"
+                >
+                  ⤏
+                </button>
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    fontSize: 12,
+                    padding: '2px 6px',
+                    opacity: 0.6,
+                  }}
+                  onClick={() => openIdeaModal(idea)}
+                  title="Edit idea"
+                >
+                  ✏️
+                </button>
+                <button
+                  style={{
+                    ...S.btn('ghost'),
+                    fontSize: 12,
+                    padding: '2px 6px',
+                    opacity: 0.6,
+                  }}
+                  onClick={() => {
+                    setEditingIdea(idea);
+                    if (confirm('Delete this idea?')) {
+                      handleDeleteIdea();
+                    }
+                  }}
+                  title="Delete idea"
+                >
+                  🗑
+                </button>
+                <div
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color:
+                      idea.score >= 7
+                        ? C.green
+                        : idea.score >= 5
+                          ? C.amber
+                          : C.red,
+                  }}
+                >
+                  {idea.score}/10
+                </div>
               </div>
             </div>
           ))}
         </div>
+      )}
+
+      {/* Idea Edit/Create Modal */}
+      {showIdeaModal && (
+        <Modal
+          title={editingIdea ? '✏️ Edit Idea' : '💡 New Idea'}
+          onClose={closeIdeaModal}
+          width={480}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <label
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginBottom: 4,
+                  display: 'block',
+                }}
+              >
+                Title *
+              </label>
+              <input
+                style={S.input}
+                value={ideaForm.title}
+                onChange={(e) =>
+                  setIdeaForm((f) => ({ ...f, title: e.target.value }))
+                }
+                placeholder="What's the idea?"
+                autoFocus
+              />
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label
+                  style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 4,
+                    display: 'block',
+                  }}
+                >
+                  Score
+                </label>
+                <select
+                  style={S.input}
+                  value={ideaForm.score}
+                  onChange={(e) =>
+                    setIdeaForm((f) => ({
+                      ...f,
+                      score: parseInt(e.target.value),
+                    }))
+                  }
+                >
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label
+                  style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 4,
+                    display: 'block',
+                  }}
+                >
+                  Project
+                </label>
+                <select
+                  style={S.input}
+                  value={ideaForm.project_id}
+                  onChange={(e) =>
+                    setIdeaForm((f) => ({ ...f, project_id: e.target.value }))
+                  }
+                >
+                  <option value="">Unassigned</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.emoji} {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginBottom: 4,
+                  display: 'block',
+                }}
+              >
+                Tags (comma-separated)
+              </label>
+              <input
+                style={S.input}
+                value={ideaForm.tags.join(', ')}
+                onChange={(e) =>
+                  setIdeaForm((f) => ({
+                    ...f,
+                    tags: e.target.value
+                      .split(',')
+                      .map((t) => t.trim())
+                      .filter(Boolean) || ['new'],
+                  }))
+                }
+                placeholder="tag1, tag2, tag3"
+              />
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 8,
+                marginTop: 8,
+              }}
+            >
+              {editingIdea && (
+                <button
+                  style={{
+                    ...S.btn('danger'),
+                    fontSize: 10,
+                    padding: '4px 10px',
+                  }}
+                  onClick={handleDeleteIdea}
+                >
+                  Delete
+                </button>
+              )}
+              <button
+                style={{ ...S.btn('ghost'), fontSize: 10, padding: '4px 10px' }}
+                onClick={closeIdeaModal}
+              >
+                Cancel
+              </button>
+              <button
+                style={{
+                  ...S.btn('primary'),
+                  fontSize: 10,
+                  padding: '4px 10px',
+                }}
+                onClick={handleIdeaSubmit}
+              >
+                {editingIdea ? 'Update' : 'Create'}
+              </button>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {mainTab === 'ai' && (

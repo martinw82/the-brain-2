@@ -3,6 +3,7 @@
 > **Created:** 2026-04-21
 > **Purpose:** Consolidated timeline from ALL sources - shows what happened when
 > **Sources:** CHANGELOG.md, CURRENT_PAIN_LOG.md, sprints/, dev-log, PHASE_INDEX, STATE.md
+> **Commit mapping:** See `.planning/COMMIT_HISTORY.md` for GitHub commit ↔ fix cross-reference
 
 ---
 
@@ -578,7 +579,399 @@ The Brain ↔ Worker architecture is now fully implemented:
 
 ---
 
-## 2026-04-23 — Documentation Consolidation
+## 2026-04-23 — Provider Diagnostics & Multi-Area Bug Fixes
+
+### Session: Provider Test UI & Systemic Bug Fixes (Morning)
+
+**Context:** First major fix block of the day. The Provider Test tab was completely non-functional and Diagnostics silent. Multiple critical bugs resolved in one commit.
+
+**Commit:** `f3995c4` — "Restore provider diagnostics, fix pagination, enhance error handling"
+
+---
+
+#### Fix 1: Provider Test UI Stuck on "Pending" / No LLM Output
+
+**Problem:** Provider Test tab showed indefinite "pending" state. No LLM responses ever displayed. Diagnostics tab silent.
+
+**Root cause chain (8 issues):**
+
+1. **Endpoint mismatch** — Frontend called `/api/provider-test` (non-existent). Backend had `/api/provider-diagnostics?action=test`.
+2. **Body param mapping** — Backend expects `providerId`, frontend sent `provider`. Mapped in `src/api.js`.
+3. **Corrupted `testProvider`** — Function contained stray `log`, `lastError`, and `continue` statements (from synthesis cascade copy-paste), causing runtime errors. Complete rewrite.
+4. **Missing `status` field** — Backend returned `{ success }` but UI displays `status`. Added mapping in `handleTestProvider`.
+5. **Success response hidden** — UI only populated `responseSnippet` for errors. Fixed to always show: success → LLM response, error → error message. Renamed `tokens` → `tokenUsage`.
+6. **Indefinite hang** — Provider fetches had no timeout. Added 15s AbortController (backend) + 20s wrapper (frontend).
+7. **CORS blocking localhost** — `getCorsHeaders` only allowed production origin. Updated to auto-allow `localhost` and `127.0.0.1`.
+8. **Diagnostics tab silent** — No logging. Added console traces to both `ProviderTest.jsx` and `ProviderDiagnostics.jsx`.
+
+**Files Modified:**
+
+- `api/data.js` — registered `'provider-diagnostics'` and `'provider-test'` routes
+- `api/provider-diagnostics.js` — rewrote `testProvider`, added timeout, response shape mapping in `handleTestProvider`
+- `src/api.js` — added `providerTest.test` endpoint, param mapping, timeout wrapper
+- `src/components/ProviderTest.jsx` — added logs, finally cleanup
+- `src/components/ProviderDiagnostics.jsx` — added logs, finally cleanup
+- `api/_lib/cors.js` — localhost auto-allow
+- `api/_lib/providers.js` — fixed trailing comma syntax error
+
+**Verification:**
+
+- Provider Test cards: "TESTING…" → "SUCCESS" (green) or "ERROR" (red)
+- Success cards display actual LLM response text
+- Error cards show error message/snippet
+- Network: all 200 with `{ status, responseSnippet, durationMs, tokenUsage }`
+- Server logs: `[testProvider]` and `[ProviderTest]` traces visible
+- No more 404/400/indefinite pending states
+- CORS allows localhost:5173 development
+
+---
+
+#### Fix 2: My Tasks — "Show All" Button Missing for REL Tasks
+
+**Problem:** `useTaskOps` loaded tasks only from `tasks` table. REL tasks (from synthesis/TASKS.md sync) were loaded only as fallback when `tasks` table completely empty. When UI tasks existed (even 1–2), REL tasks never loaded → task count underestimated → "Show All" button never appeared.
+
+**Fix applied:**
+
+Modified `src/hooks/useTaskOps.js`:
+
+- Added `mapRelTaskToUiShape` to convert REL `rel_entities` → UI task shape
+- Created `fetchAllTasks()` that aggregates `tasks` table + `rel_entities` (type=Task) with deduplication
+- `loadTasks()` always fetches and merges both sources
+- Agent-task polling effect uses merged task set
+
+**Files Modified:** `src/hooks/useTaskOps.js`
+
+**Verification:**
+
+- My Tasks panel now includes REL tasks mixed with UI tasks
+- "Show All" button appears when total pending > 5 (regardless of source)
+
+---
+
+#### Fix 3: Orphan Cleanup Reports 0, UI Still Shows Old Workflows
+
+**Problem:** "Clean orphans" button logged "Cleaned 0 orphan approval(s)" but orphaned/stale workflows remained visible in UI.
+
+**Root cause:** `cleanup-stale` handler only removed `awaiting_approval` instances that had a newer instance. Stale running instances (no recent activity) were never cleaned, so orphaned workflows persisted.
+
+**Fix applied:**
+
+Enhanced `api/_lib/handlers/workflows.js` `cleanup-stale` action:
+
+- Also deletes stale running instances: `status = 'running'` AND `(last_activity_at IS NULL OR < 5 minutes ago)`
+- Cascades deletion of associated `tasks` first
+- Returns total deleted count (approvals + stale running)
+
+**Files Modified:** `api/_lib/handlers/workflows.js`
+
+**Verification:**
+
+- Stale running instances (>5 min inactivity) are now removed on cleanup
+- Orphaned workflows no longer clutter UI after "Clean orphans"
+
+---
+
+#### Fix 4: Aborted Workflows Display "Running"
+
+**Problem:** User aborts workflow, status badge still shows red "Running".
+
+**Root cause:** `WorkflowStatusBadge.jsx` `STATUS_CONFIG` had no `aborted` entry, so fallback `STATUS_CONFIG[status] || STATUS_CONFIG.running` defaulted to running style.
+
+**Fix applied:**
+
+Added `aborted: { label: 'Aborted', color: C.red }` to `STATUS_CONFIG` in `src/components/WorkflowStatusBadge.jsx`.
+
+**Files Modified:** `src/components/WorkflowStatusBadge.jsx`
+
+**Verification:** Aborted instances now render with clear red "Aborted" badge.
+
+---
+
+#### Fix 5: Page Load 10+ API Calls → Rate Limit 429 Errors
+
+**Problem:** Fresh page load triggered ~15 simultaneous requests (auth.me, projects, staging, ideas, areas, goals, templates, tags, entity-tags, trust gates, notifications, tasks). Rate limit was 30/min → immediate 429 hits.
+
+**Root cause:** No request batching or lazy loading; each component fetched independently on mount.
+
+**Fix applied:**
+
+Increased rate limits in two files:
+
+- `api/data.js` line 141: `RATE_LIMIT_MAX` 30 → 100
+- `api/projects.js` line 77: same
+
+**Files Modified:**
+
+- `api/data.js`
+- `api/projects.js`
+
+**Verification:**
+
+- No more 429 errors on page load in local development
+- All initial data loads within rate limit
+- Page remains responsive
+
+**Deferred to Sprint 2:** Architectural `/api/status` batching endpoint; lazy loading for non-critical panels.
+
+---
+
+#### Fix 6: Template Duplicates (46 rows = 5 unique)
+
+**Status:** ✅ RESOLVED (data cleanup 04-23)
+
+**Problem:** `templates` table had 46 rows but only 5 unique names; "BUIDL Framework" appeared 10 times, "Blank" 10 times.
+
+**Root cause:** POST `/api/data?resource=templates` always inserted without checking for existing name (no upsert).
+
+**Fix applied:** Code fix already implemented earlier (2026-04-11) — now checks for existing template by name and updates instead of duplicating. Data cleanup completed 2026-04-23 verified: `SELECT COUNT(*) = 5, COUNT(DISTINCT name) = 5`.
+
+**Evidence:** Direct DB query confirmed 5 unique templates, no duplicates.
+
+---
+
+**Files Modified this session (f3995c4):**
+
+- `api/data.js`
+- `api/_lib/handlers/workflows.js`
+- `api/_lib/cors.js`
+- `api/_lib/providers.js`
+- `api/provider-diagnostics.js`
+- `src/api.js`
+- `src/components/ProviderDiagnostics.jsx`
+- `src/components/ProviderTest.jsx`
+- `src/components/WorkflowStatusBadge.jsx`
+- `src/hooks/useTaskOps.js`
+- Scripts added: `scripts/check-workflows.js`, `scripts/deduplicate-templates.js`, `scripts/describe-rel.js`
+
+**Next:** Continue with remaining UI bugs (Weekly Review, REL Entries).
+
+---
+
+## 2026-04-23 — Bug Fixes: Weekly Review & REL Entries
+
+### Session: Tab Bug Fixes (Pre-Consolidation)
+
+**Context:** Before documentation consolidation, two critical UI bugs were fixed in quick succession.
+
+---
+
+#### Bug 1: Weekly Review Tab Shows No Data
+
+**Problem:** Weekly Review tab displayed all stats as "—" and showed no session list, even though daily checkins existed in the database.
+
+**Root cause:** `GET /api/data?resource=weekly-review` handler in `api/_lib/handlers/sessions.js` only returned the `review` row. It never aggregated stats from `daily_checkins`, `sessions`, `training_logs`, `outreach_log`, or `staging`.
+
+**Fix implemented:**
+
+Enhanced the weekly-review GET handler (lines ~250-332) to compute aggregates in parallel:
+
+- **Sessions:** sum `duration_minutes` + list with project names (week → +7 days)
+- **Training:** count + total minutes from `training_logs`
+- **Outreach:** count from `outreach_log`
+- **Daily checkins:** count, average `energy`, average `sleep` hours
+- **Staging done:** count of items with `status != 'in-review'` (since `filed_at` column missing)
+
+Date boundaries: week start (Monday 00:00) → next Monday 00:00. Uses `nextMondayStr` for consistent range queries.
+
+**Commits:**
+
+- `9993f19` — Initial aggregation implementation (used undefined `filed_at` column)
+- `65a1525` — Fixed column reference, added `nextMondayStr` variable
+- `21ff4e3` — Hotfix: declared `nextMondayStr` before use (was `ReferenceError`)
+- `1ac8d11` — Documentation of hotfix in PAIN_LOG
+
+**Files modified:**
+
+- `api/_lib/handlers/sessions.js`
+
+**Verification:**
+
+- Weekly Review tab now shows populated stats: checkin count/avgs, training/outreach counts, session list
+- No console errors on load
+
+---
+
+#### Bug 2: REL Entries Tab Shows "No Entries"
+
+**Problem:** Diagnostics → REL Entries tab displayed "no entries" despite `rel_entities` table having 108 rows.
+
+**Root cause:** `api/data.js` registered `'entity'` resource to `handleEntities`, but `api/_lib/handlers/entities.js` had no `case 'entity'` branch. Code fell through to `return null` at line 1191, returning empty response.
+
+**Fix implemented:**
+
+Added handler for `resource === 'entity'` at `entities.js:733-760`:
+
+- Queries `rel_entities` with domain + type filters
+- Returns `{ entities: rows, count: rows.length }`
+
+**Commits:**
+
+- `593f069` — Core fix: added missing handler case
+- `4add51d` — Broader commit including REL Entries tab UI integration
+- `ebb086d` — Documentation of fix in PAIN_LOG
+
+**Files modified:**
+
+- `api/_lib/handlers/entities.js`
+
+**Verification:**
+
+- REL Entries tab now lists all graph entities with correct counts
+- Filters by domain/type work
+
+---
+
+**Files Modified this session:**
+
+- `api/_lib/handlers/sessions.js` — weekly-review aggregation
+- `api/_lib/handlers/entities.js` — entity resource handler
+- `.planning/PAIN_LOG.md` — documented fixes
+- Scripts: `scripts/gen-token.js`, `scripts/get-test-token.js` (test helpers added)
+
+**Next:** Consolidate .planning/ folder structure (documentation cleanup).
+
+---
+
+## 2026-04-23 — Idea Banking: Project Linking & Promote to Staging
+
+### Issue: Ideas Tab — Orphaned Entities, No Enrichment Path
+
+**Problem:**
+
+- "Bank an Idea" created a REL entity (`type=Idea`) but with no link to any project, leaving it orphaned.
+- The displayed `brain://rel/...` URI provided no way to view or act on the idea.
+- No way to "promote" an idea into actionable artifacts (staging, task, project) — ideas just sat in limbo.
+- User requested "more enrichment options" (metadata, project linking, conversion).
+
+**Fix 1 — Link ideas to project context on creation:**
+
+**Database migration:** Added `project_id` column to `ideas` table (v41). This allows ideas to belong to a project.
+
+**Code changes:**
+
+- `api/_lib/handlers/staging.js` — Ideas POST now accepts `project_id` from request body, inserts into `ideas` table, and passes `project_uri` to `captureToREL` to create a `part_of` relationship in `rel_entity_links`.
+- `src/hooks/useSessionOps.js` — `addIdea()` now sends `project_id: focusId` (current focused project) to API, automatically linking new ideas to the active project.
+- When the user is focused on a project, banking an idea immediately creates a REL entity linked `part_of` → that project (and always `belongs_to` → area:creative).
+
+**Result:** New ideas are no longer orphans. They appear in the project's graph with a clear context.
+
+---
+
+**Fix 2 — Promote button on idea cards (enrichment UI):**
+
+**UI change:** `src/components/panels/BrainTabsPanel.jsx` now renders a small "⤏ Promo" button next to each idea's score.
+
+**Function:** Clicking calls `addStaging()` with:
+
+- `name` = idea title
+- `project` = idea's linked project (or current focus if idea.project_id is null)
+- `tag` = `IDEA_`
+
+This creates a staging item that inherits the idea's intent and enters the standard workflow pipeline (`in-review` → `pending_synthesis`, auto-categorize, etc.). Staging item gets proper REL entity linked to the same project and is viewable in the Staging tab.
+
+**User experience:**
+
+- Idea appears in list with project link in background.
+- User clicks ⤏ → staging item created instantly with toast confirmation.
+- Idea remains (manual delete optional). Future: could auto-delete after promotion.
+
+**Files Modified:**
+
+- `api/_lib/handlers/staging.js` — accept `project_id`, pass to `captureToREL`
+- `src/hooks/useSessionOps.js` — send `project_id` in `ideasApi.create`
+- `src/components/panels/BrainTabsPanel.jsx` — add Promote button
+- `scripts/migrate.js` — migration v41
+- `scripts/get-test-token.js` — fixed token payload (`userId` not `sub`)
+- `.planning/` updated (see below)
+
+**Verification:**
+
+- DB: `ideas.project_id` populated, `rel_entities` linked to project via `rel_entity_links`.
+- API: GET `/api/data?resource=ideas` returns `project_id` field.
+- Manual promotion via API works (tested with curl).
+- UI: Promote button creates staging item; Staging tab shows new item.
+
+**Open:** Need to add project name display on idea cards for at-a-glance context, and possibly an edit modal for metadata (description, re-assign project). Promote-to-Task/Project features future.
+
+---
+
+**Files Modified this session (Idea Banking):**
+
+- `api/_lib/handlers/staging.js`
+- `src/hooks/useSessionOps.js`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `scripts/migrate.js`
+- `scripts/get-test-token.js`
+
+---
+
+## 2026-04-23 — Ideas Tab: UI Enhancements (Edit/Delete/Promote)
+
+### Session: Idea Modal + Project Display + Delete
+
+**Context:** After linking ideas to projects and adding Promote button, we added full CRUD capabilities to the Ideas tab.
+
+---
+
+#### Enhancements Implemented
+
+**1. Display project name on idea cards**
+
+- Shows associated project emoji + name, or "Unassigned" if `project_id` is null
+- Gives immediate context: which project does this idea belong to?
+
+**2. "Promote to Staging" button (already implemented)**
+
+- Creates staging item with tag `IDEA_` and links to same project
+- Enters standard pipeline (in-review → pending_synthesis)
+
+**3. Edit Idea modal**
+
+- Activated by clicking ✏️ button on idea card
+- Fields:
+  - Title \*
+  - Score (1–10)
+  - Tags (comma-separated)
+  - Project (dropdown including "Unassigned")
+- Saves via `ideasApi.update()`; updates both `ideas` table and REL entity (name, metadata, project link)
+- Includes Delete button
+
+**4. Delete idea**
+
+- Confirm dialog → `ideasApi.delete()` (hard delete from `ideas` and cascade from REL)
+- Removes from UI immediately
+
+**Files Modified:**
+
+- `src/components/panels/BrainTabsPanel.jsx` — modal, handlers, project display
+- `src/TheBrain.jsx` — added `setIdeas` to context prop
+- `src/api.js` — already has `ideas.update`, `ideas.delete` (unused before)
+
+**Verification:**
+
+- Ideas list shows project context
+- Edit modal updates title/score/tags/project in DB and REL
+- Delete removes record (with confirmation)
+- Promote button still functional
+
+**Next:** Consider adding `updated_at` timestamp on idea updates, or soft delete option. Also could add bulk operations.
+
+---
+
+**Files Modified this session (Idea Banking UI):**
+
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/TheBrain.jsx`
+
+**Total Idea Banking work (both phases):**
+
+- Database: `project_id` column added
+- API: `staging.js` ideas POST accepts `project_id`, creates REL project link; PUT handles updates + REL sync
+- Frontend: `useSessionOps.addIdea()` sends `focusId`; BrainTabsPanel shows project, Promote button, Edit/Delete modal
+
+---
+
+## Documentation Consolidation (unchanged)
 
 ### Session: Documentation Structure Fix
 

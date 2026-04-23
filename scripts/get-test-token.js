@@ -18,7 +18,7 @@ async function getUser() {
 
   if (users[0]) {
     const token = jwt.sign(
-      { sub: users[0].id, email: users[0].email },
+      { userId: users[0].id, email: users[0].email },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );

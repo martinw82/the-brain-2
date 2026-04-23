@@ -45,10 +45,12 @@ export default function useSessionOps(deps) {
         title: title.trim(),
         score: 5,
         tags: ['new'],
+        project_id: focusId || null, // Link to current focus project (if any)
       });
       setIdeas((prev) =>
         prev.map((i) => (i.id === tmp.id ? { ...i, id: res.id } : i))
       );
+      showToast('✓ Idea banked');
     } catch (e) {
       console.error('[catch]', e.message);
       showToast('⚠ Idea save failed');

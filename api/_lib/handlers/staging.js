@@ -218,14 +218,15 @@ export default async function handleStaging(
       });
     }
     if (req.method === 'POST') {
-      const { id, title, score, tags, added } = req.body || {};
+      const { id, title, score, tags, added, project_id } = req.body || {};
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
       await db.execute(
-        'INSERT INTO ideas (id, user_id, title, score, tags, added) VALUES (?, ?, ?, ?, ?, ?)',
+        'INSERT INTO ideas (id, user_id, project_id, title, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [
           newId,
           userId,
+          project_id || null,
           title,
           score || 5,
           JSON.stringify(tags || []),
@@ -233,14 +234,16 @@ export default async function handleStaging(
         ]
       );
 
-      // Also write to REL (shadow copy)
+      // ── REL SHADOW COPY ───────────────────────────────────────
       if (captureToREL) {
+        const project_uri = project_id ? `project:${project_id}` : null;
         await captureToREL(db, {
           type: 'Idea',
           name: title,
           content: title,
           metadata: { score: score || 5, tags: tags || [], status: 'banked' },
           area_uri: 'area:creative',
+          project_uri,
           userId,
         });
       }
@@ -248,11 +251,89 @@ export default async function handleStaging(
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
-      const { score, tags } = req.body || {};
+      const { score, tags, title, project_id } = req.body || {};
+      const updates = [];
+      const values = [];
+
+      if (score !== undefined) {
+        updates.push('score = ?');
+        values.push(score);
+      }
+      if (tags !== undefined) {
+        updates.push('tags = ?');
+        values.push(JSON.stringify(tags || []));
+      }
+      if (title !== undefined) {
+        updates.push('title = ?');
+        values.push(title);
+      }
+      if (project_id !== undefined) {
+        updates.push('project_id = ?');
+        values.push(project_id || null);
+      }
+
+      if (updates.length === 0) return err(res, 'No fields to update');
+
+      values.push(resourceId, userId);
       await db.execute(
-        'UPDATE ideas SET score = ?, tags = ? WHERE id = ? AND user_id = ?',
-        [score, JSON.stringify(tags || []), resourceId, userId]
+        `UPDATE ideas SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
+        values
       );
+
+      // ── UPDATE REL SHADOW COPY ─────────────────────────────────────
+      if (captureToREL) {
+        const relUri = `idea:${resourceId}`;
+        const relUpdates = [];
+        const relValues = [];
+
+        if (title !== undefined) {
+          relUpdates.push('name = ?');
+          relValues.push(title);
+        }
+        // Update metadata fields
+        if (score !== undefined || tags !== undefined) {
+          const metaSet = [];
+          if (score !== undefined) {
+            metaSet.push('$.score');
+            relValues.push(score);
+          }
+          if (tags !== undefined) {
+            metaSet.push('$.tags');
+            relValues.push(JSON.stringify(tags || []));
+          }
+          relUpdates.push(
+            `metadata = JSON_SET(metadata, ${metaSet.map(() => '?').join(', ')})`
+          );
+        }
+
+        if (relUpdates.length > 0) {
+          await db.execute(
+            `UPDATE rel_entities SET ${relUpdates.join(', ')} WHERE uri = ? AND user_id = ?`,
+            [...relValues, relUri, userId]
+          );
+        }
+
+        // Update project link if project_id changed
+        if (project_id !== undefined) {
+          const newProjectUri = project_id ? `project:${project_id}` : null;
+          if (newProjectUri) {
+            await db.execute(
+              `DELETE FROM rel_entity_links WHERE source_uri = ? AND relation_type = 'part_of'`,
+              [relUri]
+            );
+            await db.execute(
+              `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+              [relUri, newProjectUri]
+            );
+          } else {
+            await db.execute(
+              `DELETE FROM rel_entity_links WHERE source_uri = ? AND relation_type = 'part_of'`,
+              [relUri]
+            );
+          }
+        }
+      }
+
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {

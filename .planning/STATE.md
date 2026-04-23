@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
 last_updated: '2026-04-23T01:46:00+08:00'
-last_activity: 2026-04-23 -- Documentation consolidation (CHRONOLOGICAL moved, AGENTS.md/DEV_DISCIPLINE updated)
+  last_activity: 2026-04-23 -- Fixed Provider Diagnostics, Weekly Review, REL Entries, enhanced Ideas banking (project linking + promote), consolidated docs
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -15,15 +15,16 @@ All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
 
 ## Documentation Structure
 
-| File                         | Purpose                        |
-| ---------------------------- | ------------------------------ |
-| `.planning/SESSION.md`       | Last session summary (1-liner) |
-| `.planning/PAIN_LOG.md`      | Open issues (moved from root)  |
-| `.planning/CHRONOLOGICAL.md` | Full session history           |
-| `.planning/PHASE_INDEX.md`   | Phase registry with plan links |
-| `.planning/ROADMAP.md`       | Active roadmap                 |
-| `.planning/ROADMAP_V2.md`    | Updated v2.0 roadmap           |
-| `.planning/phases/{name}/`   | Phase plans and summaries      |
+| File                          | Purpose                        |
+| ----------------------------- | ------------------------------ |
+| `.planning/SESSION.md`        | Last session summary (1-liner) |
+| `.planning/PAIN_LOG.md`       | Open issues (moved from root)  |
+| `.planning/CHRONOLOGICAL.md`  | Full session history           |
+| `.planning/COMMIT_HISTORY.md` | GitHub commit ↔ fix mapping    |
+| `.planning/PHASE_INDEX.md`    | Phase registry with plan links |
+| `.planning/ROADMAP.md`        | Active roadmap                 |
+| `.planning/ROADMAP_V2.md`     | Updated v2.0 roadmap           |
+| `.planning/phases/{name}/`    | Phase plans and summaries      |
 
 ## Task ↔ Plan Linkage
 
@@ -59,6 +60,15 @@ Last activity: 2026-04-23 -- Documentation consolidation
 | 🟡 Medium | Orphan Cleanup                  | Clean orphans reports 0, UI shows old workflows |
 | 🟡 Medium | Aborted workflows shown running | Status not updating on abort                    |
 | 🟢 Low    | Template duplicates             | Data cleanup needed (code fix applied)          |
+
+---
+
+## Recent Resolutions (not in PAIN_LOG yet)
+
+| Date       | Issue                                     | Resolution                                                                    |
+| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| 2026-04-23 | Ideas tab — ideas orphaned, no enrichment | Added `project_id` linking on creation; Promote-to-Staging button implemented |
+| 2026-04-23 | Ideas had no "thing to look at"           | REL entity now creates `part_of` link to project; ideas show project context  |
 
 ---
 
