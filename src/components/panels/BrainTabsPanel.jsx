@@ -72,6 +72,7 @@ export default function BrainTabsPanel({ ctx }) {
     setShowTrainingModal,
     setShowOutreachModal,
     setShowTaskModal,
+    showIdeaModal,
     setShowIdeaModal,
     setSessionOn,
     sessionActive,
@@ -109,8 +110,8 @@ export default function BrainTabsPanel({ ctx }) {
 
   const [showAllTasks, setShowAllTasks] = useState(false);
 
-  // Idea modal state
-  const [showIdeaModal, setShowIdeaModal] = useState(false);
+  // Idea modal state (controlled by parent via ctx)
+  // const [showIdeaModal, setShowIdeaModal] = useState(false); // removed - using ctx props
   const [editingIdea, setEditingIdea] = useState(null);
   const [ideaForm, setIdeaForm] = useState({
     title: '',

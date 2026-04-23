@@ -4039,6 +4039,7 @@ export default function TheBrain({
                 setShowTrainingModal,
                 setShowOutreachModal,
                 setShowTaskModal,
+                showIdeaModal,
                 setShowIdeaModal,
                 setSessionOn,
                 sessionActive,
