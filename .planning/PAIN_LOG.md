@@ -884,3 +884,47 @@ All 5 endpoints now return valid responses (not 500):
 - Aborted instances render with correct status badge.
 
 ---
+
+### ✅ 04-23: Weekly Review Tab Shows Empty Stats/Sessions — RESOLVED
+
+**Opened:** 2026-04-23 | **Resolved:** 2026-04-23
+
+**Problem:**
+
+- Weekly Review tab displayed blank stats (all "—") and no session list
+- Despite daily checkins being recorded correctly in `daily_checkins` table (and REL)
+- The UI expected `data.stats` and `data.sessions` from GET `/api/data?resource=weekly-review&week=...`
+- Backend only returned `{ review: ... }`, never computed aggregates
+
+**Root cause:**
+
+The `weekly-review` GET handler in `api/_lib/handlers/sessions.js` did not aggregate data from related tables. It only fetched the review row itself.
+
+**Fix:**
+
+Enhanced handler to compute and return full weekly aggregates:
+
+- **Sessions:** sum duration_minutes, list with project names
+- **Training:** count + total minutes from `training_logs`
+- **Outreach:** count from `outreach_log`
+- **Checkins:** count, average energy, average sleep from `daily_checkins`
+- **Staging done:** count of items with `filed_at` within the week
+
+All queries run in parallel using `Promise.all` for performance. Date range uses week start (Monday) to +7 days.
+
+**Files Modified:**
+
+- `api/_lib/handlers/sessions.js` — lines ~250-332 (weekly-review GET block)
+
+**Evidence:**
+
+- Weekly Review tab now shows populated stats grid:
+  - Sessions count and total minutes
+  - Training count and minutes
+  - Outreach count
+  - Checkin days (out of 7), avg energy, avg sleep
+  - Staging items completed
+- Session list displays project names and durations for the week
+- No console errors on load
+
+---
