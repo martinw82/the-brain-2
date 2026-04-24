@@ -178,5 +178,30 @@ Bridge user-created files and tags to REL entity graph. All project assets becom
 
 ---
 
+<clarification>
+## Tag System Clarification (2026-04-24)
+
+**Observed gap:** Phase 1 plan specified "User-created tags sync bidirectionally to rel_entity_tags", implying a single unified system. In practice, two parallel tag systems persisted:
+
+- **System A (UI):** `tags` + `entity_tags` — used by `QuickTagRow` for projects, staging, tasks, goals, areas.
+- **System B (REL):** `rel_entity_tags` — used by graph and capture pipeline.
+- **Ideas:** Used isolated `ideas.tags` JSON column, not connected to either.
+
+No automatic sync existed between A and B. The REL integration for ideas was missing entirely.
+
+**Resolution (2026-04-24):**
+
+- Adopt **REL-only** as the canonical tag store.
+- `entity_tags` table and legacy tag handlers are now **deprecated**.
+- Phase 10 planned: Full tag system unification (migrate existing entity_tags data to rel_entity_tags, refactor all UI to use URI-based tagging, remove legacy code).
+- Ideas now sync tags directly to `rel_entity_tags` on create/update/delete, closing the gap.
+- Temporary UI for idea tags uses `TagPill` rendering from `idea.tags` until REL tag UI is available.
+
+**Impact on Phase 1 status:** Phase 1 is conceptually incomplete; tag unification was deferred to Phase 10. This clarifies why entity_tags still has 0 rows in production — it was never the source of truth.
+
+</clarification>
+
+---
+
 _Phase: 01-rel-system-unification_
 _Context gathered: 2026-04-06_
