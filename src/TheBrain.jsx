@@ -10,6 +10,7 @@ import {
   drift as driftApi,
   tags as tagsApi,
 } from './api.js';
+import QuickTagRow from './components/QuickTagRow.jsx';
 import { sync } from './sync.js';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
 import DailyCheckinModal from './components/DailyCheckinModal.jsx';
@@ -114,7 +115,6 @@ export default function TheBrain({
   const [relEntityTags, setRelEntityTags] = useState(
     initialRelEntityTags || []
   );
-  const [tagInput, setTagInput] = useState({}); // {[entityKey]: inputValue}
   const [selectedTagId, setSelectedTagId] = useState(null); // for Tags brain tab
   const [fileMetadata, setFileMetadata] = useState(null); // Roadmap 2.3: current file's metadata
   const [loadingMetadata, setLoadingMetadata] = useState(false);
@@ -330,13 +330,11 @@ export default function TheBrain({
   const showToast = (msg) => setToast({ msg });
 
   // ── TAG OPS ──────────────────────────────────────────────
-  const { getEntityTags, attachTag, detachTag, QuickTagRow } = useTagOps({
+  const { getEntityTags, attachTag, detachTag } = useTagOps({
     relEntityTags,
     setRelEntityTags,
     userTags,
     setUserTags,
-    tagInput,
-    setTagInput,
     showToast,
   });
 
@@ -4081,7 +4079,9 @@ export default function TheBrain({
                 completeTask,
                 deleteTask,
                 dismissDriftFlag,
-                QuickTagRow,
+                QuickTagRow: QuickTagRow,
+                attachTag,
+                detachTag,
                 copied,
                 briefProj,
                 buildCtx,

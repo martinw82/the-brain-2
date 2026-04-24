@@ -6,15 +6,8 @@ import { TagPill } from '../components/UI/SmallComponents.jsx';
  * Hook for tag operations: get, attach, detach, and QuickTagRow component.
  */
 export default function useTagOps(deps) {
-  const {
-    relEntityTags,
-    setRelEntityTags,
-    userTags,
-    setUserTags,
-    tagInput,
-    setTagInput,
-    showToast,
-  } = deps;
+  const { relEntityTags, setRelEntityTags, userTags, setUserTags, showToast } =
+    deps;
 
   const buildEntityUri = (entityType, entityId) => {
     if (entityType === 'idea') {
@@ -81,7 +74,6 @@ export default function useTagOps(deps) {
   const detachTag = async (entityType, entityId, tagName, explicitUri) => {
     try {
       const entityUri = explicitUri || buildEntityUri(entityType, entityId);
-      // tagName is the tag name (string). Use tagsApi.detachByUri(tagName, entityUri)
       await tagsApi.detachByUri(tagName, entityUri);
       setRelEntityTags((prev) =>
         prev.filter((et) => !(et.uri === entityUri && et.tag === tagName))
@@ -91,115 +83,5 @@ export default function useTagOps(deps) {
     }
   };
 
-  const QuickTagRow = ({ entityType, entityId, uri: explicitUri }) => {
-    const entityUri = explicitUri || buildEntityUri(entityType, entityId);
-    const key = `${entityType}:${entityId}`;
-    const tags = getEntityTags(entityType, entityId); // uses buildEntityUri internally now
-    const inputVal = tagInput[key] || '';
-    const suggestions =
-      inputVal.length >= 1
-        ? userTags.filter(
-            (t) =>
-              t.name.toLowerCase().includes(inputVal.toLowerCase()) &&
-              !tags.find((et) =>
-                et.tag_id ? et.tag_id === t.id : et.tag === t.name
-              )
-          )
-        : [];
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 3,
-          alignItems: 'center',
-          marginTop: 4,
-        }}
-      >
-        {tags.map((t) => (
-          <TagPill
-            key={t.tag_id || t.id}
-            tag={{
-              id: t.tag_id || t.id,
-              name: t.tag || t.name,
-              color: t.color,
-            }}
-            onRemove={() =>
-              detachTag(entityType, entityId, t.tag || t.name, explicitUri)
-            }
-          />
-        ))}
-        <div style={{ position: 'relative', display: 'inline-flex' }}>
-          <input
-            style={{
-              ...S.input,
-              width: 90,
-              padding: '1px 5px',
-              fontSize: 9,
-              height: 18,
-            }}
-            placeholder="+ tag"
-            value={inputVal}
-            onChange={(e) =>
-              setTagInput((prev) => ({ ...prev, [key]: e.target.value }))
-            }
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && inputVal.trim()) {
-                attachTag(
-                  entityType,
-                  entityId,
-                  inputVal.trim(),
-                  undefined,
-                  explicitUri
-                );
-                setTagInput((prev) => ({ ...prev, [key]: '' }));
-                e.preventDefault();
-              }
-            }}
-          />
-          {suggestions.length > 0 && (
-            <div
-              style={{
-                position: 'absolute',
-                top: 20,
-                left: 0,
-                zIndex: 50,
-                background: C.surface,
-                border: `1px solid ${C.border}`,
-                borderRadius: 4,
-                minWidth: 120,
-              }}
-            >
-              {suggestions.slice(0, 5).map((t) => (
-                <div
-                  key={t.id}
-                  style={{
-                    padding: '3px 8px',
-                    fontSize: 9,
-                    cursor: 'pointer',
-                    color: t.color,
-                  }}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    attachTag(
-                      entityType,
-                      entityId,
-                      t.name,
-                      t.color,
-                      explicitUri
-                    );
-                    setTagInput((prev) => ({ ...prev, [key]: '' }));
-                  }}
-                >
-                  {t.name}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  return { getEntityTags, attachTag, detachTag, QuickTagRow };
+  return { getEntityTags, attachTag, detachTag };
 }

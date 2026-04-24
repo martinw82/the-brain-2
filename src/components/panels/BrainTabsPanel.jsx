@@ -107,6 +107,8 @@ export default function BrainTabsPanel({ ctx }) {
     deleteTask,
     dismissDriftFlag,
     QuickTagRow,
+    attachTag,
+    detachTag,
     copied,
     briefProj,
     buildCtx,
@@ -1328,7 +1330,14 @@ export default function BrainTabsPanel({ ctx }) {
               <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
                 🧠 brain://{p.id}
               </div>
-              <QuickTagRow entityType="project" entityId={p.id} />
+              <QuickTagRow
+                entityType="project"
+                entityId={p.id}
+                userTags={userTags}
+                relEntityTags={relEntityTags}
+                attachTag={attachTag}
+                detachTag={detachTag}
+              />
             </div>
           ))}
           {projects.length === 0 && (
@@ -1717,7 +1726,14 @@ export default function BrainTabsPanel({ ctx }) {
                       <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
                         🧠 brain://{item.project_id}/staging/{item.name}
                       </div>
-                      <QuickTagRow entityType="staging" entityId={item.id} />
+                      <QuickTagRow
+                        entityType="staging"
+                        entityId={item.id}
+                        userTags={userTags}
+                        relEntityTags={relEntityTags}
+                        attachTag={attachTag}
+                        detachTag={detachTag}
+                      />
                       <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                         {['approved', 'rejected', 'deferred']
                           .filter((s) => s !== sk)

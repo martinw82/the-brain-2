@@ -20,7 +20,7 @@ export default function useMetadata(deps) {
     setLoadingAiSuggestions,
     userSettings,
     showToast,
-    loadEntityTags,
+    reloadEntityTags,
   } = deps;
 
   const fetchMetadata = async (projId, filePath) => {
