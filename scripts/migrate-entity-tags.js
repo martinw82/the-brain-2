@@ -97,6 +97,21 @@ async function migrate() {
   });
 
   try {
+    // Check if entity_tags table exists
+    try {
+      await db.execute(
+        'SELECT 1 FROM entity_tags LIMIT 1'
+      );
+    } catch (e) {
+      if (e.message.includes("doesn't exist") || e.code === 'ER_NO_SUCH_TABLE') {
+        console.log('[INFO] entity_tags table not found — no legacy data to migrate. Phase 10 already clean.');
+        await db.end();
+        process.exit(0);
+      } else {
+        throw e;
+      }
+    }
+
     // Fetch all entity_tags (no user_id column)
     const [rows] = await db.execute(
       'SELECT id, tag_id, entity_type, entity_id, created_at FROM entity_tags'

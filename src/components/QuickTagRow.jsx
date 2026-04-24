@@ -28,12 +28,11 @@ export default function QuickTagRow({
   entityType,
   entityId,
   uri: explicitUri,
-  userTags,
-  relEntityTags,
+  userTags = [],
+  relEntityTags = [],
   attachTag,
   detachTag,
 }) {
-  const [inputVal, setInputVal] = useState('');
   const entityUri = explicitUri || buildEntityUri(entityType, entityId);
   const tags = relEntityTags.filter((et) => et.uri === entityUri);
   const suggestions =
