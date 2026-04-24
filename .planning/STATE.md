@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-23T01:46:00+08:00'
-  last_activity: 2026-04-23 -- Fixed Provider Diagnostics, Weekly Review, REL Entries, enhanced Ideas banking (project linking + promote), consolidated docs
+last_updated: '2026-04-25T07:35:44+08:00'
+  last_activity: 2026-04-25 -- Implemented U1-01 Dashboard widgets (Notification, Todo, Quick Actions); added bulk mark-all-read; updated planning docs; committed and pushed
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
 
 ## ✅ Milestone Status: IN PROGRESS
 
-All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
+All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 ## Documentation Structure
 
@@ -34,9 +34,9 @@ All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
 
 ## Current Position
 
-Phase: Phase 10 — Tag System Unification ✅ COMPLETE (Ready for DB Migration)
-Status: Awaiting DBA execution — migration script prepared, validation pending
-Last activity: 2026-04-25 — Documentation finalized, planning indices updated, commit 1624647
+Phase: U1-01 — Dashboard Widgets ✅ COMPLETE
+Status: Complete — advancing to U1-02 Widget Registry
+Last activity: 2026-04-25 -- Implemented U1-01 Dashboard widgets (Notification, Todo, Quick Actions); added bulk mark-all-read; updated planning docs; committed and pushed
 
 ### Completed Phases
 
@@ -44,9 +44,10 @@ Last activity: 2026-04-25 — Documentation finalized, planning indices updated,
 | ----- | ------------------- | -------------- | ------ |
 | 01-09 | Core phases         | ✅ Complete    | ~20/20 |
 | T1    | Task System         | ✅ Complete    | 4/4    |
+| T2    | Tasks Tab           | ✅ Complete    | 5/5    |
 | S1    | Intelligent Sorting | ✅ Complete    | 4/4    |
 | W1    | Working Workflows   | ✅ Complete    | 4/4    |
-| U1    | UI Overhaul         | ⏳ In Progress | 2/5    |
+| U1    | UI Overhaul         | ⏳ In Progress | 1/5    |
 
 **TOTAL: 12/12 S1/W1/T1 plans complete ✓**
 

@@ -341,6 +341,46 @@
 
 ---
 
+## Phase T2: Tasks Tab
+
+**Status:** ✅ COMPLETE  
+**Plans:** 5/5 (T2-01 to T2-05)
+
+### T2-01: Tasks Tab Foundation
+
+- Created TasksPanel with basic list view, filters, and task creation modal
+- Integrated with BrainTabsPanel for top-level tab
+
+### T2-02: Merge UI & REL Tasks + Tag Support
+
+- Unified task list merging `tasks` table with REL `Task` entities in useTaskOps
+- Added `updateTask` with dual-write to `tasks` and `rel_entities`
+- Enabled full tagging on tasks via QuickTagRow (URI-based)
+- Implemented task editing modal with proper id handling
+
+### T2-03: Task Metadata Enhancements
+
+- Database migration adds `on_hold` and `blocked_by` columns to `tasks`
+- Backend handler accepts these fields on create/update, stored in `rel_entities.metadata`
+- Task modal extended with On Hold checkbox and Blocked By text input
+- End-to-end persistence verified
+
+### T2-04: 3-Way Assignee Model
+
+- Extended `assignee_type` ENUM to include `'brain'`
+- Modal presents 🧠 Brain assignee button; sets `assignee_id='brain'`
+- Brain-assigned tasks render with 🧠 icon
+
+### T2-05: Final Integration, Search & Polish
+
+- Tag filtering: global `selectedTagId` filters task list in real-time
+- Search expansion: matches task title, description, and project name
+- Metadata visibility: shows ⏸️ On Hold badge and "Blocked: ..." text
+- UI polish: consistent badge styling, overdue indicator retention, responsive filter bar
+- Full manual QA passed; no regressions
+
+---
+
 ## Phase S1: Intelligent Sorting (v2.0)
 
 **Status:** ✅ COMPLETE (2026-04-23) — All 4 plans executed  
@@ -379,8 +419,8 @@
 
 ## Phase W1: Working Workflows (v2.0)
 
-**Status:** ⏳ PENDING  
-**Plans:** 4 (W1-01 to W1-04)
+**Status:** ✅ COMPLETE  
+**Plans:** 4/4 (W1-01 to W1-04)
 
 ### W1-01: Fix/solidify YouTube pipeline E2E
 
@@ -391,6 +431,32 @@
 ### W1-04: Workflow → Task → Metric handoff
 
 - 
+
+---
+
+## Phase U1: UI Overhaul
+
+**Status:** ⏳ IN PROGRESS  
+**Plans:** 5 (U1-01 to U1-05)  
+**Current:** U1-01 Dashboard Widgets ✅ COMPLETE
+
+### U1-01: Dashboard Widgets ✅
+
+- WidgetContainer: collapsible wrapper with localStorage persistence
+- NotificationWidget: unread count, dropdown list, mark all read bulk action
+- TodoSummaryWidget: incomplete tasks count, overdue warning, quick complete toggle
+- QuickActionsWidget: 6 action buttons (New Task, Capture File, Start Session, Parse Dump, Quick Note, Settings)
+- Dashboard: grid layout integrating 3 widgets + Smart Dump placeholder
+- Replaced BrainTabsPanel 'command' tab content with Dashboard
+- Added bulk `markAllRead` endpoint in notifications API
+
+### U1-02: Widget Registry & State Management
+
+### U1-03: Main Navigation & Inner Tab Container
+
+### U1-04: Enhanced Brain Dump Panel
+
+### U1-05: Project Card & Project Grid
 
 ---
 
