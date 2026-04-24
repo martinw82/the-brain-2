@@ -719,6 +719,11 @@ const migrations = [
     name: 'add_content_to_ideas',
     sql: `ALTER TABLE ideas ADD COLUMN IF NOT EXISTS content TEXT AFTER title;`,
   },
+  {
+    version: 43,
+    name: 'drop_entity_tags_table',
+    sql: `DROP TABLE IF EXISTS entity_tags;`,
+  },
 ];
 
 async function runMigrations() {

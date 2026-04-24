@@ -84,16 +84,16 @@ export default function useMetadata(deps) {
     (type, value) => {
       showToast(`✓ Applied ${type}: ${value}`);
       if (type === 'tag') {
-        const fileEntityId = `${hubId}/${hub.activeFile}`;
+        const fileUri = `brain://${hubId}/${hub.activeFile}`;
         tagsApi
-          .attachByName(value, 'file', fileEntityId)
+          .attachByUri(value, fileUri, '#3b82f6')
           .then(() => {
-            loadEntityTags();
+            if (reloadEntityTags) reloadEntityTags();
           })
           .catch((e) => console.error('[sync]', e.message));
       }
     },
-    [hubId, hub?.activeFile]
+    [hubId, hub?.activeFile, reloadEntityTags]
   );
 
   // Auto-request suggestions when file changes (if enabled)

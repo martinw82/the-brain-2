@@ -66,6 +66,15 @@ export default async function handleEntities(
         ]
       );
 
+      // Also create REL entity for the area
+      const areaUri = `brain://area/${newId}`;
+      await db.execute(
+        `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
+         VALUES (?, ?, 'Area', 'complete', ?, ?, ?)
+         ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
+        [areaUri, name, description || '', description?.substring(0, 180) || '', JSON.stringify({ source_table: 'life_areas' })]
+      );
+
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
@@ -158,6 +167,15 @@ export default async function handleEntities(
           category || 'income',
           status || 'active',
         ]
+      );
+
+      // Also create REL entity for the goal
+      const goalUri = `brain://goal/${newId}`;
+      await db.execute(
+        `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
+         VALUES (?, ?, 'Goal', 'complete', ?, ?, ?)
+         ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
+        [goalUri, title, title, title?.substring(0, 180) || '', JSON.stringify({ source_table: 'goals' })]
       );
 
       return ok(res, { success: true, id: newId }, 201);
@@ -599,6 +617,75 @@ export default async function handleEntities(
     }
   }
 
+  // ── REL ENTITY TAGS ─────────────────────────────────────────────
+  if (resource === 'rel-entity-tags') {
+    try {
+      if (req.method === 'GET') {
+        const [rows] = await db.execute(
+          `SELECT ret.uri, ret.tag, t.id as tag_id, t.color, t.category
+           FROM rel_entity_tags ret
+           JOIN tags t ON t.name = ret.tag AND t.user_id = ?
+           ORDER BY ret.uri`,
+          [userId]
+        );
+        return ok(res, { rel_entity_tags: rows });
+      }
+      if (req.method === 'POST') {
+        const { tag_name, tag_color, uri } = req.body || {};
+        if (!tag_name || !uri) return err(res, 'tag_name and uri required');
+        // Find or create tag
+        let [tagRows] = await db.execute(
+          'SELECT id, name FROM tags WHERE user_id = ? AND name = ?',
+          [userId, tag_name.trim()]
+        );
+        let tagId;
+        let resolvedTagName = tag_name.trim();
+        if (tagRows.length === 0) {
+          tagId = crypto.randomUUID();
+          await db.execute(
+            'INSERT INTO tags (id, user_id, name, color, category) VALUES (?, ?, ?, ?, ?)',
+            [tagId, userId, tag_name.trim(), tag_color || '#3b82f6', 'custom']
+          );
+          resolvedTagName = tag_name.trim();
+        } else {
+          tagId = tagRows[0].id;
+          resolvedTagName = tagRows[0].name;
+        }
+        // Insert into rel_entity_tags
+        await db.execute(
+          `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+           ON DUPLICATE KEY UPDATE inherited = FALSE`,
+          [uri, resolvedTagName]
+        );
+        const [newTagRows] = await db.execute(
+          'SELECT name, color FROM tags WHERE id = ?',
+          [tagId]
+        );
+        const tag = newTagRows[0] || {
+          name: resolvedTagName,
+          color: tag_color || '#3b82f6',
+        };
+        return ok(
+          res,
+          { id: tagId, tag_id: tagId, name: tag.name, color: tag.color },
+          201
+        );
+      }
+      if (req.method === 'DELETE') {
+        const { tag, uri } = req.query;
+        if (!tag || !uri) return err(res, 'tag and uri required');
+        await db.execute(
+          'DELETE FROM rel_entity_tags WHERE tag = ? AND uri = ?',
+          [tag, uri]
+        );
+        return ok(res, { success: true });
+      }
+    } catch (e) {
+      if (e.message.includes('Table') && e.message.includes("doesn't exist"))
+        return ok(res, { rel_entity_tags: [] });
+      throw e;
+    }
+  }
   // ── LINKS ─────────────────────────────────────────────────────
   if (resource === 'links') {
     if (req.method === 'GET') {

@@ -386,11 +386,18 @@ export const tags = {
 
   // NEW: URI-based tagging (preferred method)
   attachByUri: (tagName, uri, color) =>
-    post(`${BASE}/api/data?resource=entity-tags`, {
+    post(`${BASE}/api/data?resource=rel-entity-tags`, {
       tag_name: tagName,
       tag_color: color,
-      uri: uri, // Uses new REL-based tagging
+      uri,
     }),
+
+  detachByUri: (tagName, uri) =>
+    del(
+      `${BASE}/api/data?resource=rel-entity-tags&tag=${encodeURIComponent(tagName)}&uri=${encodeURIComponent(uri)}`
+    ),
+
+  listRelEntityTags: () => get(`${BASE}/api/data?resource=rel-entity-tags`),
 
   detach: (tagId, entityType, entityId) =>
     del(

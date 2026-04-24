@@ -52,7 +52,7 @@ export default async function handleStaging(
       );
 
       // ── REL SHADOW COPY ───────────────────────────────────────
-      const relUri = `staging:${newId}`;
+      const relUri = `brain://staging/${newId}`;
       await db.execute(
         `INSERT INTO rel_entities 
          (uri, name, type, domain, status, status_detail, l0_raw, metadata) 
@@ -254,7 +254,7 @@ export default async function handleStaging(
           [
             ideaUri,
             title,
-            'idea',
+            'Idea',
             content || title,
             title.substring(0, 180),
             JSON.stringify({

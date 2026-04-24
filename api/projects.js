@@ -416,7 +416,7 @@ export default async function handler(req, res) {
       }
 
       // ── Also write to REL (shadow copy) ───────────────────────────────
-      const relUri = `project:${name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}-${id.slice(-6)}`;
+      const relUri = `brain://project/${id}`;
       await db.execute(
         `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n         VALUES (?, ?, 'Project', 'complete', ?, ?, ?) \n         ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = 'complete'`,
         [relUri, name, desc || '', desc?.substring(0, 180) || '', JSON.stringify({ phase, framework: 'buidl', owner: auth.userId, from_ui: true })]

@@ -23,15 +23,20 @@ export default function useTaskOps(deps) {
     priority: t.metadata?.priority || 'medium',
     due_date: t.metadata?.due_date || '',
     status: t.status,
-    assignee_type: t.metadata?.assignee_type || 'human',
-    assignee_id: t.metadata?.assignee_id || 'user',
+    assignee_type: t.metadata?.assignee_type || 'agent',
+    assignee_id: t.metadata?.assignee_id || 'agent',
+    uri: t.uri, // preserve full entity URI for tagging
+    source: 'rel',
   });
 
   // Fetch all tasks from both sources and merge
   const fetchAllTasks = async () => {
     // Load UI tasks from tasks table
     const data = await tasksApi.myTasks();
-    const uiTasks = data && data.tasks ? data.tasks : [];
+    const uiTasks =
+      data && data.tasks
+        ? data.tasks.map((t) => ({ ...t, uri: `task:${t.id}`, source: 'ui' }))
+        : [];
 
     // Load REL tasks (type=Task) from knowledge graph
     let relTasks = [];

@@ -84,7 +84,7 @@ export const cache = {
         goals: { version: 1, synced_at: null, data: [], _meta: {} },
         templates: { version: 1, synced_at: null, data: [], _meta: {} },
         tags: { version: 1, synced_at: null, data: [], _meta: {} },
-        entityTags: { version: 1, synced_at: null, data: [], _meta: {} },
+        relEntityTags: { version: 1, synced_at: null, data: [], _meta: {} },
       },
       writeQueue: [],
       conflictLog: [],

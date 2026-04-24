@@ -8,6 +8,7 @@ import {
   settings as settingsApi,
   token,
   drift as driftApi,
+  tags as tagsApi,
 } from './api.js';
 import { sync } from './sync.js';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
@@ -93,7 +94,7 @@ export default function TheBrain({
   initialGoals = [],
   initialTemplates = [],
   initialTags = [],
-  initialEntityTags = [],
+  initialRelEntityTags = [],
   onLogout,
 }) {
   // ── USER CONTEXT ───────────────────────────────────────────
@@ -109,8 +110,10 @@ export default function TheBrain({
   const [goals, setGoals] = useState(initialGoals || []);
   const [templates, setTemplates] = useState(initialTemplates || []);
   const [userTags, setUserTags] = useState(initialTags || []);
-  // entityTags: flat array of {id,tag_id,entity_type,entity_id,name,color,category}
-  const [entityTags, setEntityTags] = useState(initialEntityTags || []);
+  // relEntityTags: flat array of {uri, tag, tag_id?, color, category} from rel_entity_tags join tags
+  const [relEntityTags, setRelEntityTags] = useState(
+    initialRelEntityTags || []
+  );
   const [tagInput, setTagInput] = useState({}); // {[entityKey]: inputValue}
   const [selectedTagId, setSelectedTagId] = useState(null); // for Tags brain tab
   const [fileMetadata, setFileMetadata] = useState(null); // Roadmap 2.3: current file's metadata
@@ -328,8 +331,8 @@ export default function TheBrain({
 
   // ── TAG OPS ──────────────────────────────────────────────
   const { getEntityTags, attachTag, detachTag, QuickTagRow } = useTagOps({
-    entityTags,
-    setEntityTags,
+    relEntityTags,
+    setRelEntityTags,
     userTags,
     setUserTags,
     tagInput,
@@ -351,7 +354,7 @@ export default function TheBrain({
     staging,
     ideas,
     userTags,
-    entityTags,
+    relEntityTags,
     setIsOnline,
     setQueuedWrites,
     setSyncStatus,
@@ -712,7 +715,14 @@ export default function TheBrain({
     setLoadingAiSuggestions,
     userSettings,
     showToast,
-    loadEntityTags: getEntityTags,
+    reloadEntityTags: async () => {
+      try {
+        const res = await tagsApi.listRelEntityTags();
+        setRelEntityTags(res.rel_entity_tags || []);
+      } catch (e) {
+        console.error('Failed to reload entity tags:', e);
+      }
+    },
   });
 
   // ── ONBOARDING CHECK (Phase 4.2) ─────────────────────────────
@@ -903,6 +913,7 @@ export default function TheBrain({
     { id: 'workflow-builder', label: '🔨 Builder' },
     { id: 'integrations', label: '🔌 Connect' },
     { id: 'ideas', label: '💡 Ideas' },
+    { id: 'tasks', label: '✅ Tasks' },
     {
       id: 'tags',
       label: `🏷 Tags${userTags.length > 0 ? ` (${userTags.length})` : ''}`,
@@ -4011,7 +4022,12 @@ export default function TheBrain({
                 tasks,
                 tasksLoading,
                 userTags,
-                entityTags,
+                relEntityTags,
+                setTaskForm,
+                setShowTaskModal,
+                createTask,
+                loadTasks,
+                setTasks,
                 integrations,
                 isMobile,
                 areaStats,
@@ -4038,7 +4054,6 @@ export default function TheBrain({
                 setShowGoalModal,
                 setShowTrainingModal,
                 setShowOutreachModal,
-                setShowTaskModal,
                 showIdeaModal,
                 setShowIdeaModal,
                 setSessionOn,

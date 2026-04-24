@@ -34,9 +34,9 @@ All core phases (01-09, T1, S1, W1) complete. In debugging & tuning phase.
 
 ## Current Position
 
-Phase: ALL CORE COMPLETE → Ready for Debugging or New Phase
+Phase: Phase 10 — Tag System Unification (ACTIVE)
 Status: v1.1 Tuning & Bug Fixes
-Last activity: 2026-04-23 -- Documentation consolidation
+Last activity: 2026-04-25 — Standardized URIs to brain://, fixed migration, updated tag ops, resolved crash
 
 ### Completed Phases
 

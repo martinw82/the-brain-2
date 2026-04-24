@@ -7,8 +7,8 @@ import { TagPill } from '../components/UI/SmallComponents.jsx';
  */
 export default function useTagOps(deps) {
   const {
-    entityTags,
-    setEntityTags,
+    relEntityTags,
+    setRelEntityTags,
     userTags,
     setUserTags,
     tagInput,
@@ -16,83 +16,94 @@ export default function useTagOps(deps) {
     showToast,
   } = deps;
 
-  const getEntityTags = (type, id) =>
-    entityTags.filter(
-      (et) => et.entity_type === type && String(et.entity_id) === String(id)
-    );
+  const buildEntityUri = (entityType, entityId) => {
+    if (entityType === 'idea') {
+      return `brain://idea/${entityId}`;
+    }
+    if (entityType === 'project') {
+      return `brain://project/${entityId}`;
+    }
+    if (entityType === 'staging') {
+      return `brain://staging/${entityId}`;
+    }
+    if (entityType === 'area') {
+      return `brain://area/${entityId}`;
+    }
+    if (entityType === 'goal') {
+      return `brain://goal/${entityId}`;
+    }
+    // For task, keep colon format (legacy)
+    if (entityType === 'task') {
+      return `task:${entityId}`;
+    }
+    // Fallback: colon format
+    return `${entityType}:${entityId}`;
+  };
+
+  const getEntityTags = (entityType, entityId) => {
+    const entityUri = buildEntityUri(entityType, entityId);
+    return relEntityTags.filter((et) => et.uri === entityUri);
+  };
 
   const attachTag = async (
     entityType,
     entityId,
     tagName,
     color = '#3b82f6',
-    uri // Optional: URI-based tagging (preferred)
+    explicitUri // Optional: precomputed entity URI
   ) => {
     try {
-      let res;
-      if (uri) {
-        // NEW: Use URI-based tagging (preferred)
-        res = await tagsApi.attachByUri(tagName.trim(), uri, color);
-      } else {
-        // Legacy: Use entity_type + entity_id
-        res = await tagsApi.attachByName(
-          tagName.trim(),
-          entityType,
-          entityId,
-          color
-        );
-      }
-      // Update local state - handle both response formats
+      const entityUri = explicitUri || buildEntityUri(entityType, entityId);
+
+      const res = await tagsApi.attachByUri(tagName.trim(), entityUri, color);
       const tagId = res.tag_id || res.id;
-      setEntityTags((prev) => [
-        ...prev.filter(
-          (et) =>
-            !(
-              et.tag_id === tagId &&
-              et.entity_type === entityType &&
-              String(et.entity_id) === String(entityId)
-            )
-        ),
-        res,
-      ]);
+
+      // Update local relEntityTags state
+      const tagEntry = {
+        uri: entityUri,
+        tag: tagName.trim(),
+        tag_id: tagId,
+        color: res.color || color,
+      };
+      setRelEntityTags((prev) => [...prev, tagEntry]);
+
+      // Update userTags cache if new
       setUserTags((prev) =>
-        prev.find((t) => t.id === tagId)
+        prev.find((t) => t.id === tagId || t.name === tagName)
           ? prev
-          : [...prev, { id: tagId, name: res.name, color: res.color }]
+          : [...prev, { id: tagId, name: tagName, color: res.color || color }]
       );
     } catch (e) {
       showToast('Failed to attach tag');
     }
   };
 
-  const detachTag = async (entityType, entityId, tagId) => {
+  const detachTag = async (entityType, entityId, tagName, explicitUri) => {
     try {
-      await tagsApi.detach(tagId, entityType, entityId);
-      setEntityTags((prev) =>
-        prev.filter(
-          (et) =>
-            !(
-              et.tag_id === tagId &&
-              et.entity_type === entityType &&
-              String(et.entity_id) === String(entityId)
-            )
-        )
+      const entityUri = explicitUri || buildEntityUri(entityType, entityId);
+      // tagName is the tag name (string). Use tagsApi.detachByUri(tagName, entityUri)
+      await tagsApi.detachByUri(tagName, entityUri);
+      setRelEntityTags((prev) =>
+        prev.filter((et) => !(et.uri === entityUri && et.tag === tagName))
       );
     } catch (e) {
       showToast('Failed to remove tag');
     }
   };
 
-  const QuickTagRow = ({ entityType, entityId }) => {
+  const QuickTagRow = ({ entityType, entityId, uri: explicitUri }) => {
+    const entityUri = explicitUri || buildEntityUri(entityType, entityId);
     const key = `${entityType}:${entityId}`;
-    const tags = getEntityTags(entityType, entityId);
+    const tags = getEntityTags(entityType, entityId); // uses buildEntityUri internally now
     const inputVal = tagInput[key] || '';
     const suggestions =
       inputVal.length >= 1
         ? userTags.filter(
             (t) =>
               t.name.toLowerCase().includes(inputVal.toLowerCase()) &&
-              !tags.find((et) => et.tag_id === t.id)
+              !tags.find((et) =>
+                et.tag_id ? et.tag_id === t.id : et.tag === t.name
+              )
           )
         : [];
     return (
@@ -107,9 +118,15 @@ export default function useTagOps(deps) {
       >
         {tags.map((t) => (
           <TagPill
-            key={t.id}
-            tag={t}
-            onRemove={() => detachTag(entityType, entityId, t.tag_id)}
+            key={t.tag_id || t.id}
+            tag={{
+              id: t.tag_id || t.id,
+              name: t.tag || t.name,
+              color: t.color,
+            }}
+            onRemove={() =>
+              detachTag(entityType, entityId, t.tag || t.name, explicitUri)
+            }
           />
         ))}
         <div style={{ position: 'relative', display: 'inline-flex' }}>
@@ -128,7 +145,13 @@ export default function useTagOps(deps) {
             }
             onKeyDown={(e) => {
               if (e.key === 'Enter' && inputVal.trim()) {
-                attachTag(entityType, entityId, inputVal.trim());
+                attachTag(
+                  entityType,
+                  entityId,
+                  inputVal.trim(),
+                  undefined,
+                  explicitUri
+                );
                 setTagInput((prev) => ({ ...prev, [key]: '' }));
                 e.preventDefault();
               }
@@ -158,7 +181,13 @@ export default function useTagOps(deps) {
                   }}
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    attachTag(entityType, entityId, t.name, t.color);
+                    attachTag(
+                      entityType,
+                      entityId,
+                      t.name,
+                      t.color,
+                      explicitUri
+                    );
                     setTagInput((prev) => ({ ...prev, [key]: '' }));
                   }}
                 >

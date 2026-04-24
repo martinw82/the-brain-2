@@ -78,7 +78,7 @@ export default function App() {
         goalsRes,
         templatesRes,
         tagsRes,
-        entityTagsRes,
+        relEntityTagsRes,
       ] = await Promise.all([
         safeFetch(() => projectsApi.list(), { projects: [] }),
         safeFetch(() => stagingApi.list(), { staging: [] }),
@@ -87,7 +87,7 @@ export default function App() {
         safeFetch(() => goalsApi.list(), { goals: [] }),
         safeFetch(() => templatesApi.list(), { templates: [] }),
         safeFetch(() => tagsApi.list(), { tags: [] }),
-        safeFetch(() => tagsApi.listEntityTags(), { entity_tags: [] }),
+        safeFetch(() => tagsApi.listRelEntityTags(), { rel_entity_tags: [] }),
       ]);
 
       // Cache all collections
@@ -98,7 +98,10 @@ export default function App() {
       cache.setCollection('goals', goalsRes.goals || []);
       cache.setCollection('templates', templatesRes.templates || []);
       cache.setCollection('tags', tagsRes.tags || []);
-      cache.setCollection('entityTags', entityTagsRes.entity_tags || []);
+      cache.setCollection(
+        'relEntityTags',
+        relEntityTagsRes.rel_entity_tags || []
+      );
 
       setAppData({
         projects: projRes.projects || [],
@@ -108,7 +111,7 @@ export default function App() {
         goals: goalsRes.goals || [],
         templates: templatesRes.templates || [],
         tags: tagsRes.tags || [],
-        entityTags: entityTagsRes.entity_tags || [],
+        relEntityTags: relEntityTagsRes.rel_entity_tags || [],
       });
 
       // Start monitoring online/offline and syncing writes
@@ -185,7 +188,7 @@ export default function App() {
           initialGoals={appData?.goals || []}
           initialTemplates={appData?.templates || []}
           initialTags={appData?.tags || []}
-          initialEntityTags={appData?.entityTags || []}
+          initialRelEntityTags={appData?.relEntityTags || []}
           onLogout={handleLogout}
         />
       </UserProvider>

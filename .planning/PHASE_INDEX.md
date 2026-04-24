@@ -387,6 +387,46 @@
 
 ### W1-04: Workflow → Task → Metric handoff
 
+- 
+
 ---
+
+## Phase 10: Tag System Unification (v2.0)
+
+**Status:** ⏳ IN PROGRESS  
+**Plans:** 3 (10-01, 10-02, 10-03)  
+**Plan files:** `.planning/phases/10-tag-unification/10-0*-PLAN.md`
+
+### 10-01: Data Migration and Deprecation of entity_tags
+
+- Migrate all entity_tags data to rel_entity_tags.
+- Ensure parent rel_entities exist for all taggable types (areas/goals created on-the-fly).
+- Standardize URIs to `brain://` scheme.
+- **Tasks:** Migration script, refactor useTagOps to URI-based, update BrainTabsPanel context, add listRelEntityTags API, update TheBrain bootstrap.
+
+### 10-02: API and Hook Migration to URI-based tagging
+
+- Remove all references to `entity_type`+`entity_id` in tag APIs.
+- Update handlers to accept `entity_uri` (rel_entity_tags).
+- Remove deprecated `attachByName` and `listEntityTags` from frontend API layer.
+
+### 10-03: Complete Removal of Legacy Infrastructure
+
+- Drop `entity_tags` table via migration.
+- Remove `entity-tags` API handlers and routes.
+- Clean up cache keys and any remaining references.
+
+### Key Files Modified
+
+- `src/hooks/useTagOps.jsx`
+- `src/api.js`
+- `api/_lib/handlers/entities.js`
+- `api/data.js`
+- `scripts/migrate-entity-tags.js`
+- `scripts/migrate.js`
+- `src/App.jsx`, `src/TheBrain.jsx`, `src/cache.js`
+
+---
+
 
 _Last updated: 2026-04-22_

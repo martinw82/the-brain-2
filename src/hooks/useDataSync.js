@@ -25,7 +25,7 @@ export default function useDataSync(deps) {
     staging,
     ideas,
     userTags,
-    entityTags,
+    relEntityTags,
     setIsOnline,
     setQueuedWrites,
     setSyncStatus,
@@ -194,8 +194,17 @@ export default function useDataSync(deps) {
     cache.setCollection('goals', goals);
     cache.setCollection('templates', templates);
     cache.setCollection('tags', userTags);
-    cache.setCollection('entityTags', entityTags);
-  }, [projects, staging, ideas, areas, goals, templates, userTags, entityTags]);
+    cache.setCollection('relEntityTags', relEntityTags);
+  }, [
+    projects,
+    staging,
+    ideas,
+    areas,
+    goals,
+    templates,
+    userTags,
+    relEntityTags,
+  ]);
 
   // ── Check online status and listen to sync events ──
   useEffect(() => {

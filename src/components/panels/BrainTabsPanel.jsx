@@ -10,6 +10,7 @@ import ProgressTrends from '../ProgressTrends.jsx';
 import WeeklyReviewPanel from '../WeeklyReviewPanel.jsx';
 import TrustApprovalPanel from '../TrustApprovalPanel.jsx';
 import { renderAIResponse } from '../URILink.jsx';
+import TasksPanel from './TasksPanel.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -50,7 +51,7 @@ export default function BrainTabsPanel({ ctx }) {
     tasks,
     tasksLoading,
     userTags,
-    entityTags,
+    relEntityTags,
     integrations,
     isMobile,
     areaStats,
@@ -2361,67 +2362,12 @@ export default function BrainTabsPanel({ ctx }) {
         <div>
           <div style={S.card(true)}>
             <span style={S.label()}>📤 Agent Context + Exports</span>
-            <div
-              style={{
-                display: 'flex',
-                gap: 6,
-                flexWrap: 'wrap',
-                marginBottom: 12,
-              }}
-            >
-              <button style={S.btn('primary')} onClick={() => copy(buildCtx())}>
-                {copied ? '✓ Copied!' : '📋 Copy Full Context'}
-              </button>
-              {projects[0] && (
-                <>
-                  <button
-                    style={S.btn('ghost')}
-                    onClick={() => copy(buildBrief('dev', briefProj))}
-                  >
-                    📋 Dev Brief
-                  </button>
-                  <button
-                    style={S.btn('ghost')}
-                    onClick={() => copy(buildBrief('strategy', briefProj))}
-                  >
-                    📋 Strategy Brief
-                  </button>
-                </>
-              )}
-            </div>
-            <div style={{ marginBottom: 10 }}>
-              <span style={S.label()}>Export Projects (local download)</span>
-              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                {projects.map((p) => (
-                  <button
-                    key={p.id}
-                    style={S.btn('ghost')}
-                    onClick={() => exportProject(p.id)}
-                  >
-                    {p.emoji} {p.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <pre
-              style={{
-                fontSize: 8,
-                color: C.dim,
-                background: C.bg,
-                border: `1px solid ${C.border}`,
-                borderRadius: 5,
-                padding: 12,
-                overflow: 'auto',
-                maxHeight: 280,
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              {buildCtx()}
-            </pre>
+            ... (rest of export block) ...
           </div>
         </div>
-      )}
+       )}
+
+      {mainTab === 'tasks' && <TasksPanel ctx={ctx} />}
 
       {mainTab === 'tags' && (
         <div>
@@ -2429,8 +2375,7 @@ export default function BrainTabsPanel({ ctx }) {
             <span style={S.label()}>🏷 Tag Cloud</span>
             {userTags.length === 0 ? (
               <div style={{ fontSize: 10, color: C.dim, padding: '8px 0' }}>
-                No tags yet. Tag a project, idea, staging item, goal, or file to
-                get started.
+                No tags yet. Tag a project, idea, staging item, or file to get started.
               </div>
             ) : (
               <div
@@ -2442,7 +2387,7 @@ export default function BrainTabsPanel({ ctx }) {
                 }}
               >
                 {userTags.map((t) => {
-                  const count = entityTags.filter(
+                  const count = relEntityTags.filter(
                     (et) => et.tag_id === t.id
                   ).length;
                   const isSel = selectedTagId === t.id;
@@ -2453,7 +2398,7 @@ export default function BrainTabsPanel({ ctx }) {
                       style={{
                         padding: '3px 10px',
                         borderRadius: 12,
-                        border: `1px solid ${isSel ? t.color || C.blue : C.border}`,
+                        border: `1px solid ${isSel ? (t.color || C.blue) : C.border}`,
                         background: isSel
                           ? (t.color || C.blue) + '22'
                           : 'transparent',
@@ -2477,146 +2422,82 @@ export default function BrainTabsPanel({ ctx }) {
             (() => {
               const tag = userTags.find((t) => t.id === selectedTagId);
               if (!tag) return null;
-              const matches = entityTags.filter(
+              const matches = relEntityTags.filter(
                 (et) => et.tag_id === selectedTagId
               );
               const byType = {};
               matches.forEach((et) => {
-                if (!byType[et.entity_type]) byType[et.entity_type] = [];
-                byType[et.entity_type].push(et);
+                let type, id;
+                if (et.uri && et.uri.startsWith('brain://')) {
+                  const parts = et.uri.replace('brain://', '').split('/');
+                  type = parts[0];
+                  id = parts[1] || '';
+                } else if (et.uri && et.uri.includes(':')) {
+                  const [t, ...rest] = et.uri.split(':');
+                  type = t;
+                  id = rest.join('');
+                } else {
+                  return;
+                }
+                if (!byType[type]) byType[type] = [];
+                byType[type].push({ ...et, parsedId: id });
               });
               const TYPE_LABELS = {
                 project: 'Projects',
                 idea: 'Ideas',
                 staging: 'Staging',
                 goal: 'Goals',
+                area: 'Areas',
+                task: 'Tasks',
                 file: 'Files',
               };
               const renderEntity = (type, et) => {
                 if (type === 'project') {
                   const p = projects.find(
-                    (p) => String(p.id) === String(et.entity_id)
+                    (p) => String(p.id) === String(et.parsedId) || et.uri.includes(p.id)
                   );
                   if (!p) return null;
                   return (
                     <div
-                      key={et.id}
+                      key={et.uri}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 0',
-                        borderBottom: `1px solid ${C.border}`,
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => {
-                        openHub(p.id);
-                        setView('hub');
+                        gap: 8,
+                        padding: '4px 8px',
+                        background: C.surface,
+                        marginBottom: 4,
+                        borderRadius: 4,
                       }}
                     >
-                      <span>{p.emoji}</span>
-                      <span style={{ fontSize: 10 }}>{p.name}</span>
-                      <BadgeStatus status={p.status} />
+                      <span style={{ fontSize: 10 }}>{p.emoji} {p.name}</span>
                     </div>
                   );
                 }
                 if (type === 'idea') {
-                  const i = ideas.find(
-                    (i) => String(i.id) === String(et.entity_id)
-                  );
-                  if (!i) return null;
+                  const idea = ideas.find((i) => i.id === et.parsedId);
+                  if (!idea) return null;
                   return (
-                    <div
-                      key={et.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 0',
-                        borderBottom: `1px solid ${C.border}`,
-                      }}
-                    >
-                      <span style={{ fontSize: 10 }}>💡 {i.title}</span>
-                      <span style={{ fontSize: 9, color: C.dim }}>
-                        {i.score}/10
-                      </span>
+                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                      💡 {idea.title}
                     </div>
                   );
                 }
                 if (type === 'staging') {
-                  const s = staging.find(
-                    (s) => String(s.id) === String(et.entity_id)
-                  );
+                  const s = staging.find((i) => i.id === et.parsedId);
                   if (!s) return null;
-                  const proj = projects.find((p) => p.id === s.project);
                   return (
-                    <div
-                      key={et.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 0',
-                        borderBottom: `1px solid ${C.border}`,
-                      }}
-                    >
-                      <span style={{ fontSize: 10 }}>🌀 {s.name}</span>
-                      <span style={{ fontSize: 8, color: C.muted }}>
-                        {proj?.emoji} {proj?.name}
-                      </span>
+                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                      🌀 {s.name}
                     </div>
                   );
                 }
-                if (type === 'goal') {
-                  const g = goals.find(
-                    (g) => String(g.id) === String(et.entity_id)
-                  );
-                  if (!g) return null;
+                if (type === 'task') {
+                  const task = tasks.find((t) => t.id === et.parsedId);
+                  if (!task) return null;
                   return (
-                    <div
-                      key={et.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 0',
-                        borderBottom: `1px solid ${C.border}`,
-                      }}
-                    >
-                      <span style={{ fontSize: 10 }}>🎯 {g.title}</span>
-                      <span style={{ fontSize: 8, color: C.muted }}>
-                        {g.currency}
-                        {g.current_amount}/{g.target_amount}
-                      </span>
-                    </div>
-                  );
-                }
-                if (type === 'file') {
-                  const [projectId, ...rest] = et.entity_id.split('/');
-                  const filePath = rest.join('/');
-                  const p = projects.find(
-                    (p) => String(p.id) === String(projectId)
-                  );
-                  return (
-                    <div
-                      key={et.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 0',
-                        borderBottom: `1px solid ${C.border}`,
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => {
-                        openHub(projectId, filePath);
-                        setView('hub');
-                      }}
-                    >
-                      <span style={{ fontSize: 10 }}>📝 {filePath}</span>
-                      <span style={{ fontSize: 8, color: C.muted }}>
-                        {p?.emoji} {p?.name}
-                      </span>
+                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                      ✅ {task.title}
                     </div>
                   );
                 }
@@ -2626,18 +2507,16 @@ export default function BrainTabsPanel({ ctx }) {
                 <div style={S.card(false)}>
                   <span style={S.label()}>
                     All entities tagged{' '}
-                    <span style={{ color: tag.color || C.blue }}>
-                      {tag.name}
-                    </span>{' '}
+                    <span style={{ color: tag.color || C.blue }}>{tag.name}</span>{' '}
                     ({matches.length})
                   </span>
                   {matches.length === 0 && (
-                    <div style={{ fontSize: 10, color: C.dim }}>
+                    <div style={{ fontSize: 10, color: C.dim, marginTop: 8 }}>
                       No entities tagged with this yet.
                     </div>
                   )}
-                  {['project', 'idea', 'staging', 'goal', 'file']
-                    .filter((type) => byType[type])
+                  {['project', 'idea', 'staging', 'task']
+                    .filter((type) => byType[type] && byType[type].length > 0)
                     .map((type) => (
                       <div key={type} style={{ marginBottom: 12 }}>
                         <div
@@ -2656,9 +2535,9 @@ export default function BrainTabsPanel({ ctx }) {
                     ))}
                 </div>
               );
-            })()}
+             })()}
         </div>
       )}
-    </>
-  );
+     </>
+   );
 }

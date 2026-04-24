@@ -1052,3 +1052,59 @@ This creates a staging item that inherits the idea's intent and enters the stand
 ---
 
 _Last consolidated: 2026-04-24_
+
+## 2026-04-25 — Crash Recovery: Phase 10 Tag Unification
+
+**Session Start:** 2026-04-25T05:45:00+08:00
+**Resuming:** Phase 10 implementation (previously uncommitted work caused crash).
+
+### Session Status
+
+| Phase                   | Status      | Notes |
+| ----------------------- | ----------- | ----- |
+| Phase 10: Tag Unification | ⏳ IN PROGRESS | Fixed critical blockers, aligned URIs to brain://, refactored to REL-only |
+
+### Work Done
+
+**Infrastructure fixes:**
+- Removed duplicate `setShowTaskModal` in TheBrain.jsx context (syntax error).
+- Rewrote `scripts/migrate-entity-tags.js` (fixed user_id column error, added parent rel_entity creation, standardized URI patterns, `INSERT IGNORE`).
+- Standardized all core entity URIs to `brain://` scheme:
+  - Projects: `brain://project/${id}` (changed from slug-suffix colon).
+  - Staging: `brain://staging/${id}`; project links now `brain://project/${pid}`.
+  - Ideas: already `brain://idea/${id}` (unchanged).
+  - Areas: `brain://area/${id}` plus automatic rel_entity creation on area POST.
+  - Goals: `brain://goal/${id}` plus rel_entity creation on goal POST.
+- Updated `useTagOps.jsx` `buildEntityUri` to return `brain://` for project/staging/area/goal/idea.
+- Updated `src/hooks/useMetadata.js` to use `tagsApi.attachByUri` with file URI and trigger reload.
+- Added `reloadEntityTags` helper in TheBrain.jsx passed to useMetadata.
+- Fixed App.jsx cache initialization to use `relEntityTags`.
+- Renamed cache default collection from `entityTags` to `relEntityTags` in `cache.js`.
+- Added missing `tagsApi` import in TheBrain.jsx.
+
+**Verification:**
+- Build: `npm run build` ✓
+- Tests: 76 passed (some unrelated failures persist)
+- Migration script dry-run: connection logic fixed; ready for DB.
+
+**Files Changed (this session):**
+
+- `src/TheBrain.jsx`
+- `src/App.jsx`
+- `src/hooks/useTagOps.jsx`
+- `src/hooks/useMetadata.js`
+- `api/projects.js`
+- `api/_lib/handlers/staging.js`
+- `api/_lib/handlers/entities.js`
+- `scripts/migrate-entity-tags.js` (rewritten)
+- `src/cache.js`
+- `scripts/migrate.js` (v43 drop entity_tags present)
+
+**Next:**
+- Commit and push current work.
+- Run migration on production DB (backup first).
+- Verify tag functionality end-to-end.
+- Remove legacy `entity-tags` endpoints and APIs after validation.
+- Complete Phase 10 summary docs and mark phase COMPLETE.
+
+---

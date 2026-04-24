@@ -225,6 +225,7 @@ const HANDLERS = {
   contributions: handleEntities,
   tags: handleEntities,
   'entity-tags': handleEntities,
+  'rel-entity-tags': handleEntities,
   links: handleEntities,
   search: handleEntities,
   'rel-relationships': handleEntities,

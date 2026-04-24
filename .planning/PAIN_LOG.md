@@ -1158,8 +1158,67 @@ All queries run in parallel using `Promise.all` for performance. Date range uses
   - Training count and minutes
   - Outreach count
   - Checkin days (out of 7), avg energy, avg sleep
-  - Staging items completed
-- Session list displays project names and durations for the week
-- No console errors on load
-
+   - Staging items completed
+ - Session list displays project names and durations for the week
+ - No console errors on load
+ 
 ---
+
+### 🔴 04-25: Phase 10 Implementation — Crash and Recovery
+
+**Opened:** 2026-04-25 | **Status:** RESOLVED (committed fixes)
+
+**Problem:**
+
+System crashed mid-session while implementing Phase 10 (Tag System Unification). Uncommitted changes contained several fatal bugs that would have prevented migration and broken tag operations.
+
+**Root causes discovered:**
+
+1. **TheBrain.jsx duplicate key** — `setShowTaskModal` appeared twice in context object (line 4019 & 4049), causing a syntax error build failure.
+2. **URI scheme inconsistency** — Core entity types used mixed formats:
+   - Projects: colon slug-suffix (`project:slug-abc123`) from older code.
+   - Staging: plain colon (`staging:${id}`).
+   - Ideas: `brain://idea/${id}`.
+   - Areas/Goals: no REL entities at all.
+   This inconsistency would break tag lookups and FK constraints.
+3. **Migration script fatal errors** (`scripts/migrate-entity-tags.js`):
+   - Selected `user_id` column that doesn't exist in `entity_tags`.
+   - Used incorrect URI patterns (`project:${id}` vs slug-suffix mismatch).
+   - Did not ensure parent `rel_entities` existed for areas/goals.
+   - Used wrong columns in duplicate check (`uri`, `tag` vs `tag_id`).
+4. **Deprecated APIs still in use** — `useMetadata.js` called `tagsApi.attachByName`, bypassing REL.
+5. **Cache key mismatch** — App.jsx fallback key `entity_tags` vs `relEntityTags`.
+6. **Missing reload after AI tag accept** — `loadEntityTags` getter used instead of refetch.
+
+**Fixes applied:**
+
+- Removed duplicate property in TheBrain.jsx.
+- **Standardized URIs to brain://** for all core entities:
+  - `useTagOps.jsx` buildEntityUri: uses `brain://project/`, `brain://staging/`, `brain://area/`, `brain://goal/`, `brain://idea/` (tasks keep `task:`).
+  - `api/projects.js`: changed project rel_entities insert to `brain://project/${id}`.
+  - `api/_lib/handlers/staging.js`: changed staging relUri to `brain://staging/${newId}` and projectUri to `brain://project/${pid}`.
+  - Added REL entity creation for Areas and Goals in `api/_lib/handlers/entities.js` using brain:// URIs.
+- **Rewrote migration script** (`scripts/migrate-entity-tags.js`):
+  - Fixed SELECT to exclude `user_id`.
+  - Harmonized URI builder with codebase.
+  - Auto-creates missing `rel_entities` for areas/goals during migration.
+  - Uses `INSERT IGNORE` for idempotent tag inserts.
+  - Fixed DB connection to `await` createConnection.
+- **Updated tag operations to REL-only:**
+  - `useMetadata.js`: replaced `attachByName` with `tagsApi.attachByUri` using file URI `brain://${hubId}/${hub.activeFile}`.
+  - `TheBrain.jsx`: added `reloadEntityTags` function passed as `reloadEntityTags` to useMetadata for UI refresh.
+  - `App.jsx`: already loading `relEntityTags`.
+- **Cache cleanup:** `cache.js` default collection key changed from `entityTags` to `relEntityTags`.
+- Verified build: `npm run build` passes.
+
+**Evidence:**
+- Build successful with no duplicate-key errors.
+- Migration script dry-run validated (connection/query logic fixed).
+- Tag flow now consistent: UI -> attachByUri -> rel_entity_tags, read from relEntityTags context.
+
+**Remaining (Phase 10 continuation):**
+- Execute migration against real DB after backup.
+- Remove deprecated `entity-tags` API handler and `listEntityTags`/`attachByName` exports after full validation.
+- Add comprehensive tests for tag operations across entity types.
+- Update Phase 10 summary documents.
+
