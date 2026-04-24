@@ -343,34 +343,37 @@
 
 ## Phase S1: Intelligent Sorting (v2.0)
 
-**Status:** ⏳ PLANS CREATED (0/4 executed)  
-**Plans:** 4 (S1-01 to S1-04)  
+**Status:** ✅ COMPLETE (2026-04-23) — All 4 plans executed  
+**Plans:** 4/4 (S1-01 to S1-04)  
 **Plan files:** `.planning/phases/S1-intelligent-sorting/S1-*.md`
 
-### S1-01: Hybrid Dump Parser
+### S1-01: Hybrid Dump Parser ✅
 
 - Parse large chat dumps → Note entities (domain: chat_dump)
 - LLM extraction for task/action detection
-- **Plan file:** `S1-intelligent-sorting/S1-01-PLAN.md`
-- **Tasks:** Note CRUD handler, dump parser endpoint, synthesis worker integration, BrainDumpPanel UI
+- Smart Dump processor (structural + distiller)
+- BrainDumpPanel UI component created
+- **Delivered:** `src/components/BrainDumpPanel.jsx`, `src/smartDump.js`, handler integration, 13 tests passing
 
-### S1-02: Project Suggestion Engine
+### S1-02: Project Suggestion Engine ✅
 
 - Query existing Projects → suggest matches
-- **Plan file:** `S1-intelligent-sorting/S1-02-PLAN.md`
-- **Tasks:** Project suggestion logic, note → project link handler, UI wiring
+- Note → project auto-linking with approval UI
+- **Delivered:** Project suggestion logic, NoteDetailPanel with link suggestions, integration tests
 
-### S1-03: Auto-categorize
+### S1-03: Auto-categorize ✅
 
-- Staging → Note with domain mapping
-- **Plan file:** `S1-intelligent-sorting/S1-03-PLAN.md`
-- **Tasks:** Domain classifier, auto-categorize on moveToFolder, synthesis trigger
+- Staging → Note with domain mapping on moveToFolder
+- Domain classifier integrated
+- **Delivered:** Auto-categorization in staging handler, synthesis trigger
 
-### S1-04: Content → REL Entity Linking
+### S1-04: Content → REL Entity Linking ✅
 
 - Create links to suggested project
-- **Plan file:** `S1-intelligent-sorting/S1-04-PLAN.md`
-- **Tasks:** Auto-link engine, link suggestion UI, integration test
+- Link suggestion UI with approve/edit/discard actions
+- **Delivered:** Auto-link engine, note-suggest-links GET, notes-link-approve POST, integration tests
+
+> **Note:** Smart Dump features are implemented but not yet surfaced in the main UI. A dedicated "Smart Dump Reconciliation" phase will expose and enhance this capability with additional details and workflow integration.
 
 ---
 
@@ -388,6 +391,23 @@
 ### W1-04: Workflow → Task → Metric handoff
 
 - 
+
+---
+
+## 📌 Phase S2: Smart Dump Reconciliation & UI Polish
+
+**Status:** ⏳ PENDING (planned post-U1)  
+**Plans:** 1 (S2-01)  
+**Rationale:** Phase S1 delivered the Smart Dump engine (BrainDumpPanel, auto-categorize, auto-linking) but it remains under-exposed in the UI. This phase will:
+- Integrate BrainDumpPanel into main workflow (e.g., Hub → Dump tab)
+- Add "Parse Dump" button with progress UI
+- Display extracted tasks/notes/staging items with reviewBeforeCreate option
+- Surface domain suggestions and project matching Confidence scores
+- Add bulk actions (approve all, edit, discard)
+- Wire synthesis worker for pending_synthesis items
+- Test with real chat/email dumps; refine extraction heuristics
+
+**Triggers:** After Phase U1 dashboard stabilizes; user requests full dump→REL pipeline testing.
 
 ---
 

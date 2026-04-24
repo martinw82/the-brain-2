@@ -8,6 +8,15 @@ export default async function handleNotifications(
   const { resource, id: resourceId, action } = req.query;
 
   if (resource === 'notifications') {
+    // Bulk mark all read: PUT /api/data?resource=notifications&action=mark-all-read
+    if (req.method === 'PUT' && req.query.action === 'mark-all-read') {
+      await db.execute(
+        'UPDATE notifications SET `read` = 1 WHERE user_id = ?',
+        [userId]
+      );
+      return ok(res, { success: true });
+    }
+
     if (req.method === 'GET') {
       const { unread_only, limit } = req.query;
       const limitNum = Math.min(Math.max(parseInt(limit) || 50, 1), 200);
