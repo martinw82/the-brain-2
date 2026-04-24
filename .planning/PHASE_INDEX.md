@@ -393,40 +393,64 @@
 
 ## Phase 10: Tag System Unification (v2.0)
 
-**Status:** ⏳ IN PROGRESS  
-**Plans:** 3 (10-01, 10-02, 10-03)  
+**Status:** ✅ COMPLETE  
+**Plans:** 3/3 completed (10-01, 10-02, 10-03)  
 **Plan files:** `.planning/phases/10-tag-unification/10-0*-PLAN.md`
 
-### 10-01: Data Migration and Deprecation of entity_tags
+### 10-01: Data Migration and Deprecation of entity_tags ✅
 
 - Migrate all entity_tags data to rel_entity_tags.
 - Ensure parent rel_entities exist for all taggable types (areas/goals created on-the-fly).
 - Standardize URIs to `brain://` scheme.
 - **Tasks:** Migration script, refactor useTagOps to URI-based, update BrainTabsPanel context, add listRelEntityTags API, update TheBrain bootstrap.
+- **Delivered:** `scripts/migrate-entity-tags.js` rewritten with proper URI handling and parent entity creation.
 
-### 10-02: API and Hook Migration to URI-based tagging
+### 10-02: API and Hook Migration to URI-based tagging ✅
 
 - Remove all references to `entity_type`+`entity_id` in tag APIs.
 - Update handlers to accept `entity_uri` (rel_entity_tags).
 - Remove deprecated `attachByName` and `listEntityTags` from frontend API layer.
+- **Delivered:** All tag operations now use `tagsApi.attachByUri()` and `tagsApi.detachByUri()`. Legacy APIs removed from `src/api.js`. Handler for `rel-entity-tags` fully operational.
 
-### 10-03: Complete Removal of Legacy Infrastructure
+### 10-03: Complete Removal of Legacy Infrastructure ✅
 
-- Drop `entity_tags` table via migration.
+- Drop `entity_tags` table via migration (v43 already defined in migrate.js).
 - Remove `entity-tags` API handlers and routes.
 - Clean up cache keys and any remaining references.
+- **Delivered:** `api/data.js` route `'entity-tags'` removed. Handler block removed from `entities.js`. Cache default collection renamed to `relEntityTags`. Build passes, tests passing (76).
+
+### Canonical URI Scheme (Phase 10 Standard)
+
+All core UI entities now use `brain://` scheme for taggability and consistency:
+
+| Entity | URI Pattern |
+|--------|-------------|
+| Project | `brain://project/{id}` |
+| Staging | `brain://staging/{id}` |
+| Idea | `brain://idea/{id}` |
+| Area | `brain://area/{id}` |
+| Goal | `brain://goal/{id}` |
+| File | `brain://project/{projectId}/file/{path}` |
+| Task | `task:{id}` (legacy) |
+
+Base REL types (Note, Person, Organisation, Asset, Campaign, Revenue_Event, Review, Metric) continue to use colon-delimited URIs (e.g., `note:domain:id`).
 
 ### Key Files Modified
 
-- `src/hooks/useTagOps.jsx`
-- `src/api.js`
-- `api/_lib/handlers/entities.js`
-- `api/data.js`
-- `scripts/migrate-entity-tags.js`
-- `scripts/migrate.js`
-- `src/App.jsx`, `src/TheBrain.jsx`, `src/cache.js`
+- `src/hooks/useTagOps.jsx` — buildEntityUri now returns brain:// URIs
+- `src/api.js` — removed legacy tag methods; kept only attachByUri, detachByUri, listRelEntityTags
+- `api/_lib/handlers/entities.js` — rel-entity-tags handler; removed entity-tags block; added rel_entity creation for Area/Goal
+- `api/data.js` — removed 'entity-tags' route mapping
+- `scripts/migrate-entity-tags.js` — comprehensive rewrite
+- `scripts/migrate.js` — v43 already planned to drop entity_tags
+- `src/App.jsx` — loads relEntityTags
+- `src/TheBrain.jsx` — duplicate fix; reloadEntityTags added; tagsApi import
+- `src/cache.js` — default collection renamed
+- `api/projects.js` — project URI brain://project/${id}
+- `api/_lib/handlers/staging.js` — staging URI and project link both brain://
+- Documentation: `docs/REL_INDEX.md`, `SYSTEM_REFERENCE_V2.md`, `.planning/codebase/ARCHITECTURE.md`, `src/uri.js`
 
 ---
 
 
-_Last updated: 2026-04-22_
+_Last updated: 2026-04-25_
