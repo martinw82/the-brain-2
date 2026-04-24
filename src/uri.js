@@ -9,11 +9,12 @@
  *   brain://goal/{id}                       - Goal reference
  *   brain://staging/{id}                    - Staging item
  *   brain://idea/{id}                       - Idea reference
+ *   brain://area/{id}                       - Life area reference
  *   brain://agent/{agentId}                 - Agent reference
  *   brain://workflow/{id}                   - Workflow template
  *   brain://workflow/{id}/step/{stepNum}    - Workflow step
  *   brain://user/{userId}/settings          - User settings
- *   brain://context/{type}/{id}             - Generic context reference
+ *   brain://context/{type}/{id}             - Generic context
  */
 
 const URI_SCHEME = 'brain://';

@@ -58,7 +58,12 @@ export async function checkGate(db, workflowId, gateName) {
 
   // Tier 2: Batch digest — still needs approval but can be batched
   if (trust.current_tier === 2) {
-    return { needs_approval: true, current_tier: 2, workflow_id: workflowId, batch: true };
+    return {
+      needs_approval: true,
+      current_tier: 2,
+      workflow_id: workflowId,
+      batch: true,
+    };
   }
 
   // Tier 3: Autopilot — no approval needed
@@ -69,7 +74,15 @@ export async function checkGate(db, workflowId, gateName) {
  * Record a gate decision and update trust metrics.
  * Handles auto-promotion and auto-regression.
  */
-export async function recordGateDecision(db, workflowId, runId, gateName, decision, decidedBy = 'user', notes = null) {
+export async function recordGateDecision(
+  db,
+  workflowId,
+  runId,
+  gateName,
+  decision,
+  decidedBy = 'user',
+  notes = null
+) {
   // Record the event
   await db.execute(
     `INSERT INTO trust_events (workflow_id, run_id, gate_name, decision, decided_by, notes)
@@ -85,7 +98,9 @@ export async function recordGateDecision(db, workflowId, runId, gateName, decisi
 
   if (rows.length === 0) {
     // Defensive: workflow_trust row missing, auto-initialize (should not happen with fixed initWorkflowTrust call)
-    console.warn(`[recordGateDecision] Missing workflow_trust row for ${workflowId}, auto-initializing`);
+    console.warn(
+      `[recordGateDecision] Missing workflow_trust row for ${workflowId}, auto-initializing`
+    );
     await initWorkflowTrust(db, workflowId, null);
     [rows] = await db.execute(
       'SELECT * FROM workflow_trust WHERE workflow_id = ?',
@@ -150,17 +165,24 @@ export async function recordGateDecision(db, workflowId, runId, gateName, decisi
     );
 
     if (recentEvents.length >= REGRESSION_RULES.lookback_window) {
-      const errorCount = recentEvents.filter(e => e.decision !== 'approved').length;
+      const errorCount = recentEvents.filter(
+        (e) => e.decision !== 'approved'
+      ).length;
       const errorRate = errorCount / recentEvents.length;
 
       if (errorRate >= REGRESSION_RULES.error_rate_threshold) {
         // Check cooldown
-        const cooldownOk = !trust.last_regression_at ||
-          (Date.now() - new Date(trust.last_regression_at).getTime()) > REGRESSION_RULES.cooldown_hours * 3600000;
+        const cooldownOk =
+          !trust.last_regression_at ||
+          Date.now() - new Date(trust.last_regression_at).getTime() >
+            REGRESSION_RULES.cooldown_hours * 3600000;
 
         if (cooldownOk) {
           newTier = 2;
-          regressionAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          regressionAt = new Date()
+            .toISOString()
+            .slice(0, 19)
+            .replace('T', ' ');
         }
       }
     }
@@ -173,7 +195,16 @@ export async function recordGateDecision(db, workflowId, runId, gateName, decisi
        current_tier = ?, promoted_to_tier2_at = ?, promoted_to_tier3_at = ?,
        last_regression_at = ?, updated_at = NOW()
      WHERE workflow_id = ?`,
-    [newRunCount, newApprovalCount, newConsecutive, newTier, promotedAt2, promotedAt3, regressionAt, workflowId]
+    [
+      newRunCount,
+      newApprovalCount,
+      newConsecutive,
+      newTier,
+      promotedAt2,
+      promotedAt3,
+      regressionAt,
+      workflowId,
+    ]
   );
 
   return {

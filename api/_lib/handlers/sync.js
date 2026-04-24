@@ -32,34 +32,48 @@ export default async function handleSync(req, res, { db, userId, ok, err }) {
   if (resource === 'drift-check') {
     if (req.method === 'GET') {
       const flags = [];
-      
+
       // Check for training deficit
       const [trainingRows] = await db.execute(
         'SELECT COUNT(*) as count FROM training_logs WHERE user_id = ? AND date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)',
         [userId]
       );
       if (trainingRows[0].count < 3) {
-        flags.push({ type: 'training_deficit', message: 'Only ' + trainingRows[0].count + ' training sessions this week', severity: 'medium' });
+        flags.push({
+          type: 'training_deficit',
+          message:
+            'Only ' + trainingRows[0].count + ' training sessions this week',
+          severity: 'medium',
+        });
       }
-      
+
       // Check for outreach gap
       const [outreachRows] = await db.execute(
         'SELECT COUNT(*) as count FROM outreach_log WHERE user_id = ? AND date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)',
         [userId]
       );
       if (outreachRows[0].count < 3) {
-        flags.push({ type: 'outreach_gap', message: 'Only ' + outreachRows[0].count + ' outreach actions this week', severity: 'medium' });
+        flags.push({
+          type: 'outreach_gap',
+          message:
+            'Only ' + outreachRows[0].count + ' outreach actions this week',
+          severity: 'medium',
+        });
       }
-      
+
       // Check for energy decline
       const [energyRows] = await db.execute(
         'SELECT AVG(energy_level) as avg_energy FROM daily_checkins WHERE user_id = ? AND date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)',
         [userId]
       );
       if (energyRows[0].avg_energy && energyRows[0].avg_energy < 5) {
-        flags.push({ type: 'energy_decline', message: 'Average energy level below 5 this week', severity: 'high' });
+        flags.push({
+          type: 'energy_decline',
+          message: 'Average energy level below 5 this week',
+          severity: 'high',
+        });
       }
-      
+
       return ok(res, { flags });
     }
   }

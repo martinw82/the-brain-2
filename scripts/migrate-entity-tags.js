@@ -117,7 +117,10 @@ async function migrate() {
       const normalizedType = entity_type.toLowerCase();
       const config = TYPE_CONFIG[normalizedType];
       if (!config) {
-        if (verbose) console.log(`[SKIP] unknown entity_type '${entity_type}' id=${entity_id}`);
+        if (verbose)
+          console.log(
+            `[SKIP] unknown entity_type '${entity_type}' id=${entity_id}`
+          );
         skipped++;
         continue;
       }
@@ -156,7 +159,14 @@ async function migrate() {
 
       // Ensure rel_entity exists
       try {
-        await ensureRelEntity(db, normalizedType, entity_id, config, name, desc);
+        await ensureRelEntity(
+          db,
+          normalizedType,
+          entity_id,
+          config,
+          name,
+          desc
+        );
       } catch (e) {
         errors++;
         skipped++;
@@ -165,7 +175,10 @@ async function migrate() {
 
       if (dryRun) {
         migrated++;
-        if (verbose) console.log(`[DRY-RUN] Would insert: uri=${entityUri}, tag_id=${tag_id}`);
+        if (verbose)
+          console.log(
+            `[DRY-RUN] Would insert: uri=${entityUri}, tag_id=${tag_id}`
+          );
         continue;
       }
 
@@ -180,10 +193,13 @@ async function migrate() {
         // Simpler: we assume INSERT IGNORE will insert or ignore; we can't easily tell without affectedRows.
         // We'll treat all as migrated, but that overcounts duplicates. For simplicity, increment anyway; counts not critical.
         migrated++;
-        if (verbose && i % 100 === 0) console.log(`[PROGRESS] ${i}/${total} processed`);
+        if (verbose && i % 100 === 0)
+          console.log(`[PROGRESS] ${i}/${total} processed`);
       } catch (e) {
         errors++;
-        console.error(`[ERROR] Failed to insert tag for ${entityUri}: ${e.message}`);
+        console.error(
+          `[ERROR] Failed to insert tag for ${entityUri}: ${e.message}`
+        );
       }
     }
 

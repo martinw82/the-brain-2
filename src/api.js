@@ -366,25 +366,7 @@ export const tags = {
 
   delete: (id) => del(`${BASE}/api/data?resource=tags&id=${id}`),
 
-  // Entity tag operations
-  listEntityTags: () => get(`${BASE}/api/data?resource=entity-tags`),
-
-  attach: (tagId, entityType, entityId) =>
-    post(`${BASE}/api/data?resource=entity-tags`, {
-      tag_id: tagId,
-      entity_type: entityType,
-      entity_id: entityId,
-    }),
-
-  attachByName: (tagName, entityType, entityId, color) =>
-    post(`${BASE}/api/data?resource=entity-tags`, {
-      tag_name: tagName,
-      tag_color: color,
-      entity_type: entityType,
-      entity_id: entityId,
-    }),
-
-  // NEW: URI-based tagging (preferred method)
+  // REL-based entity tag operations (URI addressing)
   attachByUri: (tagName, uri, color) =>
     post(`${BASE}/api/data?resource=rel-entity-tags`, {
       tag_name: tagName,
@@ -398,11 +380,6 @@ export const tags = {
     ),
 
   listRelEntityTags: () => get(`${BASE}/api/data?resource=rel-entity-tags`),
-
-  detach: (tagId, entityType, entityId) =>
-    del(
-      `${BASE}/api/data?resource=entity-tags&tag_id=${tagId}&entity_type=${entityType}&entity_id=${encodeURIComponent(entityId)}`
-    ),
 };
 
 // ── LINKS ─────────────────────────────────────────────────────

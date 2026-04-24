@@ -1,4 +1,4 @@
-// Handler for entity resources: areas, goals, templates, contributions, tags, entity-tags, links, search
+// Handler for entity resources: areas, goals, templates, contributions, tags, links, search, rel-entity-tags
 // Extracted from api/data.js
 
 import crypto from 'crypto';
@@ -72,7 +72,13 @@ export default async function handleEntities(
         `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
          VALUES (?, ?, 'Area', 'complete', ?, ?, ?)
          ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
-        [areaUri, name, description || '', description?.substring(0, 180) || '', JSON.stringify({ source_table: 'life_areas' })]
+        [
+          areaUri,
+          name,
+          description || '',
+          description?.substring(0, 180) || '',
+          JSON.stringify({ source_table: 'life_areas' }),
+        ]
       );
 
       return ok(res, { success: true, id: newId }, 201);
@@ -175,7 +181,13 @@ export default async function handleEntities(
         `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
          VALUES (?, ?, 'Goal', 'complete', ?, ?, ?)
          ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
-        [goalUri, title, title, title?.substring(0, 180) || '', JSON.stringify({ source_table: 'goals' })]
+        [
+          goalUri,
+          title,
+          title,
+          title?.substring(0, 180) || '',
+          JSON.stringify({ source_table: 'goals' }),
+        ]
       );
 
       return ok(res, { success: true, id: newId }, 201);
@@ -486,133 +498,6 @@ export default async function handleEntities(
     } catch (e) {
       if (e.message.includes('Table') && e.message.includes("doesn't exist"))
         return ok(res, { tags: [] });
-      throw e;
-    }
-  }
-
-  // ── ENTITY TAGS ───────────────────────────────────────────
-  if (resource === 'entity-tags') {
-    try {
-      if (req.method === 'GET') {
-        const [rows] = await db.execute(
-          `SELECT et.id, et.tag_id, et.entity_type, et.entity_id, et.created_at, t.name, t.color, t.category
-           FROM entity_tags et JOIN tags t ON t.id = et.tag_id WHERE et.user_id = ? ORDER BY et.entity_type, et.entity_id, t.name`,
-          [userId]
-        );
-
-        return ok(res, { entity_tags: rows });
-      }
-      if (req.method === 'POST') {
-        const { tag_id, tag_name, tag_color, entity_type, entity_id } =
-          req.body || {};
-        if (!entity_type || !entity_id)
-          return err(res, 'entity_type and entity_id required');
-        let tid = tag_id;
-        let resolvedTagName = tag_name;
-        if (!tid && tag_name) {
-          const [existing] = await db.execute(
-            'SELECT id, name FROM tags WHERE user_id = ? AND name = ?',
-            [userId, tag_name.trim()]
-          );
-          if (existing.length) {
-            tid = existing[0].id;
-            resolvedTagName = existing[0].name;
-          } else {
-            tid = crypto.randomUUID();
-            await db.execute(
-              'INSERT INTO tags (id, user_id, name, color, category) VALUES (?, ?, ?, ?, ?)',
-              [tid, userId, tag_name.trim(), tag_color || '#3b82f6', 'custom']
-            );
-            resolvedTagName = tag_name.trim();
-          }
-        }
-        if (!tid) return err(res, 'tag_id or tag_name required');
-        const id = crypto.randomUUID();
-        await db.execute(
-          'INSERT IGNORE INTO entity_tags (id, tag_id, user_id, entity_type, entity_id) VALUES (?, ?, ?, ?, ?)',
-          [id, tid, userId, entity_type, entity_id]
-        );
-
-        // Sync to REL entity tags for file entities
-        if (entity_type === 'file' && entity_id) {
-          const [fileRows] = await db.execute(
-            'SELECT project_id, path FROM project_files WHERE id = ?',
-            [entity_id]
-          );
-          if (fileRows.length > 0) {
-            const { project_id, path } = fileRows[0];
-            const entityUri = `brain://${project_id}/${path.replace(/^\//, '')}`;
-            await db.execute(
-              `INSERT INTO rel_entity_tags (uri, tag, inherited)
-               VALUES (?, ?, FALSE)
-               ON DUPLICATE KEY UPDATE inherited = FALSE`,
-              [entityUri, resolvedTagName]
-            );
-          }
-        }
-
-        const [tagRows] = await db.execute(
-          'SELECT name, color FROM tags WHERE id = ?',
-          [tid]
-        );
-        const tag = tagRows[0] || {};
-        return ok(
-          res,
-          {
-            id,
-            tag_id: tid,
-            name: tag.name || tag_name,
-            color: tag.color || tag_color || '#3b82f6',
-            entity_type,
-            entity_id,
-            user_id: userId,
-          },
-          201
-        );
-      }
-      if (req.method === 'DELETE') {
-        const { tag_id: tid, entity_type, entity_id } = req.query;
-        if (!tid || !entity_type || !entity_id)
-          return err(res, 'tag_id, entity_type, and entity_id required');
-
-        // Get tag name before deleting for REL sync
-        let tagName = null;
-        if (entity_type === 'file' && entity_id) {
-          const [tagRows] = await db.execute(
-            'SELECT name FROM tags WHERE id = ?',
-            [tid]
-          );
-          if (tagRows.length > 0) {
-            tagName = tagRows[0].name;
-          }
-        }
-
-        await db.execute(
-          'DELETE FROM entity_tags WHERE tag_id = ? AND user_id = ? AND entity_type = ? AND entity_id = ?',
-          [tid, userId, entity_type, entity_id]
-        );
-
-        // Sync delete to REL entity tags for file entities
-        if (entity_type === 'file' && entity_id && tagName) {
-          const [fileRows] = await db.execute(
-            'SELECT project_id, path FROM project_files WHERE id = ?',
-            [entity_id]
-          );
-          if (fileRows.length > 0) {
-            const { project_id, path } = fileRows[0];
-            const entityUri = `brain://${project_id}/${path.replace(/^\//, '')}`;
-            await db.execute(
-              'DELETE FROM rel_entity_tags WHERE uri = ? AND tag = ?',
-              [entityUri, tagName]
-            );
-          }
-        }
-
-        return ok(res, { success: true });
-      }
-    } catch (e) {
-      if (e.message.includes('Table') && e.message.includes("doesn't exist"))
-        return ok(res, { entity_tags: [] });
       throw e;
     }
   }

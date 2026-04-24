@@ -20,22 +20,28 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
 };
 
-function err(res, msg, status = 400) { return res.status(status).json({ error: msg }); }
+function err(res, msg, status = 400) {
+  return res.status(status).json({ error: msg });
+}
 
 function getAuth(req) {
   const h = req.headers['authorization'] || '';
   if (!h.startsWith('Bearer ')) return null;
-  try { return jwt.verify(h.slice(7), JWT_SECRET); } catch { return null; }
+  try {
+    return jwt.verify(h.slice(7), JWT_SECRET);
+  } catch {
+    return null;
+  }
 }
 
 function getDb() {
   return mysql.createConnection({
-    host:     process.env.DB_HOST,
-    port:     parseInt(process.env.DB_PORT || '4000'),
-    user:     process.env.DB_USER,
+    host: process.env.DB_HOST,
+    port: parseInt(process.env.DB_PORT || '4000'),
+    user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'the_brain',
-    ssl:      { rejectUnauthorized: true },
+    ssl: { rejectUnauthorized: true },
   });
 }
 
@@ -56,7 +62,13 @@ const PROVIDERS = {
       'x-api-key': apiKey,
       'anthropic-version': '2023-06-01',
     }),
-    formatRequest: (systemPrompt, userPrompt, model, temperature, maxTokens) => ({
+    formatRequest: (
+      systemPrompt,
+      userPrompt,
+      model,
+      temperature,
+      maxTokens
+    ) => ({
       model: model || 'claude-sonnet-4-6',
       max_tokens: maxTokens || 2000,
       temperature: temperature || 0.7,
@@ -71,12 +83,21 @@ const PROVIDERS = {
       },
     }),
     parseError: (data) => data.error?.message || 'Anthropic API Error',
-    pricing: { input: 3.00, output: 15.00 },
+    pricing: { input: 3.0, output: 15.0 },
   },
   openai: {
     baseUrl: 'https://api.openai.com/v1/chat/completions',
-    headers: (apiKey) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }),
-    formatRequest: (systemPrompt, userPrompt, model, temperature, maxTokens) => ({
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    }),
+    formatRequest: (
+      systemPrompt,
+      userPrompt,
+      model,
+      temperature,
+      maxTokens
+    ) => ({
       model: model || 'gpt-4o-mini',
       max_tokens: maxTokens || 2000,
       temperature: temperature || 0.7,
@@ -87,15 +108,27 @@ const PROVIDERS = {
     }),
     parseResponse: (data) => ({
       content: data.choices?.[0]?.message?.content || '',
-      usage: { input_tokens: data.usage?.prompt_tokens || 0, output_tokens: data.usage?.completion_tokens || 0 },
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+      },
     }),
     parseError: (data) => data.error?.message || 'OpenAI API Error',
-    pricing: { input: 0.15, output: 0.60 },
+    pricing: { input: 0.15, output: 0.6 },
   },
   deepseek: {
     baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-    headers: (apiKey) => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }),
-    formatRequest: (systemPrompt, userPrompt, model, temperature, maxTokens) => ({
+    headers: (apiKey) => ({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    }),
+    formatRequest: (
+      systemPrompt,
+      userPrompt,
+      model,
+      temperature,
+      maxTokens
+    ) => ({
       model: model || 'deepseek-chat',
       max_tokens: maxTokens || 2000,
       temperature: temperature || 0.7,
@@ -106,7 +139,10 @@ const PROVIDERS = {
     }),
     parseResponse: (data) => ({
       content: data.choices?.[0]?.message?.content || '',
-      usage: { input_tokens: data.usage?.prompt_tokens || 0, output_tokens: data.usage?.completion_tokens || 0 },
+      usage: {
+        input_tokens: data.usage?.prompt_tokens || 0,
+        output_tokens: data.usage?.completion_tokens || 0,
+      },
     }),
     parseError: (data) => data.error?.message || 'DeepSeek API Error',
     pricing: { input: 0.14, output: 0.28 },
@@ -125,16 +161,25 @@ function parseFrontmatter(content) {
   for (const line of match[1].split('\n')) {
     const listMatch = line.match(/^  - (.+)$/);
     if (listMatch && currentKey) {
-      if (!currentList) { currentList = []; frontmatter[currentKey] = currentList; }
+      if (!currentList) {
+        currentList = [];
+        frontmatter[currentKey] = currentList;
+      }
       currentList.push(listMatch[1]);
       continue;
     }
     const nested = line.match(/^  ([a-z_]+):\s*(.+)$/);
     if (nested && currentKey) {
-      if (typeof frontmatter[currentKey] !== 'object' || Array.isArray(frontmatter[currentKey])) {
+      if (
+        typeof frontmatter[currentKey] !== 'object' ||
+        Array.isArray(frontmatter[currentKey])
+      ) {
         frontmatter[currentKey] = {};
       }
-      frontmatter[currentKey][nested[1]] = nested[2].replace(/^["']|["']$/g, '');
+      frontmatter[currentKey][nested[1]] = nested[2].replace(
+        /^["']|["']$/g,
+        ''
+      );
       currentList = null;
       continue;
     }
@@ -198,7 +243,9 @@ function buildAgentPrompt(agent, task, projectContext, fileSummaries) {
   if (fileSummaries && fileSummaries.length > 0) {
     parts.push('PROJECT CONTEXT:');
     for (const s of fileSummaries.slice(0, 10)) {
-      parts.push(`- ${s.file_path}: ${s.l0_abstract || s.l1_overview?.slice(0, 200) || 'no summary'}`);
+      parts.push(
+        `- ${s.file_path}: ${s.l0_abstract || s.l1_overview?.slice(0, 200) || 'no summary'}`
+      );
     }
     parts.push('');
   }
@@ -212,13 +259,26 @@ function buildAgentPrompt(agent, task, projectContext, fileSummaries) {
 }
 
 // ── AI CALL ─────────────────────────────────────────────────────
-async function callAI(provider, apiKey, systemPrompt, userPrompt, model, temperature) {
+async function callAI(
+  provider,
+  apiKey,
+  systemPrompt,
+  userPrompt,
+  model,
+  temperature
+) {
   const providerConfig = PROVIDERS[provider] || PROVIDERS.anthropic;
   const key = apiKey || ENV_API_KEYS[provider] || ENV_API_KEYS.anthropic;
 
   if (!key) throw new Error(`No API key for provider: ${provider}`);
 
-  const body = providerConfig.formatRequest(systemPrompt, userPrompt, model, temperature, 2000);
+  const body = providerConfig.formatRequest(
+    systemPrompt,
+    userPrompt,
+    model,
+    temperature,
+    2000
+  );
   const response = await fetch(providerConfig.baseUrl, {
     method: 'POST',
     headers: providerConfig.headers(key),
@@ -236,8 +296,9 @@ async function callAI(provider, apiKey, systemPrompt, userPrompt, model, tempera
 // ── COST CALCULATION ────────────────────────────────────────────
 function calculateCost(provider, usage) {
   const config = PROVIDERS[provider] || PROVIDERS.anthropic;
-  const input = (usage.input_tokens || 0) / 1_000_000 * config.pricing.input;
-  const output = (usage.output_tokens || 0) / 1_000_000 * config.pricing.output;
+  const input = ((usage.input_tokens || 0) / 1_000_000) * config.pricing.input;
+  const output =
+    ((usage.output_tokens || 0) / 1_000_000) * config.pricing.output;
   return Math.round((input + output) * 10000) / 10000;
 }
 
@@ -266,7 +327,13 @@ export default async function handler(req, res) {
       if (!rows[0]) return err(res, 'Task not found', 404);
 
       const task = rows[0];
-      const context = (() => { try { return JSON.parse(task.assignee_context || '{}'); } catch { return {}; } })();
+      const context = (() => {
+        try {
+          return JSON.parse(task.assignee_context || '{}');
+        } catch {
+          return {};
+        }
+      })();
 
       return res.status(200).json({
         success: true,
@@ -290,15 +357,29 @@ export default async function handler(req, res) {
       const task = taskRows[0];
       if (!task) return err(res, 'Task not found', 404);
       if (task.user_id !== auth.userId) return err(res, 'Unauthorized', 403);
-      if (task.assignee_type !== 'agent') return err(res, 'Task not assigned to agent');
+      if (task.assignee_type !== 'agent')
+        return err(res, 'Task not assigned to agent');
 
       // Load user settings for mode check
-      const [userRows] = await db.execute('SELECT settings FROM users WHERE id = ?', [auth.userId]);
-      const userSettings = (() => { try { return JSON.parse(userRows[0]?.settings || '{}'); } catch { return {}; } })();
+      const [userRows] = await db.execute(
+        'SELECT settings FROM users WHERE id = ?',
+        [auth.userId]
+      );
+      const userSettings = (() => {
+        try {
+          return JSON.parse(userRows[0]?.settings || '{}');
+        } catch {
+          return {};
+        }
+      })();
       const mode = userSettings.assistance_mode || 'coach';
 
       // Mode-aware trigger behavior
-      const MODE_TRIGGER = { coach: 'auto', assistant: 'preview', silent: 'manual' };
+      const MODE_TRIGGER = {
+        coach: 'auto',
+        assistant: 'preview',
+        silent: 'manual',
+      };
       const triggerBehavior = MODE_TRIGGER[mode] || 'auto';
 
       if (triggerBehavior === 'manual' && !confirmed) {
@@ -327,7 +408,15 @@ export default async function handler(req, res) {
         // Store preview in task context
         await db.execute(
           'UPDATE tasks SET status = ?, assignee_context = ? WHERE id = ?',
-          ['review', JSON.stringify({ preview_prompt: prompt, agent_model: agent.model, agent_temperature: agent.temperature }), task_id]
+          [
+            'review',
+            JSON.stringify({
+              preview_prompt: prompt,
+              agent_model: agent.model,
+              agent_temperature: agent.temperature,
+            }),
+            task_id,
+          ]
         );
 
         return res.status(200).json({
@@ -335,13 +424,20 @@ export default async function handler(req, res) {
           task_id,
           status: 'preview',
           prompt,
-          agent: { name: agent.name, model: agent.model, temperature: agent.temperature },
+          agent: {
+            name: agent.name,
+            model: agent.model,
+            temperature: agent.temperature,
+          },
         });
       }
 
       // ── EXECUTE ─────────────────────────────────────────────
       // Update status to executing
-      await db.execute('UPDATE tasks SET status = ? WHERE id = ?', ['in_progress', task_id]);
+      await db.execute('UPDATE tasks SET status = ? WHERE id = ?', [
+        'in_progress',
+        task_id,
+      ]);
 
       // Load project file summaries for context
       const [summaryRows] = await db.execute(
@@ -359,7 +455,8 @@ export default async function handler(req, res) {
       // Determine provider — agent model maps to provider
       const agentModel = agent.model || 'claude-sonnet-4-6';
       let provider = 'anthropic';
-      if (agentModel.startsWith('gpt') || agentModel.startsWith('o1')) provider = 'openai';
+      if (agentModel.startsWith('gpt') || agentModel.startsWith('o1'))
+        provider = 'openai';
       else if (agentModel.startsWith('deepseek')) provider = 'deepseek';
       else if (agentModel.startsWith('moonshot')) provider = 'moonshot';
 
@@ -385,12 +482,17 @@ export default async function handler(req, res) {
         // Update task as complete
         await db.execute(
           'UPDATE tasks SET status = ?, result_summary = ?, assignee_context = ? WHERE id = ?',
-          ['complete', result.content.slice(0, 10000), JSON.stringify({
-            execution_cost: cost,
-            tokens: result.usage,
-            model: agentModel,
-            provider,
-          }), task_id]
+          [
+            'complete',
+            result.content.slice(0, 10000),
+            JSON.stringify({
+              execution_cost: cost,
+              tokens: result.usage,
+              model: agentModel,
+              provider,
+            }),
+            task_id,
+          ]
         );
 
         // Log AI usage
@@ -401,7 +503,14 @@ export default async function handler(req, res) {
            ON DUPLICATE KEY UPDATE input_tokens = input_tokens + VALUES(input_tokens),
            output_tokens = output_tokens + VALUES(output_tokens),
            estimated_cost_usd = estimated_cost_usd + VALUES(estimated_cost_usd)`,
-          [auth.userId, today, result.usage.input_tokens, result.usage.output_tokens, cost, agentModel]
+          [
+            auth.userId,
+            today,
+            result.usage.input_tokens,
+            result.usage.output_tokens,
+            cost,
+            agentModel,
+          ]
         );
 
         return res.status(200).json({
@@ -411,12 +520,18 @@ export default async function handler(req, res) {
           result_summary: result.content.slice(0, 2000),
           cost,
         });
-
       } catch (execError) {
         // Execution failed — mark blocked
         await db.execute(
           'UPDATE tasks SET status = ?, assignee_context = ? WHERE id = ?',
-          ['blocked', JSON.stringify({ error: execError.message, blocked_at: new Date().toISOString() }), task_id]
+          [
+            'blocked',
+            JSON.stringify({
+              error: execError.message,
+              blocked_at: new Date().toISOString(),
+            }),
+            task_id,
+          ]
         );
 
         // Check handoff rules — escalate to human if configured
@@ -446,7 +561,6 @@ export default async function handler(req, res) {
     }
 
     return err(res, `Unknown action: ${action}`);
-
   } catch (e) {
     console.error('[AgentExec]', e);
     return res.status(500).json({ error: e.message, headers: CORS });

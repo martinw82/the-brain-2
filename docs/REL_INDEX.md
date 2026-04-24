@@ -88,10 +88,26 @@ ADD COLUMN external_platform VARCHAR(50) DEFAULT NULL;
 
 ## URI Format Reference
 
+### Core Application Entities (Phase 10 Standardization)
+
+These are the primary UI-facing entities. All use the `brain://` scheme for consistency and taggability.
+
 | Entity | URI Format | Example |
 |--------|-----------|---------|
-| File | `brain://project/filename.md` | `brain://myproj/research.md` |
-| Project | `project:project-id` | `project:the-brain-2026` |
+| Project | `brain://project/{id}` | `brain://my-proj-123` |
+| Staging | `brain://staging/{id}` | `brain://staging:550e8400` |
+| Idea | `brain://idea/{id}` | `brain://idea:f5a8b2c0` |
+| Area | `brain://area/{id}` | `brain://area:health` |
+| Goal | `brain://goal/{id}` | `brain://goal:revenue-1k` |
+| File | `brain://project/{projectId}/file/{path}` | `brain://myproj/research.md` |
+| Task | `task:{id}` (legacy) | `task:550e8400` |
+
+### Base REL Types (Generic Layer)
+
+These represent the 10 base types from REL v2. They use colon-delimited URIs. Domain provides extensibility.
+
+| Base Type | URI Format | Example |
+|-----------|-----------|---------|
 | Person | `person:domain:id` | `person:lead:electrician-001` |
 | Organisation | `org:domain:name` | `org:plumbing-co` |
 | Asset | `asset:domain:name` | `asset:website:bham-elec` |
@@ -102,6 +118,13 @@ ADD COLUMN external_platform VARCHAR(50) DEFAULT NULL;
 | Goal | `goal:domain:id` | `goal:revenue:1k-apr` |
 | Metric | `metric:domain:id` | `metric:energy:2026-04-20` |
 | Note | `note:domain:id` | `note:insight:brain-fog-fix` |
+
+> **Note:** The primary Goal entity used in the UI is stored as a `Goal` base type with a `brain://goal/{id}` URI (Phase 10). Generic goal metrics may still use colon format; both are valid.
+
+### Workflow & System URIs
+
+| Entity | URI Format | Example |
+|--------|-----------|---------|
 | Workflow Definition | `workflow:id` | `workflow:b2b-outreach` |
 | Workflow Run | `run:workflow-id:timestamp` | `run:b2b-outreach:202604191200` |
 | Agent | `agent:worker-name` | `agent:scraper-alibaba` |

@@ -2365,7 +2365,7 @@ export default function BrainTabsPanel({ ctx }) {
             ... (rest of export block) ...
           </div>
         </div>
-       )}
+      )}
 
       {mainTab === 'tasks' && <TasksPanel ctx={ctx} />}
 
@@ -2375,7 +2375,8 @@ export default function BrainTabsPanel({ ctx }) {
             <span style={S.label()}>🏷 Tag Cloud</span>
             {userTags.length === 0 ? (
               <div style={{ fontSize: 10, color: C.dim, padding: '8px 0' }}>
-                No tags yet. Tag a project, idea, staging item, or file to get started.
+                No tags yet. Tag a project, idea, staging item, or file to get
+                started.
               </div>
             ) : (
               <div
@@ -2398,7 +2399,7 @@ export default function BrainTabsPanel({ ctx }) {
                       style={{
                         padding: '3px 10px',
                         borderRadius: 12,
-                        border: `1px solid ${isSel ? (t.color || C.blue) : C.border}`,
+                        border: `1px solid ${isSel ? t.color || C.blue : C.border}`,
                         background: isSel
                           ? (t.color || C.blue) + '22'
                           : 'transparent',
@@ -2454,7 +2455,9 @@ export default function BrainTabsPanel({ ctx }) {
               const renderEntity = (type, et) => {
                 if (type === 'project') {
                   const p = projects.find(
-                    (p) => String(p.id) === String(et.parsedId) || et.uri.includes(p.id)
+                    (p) =>
+                      String(p.id) === String(et.parsedId) ||
+                      et.uri.includes(p.id)
                   );
                   if (!p) return null;
                   return (
@@ -2470,7 +2473,9 @@ export default function BrainTabsPanel({ ctx }) {
                         borderRadius: 4,
                       }}
                     >
-                      <span style={{ fontSize: 10 }}>{p.emoji} {p.name}</span>
+                      <span style={{ fontSize: 10 }}>
+                        {p.emoji} {p.name}
+                      </span>
                     </div>
                   );
                 }
@@ -2478,7 +2483,10 @@ export default function BrainTabsPanel({ ctx }) {
                   const idea = ideas.find((i) => i.id === et.parsedId);
                   if (!idea) return null;
                   return (
-                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                    <div
+                      key={et.uri}
+                      style={{ padding: '4px 8px', fontSize: 10 }}
+                    >
                       💡 {idea.title}
                     </div>
                   );
@@ -2487,7 +2495,10 @@ export default function BrainTabsPanel({ ctx }) {
                   const s = staging.find((i) => i.id === et.parsedId);
                   if (!s) return null;
                   return (
-                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                    <div
+                      key={et.uri}
+                      style={{ padding: '4px 8px', fontSize: 10 }}
+                    >
                       🌀 {s.name}
                     </div>
                   );
@@ -2496,7 +2507,10 @@ export default function BrainTabsPanel({ ctx }) {
                   const task = tasks.find((t) => t.id === et.parsedId);
                   if (!task) return null;
                   return (
-                    <div key={et.uri} style={{ padding: '4px 8px', fontSize: 10 }}>
+                    <div
+                      key={et.uri}
+                      style={{ padding: '4px 8px', fontSize: 10 }}
+                    >
                       ✅ {task.title}
                     </div>
                   );
@@ -2507,7 +2521,9 @@ export default function BrainTabsPanel({ ctx }) {
                 <div style={S.card(false)}>
                   <span style={S.label()}>
                     All entities tagged{' '}
-                    <span style={{ color: tag.color || C.blue }}>{tag.name}</span>{' '}
+                    <span style={{ color: tag.color || C.blue }}>
+                      {tag.name}
+                    </span>{' '}
                     ({matches.length})
                   </span>
                   {matches.length === 0 && (
@@ -2535,9 +2551,9 @@ export default function BrainTabsPanel({ ctx }) {
                     ))}
                 </div>
               );
-             })()}
+            })()}
         </div>
       )}
-     </>
-   );
+    </>
+  );
 }

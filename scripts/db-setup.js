@@ -17,14 +17,21 @@ async function setup() {
   console.log('🧠 The Brain — Database Setup\n');
 
   const config = process.env.DATABASE_URL
-    ? { uri: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, multipleStatements: true }
+    ? {
+        uri: process.env.DATABASE_URL,
+        ssl: { rejectUnauthorized: true },
+        multipleStatements: true,
+      }
     : {
-        host:     process.env.DB_HOST,
-        port:     parseInt(process.env.DB_PORT || '3306'),
-        user:     process.env.DB_USER,
+        host: process.env.DB_HOST,
+        port: parseInt(process.env.DB_PORT || '3306'),
+        user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
         database: process.env.DB_NAME || 'the_brain',
-        ssl:      process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
+        ssl:
+          process.env.DB_SSL === 'false'
+            ? undefined
+            : { rejectUnauthorized: true },
         multipleStatements: true,
       };
 
@@ -39,9 +46,9 @@ async function setup() {
     console.log('✅ All tables created\n');
 
     // Verify tables
-    const [tables] = await connection.query("SHOW TABLES");
+    const [tables] = await connection.query('SHOW TABLES');
     console.log('Tables created:');
-    tables.forEach(t => console.log(' ', Object.values(t)[0]));
+    tables.forEach((t) => console.log(' ', Object.values(t)[0]));
 
     console.log('\n✅ Database setup complete. You can now run the app.');
   } catch (e) {

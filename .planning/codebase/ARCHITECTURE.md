@@ -506,6 +506,7 @@ brain://project/{id}/task/{taskId}      - Task within project
 brain://goal/{id}                       - Goal reference
 brain://staging/{id}                    - Staging item
 brain://idea/{id}                       - Idea reference
+brain://area/{id}                       - Life area reference
 brain://agent/{agentId}                 - Agent reference
 brain://workflow/{id}                   - Workflow template
 brain://workflow/{id}/step/{stepNum}    - Workflow step

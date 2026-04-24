@@ -137,9 +137,10 @@ async function getWorkerCapabilities(db, workerId) {
       [workerId]
     );
     if (rows.length === 0) return { caps: {}, workerType: 'dumb' };
-    const caps = typeof rows[0].capabilities === 'string'
-      ? JSON.parse(rows[0].capabilities)
-      : rows[0].capabilities || {};
+    const caps =
+      typeof rows[0].capabilities === 'string'
+        ? JSON.parse(rows[0].capabilities)
+        : rows[0].capabilities || {};
     return { caps, workerType: rows[0].worker_type || 'dumb' };
   } catch {
     return { caps: {}, workerType: 'dumb' };
@@ -148,10 +149,10 @@ async function getWorkerCapabilities(db, workerId) {
 
 /**
  * Check if a worker can handle a specific job type.
- * 
+ *
  * Smart workers: Universal by default (wildcard "*"), only opt-out specific capabilities
  * Dumb workers: Must explicitly list ALL capabilities they support
- * 
+ *
  * @param {object} workerCaps - Worker's capabilities JSON
  * @param {string} workerType - 'smart' or 'dumb'
  * @param {string} jobType - The job capability required
@@ -160,24 +161,24 @@ async function getWorkerCapabilities(db, workerId) {
 function canWorkerHandleJob(workerCaps, workerType, jobType) {
   // Normalize capabilities
   const caps = workerCaps || {};
-  
+
   // Smart workers: Universal by default, opt-out specific capabilities
   if (workerType === 'smart') {
     const hasWildcard = caps['*']?.available === true || caps['*'] === true;
     const explicitlyDisabled = caps[jobType]?.available === false;
-    
+
     if (hasWildcard && !explicitlyDisabled) {
       return true;
     }
-    
+
     // Fallback: check explicit capability (for hybrid mode)
     const cap = caps[jobType];
     if (cap === true) return true;
     if (cap && typeof cap === 'object' && cap.available !== false) return true;
-    
+
     return false;
   }
-  
+
   // Dumb workers: Must explicitly list ALL capabilities
   // shell.execute is universal for backward compatibility
   if (jobType === 'shell.execute') return true;
@@ -234,7 +235,10 @@ export default async function handler(req, res) {
       case 'token':
         return await handleGenerateToken(req, res);
       default:
-        return res.status(400).json({ error: 'Unknown action. Use: register, sse, poll, result, heartbeat, status, list, create, update, delete, token' });
+        return res.status(400).json({
+          error:
+            'Unknown action. Use: register, sse, poll, result, heartbeat, status, list, create, update, delete, token',
+        });
     }
   } catch (e) {
     console.error('[Worker API] Error:', e);
@@ -260,11 +264,11 @@ async function handleRegister(req, res) {
   const {
     worker_id,
     capabilities = {},
-    worker_type = 'dumb',  // Default to dumb for backward compatibility
+    worker_type = 'dumb', // Default to dumb for backward compatibility
     platform = 'unknown',
     hostname = 'unknown',
     supported_protocols = ['sse', 'polling'],
-    metadata = {}
+    metadata = {},
   } = req.body || {};
 
   if (!worker_id) {
@@ -303,7 +307,7 @@ async function handleRegister(req, res) {
           JSON.stringify({ hostname, ...metadata }),
           now,
           now,
-          connectionId
+          connectionId,
         ]
       );
     } else {
@@ -323,7 +327,7 @@ async function handleRegister(req, res) {
           JSON.stringify(supported_protocols),
           JSON.stringify({ hostname, ...metadata }),
           now,
-          now
+          now,
         ]
       );
     }
@@ -340,13 +344,13 @@ async function handleRegister(req, res) {
         sse: `/api/worker?action=sse&token=${token}`,
         poll: `/api/worker?action=poll`,
         result: `/api/worker?action=result`,
-        heartbeat: `/api/worker?action=heartbeat`
+        heartbeat: `/api/worker?action=heartbeat`,
       },
       config: {
         heartbeat_interval: 30,
         poll_interval: 10,
-        reconnect_interval: 5
-      }
+        reconnect_interval: 5,
+      },
     });
   } finally {
     await db.end();
@@ -385,7 +389,7 @@ async function handleSSE(req, res) {
   res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
 
   const db = await getDb();
-  
+
   // Update worker status
   await db.execute(
     'UPDATE worker_connections SET status = ?, last_seen = NOW() WHERE worker_id = ? AND user_id = ?',
@@ -394,14 +398,18 @@ async function handleSSE(req, res) {
 
   // Send initial connection event
   res.write(`event: connected\n`);
-  res.write(`data: ${JSON.stringify({ worker_id, status: 'online', timestamp: new Date().toISOString() })}\n\n`);
+  res.write(
+    `data: ${JSON.stringify({ worker_id, status: 'online', timestamp: new Date().toISOString() })}\n\n`
+  );
 
   // Heartbeat interval
   const heartbeatInterval = setInterval(async () => {
     try {
       res.write(`event: heartbeat\n`);
-      res.write(`data: ${JSON.stringify({ timestamp: new Date().toISOString() })}\n\n`);
-      
+      res.write(
+        `data: ${JSON.stringify({ timestamp: new Date().toISOString() })}\n\n`
+      );
+
       // Update last_seen
       await db.execute(
         'UPDATE worker_connections SET last_seen = NOW() WHERE worker_id = ?',
@@ -416,7 +424,10 @@ async function handleSSE(req, res) {
   }, 30000); // 30 second heartbeat
 
   // Load worker capabilities for job filtering
-  const { caps: workerCaps, workerType } = await getWorkerCapabilities(db, worker_id);
+  const { caps: workerCaps, workerType } = await getWorkerCapabilities(
+    db,
+    worker_id
+  );
 
   // Job checking interval
   const jobCheckInterval = setInterval(async () => {
@@ -433,7 +444,9 @@ async function handleSSE(req, res) {
       );
 
       // Find first job this worker can handle
-      const job = jobs.find(j => canWorkerHandleJob(workerCaps, workerType, j.job_type));
+      const job = jobs.find((j) =>
+        canWorkerHandleJob(workerCaps, workerType, j.job_type)
+      );
 
       if (job) {
         // Assign job to this worker
@@ -454,17 +467,23 @@ async function handleSSE(req, res) {
         // Handle TiDB JSON - payload may already be object
         let jobPayload = job.payload || {};
         if (typeof jobPayload === 'string') {
-          try { jobPayload = JSON.parse(jobPayload); } catch { jobPayload = {}; }
+          try {
+            jobPayload = JSON.parse(jobPayload);
+          } catch {
+            jobPayload = {};
+          }
         }
-        
+
         res.write(`event: job_assigned\n`);
-        res.write(`data: ${JSON.stringify({
-          job_id: job.id,
-          job_type: job.job_type,
-          payload: jobPayload,
-          project_id: job.project_id,
-          created_at: job.created_at
-        })}\n\n`);
+        res.write(
+          `data: ${JSON.stringify({
+            job_id: job.id,
+            job_type: job.job_type,
+            payload: jobPayload,
+            project_id: job.project_id,
+            created_at: job.created_at,
+          })}\n\n`
+        );
       }
     } catch (e) {
       console.error('[Worker SSE] Job check error:', e);
@@ -475,7 +494,7 @@ async function handleSSE(req, res) {
   req.on('close', async () => {
     clearInterval(heartbeatInterval);
     clearInterval(jobCheckInterval);
-    
+
     try {
       await db.execute(
         'UPDATE worker_connections SET status = ?, current_job_id = NULL WHERE worker_id = ?',
@@ -506,13 +525,18 @@ async function handlePoll(req, res) {
   const db = await getDb();
 
   // Prevent caching - poll must always return fresh data
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader(
+    'Cache-Control',
+    'no-store, no-cache, must-revalidate, proxy-revalidate'
+  );
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
 
   try {
-    console.log(`[Worker Poll] Starting poll for ${worker_id}, user ${user_id}`);
-    
+    console.log(
+      `[Worker Poll] Starting poll for ${worker_id}, user ${user_id}`
+    );
+
     // Update last_seen
     console.log('[Worker Poll] Updating last_seen...');
     await db.execute(
@@ -522,9 +546,15 @@ async function handlePoll(req, res) {
 
     // Fetch pending or already-assigned jobs and filter by worker capability
     console.log('[Worker Poll] Getting worker capabilities...');
-    const { caps: workerCaps, workerType } = await getWorkerCapabilities(db, worker_id);
-    console.log(`[Worker Poll] Worker type: ${workerType}, caps:`, Object.keys(workerCaps));
-    
+    const { caps: workerCaps, workerType } = await getWorkerCapabilities(
+      db,
+      worker_id
+    );
+    console.log(
+      `[Worker Poll] Worker type: ${workerType}, caps:`,
+      Object.keys(workerCaps)
+    );
+
     console.log('[Worker Poll] Fetching jobs...');
     const [allJobs] = await db.execute(
       `SELECT * FROM job_queue
@@ -537,7 +567,9 @@ async function handlePoll(req, res) {
     console.log(`[Worker Poll] Found ${allJobs.length} jobs`);
 
     console.log('[Worker Poll] Checking job capabilities...');
-    const job = allJobs.find(j => canWorkerHandleJob(workerCaps, workerType, j.job_type));
+    const job = allJobs.find((j) =>
+      canWorkerHandleJob(workerCaps, workerType, j.job_type)
+    );
     console.log(`[Worker Poll] Matching job:`, job ? job.job_type : 'none');
 
     if (!job) {
@@ -562,21 +594,27 @@ async function handlePoll(req, res) {
     );
 
     console.log('[Worker Poll] Returning job to worker');
-    
+
     // Handle TiDB JSON - payload may already be object
     let payload = job.payload || {};
     if (typeof payload === 'string') {
-      try { payload = JSON.parse(payload); } catch { payload = {}; }
+      try {
+        payload = JSON.parse(payload);
+      } catch {
+        payload = {};
+      }
     }
-    
+
     return res.status(200).json({
-      jobs: [{
-        job_id: job.id,
-        job_type: job.job_type,
-        payload,
-        project_id: job.project_id,
-        created_at: job.created_at
-      }]
+      jobs: [
+        {
+          job_id: job.id,
+          job_type: job.job_type,
+          payload,
+          project_id: job.project_id,
+          created_at: job.created_at,
+        },
+      ],
     });
   } catch (e) {
     console.error('[Worker Poll] ERROR:', e.message, e.stack);
@@ -617,7 +655,9 @@ async function handleResult(req, res) {
     );
 
     if (jobs.length === 0) {
-      return res.status(404).json({ error: 'Job not found or not assigned to this worker' });
+      return res
+        .status(404)
+        .json({ error: 'Job not found or not assigned to this worker' });
     }
 
     const job = jobs[0];
@@ -634,7 +674,7 @@ async function handleResult(req, res) {
         status === 'success' ? 'completed' : 'failed',
         result ? JSON.stringify(result) : null,
         error || null,
-        job_id
+        job_id,
       ]
     );
 
@@ -647,7 +687,7 @@ async function handleResult(req, res) {
           log.timestamp || new Date(),
           log.level || 'info',
           log.message,
-          log.metadata ? JSON.stringify(log.metadata) : null
+          log.metadata ? JSON.stringify(log.metadata) : null,
         ]
       );
     }
@@ -666,7 +706,13 @@ async function handleResult(req, res) {
             `INSERT INTO project_files (project_id, user_id, path, content, content_type, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, NOW(), NOW())
              ON DUPLICATE KEY UPDATE content = VALUES(content), content_type = VALUES(content_type), updated_at = NOW()`,
-            [job.project_id, job.user_id, file.path, file.content, file.content_type || 'text/markdown']
+            [
+              job.project_id,
+              job.user_id,
+              file.path,
+              file.content,
+              file.content_type || 'text/markdown',
+            ]
           );
         } else if (file.storage_url) {
           // Tier 2: large file stored in R2/S3, save reference
@@ -674,8 +720,18 @@ async function handleResult(req, res) {
             `INSERT INTO project_files (project_id, user_id, path, content, content_type, storage_ref, created_at, updated_at)
              VALUES (?, ?, ?, '', ?, ?, NOW(), NOW())
              ON DUPLICATE KEY UPDATE content_type = VALUES(content_type), storage_ref = VALUES(storage_ref), updated_at = NOW()`,
-            [job.project_id, job.user_id, file.path, file.content_type || 'application/octet-stream',
-             JSON.stringify({ url: file.storage_url, type: file.storage_type, size: file.size_bytes, checksum: file.checksum_sha256 })]
+            [
+              job.project_id,
+              job.user_id,
+              file.path,
+              file.content_type || 'application/octet-stream',
+              JSON.stringify({
+                url: file.storage_url,
+                type: file.storage_type,
+                size: file.size_bytes,
+                checksum: file.checksum_sha256,
+              }),
+            ]
           );
         }
       }
@@ -686,7 +742,7 @@ async function handleResult(req, res) {
         projectId: job.project_id,
         taskId: job.task_id,
         workflowInstanceId: job.workflow_id,
-        createdBy: `worker:${worker_id}`
+        createdBy: `worker:${worker_id}`,
       });
       registeredUris.push(...uris);
 
@@ -702,9 +758,12 @@ async function handleResult(req, res) {
       if (job.task_id && registeredUris.length > 0) {
         await db.execute(
           `UPDATE tasks SET output_uris = ?, result_summary = ? WHERE id = ?`,
-          [JSON.stringify(registeredUris),
-           resultData.summary || `Worker produced ${registeredUris.length} file(s)`,
-           job.task_id]
+          [
+            JSON.stringify(registeredUris),
+            resultData.summary ||
+              `Worker produced ${registeredUris.length} file(s)`,
+            job.task_id,
+          ]
         );
       }
     }
@@ -716,10 +775,17 @@ async function handleResult(req, res) {
         await db.execute(
           `INSERT INTO execution_log (run_id, workflow_id, worker_id, provider, cost_usd, tokens_used, duration_ms, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [job_id, job.workflow_id || null, worker_id,
-           execStats.provider || null, execStats.cost_usd || 0,
-           (execStats.tokens_used?.input || 0) + (execStats.tokens_used?.output || 0),
-           execStats.duration_ms || 0, status === 'success' ? 'success' : 'failed']
+          [
+            job_id,
+            job.workflow_id || null,
+            worker_id,
+            execStats.provider || null,
+            execStats.cost_usd || 0,
+            (execStats.tokens_used?.input || 0) +
+              (execStats.tokens_used?.output || 0),
+            execStats.duration_ms || 0,
+            status === 'success' ? 'success' : 'failed',
+          ]
         );
       } catch (logErr) {
         console.error('[Worker] Execution log failed:', logErr.message);
@@ -736,7 +802,7 @@ async function handleResult(req, res) {
       success: true,
       job_id,
       status: status === 'success' ? 'completed' : 'failed',
-      registered_uris: registeredUris
+      registered_uris: registeredUris,
     });
   } finally {
     await db.end();
@@ -766,19 +832,19 @@ async function handleHeartbeat(req, res) {
     // Build query dynamically to avoid undefined parameters
     const updates = ['last_seen = NOW()'];
     const params = [];
-    
+
     if (status !== undefined) {
       updates.push('status = ?');
       params.push(status);
     }
-    
+
     if (current_job !== undefined) {
       updates.push('current_job_id = ?');
       params.push(current_job);
     }
-    
+
     params.push(worker_id);
-    
+
     await db.execute(
       `UPDATE worker_connections 
        SET ${updates.join(', ')}
@@ -786,7 +852,9 @@ async function handleHeartbeat(req, res) {
       params
     );
 
-    return res.status(200).json({ success: true, timestamp: new Date().toISOString() });
+    return res
+      .status(200)
+      .json({ success: true, timestamp: new Date().toISOString() });
   } finally {
     await db.end();
   }
@@ -824,8 +892,10 @@ async function handleStatus(req, res) {
       workers = result;
     } catch (dbErr) {
       // Fallback: try without worker_type if column missing
-      if (dbErr.message?.includes("worker_type")) {
-        console.log('[Worker API] worker_type column missing, using fallback query');
+      if (dbErr.message?.includes('worker_type')) {
+        console.log(
+          '[Worker API] worker_type column missing, using fallback query'
+        );
         const [result] = await db.execute(
           `SELECT wc.id, wc.worker_id, wc.name, wc.capabilities, wc.status, wc.platform, 
                   wc.connection_type, wc.http_url, wc.current_job_id, wc.last_seen, wc.created_at,
@@ -849,15 +919,19 @@ async function handleStatus(req, res) {
     );
 
     return res.status(200).json({
-      workers: workers.map(w => {
+      workers: workers.map((w) => {
         // Handle TiDB JSON column (may be object or string)
         let caps = w.capabilities;
         if (typeof caps === 'string') {
-          try { caps = JSON.parse(caps); } catch { caps = {}; }
+          try {
+            caps = JSON.parse(caps);
+          } catch {
+            caps = {};
+          }
         } else if (!caps || typeof caps !== 'object') {
           caps = {};
         }
-        
+
         return {
           id: w.id,
           worker_id: w.worker_id,
@@ -865,14 +939,16 @@ async function handleStatus(req, res) {
           worker_type: w.worker_type || 'dumb',
           capabilities: caps,
           last_seen: w.last_seen,
-          current_job: w.current_job_id ? {
-            job_id: w.current_job_id,
-            job_type: w.current_job_type,
-            status: w.job_status
-          } : null
+          current_job: w.current_job_id
+            ? {
+                job_id: w.current_job_id,
+                job_type: w.current_job_type,
+                status: w.job_status,
+              }
+            : null,
         };
       }),
-      pending_jobs: pendingJobs[0]?.count || 0
+      pending_jobs: pendingJobs[0]?.count || 0,
     });
   } finally {
     await db.end();
@@ -911,8 +987,10 @@ async function handleList(req, res) {
       );
       workers = result;
     } catch (dbErr) {
-      if (dbErr.message?.includes("worker_type")) {
-        console.log('[Worker API] worker_type column missing, using fallback query');
+      if (dbErr.message?.includes('worker_type')) {
+        console.log(
+          '[Worker API] worker_type column missing, using fallback query'
+        );
         const [result] = await db.execute(
           `SELECT id, worker_id, name, capabilities, status, platform, 
                   connection_type, http_url, current_job_id, last_seen, created_at
@@ -928,7 +1006,7 @@ async function handleList(req, res) {
     }
 
     return res.status(200).json({
-      workers: workers.map(w => ({
+      workers: workers.map((w) => ({
         id: w.id,
         worker_id: w.worker_id,
         name: w.name,
@@ -940,8 +1018,8 @@ async function handleList(req, res) {
         http_url: w.http_url,
         current_job_id: w.current_job_id,
         last_seen: w.last_seen,
-        created_at: w.created_at
-      }))
+        created_at: w.created_at,
+      })),
     });
   } finally {
     await db.end();
@@ -967,7 +1045,7 @@ async function handleCreate(req, res) {
     capabilities = {},
     worker_type = 'dumb',
     connection_type = 'polling',
-    http_url = null
+    http_url = null,
   } = req.body || {};
 
   if (!worker_id) {
@@ -993,7 +1071,16 @@ async function handleCreate(req, res) {
       `INSERT INTO worker_connections 
        (id, worker_id, user_id, name, capabilities, worker_type, status, connection_type, http_url, created_at, last_seen)
        VALUES (?, ?, ?, ?, ?, ?, 'online', ?, ?, NOW(), NOW())`,
-      [id, worker_id, user.userId, name || worker_id, JSON.stringify(capabilities), worker_type, connection_type, http_url]
+      [
+        id,
+        worker_id,
+        user.userId,
+        name || worker_id,
+        JSON.stringify(capabilities),
+        worker_type,
+        connection_type,
+        http_url,
+      ]
     );
 
     return res.status(201).json({
@@ -1006,9 +1093,9 @@ async function handleCreate(req, res) {
         worker_type,
         status: 'online',
         connection_type,
-        http_url
+        http_url,
       },
-      token  // Return token on creation
+      token, // Return token on creation
     });
   } finally {
     await db.end();
@@ -1033,7 +1120,8 @@ async function handleUpdate(req, res) {
     return res.status(400).json({ error: 'Worker ID is required' });
   }
 
-  const { name, capabilities, worker_type, status, connection_type, http_url } = req.body || {};
+  const { name, capabilities, worker_type, status, connection_type, http_url } =
+    req.body || {};
 
   const db = await getDb();
   try {
@@ -1150,7 +1238,7 @@ async function handleGenerateToken(req, res) {
     return res.status(200).json({
       success: true,
       token,
-      worker_id
+      worker_id,
     });
   } finally {
     await db.end();
@@ -1160,7 +1248,11 @@ async function handleGenerateToken(req, res) {
 // Helper to parse JSON safely
 function parseJson(value) {
   if (typeof value === 'string') {
-    try { return JSON.parse(value); } catch { return {}; }
+    try {
+      return JSON.parse(value);
+    } catch {
+      return {};
+    }
   }
   return value || {};
 }

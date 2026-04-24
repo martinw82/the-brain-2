@@ -267,8 +267,19 @@ Both use same registration (`worker_capabilities` table) and same Execution/Resu
 
 ### URI Format
 
-- Project: `brain://project/{projectId}`
-- File: `brain://project/{projectId}/{filePath}`
+Phase 10 standardized all core UI entities to use the `brain://` scheme for tag consistency and deterministic addressing.
+
+| Entity | URI Pattern |
+|--------|-------------|
+| Project | `brain://project/{projectId}` |
+| Staging | `brain://staging/{stagingId}` |
+| Idea | `brain://idea/{ideaId}` |
+| Area | `brain://area/{areaId}` |
+| Goal | `brain://goal/{goalId}` |
+| File | `brain://project/{projectId}/file/{filePath}` |
+| Task | `task:{taskId}` (legacy, may migrate later) |
+
+Base REL types (Note, Person, Organisation, etc.) continue to use colon-delimited URIs (e.g., `note:domain:id`, `person:lead:001`).
 
 ### Memory Types
 

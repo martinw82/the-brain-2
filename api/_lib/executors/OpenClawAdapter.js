@@ -121,14 +121,20 @@ export class OpenClawAdapter {
       return {
         task_id: result.task_id || execPkg.task_id,
         status: result.status || 'failed',
-        usage: result.usage || { tokens: 0, cost_gbp: 0, model_used: 'unknown' },
+        usage: result.usage || {
+          tokens: 0,
+          cost_gbp: 0,
+          model_used: 'unknown',
+        },
         completed_steps: result.completed_steps || 1,
         next_action: result.next_action || 'continue',
-        manifest: result.manifest || { created_files: [], proposed_entities: [] },
+        manifest: result.manifest || {
+          created_files: [],
+          proposed_entities: [],
+        },
         insights: result.insights || '',
         _async: false,
       };
-
     } finally {
       clearTimeout(timeoutId);
     }

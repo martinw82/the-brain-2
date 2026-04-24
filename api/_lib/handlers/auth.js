@@ -20,9 +20,13 @@ export default async function handleAuth(req, res, { db, userId, ok, err }) {
   if (req.method === 'POST' && action === 'register') {
     const { email, password, name } = req.body || {};
     if (!email || !password) return err(res, 'Email and password required');
-    if (password.length < 8) return err(res, 'Password must be at least 8 characters');
+    if (password.length < 8)
+      return err(res, 'Password must be at least 8 characters');
 
-    const [existing] = await db.execute('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]);
+    const [existing] = await db.execute(
+      'SELECT id FROM users WHERE email = ?',
+      [email.toLowerCase()]
+    );
     if (existing.length > 0) return err(res, 'Email already registered', 409);
 
     const hash = await bcrypt.hash(password, 12);
@@ -31,8 +35,17 @@ export default async function handleAuth(req, res, { db, userId, ok, err }) {
       'INSERT INTO users (id, email, password_hash, name) VALUES (?, ?, ?, ?)',
       [userId, email.toLowerCase(), hash, name || null]
     );
-    const token = jwt.sign({ userId, email: email.toLowerCase() }, JWT_SECRET, { expiresIn: '30d' });
-    return ok(res, { token, user: { id: userId, email: email.toLowerCase(), name: name || null } }, 201);
+    const token = jwt.sign({ userId, email: email.toLowerCase() }, JWT_SECRET, {
+      expiresIn: '30d',
+    });
+    return ok(
+      res,
+      {
+        token,
+        user: { id: userId, email: email.toLowerCase(), name: name || null },
+      },
+      201
+    );
   }
 
   // POST ?action=login
@@ -46,10 +59,24 @@ export default async function handleAuth(req, res, { db, userId, ok, err }) {
     );
     if (!users.length) return err(res, 'Invalid email or password', 401);
     const user = users[0];
-    if (!await bcrypt.compare(password, user.password_hash)) return err(res, 'Invalid email or password', 401);
+    if (!(await bcrypt.compare(password, user.password_hash)))
+      return err(res, 'Invalid email or password', 401);
 
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    return ok(res, { token, user: { id: user.id, email: user.email, name: user.name, goal: user.goal, monthly_target: user.monthly_target, currency: user.currency, timezone: user.timezone } });
+    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
+      expiresIn: '30d',
+    });
+    return ok(res, {
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        goal: user.goal,
+        monthly_target: user.monthly_target,
+        currency: user.currency,
+        timezone: user.timezone,
+      },
+    });
   }
 
   // GET ?action=me

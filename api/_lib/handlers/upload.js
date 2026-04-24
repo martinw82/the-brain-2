@@ -1,7 +1,11 @@
 // Handler for upload resources: upload
 // Merged from api/upload.js into data.js handler pattern
 
-import { generatePresignedUrl, generateArtifactKey, isStorageConfigured } from '../storage/index.js';
+import {
+  generatePresignedUrl,
+  generateArtifactKey,
+  isStorageConfigured,
+} from '../storage/index.js';
 
 export default async function handleUpload(req, res, { db, userId, ok, err }) {
   if (req.method !== 'POST') {
@@ -29,7 +33,11 @@ export default async function handleUpload(req, res, { db, userId, ok, err }) {
   }
 
   // Generate unique key
-  const key = generateArtifactKey(project_id, workflow_id || 'general', filename);
+  const key = generateArtifactKey(
+    project_id,
+    workflow_id || 'general',
+    filename
+  );
 
   // Generate presigned URL (valid for 1 hour)
   const { uploadUrl, publicUrl } = await generatePresignedUrl({

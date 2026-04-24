@@ -8,7 +8,11 @@
 // S1-03: Added two-way sync for gate_request and partial statuses per Contract v1.2 §3
 // 1.5-01: Added resume_token for Brain authority enforcement on pause/resume
 
-import { createNode, realizeNode, linkNodes } from '../../../src/entityGraph.js';
+import {
+  createNode,
+  realizeNode,
+  linkNodes,
+} from '../../../src/entityGraph.js';
 import { checkGate } from '../trustLadder.js';
 import { ClaudeCodeAdapter } from './ClaudeCodeAdapter.js';
 import { OpenClawAdapter } from './OpenClawAdapter.js';
@@ -33,7 +37,7 @@ function validateCapabilities(workerCapabilities, requiredCapabilities) {
   if (!requiredCapabilities || requiredCapabilities.length === 0) return true;
 
   const caps = workerCapabilities || {};
-  return requiredCapabilities.every(req => {
+  return requiredCapabilities.every((req) => {
     if (typeof req === 'string') {
       return caps[req] === true || caps[req] !== undefined;
     }
@@ -48,7 +52,9 @@ function validateCapabilities(workerCapabilities, requiredCapabilities) {
 function validatePolicy(executionPackage) {
   const policyId = executionPackage?.security?.policy_id;
   if (!policyId) {
-    console.warn('[UAB] Warning: Execution package missing policy_id. Allowing in Phase 1 (stub).');
+    console.warn(
+      '[UAB] Warning: Execution package missing policy_id. Allowing in Phase 1 (stub).'
+    );
   }
   return true; // Phase 1: always allow, just warn
 }
@@ -93,9 +99,10 @@ async function selectWorker(db, requiredCapabilities) {
   }
 
   for (const worker of merged) {
-    const caps = typeof worker.capabilities === 'string'
-      ? JSON.parse(worker.capabilities)
-      : worker.capabilities;
+    const caps =
+      typeof worker.capabilities === 'string'
+        ? JSON.parse(worker.capabilities)
+        : worker.capabilities;
 
     if (validateCapabilities(caps, requiredCapabilities)) {
       return { ...worker, capabilities: caps };
@@ -108,7 +115,7 @@ async function selectWorker(db, requiredCapabilities) {
 /**
  * S1-03: Realise proposed entities in the Brain.
  * Per Contract v1.2 §2: Workers propose, Brain realises.
- * 
+ *
  * @param {object} db - Database connection
  * @param {Array} proposedEntities - Entities from Result Package manifest
  * @param {object} context - Realisation context
@@ -122,23 +129,32 @@ async function realiseProposedEntities(db, proposedEntities, context) {
     return realised;
   }
 
-  console.log(`[UAB] Realising ${proposedEntities.length} proposed entities for ${executionId}`);
+  console.log(
+    `[UAB] Realising ${proposedEntities.length} proposed entities for ${executionId}`
+  );
 
   for (const proposal of proposedEntities) {
     try {
       // Generate canonical ID — Brain authority per Anchor §4
       const canonicalId = `rel-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      
+
       // Create the entity node in REL graph
       const entityUri = proposal.uri || `${taskUri}/entity/${proposal.temp_id}`;
-      await createNode(db, entityUri, proposal.type || 'entity', 'project', 'episodic', {
-        temp_id: proposal.temp_id,
-        canonical_id: canonicalId,
-        name: proposal.name,
-        content_hash: proposal.content_hash,
-        created_from: executionId,
-        step_id: stepId,
-      });
+      await createNode(
+        db,
+        entityUri,
+        proposal.type || 'entity',
+        'project',
+        'episodic',
+        {
+          temp_id: proposal.temp_id,
+          canonical_id: canonicalId,
+          name: proposal.name,
+          content_hash: proposal.content_hash,
+          created_from: executionId,
+          step_id: stepId,
+        }
+      );
 
       // Link to the task that generated it
       await linkNodes(db, entityUri, taskUri, 'generated_by');
@@ -151,10 +167,14 @@ async function realiseProposedEntities(db, proposedEntities, context) {
         realised_at: new Date().toISOString(),
       });
 
-      console.log(`[UAB] Realised entity: ${proposal.temp_id} -> ${canonicalId}`);
-
+      console.log(
+        `[UAB] Realised entity: ${proposal.temp_id} -> ${canonicalId}`
+      );
     } catch (error) {
-      console.error(`[UAB] Failed to realise entity ${proposal.temp_id}:`, error);
+      console.error(
+        `[UAB] Failed to realise entity ${proposal.temp_id}:`,
+        error
+      );
       // Continue with other entities but log the failure
     }
   }
@@ -165,7 +185,7 @@ async function realiseProposedEntities(db, proposedEntities, context) {
 /**
  * S1-03: Store two-way sync state for paused workflows.
  * Brain authority: Worker cannot continue until Brain explicitly resumes.
- * 
+ *
  * @param {string} executionId - Execution identifier
  * @param {object} state - Sync state to store
  */
@@ -175,7 +195,9 @@ function storeTwoWaySyncState(executionId, state) {
     paused_at: new Date().toISOString(),
     status: 'awaiting_brain_decision',
   });
-  console.log(`[UAB] Two-way sync: Paused ${executionId}, awaiting Brain decision`);
+  console.log(
+    `[UAB] Two-way sync: Paused ${executionId}, awaiting Brain decision`
+  );
 }
 
 /**
@@ -190,7 +212,7 @@ export function getTwoWaySyncState(executionId) {
 /**
  * S1-03: Check if execution is paused awaiting Brain decision.
  * This is the flag/check ensuring worker cannot continue without Brain reply.
- * 
+ *
  * @param {string} executionId - Execution identifier
  * @returns {boolean} True if paused awaiting Brain
  */
@@ -203,7 +225,7 @@ export function isPausedAwaitingBrain(executionId) {
  * S1-03 / 1.5-01: Resume a paused execution with Brain decision.
  * Only callable by Brain (via API or UI action).
  * Generates and stores resume_token for worker continuation authorization.
- * 
+ *
  * @param {string} executionId - Execution identifier
  * @param {object} decision - Brain decision
  * @param {'continue'|'abort'|'modify'} decision.action - Brain's decision
@@ -212,18 +234,22 @@ export function isPausedAwaitingBrain(executionId) {
  */
 export async function resumeWithBrainDecision(db, executionId, decision) {
   const state = TWO_WAY_SYNC_STATE.get(executionId);
-  
+
   if (!state) {
     return { error: `No paused execution found for ${executionId}` };
   }
 
   if (state.status !== 'awaiting_brain_decision') {
-    return { error: `Execution ${executionId} is not paused awaiting decision` };
+    return {
+      error: `Execution ${executionId} is not paused awaiting decision`,
+    };
   }
 
   const { action, context = {} } = decision;
-  
-  console.log(`[UAB] Two-way sync: Brain decision received for ${executionId}: ${action}`);
+
+  console.log(
+    `[UAB] Two-way sync: Brain decision received for ${executionId}: ${action}`
+  );
 
   // 1.5-01: Generate resume token — proves Brain authorized continuation
   const resumeToken = `resume-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -231,7 +257,7 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
   if (action === 'abort') {
     // Clean up and mark as aborted
     TWO_WAY_SYNC_STATE.delete(executionId);
-    
+
     await db.execute(
       `UPDATE workflow_instances SET status = 'aborted', pending_gate = NULL, resume_token = NULL WHERE id = ?`,
       [executionId]
@@ -287,14 +313,19 @@ export async function resumeWithBrainDecision(db, executionId, decision) {
 /**
  * S1-03 / 1.5-01: Build the next Execution Package for two-way sync continuation.
  * Includes resume token and any Brain-provided context updates.
- * 
+ *
  * @param {object} originalPackage - Original Execution Package
  * @param {object} partialResult - Partial Result Package from worker
  * @param {object} brainDecision - Brain's decision context
  * @param {string} resumeToken - Brain-issued resume token (1.5-01)
  * @returns {object} Next Execution Package
  */
-function buildNextExecutionPackage(originalPackage, partialResult, brainDecision, resumeToken) {
+function buildNextExecutionPackage(
+  originalPackage,
+  partialResult,
+  brainDecision,
+  resumeToken
+) {
   return {
     ...originalPackage,
     task_id: `${originalPackage.task_id}-continued`,
@@ -331,27 +362,33 @@ export async function executeViaUAB(db, executionPackage) {
   // 1.5-01: Validate resume_token if worker is presenting one (continuing after pause)
   const presentedToken = execPkg?.resume_token;
   const syncState = TWO_WAY_SYNC_STATE.get(execution_id);
-  
+
   if (presentedToken && syncState) {
     // Worker is trying to continue - validate their resume_token
     if (syncState.status === 'brain_approved_continue') {
       if (presentedToken !== syncState.resume_token) {
-        console.error(`[UAB] Invalid resume_token presented for ${execution_id}`);
+        console.error(
+          `[UAB] Invalid resume_token presented for ${execution_id}`
+        );
         return {
           status: 'failed',
-          error: 'Invalid resume_token. Worker cannot continue without valid Brain-issued resume token.',
+          error:
+            'Invalid resume_token. Worker cannot continue without valid Brain-issued resume token.',
           execution_id,
           requires_brain_decision: true,
         };
       }
       // Token valid - clear the pause state and allow continuation
-      console.log(`[UAB] Valid resume_token presented for ${execution_id} — allowing continuation`);
+      console.log(
+        `[UAB] Valid resume_token presented for ${execution_id} — allowing continuation`
+      );
       TWO_WAY_SYNC_STATE.delete(execution_id);
     } else if (syncState.status === 'awaiting_brain_decision') {
       // Worker trying to continue but Brain hasn't approved yet
       return {
         status: 'paused',
-        error: 'Execution is paused awaiting Brain decision. Worker cannot continue without Brain authorization.',
+        error:
+          'Execution is paused awaiting Brain decision. Worker cannot continue without Brain authorization.',
         execution_id,
         requires_brain_decision: true,
       };
@@ -362,7 +399,8 @@ export async function executeViaUAB(db, executionPackage) {
   if (isPausedAwaitingBrain(execution_id)) {
     return {
       status: 'paused',
-      error: 'Execution is paused awaiting Brain decision. Worker cannot continue without resume token.',
+      error:
+        'Execution is paused awaiting Brain decision. Worker cannot continue without resume token.',
       execution_id,
       requires_brain_decision: true,
     };
@@ -383,7 +421,9 @@ export async function executeViaUAB(db, executionPackage) {
       for (const depUri of dependsOn) {
         try {
           await linkNodes(db, taskUri, depUri, 'depends_on');
-        } catch { /* dependency node may not exist yet */ }
+        } catch {
+          /* dependency node may not exist yet */
+        }
       }
     } catch (e) {
       // Node may already exist — that's OK
@@ -403,7 +443,11 @@ export async function executeViaUAB(db, executionPackage) {
   // 4. Get the adapter for this worker type
   const AdapterClass = ADAPTERS[worker.type];
   if (!AdapterClass) {
-    return { status: 'failed', error: `No adapter for worker type: ${worker.type}`, execution_id };
+    return {
+      status: 'failed',
+      error: `No adapter for worker type: ${worker.type}`,
+      execution_id,
+    };
   }
 
   // 5. Execute via adapter
@@ -422,7 +466,9 @@ export async function executeViaUAB(db, executionPackage) {
 
   // S1-03: Handle two-way sync statuses (gate_request, partial)
   if (result.status === 'gate_request' || result.status === 'partial') {
-    console.log(`[UAB] Two-way sync triggered: ${result.status} for ${execution_id}`);
+    console.log(
+      `[UAB] Two-way sync triggered: ${result.status} for ${execution_id}`
+    );
 
     // Realise any proposed entities in the Brain (Brain authority per Anchor §4)
     const realisedEntities = await realiseProposedEntities(
@@ -436,7 +482,7 @@ export async function executeViaUAB(db, executionPackage) {
 
     // 1.5-01: Generate a pause token for tracking this pause
     const pauseToken = `pause-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
+
     // Store two-way sync state — worker cannot continue without Brain decision
     storeTwoWaySyncState(execution_id, {
       original_package: execPkg,
@@ -446,7 +492,10 @@ export async function executeViaUAB(db, executionPackage) {
       worker_id: worker.worker_id,
       task_uri: taskUri,
       gate_type: result.gate_type || 'manual_review',
-      gate_reason: result.gate_reason || result.insights || 'Worker requested Brain decision',
+      gate_reason:
+        result.gate_reason ||
+        result.insights ||
+        'Worker requested Brain decision',
       pause_token: pauseToken, // 1.5-01: Track this pause
     });
 
@@ -457,19 +506,22 @@ export async function executeViaUAB(db, executionPackage) {
            status = 'paused',
            step_results = JSON_SET(COALESCE(step_results, '{}'), '$.pause_state', ?)
        WHERE id = ?`,
-      [JSON.stringify({
-        step_id: execPkg.step_ref,
-        gate_type: result.gate_type || 'manual_review',
-        reason: result.gate_reason || result.insights,
-        paused_at: new Date().toISOString(),
-        pause_token: pauseToken,
-        // 1.5-01: Store minimal state for recovery
-        workflow_state: {
-          current_step: execPkg.step_ref,
-          realised_entities_count: realisedEntities.length,
-          worker_id: worker.worker_id,
-        }
-      }), execution_id]
+      [
+        JSON.stringify({
+          step_id: execPkg.step_ref,
+          gate_type: result.gate_type || 'manual_review',
+          reason: result.gate_reason || result.insights,
+          paused_at: new Date().toISOString(),
+          pause_token: pauseToken,
+          // 1.5-01: Store minimal state for recovery
+          workflow_state: {
+            current_step: execPkg.step_ref,
+            realised_entities_count: realisedEntities.length,
+            worker_id: worker.worker_id,
+          },
+        }),
+        execution_id,
+      ]
     );
 
     // Log the pause
@@ -541,7 +593,9 @@ export async function executeViaUAB(db, executionPackage) {
           generated_from: taskUri,
         });
         await linkNodes(db, outUri, taskUri, 'generated_by');
-      } catch { /* may already exist */ }
+      } catch {
+        /* may already exist */
+      }
     }
   }
 
@@ -562,7 +616,7 @@ export async function executeViaUAB(db, executionPackage) {
 /**
  * S1-03: Check if there are any paused executions awaiting Brain decision.
  * Used by TrustApprovalPanel to surface gates to user.
- * 
+ *
  * @returns {Array} List of paused executions
  */
 export function getPausedExecutions() {
@@ -585,14 +639,14 @@ export function getPausedExecutions() {
 /**
  * 1.5-01: Validate a resume token presented by a worker.
  * This enforces Brain authority — only Brain-issued tokens allow continuation.
- * 
+ *
  * @param {string} executionId - Execution identifier
  * @param {string} token - Resume token presented by worker
  * @returns {object} Validation result
  */
 export function validateResumeToken(executionId, token) {
   const state = TWO_WAY_SYNC_STATE.get(executionId);
-  
+
   if (!state) {
     return {
       valid: false,
@@ -600,7 +654,7 @@ export function validateResumeToken(executionId, token) {
       can_continue: false,
     };
   }
-  
+
   if (state.status !== 'brain_approved_continue') {
     return {
       valid: false,
@@ -609,7 +663,7 @@ export function validateResumeToken(executionId, token) {
       status: state.status,
     };
   }
-  
+
   if (state.resume_token !== token) {
     return {
       valid: false,
@@ -617,7 +671,7 @@ export function validateResumeToken(executionId, token) {
       can_continue: false,
     };
   }
-  
+
   return {
     valid: true,
     can_continue: true,
@@ -627,10 +681,10 @@ export function validateResumeToken(executionId, token) {
   };
 }
 
-export default { 
-  executeViaUAB, 
-  resumeWithBrainDecision, 
-  getTwoWaySyncState, 
+export default {
+  executeViaUAB,
+  resumeWithBrainDecision,
+  getTwoWaySyncState,
   isPausedAwaitingBrain,
   getPausedExecutions,
   validateResumeToken, // 1.5-01

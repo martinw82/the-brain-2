@@ -24,7 +24,9 @@ async function main() {
 
 `;
 
-  const activeTasks = tasks.filter(t => t.status !== 'complete' && t.status !== 'done');
+  const activeTasks = tasks.filter(
+    (t) => t.status !== 'complete' && t.status !== 'done'
+  );
   if (activeTasks.length === 0) {
     md += '*No active tasks*\n\n';
   } else {
@@ -42,7 +44,9 @@ async function main() {
   md += `## Completed Tasks
 
 `;
-  const doneTasks = tasks.filter(t => t.status === 'complete' || t.status === 'done');
+  const doneTasks = tasks.filter(
+    (t) => t.status === 'complete' || t.status === 'done'
+  );
   if (doneTasks.length === 0) {
     md += '*No completed tasks*\n\n';
   } else {
@@ -61,20 +65,23 @@ async function main() {
   const tasksPath = join(__dirname, '..', 'brain://the-brain-2026', 'TASKS.md');
   const folder = dirname(tasksPath);
   if (!existsSync(folder)) mkdirSync(folder, { recursive: true });
-  
+
   writeFileSync(tasksPath, md);
   console.log(`✓ Synced ${tasks.length} tasks to ${tasksPath}`);
 
   // Also sync to hub.files in database (for Editor view)
   try {
-    const saveRes = await fetch(`${API_URL}?action=save-file&id=the-brain-2026`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        path: 'TASKS.md',
-        content: md
-      })
-    });
+    const saveRes = await fetch(
+      `${API_URL}?action=save-file&id=the-brain-2026`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          path: 'TASKS.md',
+          content: md,
+        }),
+      }
+    );
     const saveData = await saveRes.json();
     if (saveData.success) {
       console.log('✓ Synced to hub.files (database)');
@@ -86,7 +93,7 @@ async function main() {
   }
 }
 
-main().catch(e => {
+main().catch((e) => {
   console.error(e);
   process.exit(1);
 });

@@ -5,16 +5,20 @@
 async function githubFetch(path, token) {
   const res = await fetch(`https://api.github.com${path}`, {
     headers: {
-      'Authorization': `token ${token}`,
-      'Accept': 'application/vnd.github.v3+json',
-      'User-Agent': 'TheBrain-App'
-    }
+      Authorization: `token ${token}`,
+      Accept: 'application/vnd.github.v3+json',
+      'User-Agent': 'TheBrain-App',
+    },
   });
   if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
   return res.json();
 }
 
-export default async function handleIntegrations(req, res, { db, userId, ok, err }) {
+export default async function handleIntegrations(
+  req,
+  res,
+  { db, userId, ok, err }
+) {
   const { provider, project_id } = req.query;
 
   // GET — fetch integration status and repo data
@@ -40,8 +44,14 @@ export default async function handleIntegrations(req, res, { db, userId, ok, err
     // Fetch live data from GitHub
     try {
       const [repo, commits] = await Promise.all([
-        githubFetch(`/repos/${integration.repo_owner}/${integration.repo_name}`, integration.access_token),
-        githubFetch(`/repos/${integration.repo_owner}/${integration.repo_name}/commits?sha=${integration.branch}&per_page=5`, integration.access_token)
+        githubFetch(
+          `/repos/${integration.repo_owner}/${integration.repo_name}`,
+          integration.access_token
+        ),
+        githubFetch(
+          `/repos/${integration.repo_owner}/${integration.repo_name}/commits?sha=${integration.branch}&per_page=5`,
+          integration.access_token
+        ),
       ]);
 
       return ok(res, {
@@ -56,17 +66,17 @@ export default async function handleIntegrations(req, res, { db, userId, ok, err
           stargazers_count: repo.stargazers_count,
           forks_count: repo.forks_count,
           open_issues_count: repo.open_issues_count,
-          updated_at: repo.updated_at
+          updated_at: repo.updated_at,
         },
         branch: integration.branch,
         last_sync_at: integration.last_sync_at,
-        commits: commits.map(c => ({
+        commits: commits.map((c) => ({
           sha: c.sha.substring(0, 7),
           message: c.commit.message.split('\n')[0],
           author: c.commit.author.name,
           date: c.commit.author.date,
-          html_url: c.html_url
-        }))
+          html_url: c.html_url,
+        })),
       });
     } catch (e) {
       // GitHub API failed (token expired, repo deleted, etc.)
@@ -74,7 +84,7 @@ export default async function handleIntegrations(req, res, { db, userId, ok, err
         connected: true,
         error: e.message,
         repo: null,
-        last_sync_at: integration.last_sync_at
+        last_sync_at: integration.last_sync_at,
       });
     }
   }
@@ -83,7 +93,12 @@ export default async function handleIntegrations(req, res, { db, userId, ok, err
   if (req.method === 'POST') {
     if (!provider) return err(res, 'provider required');
 
-    const { repo_owner, repo_name, access_token, branch = 'main' } = req.body || {};
+    const {
+      repo_owner,
+      repo_name,
+      access_token,
+      branch = 'main',
+    } = req.body || {};
 
     if (!repo_owner || !repo_name || !access_token) {
       return err(res, 'repo_owner, repo_name, and access_token required');
@@ -102,7 +117,8 @@ export default async function handleIntegrations(req, res, { db, userId, ok, err
         'SELECT id FROM projects WHERE id = ? AND user_id = ?',
         [project_id, userId]
       );
-      if (projCheck.length === 0) return err(res, 'Project not found or access denied', 403);
+      if (projCheck.length === 0)
+        return err(res, 'Project not found or access denied', 403);
     }
 
     // Store integration (upsert)

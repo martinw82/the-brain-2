@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * Comprehensive Test Runner for The Brain
- * 
+ *
  * Runs all test suites in order:
  * 1. Unit tests (Jest)
  * 2. Critical path tests (Database)
  * 3. Integration tests
- * 
+ *
  * Usage: node scripts/run-tests.js [options]
  * Options:
  *   --unit       Run only unit tests
@@ -42,25 +42,25 @@ console.log('╚═════════════════════�
 // 1. Unit Tests (Jest)
 if (runAll || flags.unit) {
   console.log('🧪 Running Unit Tests (Jest)...\n');
-  
+
   try {
     let cmd = 'npx jest';
-    
+
     if (flags.coverage) {
       cmd += ' --coverage';
     }
-    
+
     if (flags.watch) {
       cmd += ' --watch';
     } else {
       cmd += ' --ci';
     }
-    
+
     execSync(cmd, {
       cwd: join(__dirname, '..'),
       stdio: 'inherit',
     });
-    
+
     console.log('✅ Unit tests passed\n');
   } catch (e) {
     console.error('❌ Unit tests failed\n');
@@ -71,13 +71,13 @@ if (runAll || flags.unit) {
 // 2. Critical Path Tests
 if (runAll || flags.critical) {
   console.log('🔒 Running Critical Path Tests...\n');
-  
+
   try {
     execSync('npm run test:critical', {
       cwd: join(__dirname, '..'),
       stdio: 'inherit',
     });
-    
+
     console.log('✅ Critical path tests passed\n');
   } catch (e) {
     console.error('❌ Critical path tests failed\n');

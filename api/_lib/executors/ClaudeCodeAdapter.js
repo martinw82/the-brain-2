@@ -23,12 +23,7 @@ export class ClaudeCodeAdapter {
    * @returns {object} - { status, output, error, duration_ms }
    */
   async execute(execPkg) {
-    const {
-      pre_flight = [],
-      main_command,
-      artifacts = {},
-      timeout,
-    } = execPkg;
+    const { pre_flight = [], main_command, artifacts = {}, timeout } = execPkg;
 
     const execTimeout = timeout || this.timeout;
 
@@ -85,14 +80,20 @@ export class ClaudeCodeAdapter {
       let stdout = '';
       let stderr = '';
 
-      proc.stdout.on('data', (data) => { stdout += data.toString(); });
-      proc.stderr.on('data', (data) => { stderr += data.toString(); });
+      proc.stdout.on('data', (data) => {
+        stdout += data.toString();
+      });
+      proc.stderr.on('data', (data) => {
+        stderr += data.toString();
+      });
 
       proc.on('close', (code) => {
         if (code === 0) {
           resolve({ stdout, stderr, exitCode: code });
         } else {
-          const err = new Error(`Command failed with exit code ${code}: ${stderr.slice(0, 500)}`);
+          const err = new Error(
+            `Command failed with exit code ${code}: ${stderr.slice(0, 500)}`
+          );
           err.stderr = stderr;
           err.exitCode = code;
           reject(err);

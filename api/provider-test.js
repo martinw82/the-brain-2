@@ -4,7 +4,12 @@
 
 import jwt from 'jsonwebtoken';
 import { getCorsHeaders } from './_lib/cors.js';
-import AI_PROVIDERS, { maskApiKey, maskProviderUrl, classifyProviderError, logProviderForensic } from './_lib/providers.js';
+import AI_PROVIDERS, {
+  maskApiKey,
+  maskProviderUrl,
+  classifyProviderError,
+  logProviderForensic,
+} from './_lib/providers.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -40,9 +45,14 @@ export default async function handler(req, res) {
   const user = getAuth(req);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'POST')
+    return res.status(405).json({ error: 'Method not allowed' });
 
-  const { provider: providerKey, model: requestedModel, prompt } = req.body || {};
+  const {
+    provider: providerKey,
+    model: requestedModel,
+    prompt,
+  } = req.body || {};
 
   if (!providerKey) {
     return res.status(400).json({ error: 'Missing provider field' });
@@ -106,7 +116,13 @@ export default async function handler(req, res) {
     : config.baseUrl;
 
   // Forensic pre-request log
-  logProviderForensic({ phase: 'pre', provider: providerKey, model, url: requestUrl, apiKey });
+  logProviderForensic({
+    phase: 'pre',
+    provider: providerKey,
+    model,
+    url: requestUrl,
+    apiKey,
+  });
 
   const startTime = Date.now();
   let response;
@@ -126,8 +142,21 @@ export default async function handler(req, res) {
 
   // Handle fetch error (network/DNS/timeout)
   if (fetchError) {
-    logProviderForensic({ phase: 'post', provider: providerKey, model, status: null, bodySnippet: fetchError.message, classification: 'FETCH_ERROR', durationMs });
-    const classification = classifyProviderError(providerKey, model, fetchError, null);
+    logProviderForensic({
+      phase: 'post',
+      provider: providerKey,
+      model,
+      status: null,
+      bodySnippet: fetchError.message,
+      classification: 'FETCH_ERROR',
+      durationMs,
+    });
+    const classification = classifyProviderError(
+      providerKey,
+      model,
+      fetchError,
+      null
+    );
     return res.status(200).json({
       provider: providerKey,
       model,
@@ -146,8 +175,20 @@ export default async function handler(req, res) {
 
   // Handle HTTP error
   if (!response.ok) {
-    logProviderForensic({ phase: 'post', provider: providerKey, model, status: response.status, bodySnippet: responseText, durationMs });
-    const classification = classifyProviderError(providerKey, model, { message: responseText }, response);
+    logProviderForensic({
+      phase: 'post',
+      provider: providerKey,
+      model,
+      status: response.status,
+      bodySnippet: responseText,
+      durationMs,
+    });
+    const classification = classifyProviderError(
+      providerKey,
+      model,
+      { message: responseText },
+      response
+    );
     return res.status(200).json({
       provider: providerKey,
       model,
@@ -200,7 +241,14 @@ export default async function handler(req, res) {
   }
 
   // Forensic post-request log (success)
-  logProviderForensic({ phase: 'post', provider: providerKey, model, status: response.status, bodySnippet: (parsed.content || '').substring(0, 100), durationMs });
+  logProviderForensic({
+    phase: 'post',
+    provider: providerKey,
+    model,
+    status: response.status,
+    bodySnippet: (parsed.content || '').substring(0, 100),
+    durationMs,
+  });
 
   // Success
   return res.status(200).json({
@@ -213,9 +261,11 @@ export default async function handler(req, res) {
     responseSnippet: (parsed.content || '').substring(0, 500),
     errorType: null,
     durationMs,
-    tokenUsage: parsed.usage ? {
-      input: parsed.usage.input_tokens || 0,
-      output: parsed.usage.output_tokens || 0,
-    } : null,
+    tokenUsage: parsed.usage
+      ? {
+          input: parsed.usage.input_tokens || 0,
+          output: parsed.usage.output_tokens || 0,
+        }
+      : null,
   });
 }
