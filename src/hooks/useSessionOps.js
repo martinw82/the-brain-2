@@ -37,6 +37,7 @@ export default function useSessionOps(deps) {
       score: 5,
       tags: ['new'],
       added: new Date().toISOString().slice(0, 7),
+      project_id: focusId || null, // Optimistic UI: include project for immediate display
     };
     setIdeas((prev) => [...prev, tmp]);
     setNewIdea('');
@@ -53,6 +54,8 @@ export default function useSessionOps(deps) {
       showToast('✓ Idea banked');
     } catch (e) {
       console.error('[catch]', e.message);
+      // Rollback optimistic addition on failure
+      setIdeas((prev) => prev.filter((i) => i.id !== tmp.id));
       showToast('⚠ Idea save failed');
     }
   };

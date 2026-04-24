@@ -234,6 +234,28 @@ Plans:
 
 ---
 
+### Phase 10: Tag System Unification
+
+**Goal:** Migrate all tag operations to REL-only, retire legacy `entity_tags` table and handlers
+**Depends on:** Phase 1 (REL foundation), Phase 9 (REL Explorer UI)
+**Status:** 📋 PENDING
+**Success Criteria** (what must be TRUE):
+
+1. All UI tag operations use URI-based `rel_entity_tags` exclusively
+2. `entity_tags` table data migrated to `rel_entity_tags` and dropped
+3. Legacy tag handlers and `entity_tags` API routes removed
+4. QuickTagRow component replaced with REL-based tagging component
+5. Ideas, Projects, Staging, Tasks, Goals, Areas all tag via REL
+   **Plans:** 2 plans (10-01, 10-02)
+   **UI hint:** yes
+
+**Plans:**
+
+- [ ] 10-01-PLAN.md — Data migration and deprecation of entity_tags
+- [ ] 10-02-PLAN.md — UI tag component refactor (REL-based)
+
+---
+
 ### Phase U1: UI Overhaul
 
 **Goal:** Redesign UI with layered complexity, modular widgets, and improved navigation - addressing "ugly" and "can't see projects" issues  

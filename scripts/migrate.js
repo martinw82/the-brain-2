@@ -708,19 +708,16 @@ const migrations = [
         );`,
   },
   {
-    version: 40,
-    name: 'rename_l_levels_to_refinery',
-    sql: `ALTER TABLE rel_entities 
-           CHANGE COLUMN l0_summary l1_summary VARCHAR(500) DEFAULT NULL,
-           CHANGE COLUMN l1_operational l2_insight TEXT DEFAULT NULL,
-           CHANGE COLUMN l2_full l0_raw TEXT DEFAULT NULL;`,
-  },
-  {
     version: 41,
     name: 'add_project_id_to_ideas',
     sql: `ALTER TABLE ideas 
            ADD COLUMN project_id VARCHAR(64) NULL AFTER user_id,
            ADD INDEX idx_project_id (project_id);`,
+  },
+  {
+    version: 42,
+    name: 'add_content_to_ideas',
+    sql: `ALTER TABLE ideas ADD COLUMN IF NOT EXISTS content TEXT AFTER title;`,
   },
 ];
 

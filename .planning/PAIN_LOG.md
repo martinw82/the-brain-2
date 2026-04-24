@@ -380,6 +380,70 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 - Staging action buttons now trigger status changes (Approve/Reject/Defer) without console errors.
 - UI updates accordingly; items move between columns.
 
+### ✅ 04-24: Ideas tab — tags not visible & quick-add missing project_id
+
+**Opened:** 2026-04-24 | **Resolved:** 2026-04-24
+
+**Problem:**
+
+- Quick-add "Bank an Idea" created ideas without `project_id` in the optimistic UI, causing them to appear "Unassigned" until refresh.
+- Idea cards displayed tags using `QuickTagRow` (which reads from `entity_tags` table), but idea tags are stored in `ideas.tags` JSON column and never synced to `entity_tags`. Result: tags never appeared on idea cards.
+
+**Root cause:**
+
+- `addIdea` temporary object omitted `project_id`.
+- `QuickTagRow` depends on `entity_tags`; ideas use separate `tags` JSON column.
+
+**Fix applied:**
+
+- Updated `addIdea` to include `project_id: focusId || null` in the optimistic temporary object for immediate correct display.
+- Added rollback on API failure: if creation fails, the temporary idea is removed to avoid phantom entries.
+- Replaced `QuickTagRow` for idea cards with `TagPill` components rendered directly from `idea.tags` array.
+
+**Files Modified:**
+
+- `src/hooks/useSessionOps.js`
+- `src/components/panels/BrainTabsPanel.jsx`
+
+**Evidence:**
+
+- Quick-added ideas now show correct project name immediately.
+- Idea tags now visible on each card.
+- Failed idea creation no longer leaves phantom entries.
+
+---
+
+### ✅ 04-24: Tag system architecture clarified — REL-only direction
+
+**Decision:** 2026-04-24
+
+**Problem:**
+
+- Two parallel tag systems (`entity_tags` and `rel_entity_tags`) with no sync caused confusion.
+- Ideas used isolated `ideas.tags` JSON column, not part of either system.
+- No UI for REL tags, making REL integration effectively invisible.
+
+**Resolution:**
+
+- Adopt **REL-only** tag storage: all tags live in `rel_entity_tags`, attached to entity URIs.
+- Deprecate `entity_tags` table and legacy tag API endpoints; they will be removed in Phase 9.
+- Ideas now sync tags to `rel_entity_tags` on create/update (handled in `handleStaging`).
+- Temporary UI for idea tags uses `TagPill` rendering from `idea.tags` until full REL tag UI is built.
+- `QuickTagRow` will be refactored to use URI-based tagging in Phase 9.
+
+**Impact:**
+
+- Single source of truth for tags.
+- Simplifies queries and graph traversal.
+- Requires migration of existing `entity_tags` data to `rel_entity_tags` and removal of legacy code.
+
+**Files Modified (this session):**
+
+- `src/api/_lib/handlers/staging.js` — added REL tag sync for ideas
+- `src/components/panels/BrainTabsPanel.jsx` — replaced QuickTagRow with TagPill for ideas
+
+**Next:** Phase 9 — Full tag system unification ( migrate entity_tags, update useTagOps, remove legacy code).
+
 ---
 
 ## 📋 UNIFICATION SESSION - Technical Debt Cleanup

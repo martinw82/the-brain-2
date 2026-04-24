@@ -1,5 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
-import { HealthBar, BadgeStatus, Dots, Modal } from '../UI/SmallComponents.jsx';
+import {
+  HealthBar,
+  BadgeStatus,
+  Dots,
+  Modal,
+  TagPill,
+} from '../UI/SmallComponents.jsx';
 import ProgressTrends from '../ProgressTrends.jsx';
 import WeeklyReviewPanel from '../WeeklyReviewPanel.jsx';
 import TrustApprovalPanel from '../TrustApprovalPanel.jsx';
@@ -115,6 +121,7 @@ export default function BrainTabsPanel({ ctx }) {
   const [editingIdea, setEditingIdea] = useState(null);
   const [ideaForm, setIdeaForm] = useState({
     title: '',
+    content: '',
     score: 5,
     tags: ['new'],
     project_id: '',
@@ -126,13 +133,20 @@ export default function BrainTabsPanel({ ctx }) {
       setEditingIdea(idea);
       setIdeaForm({
         title: idea.title,
+        content: idea.content || '',
         score: idea.score,
         tags: idea.tags || ['new'],
         project_id: idea.project_id || '',
       });
     } else {
       setEditingIdea(null);
-      setIdeaForm({ title: '', score: 5, tags: ['new'], project_id: '' });
+      setIdeaForm({
+        title: '',
+        content: '',
+        score: 5,
+        tags: ['new'],
+        project_id: '',
+      });
     }
     setShowIdeaModal(true);
   };
@@ -140,7 +154,13 @@ export default function BrainTabsPanel({ ctx }) {
   const closeIdeaModal = () => {
     setShowIdeaModal(false);
     setEditingIdea(null);
-    setIdeaForm({ title: '', score: 5, tags: ['new'], project_id: '' });
+    setIdeaForm({
+      title: '',
+      content: '',
+      score: 5,
+      tags: ['new'],
+      project_id: '',
+    });
   };
 
   const handleIdeaSubmit = async () => {
@@ -153,6 +173,7 @@ export default function BrainTabsPanel({ ctx }) {
         // Update existing idea
         const updateData = {
           title: ideaForm.title,
+          content: ideaForm.content,
           score: ideaForm.score,
           tags: ideaForm.tags,
           project_id: ideaForm.project_id || null,
@@ -168,6 +189,7 @@ export default function BrainTabsPanel({ ctx }) {
         // Create new idea
         const res = await ideasApi.create({
           title: ideaForm.title,
+          content: ideaForm.content,
           score: ideaForm.score,
           tags: ideaForm.tags,
           project_id: ideaForm.project_id || null,
@@ -175,6 +197,7 @@ export default function BrainTabsPanel({ ctx }) {
         const newIdea = {
           id: res.id,
           title: ideaForm.title,
+          content: ideaForm.content,
           score: ideaForm.score,
           tags: ideaForm.tags,
           project_id: ideaForm.project_id || null,
@@ -1887,10 +1910,37 @@ export default function BrainTabsPanel({ ctx }) {
                     alignItems: 'center',
                   }}
                 >
-                  <QuickTagRow entityType="idea" entityId={idea.id} />
-                  <div style={{ fontSize: 8, color: C.dim }}>
+                  {/* Display tags from idea.tags */}
+                  {idea.tags && idea.tags.length > 0
+                    ? idea.tags.map((tag, idx) => (
+                        <TagPill
+                          key={idx}
+                          tag={{
+                            id: `${idea.id}-${tag}`,
+                            name: tag,
+                            color: C.blue,
+                          }}
+                        />
+                      ))
+                    : null}
+                  <button
+                    style={{
+                      fontSize: 8,
+                      color: C.dim,
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openIdeaModal(idea);
+                    }}
+                    title="Open idea details"
+                  >
                     🧠 brain://rel/{idea.id.slice(0, 8)}...
-                  </div>
+                  </button>
                   <span
                     style={{
                       fontSize: 8,
@@ -2011,6 +2061,27 @@ export default function BrainTabsPanel({ ctx }) {
                 }
                 placeholder="What's the idea?"
                 autoFocus
+              />
+            </div>
+            <div>
+              <label
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginBottom: 4,
+                  display: 'block',
+                }}
+              >
+                Content
+              </label>
+              <textarea
+                style={S.input}
+                value={ideaForm.content}
+                onChange={(e) =>
+                  setIdeaForm((f) => ({ ...f, content: e.target.value }))
+                }
+                placeholder="Describe your idea in detail..."
+                rows={4}
               />
             </div>
             <div style={{ display: 'flex', gap: 12 }}>

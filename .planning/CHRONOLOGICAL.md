@@ -1024,4 +1024,31 @@ This creates a staging item that inherits the idea's intent and enters the stand
 
 ---
 
-_Last consolidated: 2026-04-23_
+## 2026-04-24 — Idea Tab Completion
+
+### Session: Ideas Tab Completion & REL Integration
+
+**Completed:**
+
+- Added `content` column to `ideas` (migration v42) and textarea in modal.
+- API now handles `content`; stores in REL entity `l0_raw` and title in `l1_summary`.
+- Ideas create deterministic REL entity `brain://idea/{id}` with project/area links.
+- Idea tags synced to `rel_entity_tags` on create/update; cleared on delete.
+- DELETE handler now also removes REL entity and links.
+- Quick-add optimistic UI includes `project_id`.
+- Brain:// link clickable (opens idea modal).
+- Removed stale migration v40; added v42.
+- Clarified tag architecture: **REL-only** going forward; `entity_tags` deprecated; Phase 10 planned.
+
+**Files Changed:**
+
+- `scripts/migrate.js`
+- `src/api/_lib/handlers/staging.js`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/hooks/useSessionOps.js`
+
+**Next:** Commit & push; then initiate Phase 10 — Full Tag System Unification ( migrate entity_tags data, refactor useTagOps, remove legacy code ).
+
+---
+
+_Last consolidated: 2026-04-24_

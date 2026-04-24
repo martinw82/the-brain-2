@@ -214,44 +214,77 @@ export default async function handleStaging(
         [userId]
       );
       return ok(res, {
-        ideas: rows.map((r) => ({ ...r, tags: safeJson(r.tags, []) })),
+        ideas: rows.map((r) => ({
+          ...r,
+          tags: safeJson(r.tags, []),
+          content: r.content || null,
+        })),
       });
     }
     if (req.method === 'POST') {
-      const { id, title, score, tags, added, project_id } = req.body || {};
+      const { id, title, content, score, tags, added, project_id } =
+        req.body || {};
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
+
+      // Insert into ideas table (content may be null)
       await db.execute(
-        'INSERT INTO ideas (id, user_id, project_id, title, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO ideas (id, user_id, project_id, title, content, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
           newId,
           userId,
           project_id || null,
           title,
+          content || null,
           score || 5,
           JSON.stringify(tags || []),
           added || new Date().toISOString().slice(0, 7),
         ]
       );
 
-      // ── REL SHADOW COPY ───────────────────────────────────────
-      if (captureToREL) {
-        const project_uri = project_id ? `project:${project_id}` : null;
-        await captureToREL(db, {
-          type: 'Idea',
-          name: title,
-          content: title,
-          metadata: { score: score || 5, tags: tags || [], status: 'banked' },
-          area_uri: 'area:creative',
-          project_uri,
-          userId,
-        });
+      // ── SYNC TO REL ───────────────────────────────────────────
+      try {
+        const ideaUri = `brain://idea/${newId}`;
+
+        // Insert REL entity
+        await db.execute(
+          `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
+            VALUES (?, ?, ?, 'complete', ?, ?, ?)
+            ON DUPLICATE KEY UPDATE name = VALUES(name), l0_raw = VALUES(l0_raw), l1_summary = VALUES(l1_summary), metadata = VALUES(metadata)`,
+          [
+            ideaUri,
+            title,
+            'idea',
+            content || title,
+            title.substring(0, 180),
+            JSON.stringify({
+              score: score || 5,
+              tags: tags || [],
+              status: 'banked',
+              source_table: 'ideas',
+            }),
+          ]
+        );
+
+        // Attach tags to rel_entity_tags
+        if (tags && Array.isArray(tags)) {
+          for (const tag of tags) {
+            await db.execute(
+              `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+                ON DUPLICATE KEY UPDATE inherited = FALSE`,
+              [ideaUri, tag]
+            );
+          }
+        }
+      } catch (e) {
+        console.error('[REL] Idea sync failed:', e.message);
+        // Do not fail the request — best effort
       }
 
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
-      const { score, tags, title, project_id } = req.body || {};
+      const { score, tags, title, content, project_id } = req.body || {};
       const updates = [];
       const values = [];
 
@@ -271,6 +304,10 @@ export default async function handleStaging(
         updates.push('project_id = ?');
         values.push(project_id || null);
       }
+      if (content !== undefined) {
+        updates.push('content = ?');
+        values.push(content);
+      }
 
       if (updates.length === 0) return err(res, 'No fields to update');
 
@@ -280,67 +317,90 @@ export default async function handleStaging(
         values
       );
 
-      // ── UPDATE REL SHADOW COPY ─────────────────────────────────────
-      if (captureToREL) {
-        const relUri = `idea:${resourceId}`;
+      // ── UPDATE REL ENTITY ────────────────────────────────────
+      try {
+        const relUri = `brain://idea/${resourceId}`;
         const relUpdates = [];
         const relValues = [];
 
         if (title !== undefined) {
           relUpdates.push('name = ?');
           relValues.push(title);
+          // Also update l1_summary to title snippet
+          relUpdates.push('l1_summary = ?');
+          relValues.push(title.substring(0, 180));
         }
-        // Update metadata fields
+        if (content !== undefined) {
+          relUpdates.push('l0_raw = ?');
+          relValues.push(content || '');
+        }
+        // Always update metadata (JSON) with latest score/tags if provided
         if (score !== undefined || tags !== undefined) {
           const metaSet = [];
+          const metaValues = [];
           if (score !== undefined) {
             metaSet.push('$.score');
-            relValues.push(score);
+            metaValues.push(score);
           }
           if (tags !== undefined) {
             metaSet.push('$.tags');
-            relValues.push(JSON.stringify(tags || []));
+            metaValues.push(JSON.stringify(tags || []));
           }
           relUpdates.push(
-            `metadata = JSON_SET(metadata, ${metaSet.map(() => '?').join(', ')})`
+            `metadata = JSON_SET(COALESCE(metadata, '{}'), ${metaSet.map(() => '?').join(', ')})`
           );
+          relValues.push(...metaValues);
         }
 
         if (relUpdates.length > 0) {
           await db.execute(
-            `UPDATE rel_entities SET ${relUpdates.join(', ')} WHERE uri = ? AND user_id = ?`,
-            [...relValues, relUri, userId]
+            `UPDATE rel_entities SET ${relUpdates.join(', ')} WHERE uri = ?`,
+            [...relValues, relUri]
           );
         }
 
-        // Update project link if project_id changed
-        if (project_id !== undefined) {
-          const newProjectUri = project_id ? `project:${project_id}` : null;
-          if (newProjectUri) {
-            await db.execute(
-              `DELETE FROM rel_entity_links WHERE source_uri = ? AND relation_type = 'part_of'`,
-              [relUri]
-            );
-            await db.execute(
-              `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
-              [relUri, newProjectUri]
-            );
-          } else {
-            await db.execute(
-              `DELETE FROM rel_entity_links WHERE source_uri = ? AND relation_type = 'part_of'`,
-              [relUri]
-            );
+        // Sync tags if tags provided
+        if (tags !== undefined) {
+          // Clear existing tags for this idea
+          await db.execute('DELETE FROM rel_entity_tags WHERE uri = ?', [
+            relUri,
+          ]);
+          if (tags && tags.length > 0) {
+            for (const tag of tags) {
+              await db.execute(
+                `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+                  ON DUPLICATE KEY UPDATE inherited = FALSE`,
+                [relUri, tag]
+              );
+            }
           }
         }
+      } catch (e) {
+        console.error('[REL] Idea update sync failed:', e.message);
       }
 
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
+      // Delete from ideas
       await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
         resourceId,
         userId,
       ]);
+
+      // Clean up REL entity and its links/tags
+      try {
+        const ideaUri = `brain://idea/${resourceId}`;
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
+          [ideaUri, ideaUri]
+        );
+        await db.execute('DELETE FROM rel_entities WHERE uri = ?', [ideaUri]);
+        // tags cascade via FK
+      } catch (e) {
+        console.error('[REL] Idea delete cleanup failed:', e.message);
+      }
+
       return ok(res, { success: true });
     }
   }
