@@ -1359,3 +1359,13 @@ User tested U1-03 UI; found 7 actionable issues:
 **Evidence:** Build passes, all three panels (staging/ideas/tasks) render correctly with bulk action bars.
 
 ---
+
+### ✅ U1-04-12: dumpParser.js removal clean
+
+**Resolved:** 2026-04-26
+**Fix:** Deleted `src/utils/dumpParser.js` and `src/utils/dumpParser.test.js`. No imports found elsewhere; `smartDump.js` and `notes-extract` API are the active replacements. Build passes.
+**Evidence:** `grep -r "dumpParser" src` → no hits; `npm run build` succeeds; no runtime references.
+
+**Deferred:** U1-04-11 (AICoach.jsx removal) — kept for later integration per user request.
+
+---

@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-26T00:30:00+08:00'
-  last_activity: 2026-04-26 — U1-04-07 complete: Bulk tag/link operations fully implemented with undo on staging, ideas, and tasks panels.
+last_updated: '2026-04-26T01:45:00+08:00'
+  last_activity: 2026-04-26 — U1-04-12 complete: dumpParser.js and tests deleted; DEVELOPMENT_DISCIPLINE.md updated with startup instructions; U1-04-11 deferred.
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes

@@ -1551,3 +1551,31 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 - Manual testing: staging, ideas, tasks multi-select → tag & link → undo works
 
 ---
+
+---
+
+## 2026-04-26 — U1-04-12 Delete dumpParser.js
+
+### U1-04-12: Remove superseded dumpParser utility and tests
+
+**Status:** ✅ COMPLETE
+
+**Work done:**
+- Searched codebase for `dumpParser` — only found `src/utils/dumpParser.test.js` importing from `./dumpParser.js`
+- Confirmed `smartDump.js` and `notes-extract` API are the active replacements
+- Deleted `src/utils/dumpParser.js` and `src/utils/dumpParser.test.js`
+- Build verified clean (`npm run build` passes)
+- Updated `DEVELOPMENT_DISCIPLINE.md` with explicit local server startup instructions (API server via `./run-server.sh`, frontend via `npm run dev`) to prevent future 400 errors from stale processes
+- Reordered U1-04 ticket queue: U1-04-11 deferred (AICoach integration planned for later), U1-04-12 done; next U1-04-13
+
+**Files changed:**
+- `src/utils/dumpParser.js` (deleted)
+- `src/utils/dumpParser.test.js` (deleted)
+- `DEVELOPMENT_DISCIPLINE.md` (+section)
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (queue updated)
+
+**Evidence:**
+- Build output: 131 modules transformed, no errors
+- `grep -r "dumpParser" src` returns zero hits
+
+---
