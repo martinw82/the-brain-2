@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { C, S } from '../utils/constants.js';
+import { C, S } from '../../utils/constants.js';
 
 /**
  * WidgetContainer — collapsible widget wrapper

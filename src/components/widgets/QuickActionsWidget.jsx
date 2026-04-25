@@ -1,4 +1,4 @@
-import { C, S } from '../utils/constants.js';
+import { C, S } from '../../utils/constants.js';
 
 const ACTIONS = [
   { label: 'New Task', icon: '📝', action: 'new-task', color: C.blue },
