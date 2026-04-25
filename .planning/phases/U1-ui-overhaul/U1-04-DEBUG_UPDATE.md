@@ -74,18 +74,18 @@
 | U1-04-05 | Verify file viewers registration | 2026-04-25 |
 | U1-04-16 | Run `filed_at` migrations on production DB | 2026-04-25 |
 | U1-04-17 | Bootstrap Wizard framework inference wired | 2026-04-25 |
+| U1-04-06 | Integrate & fix REL Explorer graph view | 2026-04-25 |
 
 ---
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-1. **U1-04-22** — Fix tag input in editor (Enter key + clear on navigate)
-2. **U1-04-24** — Staging approval: project selection modal + auto-move to folder
-3. **U1-04-23** — Rename Weekly Review "shipped" → "processed"
-4. **U1-04-26** — Add file upload button to Hub Editor
-5. **U1-04-27** — Clarify Staging vs Review separation
-6. **U1-04-06** — REL Explorer graph integration
-7. **U1-04-07** — Bulk tag/link operations
+1. **U1-04-07** — Bulk tag/link operations
+2. **U1-04-11** — Mobile reviews list tap targets too small
+3. **U1-04-12** — Context-menu "Find all links" opens wrong tab
+4. **U1-04-13** — Missing phantom/archived counts in stats
+5. **U1-04-14** — Editor: "You are offline" indicator missing
+6. **U1-04-15** — Sync queue handled poorly while offline
 
 ---
 

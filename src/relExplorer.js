@@ -6,8 +6,6 @@
  * Visual states: active (green), stale (yellow), no-summary (orange), low (red)
  */
 
-import { queryGraph } from './entityGraph.js';
-
 // Configuration
 const DEFAULT_GRAPH_DEPTH = parseInt(process.env.DEFAULT_GRAPH_DEPTH) || 2;
 const PRUNE_CONFIDENCE_THRESHOLD = 0.5;
@@ -27,6 +25,9 @@ export const NODE_COLORS = {
  * Determine visual state for entity
  */
 export function getVisualState(entity) {
+  // Defensive: ensure entity exists
+  if (!entity) return { state: 'noSummary', color: NODE_COLORS.noSummary };
+
   // Check user-tagged low importance
   const tags = entity.tags || [];
   if (tags.includes('low-importance')) {
@@ -65,7 +66,8 @@ export async function getGraphData(db, options = {}) {
   if (focalUri) {
     // Get subgraph around focal node
     const [nodeRows] = await db.execute(
-      `SELECT re.* FROM rel_entities re
+      `SELECT re.uri, re.type, re.status, re.created_at, re.updated_at
+       FROM rel_entities re
        WHERE re.uri = ?`,
       [focalUri]
     );
@@ -115,7 +117,8 @@ export async function getGraphData(db, options = {}) {
     });
 
     const [nodeRows2] = await db.execute(
-      `SELECT re.*, GROUP_CONCAT(ret.tag) as tags
+      `SELECT re.uri, re.type, re.status, re.created_at, re.updated_at,
+              GROUP_CONCAT(ret.tag) as tags
        FROM rel_entities re
        LEFT JOIN rel_entity_tags ret ON re.uri = ret.uri
        WHERE re.uri IN (${Array.from(uris)
@@ -130,7 +133,7 @@ export async function getGraphData(db, options = {}) {
       return {
         id: n.uri,
         label: n.uri.split('/').pop(),
-        type: n.type,
+        type: n.type || 'unknown',
         ...visual,
         uri: n.uri,
       };
@@ -138,16 +141,14 @@ export async function getGraphData(db, options = {}) {
   } else {
     // Get all entities (limited for performance)
     const limitVal = Math.max(1, Math.min(100, options.limit || 100));
-
     const [nodeRows] = await db.execute(
-      `SELECT re.*, GROUP_CONCAT(ret.tag) as tags
+      `SELECT re.uri, re.type, re.status, re.created_at, re.updated_at,
+              GROUP_CONCAT(ret.tag) as tags
        FROM rel_entities re
        LEFT JOIN rel_entity_tags ret ON re.uri = ret.uri
-       WHERE re.status != 'orphaned'
        GROUP BY re.uri
        ORDER BY re.created_at DESC
-       LIMIT ?`,
-      [limitVal]
+       LIMIT ${limitVal}`
     );
 
     const [linkRows] = await db.execute(
@@ -162,7 +163,7 @@ export async function getGraphData(db, options = {}) {
       return {
         id: n.uri,
         label: n.uri.split('/').pop(),
-        type: n.type,
+        type: n.type || 'unknown',
         ...visual,
         uri: n.uri,
       };
@@ -195,23 +196,62 @@ export async function getGraphData(db, options = {}) {
  * Get stats for visualization
  */
 export async function getGraphStats(db) {
-  const [rows] = await db.execute(
-    `SELECT 
-       SUM(CASE WHEN l1_summary IS NOT NULL AND l1_summary != '' THEN 1 ELSE 0 END) as withSummary,
-       SUM(CASE WHEN stale_since IS NOT NULL THEN 1 ELSE 0 END) as stale,
-       SUM(CASE WHEN l1_summary IS NULL OR l1_summary = '' THEN 1 ELSE 0 END) as noSummary,
-       (SELECT COUNT(*) FROM rel_entity_tags WHERE tag = 'low-importance') as lowImportance,
-       COUNT(*) as total
-     FROM rel_entities`
+  // Base entity count (always safe)
+  const [[{ total }]] = await db.execute(
+    'SELECT COUNT(*) as total FROM rel_entities'
   );
 
-  const stats = rows[0];
+  // With summary count — try l1_summary, fallback to l0_summary if l1 missing, else 0
+  let withSummary;
+  try {
+    const [[r]] = await db.execute(
+      `SELECT COUNT(*) as c FROM rel_entities 
+       WHERE (l1_summary IS NOT NULL AND l1_summary != '')`
+    );
+    withSummary = r.c;
+  } catch {
+    // Column may not exist — try l0_summary (pre-rename)
+    try {
+      const [[r2]] = await db.execute(
+        `SELECT COUNT(*) as c FROM rel_entities 
+         WHERE (l0_summary IS NOT NULL AND l0_summary != '')`
+      );
+      withSummary = r2.c;
+    } catch {
+      withSummary = 0;
+    }
+  }
+
+  // Stale count — only if stale_since column exists
+  let stale;
+  try {
+    const [[r]] = await db.execute(
+      'SELECT COUNT(*) as c FROM rel_entities WHERE stale_since IS NOT NULL'
+    );
+    stale = r.c;
+  } catch {
+    stale = 0;
+  }
+
+  const noSummary = total - withSummary;
+
+  // Low-importance tag count — always safe (tags table likely exists)
+  let lowImportance;
+  try {
+    const [[r]] = await db.execute(
+      "SELECT COUNT(DISTINCT uri) as c FROM rel_entity_tags WHERE tag = 'low-importance'"
+    );
+    lowImportance = r.c;
+  } catch {
+    lowImportance = 0;
+  }
+
   return {
-    total: stats.total,
-    withSummary: parseInt(stats.withSummary || 0),
-    stale: parseInt(stats.stale || 0),
-    noSummary: parseInt(stats.noSummary || 0),
-    lowImportance: parseInt(stats.lowImportance || 0),
+    total: total || 0,
+    withSummary,
+    stale,
+    noSummary,
+    lowImportance,
   };
 }
 
@@ -219,8 +259,10 @@ export async function getGraphStats(db) {
  * Get orphan entities (no incoming or outgoing links)
  */
 export async function getOrphans(db, limit = 100) {
+  const safeLimit = Math.max(1, Math.min(1000, parseInt(limit) || 100));
   const [rows] = await db.execute(
-    `SELECT e.*, GROUP_CONCAT(ret.tag) as tags
+    `SELECT e.uri, e.type, e.status, e.created_at, e.updated_at,
+            GROUP_CONCAT(ret.tag) as tags
      FROM rel_entities e
      LEFT JOIN rel_entity_tags ret ON e.uri = ret.uri
      WHERE e.uri NOT IN (
@@ -230,16 +272,15 @@ export async function getOrphans(db, limit = 100) {
      )
      GROUP BY e.uri
      ORDER BY e.created_at DESC
-     LIMIT ?`,
-    [limit]
+     LIMIT ${safeLimit}`
   );
 
   return rows.map((r) => ({
     uri: r.uri,
-    type: r.type,
-    l1_summary: r.l1_summary,
+    type: r.type || 'unknown',
+    l1_summary: r.l1_summary || '',
     tags: r.tags ? r.tags.split(',') : [],
-    status: r.status,
+    status: r.status || 'active',
     created_at: r.created_at,
   }));
 }
@@ -251,22 +292,48 @@ export async function getLinkPruningSuggestions(
   db,
   confidenceThreshold = PRUNE_CONFIDENCE_THRESHOLD
 ) {
-  const [rows] = await db.execute(
-    `SELECT l.*, 
-            s.type as source_type, s.stale_since as source_stale,
-            t.type as target_type, t.stale_since as target_stale
-     FROM rel_entity_links l
-     JOIN rel_entities s ON l.source_uri = s.uri
-     JOIN rel_entities t ON l.target_uri = t.uri
-     WHERE l.confidence < ?
-        OR s.stale_since IS NOT NULL
-        OR t.stale_since IS NOT NULL
-        OR s.status = 'orphaned'
-        OR t.status = 'orphaned'
-     ORDER BY l.confidence ASC
-     LIMIT 200`,
-    [confidenceThreshold]
-  );
+  let rows;
+  try {
+    [rows] = await db.execute(
+      `SELECT l.*, 
+              s.type as source_type, s.stale_since as source_stale, s.status as source_status,
+              t.type as target_type, t.stale_since as target_stale, t.status as target_status
+       FROM rel_entity_links l
+       JOIN rel_entities s ON l.source_uri = s.uri
+       JOIN rel_entities t ON l.target_uri = t.uri
+       WHERE l.confidence < ?
+          OR s.stale_since IS NOT NULL
+          OR t.stale_since IS NOT NULL
+          OR s.status = 'orphaned'
+          OR t.status = 'orphaned'
+       ORDER BY l.confidence ASC
+       LIMIT 200`,
+      [confidenceThreshold]
+    );
+  } catch (e) {
+    // If stale_since column doesn't exist, fall back to orphan-only query
+    if (
+      e.message.includes('stale_since') ||
+      e.message.includes('Unknown column')
+    ) {
+      [rows] = await db.execute(
+        `SELECT l.*, 
+                s.type as source_type, 0 as source_stale, s.status as source_status,
+                t.type as target_type, 0 as target_stale, t.status as target_status
+         FROM rel_entity_links l
+         JOIN rel_entities s ON l.source_uri = s.uri
+         JOIN rel_entities t ON l.target_uri = t.uri
+         WHERE l.confidence < ?
+            OR s.status = 'orphaned'
+            OR t.status = 'orphaned'
+         ORDER BY l.confidence ASC
+         LIMIT 200`,
+        [confidenceThreshold]
+      );
+    } else {
+      throw e;
+    }
+  }
 
   return rows.map((r) => ({
     id: r.id,
@@ -274,8 +341,8 @@ export async function getLinkPruningSuggestions(
     target_uri: r.target_uri,
     relation_type: r.relation_type,
     confidence: r.confidence,
-    source_type: r.source_type,
-    target_type: r.target_type,
+    source_type: r.source_type || 'unknown',
+    target_type: r.target_type || 'unknown',
     source_stale: !!r.source_stale,
     target_stale: !!r.target_stale,
     source_orphan: r.source_status === 'orphaned',
@@ -292,8 +359,8 @@ export async function getLinkPruningSuggestions(
 /**
  * Compute overall health score (0-100)
  */
-export function getHealthScore(graphStats, orphanCount, linkCount) {
-  const { total, withSummary, stale, noSummary, lowImportance } = graphStats;
+export function getHealthScore(graphStats, orphanCount) {
+  const { total, withSummary, stale, lowImportance } = graphStats;
 
   if (!total) return 100;
 

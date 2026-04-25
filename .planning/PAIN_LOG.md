@@ -446,6 +446,69 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
+### ✅ U1-04-06: REL Explorer runtime error — RESOLVED
+
+**Opened:** 2026-04-25 | **Resolved:** 2026-04-25
+
+**Problem:**
+- Graph Explorer tab threw: "Cannot read properties of undefined (reading 'toUpperCase')"
+- Duplicate health-score JSX block accessed `health.grade` without null check during initial API fetch
+- After initial fix, graph remained empty and browser console showed multiple 500 errors from `/api/data?resource=rel-explorer`
+
+**Root cause:**
+1. `RelExplorerPanel.jsx` contained two copies of health-score card; second copy used `health.grade.toUpperCase()` directly, failing when `health` was undefined on first render
+2. Backend queries could error if database schema lacked newer columns (`stale_since`, `l1_summary`) — causing 500 responses
+3. All-entities node query filtered out orphaned nodes (`WHERE status != 'orphaned'`), excluding many entities and potentially returning empty set
+
+**Fix:**
+1. **Frontend** (`RelExplorerPanel.jsx`):
+   - Removed duplicate JSX block (lines 239-293) that caused the toUpperCase crash; kept single guarded version using `health?.grade || 'unknown'`
+
+2. **Backend** (`src/relExplorer.js`):
+   - `getVisualState`: early return if entity falsy
+   - `getGraphData`: default `node.type` to `'unknown'` in both branches; removed `orphaned` status filter that excluded valid nodes
+   - `getOrphans`: replaced `SELECT e.*` with explicit core column list to avoid missing-column errors; safe fallback for summary
+   - `getLinkPruningSuggestions`: added missing `source_status`/`target_status` selects; wrapped query in try/catch with fallback to orphan-only query when `stale_since` column missing
+   - `getGraphStats`: split into multiple guarded queries — `withSummary` tries `l1_summary` then falls back to `l0_summary` (pre-rename); `stale` count inside try/catch; `lowImportance` safely counted
+   - Simplified all node/entity SELECTs to core columns (`uri, type, status, created_at, updated_at`) plus aggregated tags, ensuring compatibility with any schema version
+
+3. **Handler** (`api/_lib/handlers/relExplorer.js`):
+   - No changes needed; leveraged resilient backend functions
+
+4. **Cleanup**:
+   - Removed unused `queryGraph` import
+   - Eliminated unused variables (`noSummary`, `linkCount`) in `getHealthScore`
+   - Updated handler call accordingly
+
+**Files Modified:**
+- `src/relExplorer.js`
+- `src/components/RelExplorerPanel.jsx`
+- `api/_lib/handlers/relExplorer.js`
+
+**Evidence:**
+- All `/api/data?resource=rel-explorer` endpoints return 200 with data
+- Graph Explorer tab loads without errors
+- Health, Orphans, Prune, and Graph tabs all render correctly
+- Nodes list shows all REL entities regardless of orphan status or missing optional columns
+- Build and lint pass
+
+**Additional fix — incorrect import path:**
+- Handler imported `../../relExplorer.js` but file is at `src/relExplorer.js`
+- Corrected to `../../../src/relExplorer.js`
+- API server restarted
+
+**Final blocker — LIMIT placeholder incompatibility:**
+- Even with all above fixes, health/orphans/graph actions returned 500: `ER_WRONG_ARGUMENTS: Incorrect arguments to LIMIT`
+- `getOrphans` and `getGraphData` used `LIMIT ?` placeholder
+- TiDB/MySQL driver in this environment does not accept bind parameters for LIMIT (requires literal integer)
+- **Fix:** replaced `LIMIT ?` with `LIMIT ${safeLimit}` (embedded sanitized integer)
+- Added `safeLimit = Math.max(1, Math.min(1000, parseInt(limit) || 100))`
+- After restart, all endpoints return 200; Graph Explorer displays data
+
+---
+
+## 📋 UNIFICATION SESSION - Technical Debt Cleanup
+
 ## 📋 UNIFICATION SESSION - Technical Debt Cleanup
 
 **Proposed Date:** Soon

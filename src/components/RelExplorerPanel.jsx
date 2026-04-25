@@ -91,6 +91,13 @@ export default function RelExplorerPanel({ ctx }) {
     }
   };
 
+  // Safe accessors for potentially missing data
+  const grade = health?.grade || 'unknown';
+  const stats = health?.stats || {};
+  const orphanCount = health?.orphanCount ?? 0;
+  const linkCount = health?.linkCount ?? 0;
+  const healthScore = health?.healthScore ?? 0;
+
   const handlePruneLink = async (linkId) => {
     try {
       await fetch(`/api/data?resource=links&id=${linkId}`, {
@@ -192,32 +199,31 @@ export default function RelExplorerPanel({ ctx }) {
                 width: 64,
                 height: 64,
                 borderRadius: '50%',
-                background: `conic-gradient(${getGradeColor(health.grade)} ${health.healthScore * 3.6}deg, ${C.border} 0)`,
+                background: `conic-gradient(${getGradeColor(grade)} ${healthScore * 3.6}deg, ${C.border} 0)`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: 18,
                 fontWeight: 700,
-                color: getGradeColor(health.grade),
+                color: getGradeColor(grade),
               }}
             >
-              {health.healthScore}
+              {healthScore}
             </div>
             <div>
               <div
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
-                  color: getGradeColor(health.grade),
+                  color: getGradeColor(grade),
                 }}
               >
-                {getGradeEmoji(health.grade)} Graph Health:{' '}
-                {health.grade.toUpperCase()}
+                {getGradeEmoji(grade)} Graph Health: {grade.toUpperCase()}
               </div>
               <div style={{ fontSize: 9, color: C.dim, marginTop: 2 }}>
-                {health.stats.total} total entities · {health.stats.withSummary}{' '}
-                with summaries · {health.stats.stale} stale ·{' '}
-                {health.orphanCount} orphans
+                {stats.total ?? 0} total entities · {stats.withSummary ?? 0}{' '}
+                with summaries · {stats.stale ?? 0} stale · {orphanCount}{' '}
+                orphans
               </div>
             </div>
           </div>
@@ -230,33 +236,25 @@ export default function RelExplorerPanel({ ctx }) {
               gap: 8,
             }}
           >
-            <StatCard label="Total Entities" value={health.stats.total} />
+            <StatCard label="Total Entities" value={stats.total ?? 0} />
             <StatCard
               label="With Summary"
-              value={health.stats.withSummary}
+              value={stats.withSummary ?? 0}
               color={C.green}
             />
             <StatCard
               label="No Summary"
-              value={health.stats.noSummary}
+              value={stats.noSummary ?? 0}
               color={C.amber}
             />
-            <StatCard
-              label="Stale"
-              value={health.stats.stale}
-              color={C.orange}
-            />
+            <StatCard label="Stale" value={stats.stale ?? 0} color={C.orange} />
             <StatCard
               label="Low Importance"
-              value={health.stats.lowImportance}
+              value={stats.lowImportance ?? 0}
               color={C.red}
             />
-            <StatCard
-              label="Orphans"
-              value={health.orphanCount}
-              color={C.dim}
-            />
-            <StatCard label="Links" value={health.linkCount} />
+            <StatCard label="Orphans" value={orphanCount} color={C.dim} />
+            <StatCard label="Links" value={linkCount} />
           </div>
         </div>
       )}

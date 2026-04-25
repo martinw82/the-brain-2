@@ -5,7 +5,7 @@ import {
   getOrphans,
   getLinkPruningSuggestions,
   getHealthScore,
-} from '../../relExplorer.js';
+} from '../../../src/relExplorer.js';
 
 export default async function handleRelExplorer(req, res, { db, ok, err }) {
   const { action } = req.query;
@@ -22,7 +22,7 @@ export default async function handleRelExplorer(req, res, { db, ok, err }) {
       );
       const linkCount = linkRows[0]?.cnt || 0;
 
-      const healthScore = getHealthScore(stats, orphanCount, linkCount);
+      const healthScore = getHealthScore(stats, orphanCount);
 
       return ok(res, {
         stats,
@@ -77,7 +77,8 @@ export default async function handleRelExplorer(req, res, { db, ok, err }) {
 
     return err(res, 'invalid action', 400);
   } catch (e) {
-    console.error('[rel-explorer]', e.message);
+    console.error('[rel-explorer] ERROR:', e.message);
+    console.error('[rel-explorer] STACK:', e.stack);
     return err(res, e.message, 500);
   }
 }

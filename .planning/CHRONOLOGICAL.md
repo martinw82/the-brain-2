@@ -1425,3 +1425,58 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - Prettier formatted
 
 ---
+
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-06 REL Explorer fully operational
+
+### 🐛 Root cause of final 500 errors: LIMIT placeholder incompatibility
+
+After correcting import path and restarting servers, Graph Explorer still returned 500 errors.
+API logs showed: `ER_WRONG_ARGUMENTS: Incorrect arguments to LIMIT`.
+
+**Cause:**
+- `getOrphans` and `getGraphData` used `LIMIT ?` with a bound parameter
+- TiDB/MySQL driver in this environment rejects placeholder for LIMIT (expects literal integer)
+- Prepared statement placeholder for LIMIT, while SQL-standard, fails here
+
+**Fix:**
+- Replaced `LIMIT ?` with `LIMIT ${safeLimit}` in both functions
+- Sanitized limit: `safeLimit = Math.max(1, Math.min(1000, parseInt(limit) || 100))`
+- Embeds a trusted integer directly into the query, avoiding the placeholder bug
+
+**Result:**
+All endpoints now return 200 with full REL data. Graph Explorer displays nodes and links.
+
+**Files Modified:**
+- `src/relExplorer.js` — LIMIT placeholders → embedded integers in `getOrphans` and `getGraphData`
+- `api/_lib/handlers/relExplorer.js` — added stack logging, fixed import path earlier
+
+**Verification:**
+- Build: `npm run build` ✓
+- Prettier formatted
+- Lint clean
+- All four tabs (Health, Orphans, Prune, Graph) render real data
+
+---
+
+### ✅ U1-04-06 COMPLETE — Full fix history
+
+**Problem summary:**
+Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes, returned 500 errors for all actions due to multiple backend issues.
+
+**All fixes applied (4 rounds):**
+
+| Round | Issue | Fix |
+|-------|-------|-----|
+| 1 | Duplicate JSX accessing `health.grade` unguarded | Removed duplicate health-score block; kept single guarded version |
+| 2 | Orphan filter excluded all nodes; missing columns in queries; SELECT * GROUP BY issues | Removed orphan filter; simplified entity SELECTs to core columns only; made `getGraphStats` resilient with try/catch and `l1_summary`→`l0_summary` fallback; added `status` to pruning query; fallback query when `stale_since` missing |
+| 3 | Handler import path incorrect (`../../relExplorer.js` → file not found) | Fixed to `../../../src/relExplorer.js`; restarted servers |
+| 4 | `LIMIT ?` placeholder rejected by driver ("Incorrect arguments to LIMIT") | Replaced with embedded sanitized integers; added `safeLimit` sanitization |
+
+**Files Changed:**
+- `src/relExplorer.js`
+- `src/components/RelExplorerPanel.jsx`
+- `api/_lib/handlers/relExplorer.js`
+
+**U1-04-06 status: ✅ DONE — Graph Explorer fully functional**
+
+---
