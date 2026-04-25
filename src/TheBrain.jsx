@@ -671,6 +671,7 @@ export default function TheBrain({
     createFile,
     deleteFile,
     handleDrop,
+    handleFileUpload,
     exportProject,
   } = useFileCrud({
     projects,
@@ -4021,6 +4022,7 @@ export default function TheBrain({
                   saving,
                   deleteFile,
                   handleDrop,
+                  handleFileUpload,
                   updateProject,
                   exportProject,
                   updateStagingStatus,

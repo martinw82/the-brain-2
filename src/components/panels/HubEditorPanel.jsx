@@ -65,6 +65,8 @@ export default function HubEditorPanel({ ctx }) {
     templates,
     tasks,
     tasksLoading,
+    comments,
+    commentsLoading,
     setHubTab,
     newComment,
     setNewComment,
