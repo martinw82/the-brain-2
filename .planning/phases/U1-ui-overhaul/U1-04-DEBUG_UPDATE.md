@@ -75,18 +75,18 @@
 | U1-04-05 | Verify file viewers registration | 2026-04-25 |
 | U1-04-16 | Run `filed_at` migrations on production DB | 2026-04-25 |
 | U1-04-17 | Bootstrap Wizard framework inference wired | 2026-04-25 |
-| U1-04-06 | Integrate & fix REL Explorer graph view | 2026-04-25 |
+ | U1-04-06 | Integrate & fix REL Explorer graph view | 2026-04-25 |
+ | U1-04-07 | Add bulk tag/link operations | 2026-04-26 |
 
 ---
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-1. **U1-04-07** — Bulk tag/link operations
-2. **U1-04-11** — Mobile reviews list tap targets too small
-3. **U1-04-12** — Context-menu "Find all links" opens wrong tab
-4. **U1-04-13** — Missing phantom/archived counts in stats
-5. **U1-04-14** — Editor: "You are offline" indicator missing
-6. **U1-04-15** — Sync queue handled poorly while offline
+1. **U1-04-11** — Mobile reviews list tap targets too small
+2. **U1-04-12** — Context-menu "Find all links" opens wrong tab
+3. **U1-04-13** — Missing phantom/archived counts in stats
+4. **U1-04-14** — Editor: "You are offline" indicator missing
+5. **U1-04-15** — Sync queue handled poorly while offline
 
 ---
 
