@@ -14,14 +14,13 @@ export default function NotificationWidget() {
 
   const loadNotifications = async () => {
     try {
-      // Using notifications API - assumes endpoint exists
-      const res = await notificationsApi.list({ limit: 20 });
+      // notificationsApi.list(unreadOnly, limit)
+      const res = await notificationsApi.list(false, 20);
       const items = res.notifications || [];
       setNotifications(items);
       setUnreadCount(items.filter((n) => !n.read).length);
     } catch (e) {
       console.error('[NotificationWidget] Failed to load:', e.message);
-      // Fallback: empty
       setNotifications([]);
     } finally {
       setLoading(false);
