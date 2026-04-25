@@ -734,22 +734,38 @@ export default function HubEditorPanel({ ctx }) {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 12,
+              alignItems: 'flex-start',
+              marginBottom: 8,
             }}
           >
-            <span
-              style={{
-                fontSize: 10,
-                color: C.blue,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-              }}
-            >
-              📋 Review Items
-            </span>
+            <div>
+              <span
+                style={{
+                  fontSize: 10,
+                  color: C.blue,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                📋 Review Items
+              </span>
+              <div
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginTop: 2,
+                  lineHeight: 1.4,
+                }}
+              >
+                Items assigned to this project only.
+                <br />
+                <span style={{ opacity: 0.7 }}>
+                  Unassigned items appear in the global <em>Staging</em> tab.
+                </span>
+              </div>
+            </div>
             <select
-              style={{ ...S.sel, fontSize: 9 }}
+              style={{ ...S.sel, fontSize: 9, marginTop: 2 }}
               value={reviewFilter}
               onChange={(e) => setReviewFilter(e.target.value)}
             >

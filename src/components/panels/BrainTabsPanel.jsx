@@ -447,6 +447,18 @@ export default function BrainTabsPanel({ ctx }) {
                 <span style={S.label()}>🌀 Stage Something</span>
                 <div
                   style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 8,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  Intake across all projects. Items without a project appear
+                  here only. Once assigned to a project, they appear in that
+                  project's <strong>Review</strong> tab for processing.
+                </div>
+                <div
+                  style={{
                     display: 'grid',
                     gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
                     gap: 6,
@@ -514,6 +526,23 @@ export default function BrainTabsPanel({ ctx }) {
                 >
                   → Stage It
                 </button>
+              </div>
+              {/* Clarification: Staging shows all items globally; assigned items also appear in project's Review tab */}
+              <div
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginBottom: 12,
+                  padding: '6px 10px',
+                  background: C.bg,
+                  borderRadius: 4,
+                  borderLeft: `2px solid ${C.blue}`,
+                }}
+              >
+                <span style={{ color: C.blue, fontWeight: 600 }}>ℹ️ </span>
+                This view shows all staging items across every project. Items
+                assigned to a project also appear in that project's{' '}
+                <strong>Review</strong> tab.
               </div>
               {['in-review', 'approved', 'deferred', 'rejected'].map((sk) => {
                 const items = staging.filter((s) => s.status === sk);
