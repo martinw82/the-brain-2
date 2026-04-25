@@ -34,9 +34,9 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 ## Current Position
 
-Phase: U1-01 — Dashboard Widgets ✅ COMPLETE
-Status: Complete — advancing to U1-02 Widget Registry
-Last activity: 2026-04-25 — Implemented U1-01 Dashboard widgets; fixed QuickTagRow, import paths, API mismatches; updated planning docs; committed and pushed
+Phase: U1-02 — Widget Registry & State Management ✅ COMPLETE
+Status: Complete — advancing to U1-03 Main Navigation
+Last activity: 2026-04-25 — Implemented U1-02: useWidgetState hook, WidgetRegistry, WidgetDragHandle; integrated drag-drop and settings panel; build verified
 
 ### Completed Phases
 

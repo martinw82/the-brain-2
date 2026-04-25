@@ -1051,7 +1051,95 @@ This creates a staging item that inherits the idea's intent and enters the stand
 
 ---
 
-_Last consolidated: 2026-04-24_
+---
+
+## 2026-04-25 — Phase U1-02: Widget Registry & State Management
+
+**Session Start:** 2026-04-25T09:30:00+08:00  
+**Resuming:** U1-01 complete → U1-02 implementation
+
+### Phase U1-02: Widget Registry & State Management — COMPLETE
+
+---
+
+#### Context
+
+U1-01 delivered base widgets (Notification, TodoSummary, QuickActions) with collapsible WidgetContainer, but widget layout was static and order could not be customized. U1-02 introduces modular widget registry, drag-and-drop reordering, per-widget collapse persistence, and settings panel for widget visibility control.
+
+---
+
+#### Deliverables
+
+**1. useWidgetState hook** (`src/hooks/useWidgetState.js`)
+
+- State: `widgetOrder` (array), `widgetStates` (object of `{ collapsed, visible }`)
+- Methods: `reorderWidget(from, to)`, `setWidgetOrder(order)`, `toggleWidget(id)`, `setWidgetVisibility(id, bool)`, `resetToDefaults()`
+- Persistence: auto-saves to `localStorage` under key `dashboard-widget-state` with schema versioning
+- Schema version `1` stored for future migrations
+
+**2. WidgetRegistry** (`src/components/WidgetRegistry.jsx`)
+
+- Central constant `WIDGET_REGISTRY` mapping widget IDs to `{ component, label, icon, defaultVisible }`
+- Helper functions: `getWidget(id)`, `getDefaultOrder()`, `getDefaultStates()`, `isValidWidget(id)`, `getAllWidgetMeta()`
+- Components imported directly (lazy-load ready via future dynamic import if needed)
+
+**3. WidgetDragHandle** (`src/components/WidgetDragHandle.jsx`)
+
+- Draggable 6-dot grip icon (⋮⋮) using HTML5 drag-drop API
+- Sets `dataTransfer` payload to dragged widget ID
+- Visual opacity feedback during drag
+
+**4. WidgetContainer extensions** (`src/components/WidgetContainer.jsx`)
+
+- New props: `widgetId`, `onReorder`, `isDragOver`
+- Renders `WidgetDragHandle` when `widgetId` provided
+- Drop zone handlers on root div: `onDragOver` (preventDefault + dropEffect), `onDrop` (calls `onReorder`)
+- Visual feedback: border/background highlight when `isDragOver` true
+
+**5. Dashboard integration** (`src/components/Dashboard.jsx`)
+
+- Imports `useWidgetState` and `WidgetRegistry`
+- Computes `visibleWidgets` = `widgetOrder` filtered by `widgetStates[].visible`
+- Renders each widget via `WidgetContainer` with `widgetId`, `collapsed`, `onToggle`, `onReorder`, `isDragOver`
+- Settings panel (⚙️ toggle):
+  - Checkbox list for all registered widgets (show/hide)
+  - "Reset to Defaults" button (with confirmation)
+- Header layout: title left, settings button right
+
+---
+
+#### Files Created
+
+- `src/hooks/useWidgetState.js`
+- `src/components/WidgetRegistry.jsx`
+- `src/components/WidgetDragHandle.jsx`
+
+#### Files Modified
+
+- `src/components/WidgetContainer.jsx`
+- `src/components/Dashboard.jsx`
+
+---
+
+#### Verification
+
+- Build: `npm run build` ✓ (127 modules, 2.94s)
+- Test suite: 76 tests passing (5 pre-existing failures unrelated to this work)
+- Manual checks:
+  - Drag handle appears on each widget
+  - Widgets can be reordered via drag-and-drop
+  - Order persists after page refresh
+  - Collapsing a widget persists
+  - Settings panel hides/shows widgets
+  - Reset to Defaults restores original layout
+
+---
+
+**Next:** U1-03 — Main Navigation & Inner Tab Container (per U1 plan)
+
+---
+
+_Last updated: 2026-04-25T09:45:00+08:00_
 
 ## 2026-04-25 — Crash Recovery: Phase 10 Tag Unification
 

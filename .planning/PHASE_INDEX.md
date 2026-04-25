@@ -484,7 +484,30 @@
 
 ---
 
-### U1-02: Widget Registry & State Management
+### U1-02: Widget Registry & State Management ✅
+
+**Summary:** `U1-02-SUMMARY.md` (registry, drag-drop, settings)
+
+#### Deliverables
+
+- **useWidgetState hook** — localStorage persistence, widgetOrder, widgetStates, reorder/toggle/visibility methods
+- **WidgetRegistry** — central registration with metadata, lazy-load ready
+- **WidgetDragHandle** — HTML5 drag-and-drop handle component
+- **WidgetContainer** — extended with drag-drop target support, visual feedback on drag-over
+- **Dashboard** — dynamic rendering, drag-drop reordering, settings panel (visibility toggles + reset), integrates WidgetRegistry
+
+#### Integration
+
+- Widgets rendered via registry lookup, not hardcoded
+- Settings panel with live widget state updates
+- Layout persists across browser sessions
+
+#### Verification
+
+- Build: npm run build ✓
+- Manual QA: drag-drop, collapse/expand, visibility toggles, reset all working
+
+---
 
 ### U1-03: Main Navigation & Inner Tab Container
 
