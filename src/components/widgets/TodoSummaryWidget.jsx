@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import WidgetContainer from '../WidgetContainer.jsx';
-import { tasks as tasksApi } from '../api.js';
+import { tasks as tasksApi } from '../../api.js';
 import { C, S } from '../../utils/constants.js';
 
 export default function TodoSummaryWidget() {

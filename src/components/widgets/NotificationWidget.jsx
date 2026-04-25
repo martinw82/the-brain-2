@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import WidgetContainer from '../WidgetContainer.jsx';
-import { notifications as notificationsApi } from '../api.js';
+import { notifications as notificationsApi } from '../../api.js';
 import { C, S } from '../../utils/constants.js';
 
 export default function NotificationWidget() {
