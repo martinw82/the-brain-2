@@ -36,7 +36,7 @@
 
 | # | Ticket ID | Title | Description | Acceptance Criteria | Test Steps |
 |---|-----------|-------|-------------|---------------------|------------|
-| C1 | **U1-04-11** | Remove orphaned `AICoach.jsx` | File exists but never imported; AI Coach now inline. | Delete `src/AICoach.jsx`; build passes; no import errors | 1. `git rm src/AICoach.jsx` 2. `npm run build` 3. Open Brain → AI tab works |
+| C1 | ~~U1-04-11~~ | ~~Remove orphaned `AICoach.jsx`~~ | **DEFERRED** — AICoach integration planned for later phase; keep file for now. | — | — |
 | C2 | **U1-04-12** | Delete unused `dumpParser.js` + tests | Superseded by `smartDump.js` + API `notes-extract`. Verify no imports first. | Remove file and associated tests; build passes | 1. `grep -r "dumpParser" src` → no hits 2. Delete 3. Build |
 | C3 | **U1-04-13** | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` | Check if used; if orphaned, remove. | Either wire them to UI OR delete | 1. Search imports 2. Decision: keep/delete 3. Document reason |
 | C4 | **U1-04-14** | Clean up unused imports in `TheBrain.jsx` | Many `no-unused-vars` warnings (sync, constants, etc.). | Remove dead imports; lint passes for TheBrain.jsx (or add eslint disable if intentional) | 1. Run `npm run lint --fix` 2. Verify no new errors 3. Build |
@@ -82,11 +82,11 @@
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-1. **U1-04-11** — Mobile reviews list tap targets too small
-2. **U1-04-12** — Context-menu "Find all links" opens wrong tab
-3. **U1-04-13** — Missing phantom/archived counts in stats
-4. **U1-04-14** — Editor: "You are offline" indicator missing
-5. **U1-04-15** — Sync queue handled poorly while offline
+1. **U1-04-12** — Delete unused `dumpParser.js` + tests ⬅ NOW
+2. **U1-04-13** — Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx`
+3. **U1-04-14** — Clean up unused imports in `TheBrain.jsx`
+4. **U1-04-15** — Remove orphaned test files from bundle
+5. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
 
 ---
 
