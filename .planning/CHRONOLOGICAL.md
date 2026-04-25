@@ -1711,3 +1711,25 @@ Excluded test files from lint and verified they are not present in the productio
 
 ### Next
 U1-04-11 (deferred — AICoach.jsx kept for later integration).
+
+## 2026-04-26 — Planning Sync: Align Ticket Queue with Completed Work
+
+### Summary
+
+Discovered that Category B tickets U1-04-22 through U1-04-27 were already implemented and committed, but the master ticket queue (U1-04-DEBUG_UPDATE.md) still listed them as pending. Performed planning drift correction:
+
+- Marked B1–B5 as ✅ in Category B table.
+- Added completed entries for U1-04-22, U1-04-23, U1-04-24, U1-04-26, U1-04-27 to the Completed table (all dated 2026-04-25).
+- Updated "Next Up" list to reflect that Category B is fully complete and the next active tickets are Category D (U1-04-18, U1-04-19, U1-04-20), with U1-04-11 deferred.
+- Added PAIN_LOG entry "⚠️ PLANNING DRIFT: Ticket Queue Desynchronization" to flag the issue for review.
+
+### Files Changed
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`
+- `.planning/PAIN_LOG.md`
+- `.planning/STATE.md` (last_activity)
+- `.planning/SESSION.md` (new section)
+
+### Verification
+- Confirmed presence of commits: cceae98 (U1-04-22), 0db9d16 (U1-04-23), dab8c09 (U1-04-24), 3905732 (U1-04-26), a7099b3 (U1-04-27).
+- CHRONOLOGICAL.md already contained entries for these tickets.
+

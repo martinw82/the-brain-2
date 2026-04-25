@@ -43,7 +43,28 @@ Added ESLint `ignores` for `**/*.test.js`, `**/*.test.jsx`, and `**/tests/**` to
 
 ---
 
-## What Was Done (U1-04-12 & U1-04-13)
+## Planning Sync — Ticket Queue Update (2026-04-26)
+
+Discovered that Category B tickets U1-04-22 through U1-04-27 were already implemented (commits exist) but the ticket queue still showed them as pending. Updated `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`:
+- Added ✅ markers to B1–B5 in Category B table.
+- Added completed entries for U1-04-22, U1-04-23, U1-04-24, U1-04-26, U1-04-27 to the Completed table (dates: 2026-04-25).
+- Updated "Next Up" list to reflect that Category B is complete and the next active tickets are Category D: U1-04-18, U1-04-19, U1-04-20, with U1-04-11 deferred.
+
+Also added PAIN_LOG entry under "PLANNING DRIFT" to flag this desynchronization for review.
+
+### Files Changed
+
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`
+- `.planning/PAIN_LOG.md`
+- `.planning/STATE.md` (last_activity updated)
+- `.planning/SESSION.md` (this entry)
+
+### Verification
+
+- Reviewed git log for U1-04-22…27 commits (cceae98, 0db9d16, dab8c09, 3905732, a7099b3).
+- Confirmed CHRONOLOGICAL.md already contained entries for these tickets.
+
+---
 
 ### U1-04-12 — Delete dumpParser.js + tests
 

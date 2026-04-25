@@ -14,6 +14,23 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
+## ⚠️ PLANNING DRIFT: Ticket Queue Desynchronization
+
+**Detected:** 2026-04-26
+
+**Issue:** The master ticket queue (`.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`) was not kept in sync with implemented work. Multiple Category B tickets (U1-04-22 through U1-04-27) were fully implemented and committed (see commit history: cceae98, 0db9d16, dab8c09, 3905732, a7099b3) and documented in `CHRONOLOGICAL.md` and `PAIN_LOG.md` resolved table, but the queue table still shows them as incomplete (no ✅) and the completed table below does not list them. This creates confusion about actual sprint status and next steps.
+
+**Impact:** Risk of redundant work or misaligned planning.
+
+**Action taken (this session):**
+- Updated Category B table to add ✅ markers to B1–B5.
+- Added missing completed entries (U1-04-22 through U1-04-27) to the completed table with correct dates (2026-04-25).
+- Corrected the "Next Up" list to reflect that all Category B tickets are complete and the next active tickets are Category D (U1-04-18, U1-04-19, U1-04-20), with U1-04-11 deferred.
+
+**Flagged for review:** Please verify that the newly added entries match commit history and that the sprint backlog accurately reflects remaining work.
+
+---
+
 ## RESOLVED ITEMS
 
 ### ✅ S1-00: AI Provider "All providers failed" with no diagnostic info
