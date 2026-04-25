@@ -1579,3 +1579,23 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 - `grep -r "dumpParser" src` returns zero hits
 
 ---
+
+---
+
+## 2026-04-26 — U1-04-13 Audit EdgeEditor & CapabilitySelect (both in use)
+
+### U1-04-13: Audit EdgeEditor.jsx & CapabilitySelect.jsx
+
+**Status:** ✅ COMPLETE — Both components actively used; no deletion needed.
+
+**Audit results:**
+- `EdgeEditor.jsx`: Imported and used in `src/components/WorkflowBuilder.jsx` (renders edge editor for workflow DAG)
+- `CapabilitySelect.jsx`: Imported and used in `src/components/StepPropertiesPanel.jsx` (dropdown for agent capabilities)
+- No orphaned references found outside their respective import locations
+
+**Conclusion:** These are live UI components for the Workflow tab. Ticket closed as complete (audit performed, status confirmed).
+
+**Files touched (planning only):**
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` — marked U1-04-13 complete, advanced next-up to U1-04-14
+
+---

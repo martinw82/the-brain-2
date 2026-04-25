@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-26T01:45:00+08:00'
-  last_activity: 2026-04-26 — U1-04-12 complete: dumpParser.js and tests deleted; DEVELOPMENT_DISCIPLINE.md updated with startup instructions; U1-04-11 deferred.
+last_updated: '2026-04-26T02:00:00+08:00'
+  last_activity: 2026-04-26 — U1-04-12 & U1-04-13 complete: dumpParser deleted; EdgeEditor/CapabilitySelect confirmed in use; next U1-04-14 unused imports cleanup.
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes

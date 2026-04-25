@@ -1,26 +1,35 @@
-## Session: 2026-04-26 — U1-04-12 dumpParser cleanup complete
+## Session: 2026-04-26 — Phase U1-04 Debug Sprint (U1-04-12 & U1-04-13 complete)
 
-**Alignment:** YES — U1-04 in progress. U1-04-12 (Delete dumpParser.js + tests) complete; build green. U1-04-11 deferred (AICoach kept for later integration). Next: U1-04-13 audit EdgeEditor/CapabilitySelect.
+**Alignment:** YES — U1-04 in progress. U1-04-12 (dumpParser cleanup) complete; U1-04-13 (EdgeEditor/CapabilitySelect audit) complete — both components confirmed in active use. U1-04-11 deferred (AICoach kept). Next: U1-04-14 — clean up unused imports in TheBrain.jsx.
 
 ---
 
-## What Was Done (U1-04-12)
+## What Was Done (U1-04-12 & U1-04-13)
 
-- Verified `dumpParser.js` is unused (only imported by its own test file; `smartDump.js` + `notes-extract` API are the replacements)
+### U1-04-12 — Delete dumpParser.js + tests
+- Verified `dumpParser.js` is unused (only reference was in its own test file)
 - Deleted `src/utils/dumpParser.js` and `src/utils/dumpParser.test.js`
-- Build passes without errors
-- Updated ticket queue: U1-04-11 deferred, U1-04-12 marked complete, U1-04-13 next
-- Added local server startup instructions to `DEVELOPMENT_DISCIPLINE.md` (prevents future port-3100 confusion)
+- Build passes clean
+- Added local server startup docs to `DEVELOPMENT_DISCIPLINE.md`
+
+### U1-04-13 — Audit EdgeEditor & CapabilitySelect
+- Searched codebase for `EdgeEditor` and `CapabilitySelect`
+- Found active imports:
+  - `EdgeEditor.jsx` imported by `WorkflowBuilder.jsx` and rendered
+  - `CapabilitySelect.jsx` imported by `StepPropertiesPanel.jsx` and rendered
+- Both components are live in the Workflow tab; no action needed
+- Ticket closed as **complete** (audit done, components confirmed in use)
 
 ### Files Changed
 - `src/utils/dumpParser.js` (deleted)
 - `src/utils/dumpParser.test.js` (deleted)
-- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (ticket queue reorder)
-- `DEVELOPMENT_DISCIPLINE.md` (new "Starting the Development Environment" section)
+- `DEVELOPMENT_DISCIPLINE.md` (+"Starting the Development Environment" section)
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (ticket queue reorder: U1-04-12 done, U1-04-13 done, U1-04-11 deferred, U1-04-14 next)
 
 ### Verification
-- `npm run build` ✓
-- No lint/format issues
-- Confirmed no remaining imports of `dumpParser` anywhere in `src/`
+- Build: `npm run build` ✓
+- Prettier formatted
+- `grep -r "EdgeEditor" src` → `WorkflowBuilder.jsx` only (valid)
+- `grep -r "CapabilitySelect" src` → `StepPropertiesPanel.jsx` only (valid)
 
 ---

@@ -1369,3 +1369,13 @@ User tested U1-03 UI; found 7 actionable issues:
 **Deferred:** U1-04-11 (AICoach.jsx removal) — kept for later integration per user request.
 
 ---
+
+### ✅ U1-04-13: EdgeEditor/CapabilitySelect audit — both in active use
+
+**Resolved:** 2026-04-26
+**Finding:** Both components are imported and rendered:
+- `EdgeEditor` → `WorkflowBuilder.jsx`
+- `CapabilitySelect` → `StepPropertiesPanel.jsx`
+No orphaned code; no action required. Ticket closed.
+
+---
