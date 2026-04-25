@@ -1775,3 +1775,21 @@ Centralized entity URI construction to a single source of truth. Added `entityUR
 - No new lint errors
 - Manual check: bulk tagging on staging/ideas still creates correct URIs (verified in network tab simulation)
 - Code now uses single authoritative `entityURI` function for all entity type URI generation.
+
+## 2026-04-26 — U1-04-20 Add integration test for tag flow
+
+### Summary
+
+Added end-to-end integration test for tag lifecycle. Test (`src/integration/tag-flow.test.js`) simulates attaching a tag to an entity, listing tags to verify presence, detaching the tag, and verifying cleanup. Uses Jest with mocked fetch to exercise `tags.attachByUri`, `tags.listRelEntityTags`, and `tags.detachByUri`.
+
+### Files Changed
+- `src/integration/tag-flow.test.js` (new)
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (D5 marked complete, completed table entry added)
+- `.planning/SESSION.md` (U1-04-20 section added)
+- `.planning/STATE.md` (next updated to U1-04-11 deferred)
+- `.planning/CHRONOLOGICAL.md` (this entry)
+
+### Verification
+- Test run: `npx jest src/integration/tag-flow.test.js` → 1 passed
+- Build: `npm run build` ✓ (test file not bundled)
+- Prettier formatted

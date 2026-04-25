@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
 last_updated: '2026-04-26T02:00:00+08:00'
-  last_activity: 2026-04-26 — U1-04-19 complete: standardized entity URI builders via centralized entityURI; next U1-04-20 (D5).
+  last_activity: 2026-04-26 — U1-04-20 complete: integration test for tag flow added; next U1-04-11 deferred (AICoach).
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -36,7 +36,7 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 Phase: U1-03 — Main Navigation & Inner Tab Container ✅ COMPLETE
 Status: U1-04 Debug & Polish Sprint in progress (user-reported fixes)
-Last activity: 2026-04-26 — U1-04-19 complete; next U1-04-20.
+Last activity: 2026-04-26 — U1-04-20 complete; next U1-04-11 deferred (AICoach).
 
 ### Completed Phases
 

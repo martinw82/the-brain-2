@@ -1,6 +1,6 @@
 ## Session: 2026-04-26 — Phase U1-04 Debug Sprint (U1-04-12 & U1-04-13 complete)
 
-**Alignment:** YES — U1-04 in progress. U1-04-12,13,14,15 complete; Category B tickets (U1-04-22..27) confirmed complete; U1-04-18 complete. Next: U1-04-19 (D4 — standardize entity URI builders).
+**Alignment:** YES — U1-04 in progress. All Category B tickets complete (U1-04-22..27). U1-04-18, U1-04-19, U1-04-20 complete. Category D complete. Next: U1-04-11 deferred (AICoach kept for later).
 
 ---
 
@@ -111,7 +111,25 @@ Wrapped BrainDumpPanel with existing ErrorBoundary component to prevent crashes 
 
 - Build: `npm run build` ✓
 - Prettier formatted
-- No new lint errors (legacy disables active)
+- No new lint errors
+
+---
+
+## What Was Done (U1-04-20)
+
+### U1-04-20 — Add integration test for tag flow
+
+Created `src/integration/tag-flow.test.js` covering tag attach → list → detach → verify cleanup using mocked fetch. Ensures tag API client behaves correctly end-to-end.
+
+### Files Changed
+
+- `src/integration/tag-flow.test.js` (new)
+
+### Verification
+
+- `npx jest src/integration/tag-flow.test.js` → 1 passed
+- Build: `npm run build` ✓ (test file not bundled)
+- Prettier formatted
 
 ---
 

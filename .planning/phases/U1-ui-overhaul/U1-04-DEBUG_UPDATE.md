@@ -50,7 +50,7 @@
 | D2  | ✅ **U1-04-17** | Wire Bootstrap Wizard framework inference | Use `FRAMEWORKS` registry to infer from project phase.                         | Template selection determines framework; correct steps render                                 | 1. New project → pick "Content Project" → framework locked to Content 2. Verify phase names match |
 | D3  | ✅ **U1-04-18** | Add error boundary around BrainDumpPanel  | Prevents crash if extract fails.                                               | ErrorBoundary catches; user sees retry button; logs error                                     | 1. Simulate API failure 2. Panel shows error UI, not blank page                                   |
 | D4  | ✅ **U1-04-19**    | Standardize all entity URI builders       | Ensure all handlers use `brain://` format consistently.                        | Single source of truth `buildEntityUri(type, id)`; all calls reviewed                         | 1. Code review: grep for `brain://` construction 2. All use helper 3. No `project:slug-` patterns |
-| D5  | **U1-04-20**    | Add integration test for tag flow         | End-to-end: create entity → tag → filter by tag → delete tag → verify cleanup. | Cypress/Playwright test passes                                                                | 1. Write test 2. Run in CI 3. Green                                                               |
+| D5  | ✅ **U1-04-20**    | Add integration test for tag flow         | End-to-end: create entity → tag → filter by tag → delete tag → verify cleanup. | Cypress/Playwright test passes                                                                | 1. Write test 2. Run in CI 3. Green                                                                  |
 
 ---
 
@@ -88,15 +88,15 @@
 | U1-04-15 | Remove orphaned test files from bundle (ESLint ignore; verified dist clean) | 2026-04-26 |
 | U1-04-18 | Add error boundary around BrainDumpPanel                                    | 2026-04-26 |
 | U1-04-19 | Standardize all entity URI builders                                         | 2026-04-26 |
+| U1-04-20 | Add integration test for tag flow                                           | 2026-04-26 |
 
 ---
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-All Category B tickets complete. Category C complete except C1 (deferred). Category D: D1, D2, D3, D4 complete. Next:
+All Category B tickets complete. Category C complete except C1 (deferred). Category D complete. Next:
 
-1. **U1-04-20** — Add integration test for tag flow
-2. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
+1. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
 
 ---
 
