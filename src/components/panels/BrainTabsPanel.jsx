@@ -12,7 +12,6 @@ import TrustApprovalPanel from '../TrustApprovalPanel.jsx';
 import { renderAIResponse } from '../URILink.jsx';
 import TasksPanel from './TasksPanel.jsx';
 import Dashboard from '../Dashboard.jsx';
-import Dashboard from '../Dashboard.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
