@@ -1336,6 +1336,39 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 
 ---
 
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-27 Clarify Staging vs Review
+
+### ✅ U1-04-27: Clarify Staging vs Review separation
+
+**Problem:**
+- Users confused relationship between global "Staging" tab (Work → Staging) and per-project "Review" tab (Hub → Review)
+- Unclear why items appeared in one place but not the other, especially for unassigned items
+
+**Solution Applied:**
+
+1. **Staging tab** (`BrainTabsPanel.jsx`):
+   - Added explanatory text under "Stage Something" form: clarifies intake across all projects, project assignment behavior
+   - Added info banner above status lists: explains global view and connection to project Review tabs
+
+2. **Review tab** (`HubEditorPanel.jsx`):
+   - Added multiline subtitle under "Review Items" heading explaining:
+     - Shows only items assigned to current project
+     - Unassigned items appear in global Staging tab only
+
+**Result:**
+Clear separation documented inline; users can now understand:
+- Staging = global intake queue (all projects)
+- Review = per-project processing queue (only assigned items)
+
+**Verification:**
+- Build: `npm run build` ✓
+
+**Files Changed:**
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/components/panels/HubEditorPanel.jsx`
+
+---
+
 ## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-26 Add File Upload Button
 
 ### ✅ U1-04-26: Add file upload button to Hub Editor

@@ -1285,4 +1285,5 @@ User tested U1-03 UI; found 7 actionable issues:
 | U1-04-23 | Renamed Weekly Review "Shipped" stat to "Processed" for staging metric |
 | U1-04-24 | Staging approval: modal for missing project; auto-move to inferred folder based on tag/type |
 | U1-04-26 | Added file upload button to Hub Editor file tree (mobile + desktop) |
+| U1-04-27 | Added UI explanatory text clarifying Staging (global all-projects) vs Review (per-project) separation |
 
