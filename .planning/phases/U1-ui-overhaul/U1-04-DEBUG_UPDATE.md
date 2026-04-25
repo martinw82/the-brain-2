@@ -60,6 +60,7 @@
 |--------|-------|--------|
 | U1-04-21 | Brain Dump: increase char limit + multi-entity extraction | Requires deep backend planning (cost guard, chunking, synthesis strategy). Defer to dedicated design session. |
 | U1-04-25 | Simplify New Project dialog (merge template + framework) | Requires resolving: what is "template" vs "framework"? How to map folder structures? Needs design doc + discussion. Defer to Phase U1-05. |
+| U1-04-28 | Graph Explorer UX: live entity links + intuitive navigation | Current graph shows nodes but lacks clickable links to entity brain URLs, hover previews, and intuitive visual cues. Needs UX research: how should users explore the graph? What interactions (click, double-click, context menu) open entities? Should edges be draggable? Add design doc → implementation. | Defer to dedicated UX refinement session after core U1-04 complete.
 
 ---
 
