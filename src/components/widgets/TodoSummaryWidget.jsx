@@ -13,7 +13,7 @@ export default function TodoSummaryWidget() {
 
   const loadTasks = async () => {
     try {
-      const res = await tasksApi.list({ status: 'active', limit: 50 });
+      const res = await tasksApi.list({ limit: 50 });
       const items = res.tasks || [];
       setTasks(items);
     } catch (e) {
