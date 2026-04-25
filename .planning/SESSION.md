@@ -114,3 +114,26 @@ Wrapped BrainDumpPanel with existing ErrorBoundary component to prevent crashes 
 - No new lint errors (legacy disables active)
 
 ---
+
+## What Was Done (U1-04-19)
+
+### U1-04-19 — Standardize entity URI builders
+
+Added centralized `entityURI(type, id)` function to `src/uri.js` (with areaURI support). Replaced duplicate `buildEntityUri` implementations in `useTagOps.jsx` and `QuickTagRow.jsx` with imports of `entityURI`. Updated bulk action panels (`BrainTabsPanel.jsx`, `HubEditorPanel.jsx`) to use `entityURI` for staging and idea URIs instead of inline template literals.
+
+### Files Changed
+
+- `src/uri.js` (added `areaURI` and `entityURI`)
+- `src/hooks/useTagOps.jsx` (remove local builder, import entityURI)
+- `src/components/QuickTagRow.jsx` (remove local builder, import entityURI)
+- `src/components/panels/BrainTabsPanel.jsx` (import entityURI, replace hardcoded URIs)
+- `src/components/panels/HubEditorPanel.jsx` (import entityURI, replace hardcoded URIs)
+
+### Verification
+
+- Build: `npm run build` ✓
+- Prettier formatted
+- No new lint errors
+- Spot-check: bulk tag on staging/ideas still works; URIs consistent via entityURI
+
+---

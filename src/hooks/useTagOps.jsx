@@ -1,6 +1,7 @@
 import { tags as tagsApi } from '../api.js';
 import { C, S } from '../utils/constants.js';
 import { TagPill } from '../components/UI/SmallComponents.jsx';
+import { entityURI } from '../uri.js';
 
 /**
  * Hook for tag operations: get, attach, detach, and QuickTagRow component.
@@ -9,32 +10,8 @@ export default function useTagOps(deps) {
   const { relEntityTags, setRelEntityTags, userTags, setUserTags, showToast } =
     deps;
 
-  const buildEntityUri = (entityType, entityId) => {
-    if (entityType === 'idea') {
-      return `brain://idea/${entityId}`;
-    }
-    if (entityType === 'project') {
-      return `brain://project/${entityId}`;
-    }
-    if (entityType === 'staging') {
-      return `brain://staging/${entityId}`;
-    }
-    if (entityType === 'area') {
-      return `brain://area/${entityId}`;
-    }
-    if (entityType === 'goal') {
-      return `brain://goal/${entityId}`;
-    }
-    // For task, keep colon format (legacy)
-    if (entityType === 'task') {
-      return `task:${entityId}`;
-    }
-    // Fallback: colon format
-    return `${entityType}:${entityId}`;
-  };
-
   const getEntityTags = (entityType, entityId) => {
-    const entityUri = buildEntityUri(entityType, entityId);
+    const entityUri = entityURI(entityType, entityId);
     return relEntityTags.filter((et) => et.uri === entityUri);
   };
 
@@ -46,7 +23,7 @@ export default function useTagOps(deps) {
     explicitUri // Optional: precomputed entity URI
   ) => {
     try {
-      const entityUri = explicitUri || buildEntityUri(entityType, entityId);
+      const entityUri = explicitUri || entityURI(entityType, entityId);
 
       const res = await tagsApi.attachByUri(tagName.trim(), entityUri, color);
       const tagId = res.tag_id || res.id;
@@ -73,7 +50,7 @@ export default function useTagOps(deps) {
 
   const detachTag = async (entityType, entityId, tagName, explicitUri) => {
     try {
-      const entityUri = explicitUri || buildEntityUri(entityType, entityId);
+      const entityUri = explicitUri || entityURI(entityType, entityId);
       await tagsApi.detachByUri(tagName, entityUri);
       setRelEntityTags((prev) =>
         prev.filter((et) => !(et.uri === entityUri && et.tag === tagName))

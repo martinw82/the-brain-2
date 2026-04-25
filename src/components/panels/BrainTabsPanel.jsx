@@ -24,7 +24,7 @@ const GitHubIntegration = lazy(() => import('../GitHubIntegration.jsx'));
 const ProviderTest = lazy(() => import('../ProviderTest.jsx'));
 const ProviderDiagnostics = lazy(() => import('../ProviderDiagnostics.jsx'));
 const WorkflowsPage = lazy(() => import('../../pages/WorkflowsPage.jsx'));
-import { uriToNavigation } from '../../uri.js';
+import { uriToNavigation, entityURI } from '../../uri.js';
 import { getBehavior, getMode, shouldShow } from '../../modeHelper.js';
 import {
   C,
@@ -578,8 +578,8 @@ export default function BrainTabsPanel({ ctx }) {
                   <BulkActionBar
                     selectedCount={selectedStagingIds.length}
                     onTagAction={async (tagName) => {
-                      const uris = selectedStagingIds.map(
-                        (id) => `brain://staging/${id}`
+                      const uris = selectedStagingIds.map((id) =>
+                        entityURI('staging', id)
                       );
                       const res = await tagsApi.bulk(
                         'attach',
@@ -589,7 +589,7 @@ export default function BrainTabsPanel({ ctx }) {
                       );
                       const tagId = res.tag_id;
                       const newEntries = selectedStagingIds.map((id) => ({
-                        uri: `brain://staging/${id}`,
+                        uri: entityURI('staging', id),
                         tag: tagName,
                         tag_id: tagId,
                         color: '#3b82f6',
@@ -1067,8 +1067,8 @@ export default function BrainTabsPanel({ ctx }) {
                   <BulkActionBar
                     selectedCount={selectedIdeaIds.length}
                     onTagAction={async (tagName) => {
-                      const uris = selectedIdeaIds.map(
-                        (id) => `brain://idea/${id}`
+                      const uris = selectedIdeaIds.map((id) =>
+                        entityURI('idea', id)
                       );
                       const res = await tagsApi.bulk(
                         'attach',
@@ -1078,7 +1078,7 @@ export default function BrainTabsPanel({ ctx }) {
                       );
                       const tagId = res.tag_id;
                       const newEntries = selectedIdeaIds.map((id) => ({
-                        uri: `brain://idea/${id}`,
+                        uri: entityURI('idea', id),
                         tag: tagName,
                         tag_id: tagId,
                         color: '#3b82f6',

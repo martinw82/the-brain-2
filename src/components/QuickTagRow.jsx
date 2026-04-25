@@ -1,29 +1,8 @@
 import { useState, useEffect } from 'react';
 import { C, S } from '../utils/constants.js';
 import { TagPill } from './UI/SmallComponents.jsx';
+import { entityURI } from '../uri.js';
 
-function buildEntityUri(entityType, entityId) {
-  if (entityType === 'idea') return `brain://idea/${entityId}`;
-  if (entityType === 'project') return `brain://project/${entityId}`;
-  if (entityType === 'staging') return `brain://staging/${entityId}`;
-  if (entityType === 'area') return `brain://area/${entityId}`;
-  if (entityType === 'goal') return `brain://goal/${entityId}`;
-  if (entityType === 'task') return `task:${entityId}`;
-  return `${entityType}:${entityId}`;
-}
-
-/**
- * QuickTagRow — inline tag input + suggestions
- *
- * Props:
- * - entityType: string
- * - entityId: string
- * - uri: optional precomputed entity URI (overrides type/id)
- * - userTags: array of {id, name, color}
- * - relEntityTags: array of {uri, tag, tag_id?, color}
- * - attachTag: (entityType, entityId, tagName, color, explicitUri) => void
- * - detachTag: (entityType, entityId, tagName, explicitUri) => void
- */
 export default function QuickTagRow({
   entityType,
   entityId,
@@ -34,7 +13,7 @@ export default function QuickTagRow({
   detachTag,
 }) {
   const [inputVal, setInputVal] = useState('');
-  const entityUri = explicitUri || buildEntityUri(entityType, entityId);
+  const entityUri = explicitUri || entityURI(entityType, entityId);
   const tags = relEntityTags.filter((et) => et.uri === entityUri);
 
   // Clear input when entity changes (navigation)

@@ -9,6 +9,7 @@ import {
 } from '../../utils/constants.js';
 import { getFileType } from '../../utils/fileHandlers.js';
 import { renderMd, parseTasks } from '../../utils/renderers.js';
+import { entityURI } from '../../uri.js';
 
 // Helper to merge hub.files with disk files
 async function mergeWithDiskFiles(hub, setDiskFiles) {
@@ -795,12 +796,12 @@ export default function HubEditorPanel({ ctx }) {
               <BulkActionBar
                 selectedCount={selectedReviewIds.length}
                 onTagAction={async (tagName) => {
-                  const uris = selectedReviewIds.map(
-                    (id) => `brain://staging/${id}`
+                  const uris = selectedReviewIds.map((id) =>
+                    entityURI('staging', id)
                   );
                   await tagsApi.bulk('attach', tagName, null, uris);
                   const newEntries = selectedReviewIds.map((id) => ({
-                    uri: `brain://staging/${id}`,
+                    uri: entityURI('staging', id),
                     tag: tagName,
                     tag_id: null,
                     color: '#3b82f6',

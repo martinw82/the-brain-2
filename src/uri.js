@@ -169,12 +169,49 @@ export function ideaURI(ideaId) {
 }
 
 /**
+ * Generate an area URI
+ * @param {string|number} areaId - Area ID
+ * @returns {string} - brain://area/{id}
+ */
+export function areaURI(areaId) {
+  return generateURI({ type: 'area', id: String(areaId) });
+}
+
+/**
  * Generate an agent URI
  * @param {string} agentId - Agent ID (dev, content, strategy, etc.)
  * @returns {string} - brain://agent/{id}
  */
 export function agentURI(agentId) {
   return generateURI({ type: 'agent', id: agentId });
+}
+
+/**
+ * Generate a generic entity URI based on type.
+ * Centralized builder for tag/link operations.
+ * @param {string} type - Entity type (project, staging, idea, area, goal, task, etc.)
+ * @param {string|number} id - Entity ID
+ * @returns {string} - The appropriate brain:// URI (or task: for legacy task)
+ */
+export function entityURI(type, id) {
+  switch (type) {
+    case 'project':
+      return projectURI(id);
+    case 'staging':
+      return stagingURI(id);
+    case 'idea':
+      return ideaURI(id);
+    case 'goal':
+      return goalURI(id);
+    case 'area':
+      return areaURI(id);
+    case 'task':
+      // Legacy task URIs use colon format to avoid project context
+      return `task:${id}`;
+    default:
+      // For any new types, generate a standard brain:// URI
+      return generateURI({ type, id: String(id) });
+  }
 }
 
 /**
@@ -448,8 +485,10 @@ export default {
   goal: goalURI,
   staging: stagingURI,
   idea: ideaURI,
+  area: areaURI,
   agent: agentURI,
   workflow: workflowURI,
+  entity: entityURI,
   context: contextURI,
   resolveLabel,
   extract: extractURIs,

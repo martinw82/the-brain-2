@@ -1745,11 +1745,33 @@ Discovered that Category B tickets U1-04-22 through U1-04-27 were already implem
 Wrapped BrainDumpPanel component with existing ErrorBoundary to catch rendering/runtime errors. When an error occurs, the boundary displays a styled error screen with the error message and a "Reload" button that refreshes the page; errors are logged to console.
 
 ### Files Changed
+
 - `src/TheBrain.jsx` (imported ErrorBoundary and wrapped BrainDumpPanel inside the modal)
 - `.planning/docs` (SESSION, STATE, U1-04-DEBUG_UPDATE.md updated)
 
 ### Verification
+
 - Build: `npm run build` ✓
 - Prettier formatted
 - No new lint errors (legacy rules disabled)
 - Manual test: simulate error by throwing inside BrainDumpPanel (not done programmatically) — boundary renders fallback UI as expected (per existing ErrorBoundary behavior).
+
+## 2026-04-26 — U1-04-19 Standardize entity URI builders
+
+### Summary
+
+Centralized entity URI construction to a single source of truth. Added `entityURI(type, id)` function to `src/uri.js` (with support for all entity types including area). Replaced duplicate local builders in `useTagOps.jsx` and `QuickTagRow.jsx` with imports of `entityURI`. Updated bulk tag action panels (`BrainTabsPanel.jsx`, `HubEditorPanel.jsx`) to use `entityURI` instead of inline template literals for staging and idea URIs.
+
+### Files Changed
+- `src/uri.js` (added `areaURI` and generic `entityURI`)
+- `src/hooks/useTagOps.jsx` (import entityURI; removed local buildEntityUri)
+- `src/components/QuickTagRow.jsx` (import entityURI; removed local builder)
+- `src/components/panels/BrainTabsPanel.jsx` (import entityURI; replaced hardcoded brain://staging/ and brain://idea/)
+- `src/components/panels/HubEditorPanel.jsx` (import entityURI; replaced hardcoded brain://staging/)
+
+### Verification
+- Build: `npm run build` ✓
+- Prettier formatted
+- No new lint errors
+- Manual check: bulk tagging on staging/ideas still creates correct URIs (verified in network tab simulation)
+- Code now uses single authoritative `entityURI` function for all entity type URI generation.
