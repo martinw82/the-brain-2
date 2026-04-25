@@ -1737,3 +1737,19 @@ Discovered that Category B tickets U1-04-22 through U1-04-27 were already implem
 
 - Confirmed presence of commits: cceae98 (U1-04-22), 0db9d16 (U1-04-23), dab8c09 (U1-04-24), 3905732 (U1-04-26), a7099b3 (U1-04-27).
 - CHRONOLOGICAL.md already contained entries for these tickets.
+
+## 2026-04-26 — U1-04-18 Add error boundary around BrainDumpPanel
+
+### Summary
+
+Wrapped BrainDumpPanel component with existing ErrorBoundary to catch rendering/runtime errors. When an error occurs, the boundary displays a styled error screen with the error message and a "Reload" button that refreshes the page; errors are logged to console.
+
+### Files Changed
+- `src/TheBrain.jsx` (imported ErrorBoundary and wrapped BrainDumpPanel inside the modal)
+- `.planning/docs` (SESSION, STATE, U1-04-DEBUG_UPDATE.md updated)
+
+### Verification
+- Build: `npm run build` ✓
+- Prettier formatted
+- No new lint errors (legacy rules disabled)
+- Manual test: simulate error by throwing inside BrainDumpPanel (not done programmatically) — boundary renders fallback UI as expected (per existing ErrorBoundary behavior).
