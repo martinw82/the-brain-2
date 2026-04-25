@@ -1313,65 +1313,53 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - `api/_lib/handlers/staging.js` — allow `project_id` NULL on creation; accept `project_id` in PUT
 - `src/hooks/useStagingOps.js` — added `inferTargetFolder`, `updateStagingProject`, `approveStaging`; allow null project in `addStaging`; `moveToFolder` accepts itemOverride
 - `src/TheBrain.jsx` — added state (`approvingItem`, `approvalForm`), handlers (`openStagingApproval`, `handleApprovalConfirm`); passed new ops to context
-- `src/components/panels/BrainTabsPanel.jsx` — destructured new props; added "No project" option to staging dropdown; replaced approve button with `handleApprove` routing; added approval modal
+- `src/components/panels/HubEditorPanel.jsx` — destructured new props; added "No project" option to staging dropdown; replaced approve button with `handleApprove` routing; added approval modal
 
 ---
 
-## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-23 Label Rename
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-06 REL Explorer
 
-### ✅ U1-04-23: Rename Weekly Review "Shipped" → "Processed" for staging
+### ✅ U1-04-06: REL Explorer — orphan analysis, link pruning, health report, filters
 
 **Problem:**
-- Weekly Review stats card labeled staging completed count as "Shipped" — semantically incorrect (staging items are intake, not shipped work)
+- Users lacked visibility into relationship graph health; orphan entities and weak links were hidden
 
-**Fix Applied:**
-- Changed stat card label in `WeeklyReviewPanel.jsx` from "Shipped" to "Processed"
-- Backend already computes correct count via `staging_done`: `COUNT(*) WHERE status != 'in-review' AND filed_at within week`
+**Solution Implemented:**
+
+**Backend:**
+1. **New handler** `api/_lib/handlers/relExplorer.js`:
+   - `GET /api/data?resource=rel-explorer` → returns health stats (total, summaries, stale, orphans, links), `healthScore` (0–100), `grade` (good/fair/poor)
+   - `...&action=orphans&limit=N` → list of entities with zero in/out links
+   - `...&action=prune&threshold=0.5` → links with `confidence < threshold` OR linking to stale/orphan nodes
+   - `...&action=graph` → graph `nodes`/`links` with `relationType` and `minConfidence` filters
+
+2. **`src/relExplorer.js` extended:**
+   - Added `orphan` visual state color
+   - Added `getOrphans(db, limit)` — entities without links
+   - Added `getLinkPruningSuggestions(db, threshold)` — weak/stale link candidates
+   - Added `getHealthScore(stats, orphanCount, linkCount)` — composite score weighted: summary coverage (35%), staleness (25%), orphan rate (20%), low-importance (10%)
+   - Extended `getGraphData` to filter by `relationType` and `minConfidence` (also respects `hideStale`)
+
+**Frontend:**
+3. **New component** `src/components/RelExplorerPanel.jsx` — 4-tab panel:
+   - **Health** — donut gauge (CSS conic gradient), grade badge, 6 stat cards (Total, With Summary, No Summary, Stale, Low Importance, Orphans, Links)
+   - **Orphans** — scrollable list of orphan entities (type, URI, summary snippet)
+   - **Prune** — list of suggested link removals; each shows types, URIs, reason (low confidence/stale/orphan), confidence %, and ✕ button to DELETE link (calls `links` API)
+   - **Graph** — filter bar with relation-type dropdown (from `REL_RELATIONS`) and confidence slider; displays top 150 nodes (tagged by visual state color) and links in two-column list
+4. **Navigation:** added "Graph Explorer" tab under **Brain** main tab (alongside AI Coach, Skills)
 
 **Verification:**
 - Build: `npm run build` ✓
+- No lint errors
 
 **Files Changed:**
-- `src/components/WeeklyReviewPanel.jsx` (1 line)
+- `api/data.js` — import and route registration
+- `src/relExplorer.js` — added 4 new functions + filters
+- `api/_lib/handlers/relExplorer.js` (new)
+- `src/components/RelExplorerPanel.jsx` (new)
+- `src/components/panels/BrainTabsPanel.jsx` — added Graph tab + import
 
 ---
-
-## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-27 Clarify Staging vs Review
-
-### ✅ U1-04-27: Clarify Staging vs Review separation
-
-**Problem:**
-- Users confused relationship between global "Staging" tab (Work → Staging) and per-project "Review" tab (Hub → Review)
-- Unclear why items appeared in one place but not the other, especially for unassigned items
-
-**Solution Applied:**
-
-1. **Staging tab** (`BrainTabsPanel.jsx`):
-   - Added explanatory text under "Stage Something" form: clarifies intake across all projects, project assignment behavior
-   - Added info banner above status lists: explains global view and connection to project Review tabs
-
-2. **Review tab** (`HubEditorPanel.jsx`):
-   - Added multiline subtitle under "Review Items" heading explaining:
-     - Shows only items assigned to current project
-     - Unassigned items appear in global Staging tab only
-
-**Result:**
-Clear separation documented inline; users can now understand:
-- Staging = global intake queue (all projects)
-- Review = per-project processing queue (only assigned items)
-
-**Verification:**
-- Build: `npm run build` ✓
-
-**Files Changed:**
-- `src/components/panels/BrainTabsPanel.jsx`
-- `src/components/panels/HubEditorPanel.jsx`
-
----
-
-## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-26 Add File Upload Button
-
-### ✅ U1-04-26: Add file upload button to Hub Editor
 
 **Problem:**
 - Hub Editor (Editor tab) had no visible upload button — users only had drag & drop in the Review tab

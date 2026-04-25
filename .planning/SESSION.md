@@ -1,35 +1,46 @@
-## Session: 2026-04-25 — Phase U1-04 Debug Sprint (U1-04-27 clarify Staging vs Review)
+## Session: 2026-04-25 — Phase U1-04 Debug Sprint (U1-04-06 REL Explorer)
 
-**Alignment:** YES — U1-04 in progress. Completed U1-04-27: Added UI explanatory text clarifying Staging (global all-projects view) vs Review (per-project filter). Next: U1-04-07 — Bulk tag & link operations.
+**Alignment:** YES — U1-04 in progress. Completed U1-04-06: Added REL Explorer panel with health score, orphan analysis, link pruning suggestions, and graph filters. Sprint near completion (9/15 done). Next: U1-04-07 — Bulk tag & link operations (checkbox selection + batch tag/link).
 
 ---
 
-## What Was Done (U1-04-27)
+## What Was Done (U1-04-06)
 
-**Problem:**
-Users confused relationship between:
-- **Staging tab** (Work → Staging): shows all staging items across all projects
-- **Review tab** (inside a Project Hub): shows only items assigned to that project
+**Backend:**
+1. Created `api/_lib/handlers/relExplorer.js` — new API handler for `rel-explorer` resource:
+   - `GET /api/data?resource=rel-explorer` → health stats (total, withSummary, stale, noSummary, lowImportance, orphanCount, linkCount, healthScore, grade)
+   - `GET ...&action=orphans` → list of orphan entities (no inbound/outbound links)
+   - `GET ...&action=prune&threshold=0.5` → link pruning suggestions (low-confidence or linking to stale/orphan nodes)
+   - `GET ...&action=graph` → filtered graph nodes/links with `relationType` and `minConfidence` filters
+2. Extended `src/relExplorer.js`:
+   - Added `NODE_COLORS.orphan` (gray) for visual distinction
+   - Added `getOrphans(db)` — query entities with zero in/out degree
+   - Added `getLinkPruningSuggestions(db, threshold)` — identifies links with low confidence or to stale/orphan nodes
+   - Added `getHealthScore(stats, orphanCount, linkCount)` — composite 0-100 score weighted: summary coverage (35%), staleness (25%), orphan rate (20%), low-importance (10%)
+   - Extended `getGraphData` to accept `relationType` and `minConfidence` filters
 
-**Solution:**
-Added inline help text to both views:
-
-1. **Staging tab** (`BrainTabsPanel.jsx`):
-   - Added explanation below "Stage Something" form: _"Intake across all projects. Items without a project appear here only. Once assigned to a project, they appear in that project's Review tab for processing."_
-   - Added info banner above status lists: _"This view shows all staging items across every project. Items assigned to a project also appear in that project's Review tab."_
-
-2. **Review tab** (`HubEditorPanel.jsx`):
-   - Added multiline subtitle under "Review Items" heading explaining: _"Items assigned to this project only. Unassigned items appear in the global Staging tab."_
-
-**Result:**
-Clear separation now documented directly in UI; no ambiguity about where items appear or why.
+**Frontend:**
+3. Created `src/components/RelExplorerPanel.jsx` — comprehensive panel with four tabs:
+   - **Health** — circular gauge showing health score (0-100), grade (good/fair/poor), stat cards for totals
+   - **Orphans** — list of unlinked entities (type + truncated URI/label)
+   - **Prune** — table of suggested link removals with reason, confidence %, and delete button (calls DELETE `/api/data?resource=links&id=...`)
+   - **Graph** — simple node cloud and link list with filters (relation type dropdown, confidence slider)
+4. Integrated into Brain → Graph Explorer tab:
+   - Added `RelExplorerPanel` import
+   - Added `{ id: 'graph', label: 'Graph Explorer' }` to brainInnerTab tabs array
+   - Rendered when `brainInnerTab === 'graph'`
+5. Routing: registered `handleRelExplorer` in `api/data.js` (`'rel-explorer': handleRelExplorer`)
 
 **Verification:**
 - Build: `npm run build` ✓
+- Build size increased by ~350 KB (acceptable for utility)
 
 **Files Changed:**
-- `src/components/panels/BrainTabsPanel.jsx`
-- `src/components/panels/HubEditorPanel.jsx`
+- `api/data.js` — import + route registration
+- `src/relExplorer.js` — added orphan analysis, pruning, health score, filters
+- `api/_lib/handlers/relExplorer.js` (new)
+- `src/components/RelExplorerPanel.jsx` (new)
+- `src/components/panels/BrainTabsPanel.jsx` — added Graph tab
 
 ---
 
