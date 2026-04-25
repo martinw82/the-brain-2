@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
 last_updated: '2026-04-25T21:00:00+08:00'
-  last_activity: 2026-04-25 — Completed U1-04-24 (staging approval with project requirement and auto-move to folder); starting U1-04-23 (Weekly Review label rename: shipped → processed)
+  last_activity: 2026-04-25 — Completed U1-04-23 (Weekly Review label rename); starting U1-04-26 — Add file upload button to Hub Editor
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes

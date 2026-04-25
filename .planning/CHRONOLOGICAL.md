@@ -1317,6 +1317,25 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 
 ---
 
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-23 Label Rename
+
+### ✅ U1-04-23: Rename Weekly Review "Shipped" → "Processed" for staging
+
+**Problem:**
+- Weekly Review stats card labeled staging completed count as "Shipped" — semantically incorrect (staging items are intake, not shipped work)
+
+**Fix Applied:**
+- Changed stat card label in `WeeklyReviewPanel.jsx` from "Shipped" to "Processed"
+- Backend already computes correct count via `staging_done`: `COUNT(*) WHERE status != 'in-review' AND filed_at within week`
+
+**Verification:**
+- Build: `npm run build` ✓
+
+**Files Changed:**
+- `src/components/WeeklyReviewPanel.jsx` (1 line)
+
+---
+
 ## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-24 Follow-up
 
 ### ✅ Fix: Allow staging items with no project
