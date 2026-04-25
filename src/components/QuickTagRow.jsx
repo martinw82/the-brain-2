@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { C, S } from '../utils/constants.js';
+import { C } from '../utils/constants.js';
 import { TagPill } from './UI/SmallComponents.jsx';
 
 function buildEntityUri(entityType, entityId) {
@@ -33,6 +33,7 @@ export default function QuickTagRow({
   attachTag,
   detachTag,
 }) {
+  const [inputVal, setInputVal] = useState('');
   const entityUri = explicitUri || buildEntityUri(entityType, entityId);
   const tags = relEntityTags.filter((et) => et.uri === entityUri);
   const suggestions =
