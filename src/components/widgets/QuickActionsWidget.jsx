@@ -3,11 +3,10 @@ import WidgetContainer from '../WidgetContainer.jsx';
 
 const ACTIONS = [
   { label: 'New Task', icon: '📝', action: 'new-task', color: C.blue },
-  { label: 'Capture File', icon: '📥', action: 'capture', color: C.green },
-  { label: 'Start Session', icon: '⏱', action: 'session', color: C.amber },
-  { label: 'Parse Dump', icon: '🧠', action: 'dump', color: C.purple },
-  { label: 'Quick Note', icon: '📌', action: 'note', color: C.red2 },
-  { label: 'Settings', icon: '⚙️', action: 'settings', color: C.dim },
+  { label: 'Quick Dump', icon: '🧠', action: 'dump', color: C.purple },
+  { label: 'Run Workflow', icon: '🚀', action: 'run-workflow', color: C.green },
+  { label: 'New Idea', icon: '💡', action: 'new-idea', color: C.amber },
+  { label: 'New Project', icon: '🆕', action: 'new-project', color: C.red2 },
 ];
 
 export default function QuickActionsWidget({ onAction }) {

@@ -11,6 +11,7 @@ import {
   tags as tagsApi,
 } from './api.js';
 import QuickTagRow from './components/QuickTagRow.jsx';
+import BrainDumpPanel from './components/BrainDumpPanel.jsx';
 import { sync } from './sync.js';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
 import DailyCheckinModal from './components/DailyCheckinModal.jsx';
@@ -3120,6 +3121,12 @@ export default function TheBrain({
               Save Settings
             </button>
           </div>
+        </Modal>
+      )}
+
+      {modal === 'brain-dump' && (
+        <Modal title="🧠 Quick Dump" onClose={() => setModal(null)} width={700}>
+          <BrainDumpPanel />
         </Modal>
       )}
 

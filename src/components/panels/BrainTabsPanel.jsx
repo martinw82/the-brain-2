@@ -237,26 +237,19 @@ export default function BrainTabsPanel({ ctx }) {
           onQuickAction={(action) => {
             switch (action) {
               case 'new-task':
-                setMainTab('tasks');
                 setShowTaskModal(true);
                 break;
-              case 'capture':
-                setMainTab('projects');
-                break;
-              case 'session':
-                setMainTab('review');
-                break;
               case 'dump':
-                setMainTab('staging');
-                showToast(
-                  'Dump parser UI coming in Smart Dump Reconciliation phase'
-                );
+                setModal('brain-dump');
                 break;
-              case 'note':
-                setMainTab('skills');
+              case 'run-workflow':
+                setMainTab('workflows');
                 break;
-              case 'settings':
-                setMainTab('settings');
+              case 'new-idea':
+                setShowIdeaModal(true);
+                break;
+              case 'new-project':
+                setModal('new-project');
                 break;
               default:
                 break;
