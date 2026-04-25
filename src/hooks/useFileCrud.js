@@ -195,6 +195,50 @@ export default function useFileCrud(deps) {
     });
   }, []);
 
+  // ── FILE INPUT UPLOAD ─────────────────────────────────────
+  const handleFileUpload = useCallback((e, projId) => {
+    Array.from(e.target.files).forEach((file) => {
+      const SIZE_LIMIT = 5 * 1024 * 1024;
+      if (file.size > SIZE_LIMIT) {
+        setToast(
+          `⚠ ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB) exceeds 5MB — may load slowly`
+        );
+      }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const content = ev.target.result;
+        const path = `staging/${file.name}`;
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === projId
+              ? { ...p, files: { ...(p.files || {}), [path]: content } }
+              : p
+          )
+        );
+        const s = {
+          name: file.name,
+          tag: 'DRAFT_',
+          project: projId,
+          notes: `Uploaded ${new Date().toISOString().slice(0, 10)}`,
+        };
+        await addStaging(s);
+        await projectsApi
+          .saveFile(projId, path, content)
+          .catch((e) => console.error('[sync]', e.message));
+      };
+      if (
+        file.type.startsWith('text') ||
+        ['md', 'json', 'js', 'ts', 'py', 'sol', 'txt', 'css', 'html'].some(
+          (e) => file.name.endsWith('.' + e)
+        )
+      )
+        reader.readAsText(file);
+      else reader.readAsDataURL(file);
+    });
+    // Reset input so same file can be selected again
+    e.target.value = '';
+  }, []);
+
   // ── EXPORT (local download) ────────────────────────────────
   const exportProject = (projId) => {
     const proj = projects.find((p) => p.id === projId);
@@ -221,6 +265,7 @@ export default function useFileCrud(deps) {
     createFile,
     deleteFile,
     handleDrop,
+    handleFileUpload,
     exportProject,
   };
 }

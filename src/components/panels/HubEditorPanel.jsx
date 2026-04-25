@@ -64,8 +64,7 @@ export default function HubEditorPanel({ ctx }) {
     goals,
     templates,
     tasks,
-    comments,
-    commentsLoading,
+    tasksLoading,
     setHubTab,
     newComment,
     setNewComment,
@@ -108,6 +107,7 @@ export default function HubEditorPanel({ ctx }) {
     saving,
     deleteFile,
     handleDrop,
+    handleFileUpload,
     updateProject,
     exportProject,
     updateStagingStatus,
@@ -124,6 +124,9 @@ export default function HubEditorPanel({ ctx }) {
     showToast,
     fmtTime,
   } = ctx;
+
+  // ── FILE UPLOAD INPUT REF ───────────────────────────────────
+  const fileInputRef = useRef(null);
 
   const commKey = `${hubId}:${hub.activeFile}`;
   const fileComs = comments[commKey] || [];
@@ -193,6 +196,19 @@ export default function HubEditorPanel({ ctx }) {
                   zIndex: isMobile ? 360 : 'auto',
                 }}
               >
+                {/* Hidden file input */}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    if (e.target.files?.length) {
+                      handleFileUpload(e, hubId);
+                    }
+                  }}
+                />
+
                 {isMobile && (
                   <div
                     style={{
@@ -206,15 +222,55 @@ export default function HubEditorPanel({ ctx }) {
                     <span style={{ fontSize: 12, fontWeight: 700 }}>
                       📁 Files
                     </span>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button
+                        style={{
+                          ...S.btn('ghost'),
+                          padding: '6px 10px',
+                          fontSize: 14,
+                        }}
+                        onClick={() => fileInputRef.current?.click()}
+                        title="Upload file"
+                      >
+                        ⤴️
+                      </button>
+                      <button
+                        style={{
+                          ...S.btn('ghost'),
+                          padding: '6px 10px',
+                          fontSize: 16,
+                        }}
+                        onClick={() => setMobileFileTreeOpen(false)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {/* Desktop: header with upload button */}
+                {!isMobile && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '8px 12px',
+                      borderBottom: `1px solid ${C.border}`,
+                      gap: 8,
+                    }}
+                  >
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>
+                      📁 Files
+                    </span>
                     <button
                       style={{
                         ...S.btn('ghost'),
-                        padding: '6px 10px',
-                        fontSize: 16,
+                        padding: '4px 8px',
+                        fontSize: 12,
                       }}
-                      onClick={() => setMobileFileTreeOpen(false)}
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Upload file"
                     >
-                      ✕
+                      ⤴️ Upload
                     </button>
                   </div>
                 )}
