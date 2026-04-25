@@ -22,8 +22,8 @@
 
 ### Category B: Current Sprint — User-Reported Fixes (2026-04-25)
 
-| #   | Ticket ID    | Title                                                          | Description                                                                                                                                                                                                                          | Acceptance Criteria                                                                                                                                                                | Test Steps                                                                                                                                                                                           |
-| --- | ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #   | Ticket ID       | Title                                                          | Description                                                                                                                                                                                                                          | Acceptance Criteria                                                                                                                                                                | Test Steps                                                                                                                                                                                           |
+| --- | --------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | B1  | ✅ **U1-04-22** | Fix tag input in editor (Enter key + clear on navigate)        | Typing tag in MetadataEditor and hitting Enter does nothing; tag persists in input after navigating away.                                                                                                                            | - Press Enter in tag input → tag gets attached to file and input clears<br>- Navigate to another file → tag input is empty                                                         | 1. Open Hub → Editor tab 2. Type new tag in metadata tag box 3. Press Enter 4. Tag appears in tag list 5. Switch to another file → tag input cleared                                                 |
 | B2  | ✅ **U1-04-23** | Rename Weekly Review "shipped" → "processed" for staging       | Approved staging items appear as "shipped" semantically wrong; staging items are intake, not shipped tasks.                                                                                                                          | Weekly Review stats label: "Staging Processed" (not "Shipped"); count matches items with `status != 'in-review'` and `filed_at` in week                                            | 1. Approve a staging item 2. Go to Work → Weekly Review 3. See "Staging Processed" count increment                                                                                                   |
 | B3  | ✅ **U1-04-24** | Staging approval: require project if none; auto-move to folder | Staging items can be created with no `project_id`. On approval: if no project, show modal to pick project + folder; then move file to correct folder (content/system/design/marketing/project-artifacts).                            | - Approved item with project → auto-moved to appropriate folder based on tag/type<br>- Approved item with no project → modal asks for project + folder → then moves                | 1. Create staging item with no project 2. Approve it → modal appears 3. Pick project + folder 4. Item appears in that project's correct folder 5. Item removed from staging list                     |
@@ -34,13 +34,13 @@
 
 ### Category C: Cleanup & Orphaned Code
 
-| #   | Ticket ID       | Title                                          | Description                                                                    | Acceptance Criteria                                                                                                | Test Steps                                                                                                    |
-| --- | --------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| C1  | ~~U1-04-11~~    | ~~Remove orphaned `AICoach.jsx`~~              | **DEFERRED** — AICoach integration planned for later phase; keep file for now. | —                                                                                                                  | —                                                                                                             |
-| C2  | **U1-04-12**    | Delete unused `dumpParser.js` + tests          | Superseded by `smartDump.js` + API `notes-extract`. Verify no imports first.   | Remove file and associated tests; build passes                                                                     | 1. `grep -r "dumpParser" src` → no hits 2. Delete 3. Build                                                    |
-| C3  | **U1-04-13**    | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` | Check if used; if orphaned, remove.                                            | Both are actively used (EdgeEditor in WorkflowBuilder, CapabilitySelect in StepPropertiesPanel) — no action needed | Verified: imports exist in WorkflowBuilder.jsx and StepPropertiesPanel.jsx; components render in Workflow tab |
-| C4  | ✅ **U1-04-14** | Clean up unused imports in `TheBrain.jsx`      | Many `no-unused-vars` warnings (sync, constants, etc.).                        | Remove dead imports; lint passes for TheBrain.jsx (or add eslint disable if intentional)                           | 1. Run `npm run lint --fix` 2. Verify no new errors 3. Build                                                  |
-| C5 | ✅ **U1-04-15** | Remove orphaned test files from bundle | Many `*.test.js` not in CI; ensure they don't get bundled. | Excluded via ESLint ignore; verified no test code in dist build | 1. Added `ignores` to `eslint.config.js` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**` 2. Verified `dist/` contains no test code 3. Dist size unchanged |
+| #   | Ticket ID       | Title                                          | Description                                                                    | Acceptance Criteria                                                                                                | Test Steps                                                                                                                                                   |
+| --- | --------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C1  | ~~U1-04-11~~    | ~~Remove orphaned `AICoach.jsx`~~              | **DEFERRED** — AICoach integration planned for later phase; keep file for now. | —                                                                                                                  | —                                                                                                                                                            |
+| C2  | **U1-04-12**    | Delete unused `dumpParser.js` + tests          | Superseded by `smartDump.js` + API `notes-extract`. Verify no imports first.   | Remove file and associated tests; build passes                                                                     | 1. `grep -r "dumpParser" src` → no hits 2. Delete 3. Build                                                                                                   |
+| C3  | **U1-04-13**    | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` | Check if used; if orphaned, remove.                                            | Both are actively used (EdgeEditor in WorkflowBuilder, CapabilitySelect in StepPropertiesPanel) — no action needed | Verified: imports exist in WorkflowBuilder.jsx and StepPropertiesPanel.jsx; components render in Workflow tab                                                |
+| C4  | ✅ **U1-04-14** | Clean up unused imports in `TheBrain.jsx`      | Many `no-unused-vars` warnings (sync, constants, etc.).                        | Remove dead imports; lint passes for TheBrain.jsx (or add eslint disable if intentional)                           | 1. Run `npm run lint --fix` 2. Verify no new errors 3. Build                                                                                                 |
+| C5  | ✅ **U1-04-15** | Remove orphaned test files from bundle         | Many `*.test.js` not in CI; ensure they don't get bundled.                     | Excluded via ESLint ignore; verified no test code in dist build                                                    | 1. Added `ignores` to `eslint.config.js` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**` 2. Verified `dist/` contains no test code 3. Dist size unchanged |
 
 ### Category D: Infrastructure & Hardening
 
@@ -66,26 +66,26 @@
 
 ## ✅ Completed (U1-04 so far)
 
-| Ticket   | Title                                                               | Date       |
-| -------- | ------------------------------------------------------------------- | ---------- |
-| U1-04-01 | Fix Brain Dump Panel styling                                        | 2026-04-25 |
-| U1-04-02 | Complete Phase 10 Tag Migration                                     | 2026-04-25 |
-| U1-04-03 | Add `filed_at` to staging + backfill                                | 2026-04-25 |
-| U1-04-04 | Fix Bootstrap Wizard framework inference                            | 2026-04-25 |
-| U1-04-05 | Verify file viewers registration                                    | 2026-04-25 |
-| U1-04-16 | Run `filed_at` migrations on production DB                          | 2026-04-25 |
-| U1-04-17 | Bootstrap Wizard framework inference wired                          | 2026-04-25 |
-| U1-04-06 | Integrate & fix REL Explorer graph view                             | 2026-04-25 |
-| U1-04-07 | Add bulk tag/link operations                                        | 2026-04-26 |
-| U1-04-22 | Fix tag input in editor (Enter key + clear on navigate)             | 2026-04-25 |
-| U1-04-23 | Rename Weekly Review "shipped" → "processed" for staging            | 2026-04-25 |
-| U1-04-24 | Staging approval: require project if none; auto-move to folder      | 2026-04-25 |
-| U1-04-26 | Add file upload button to Hub Editor                                | 2026-04-25 |
-| U1-04-27 | Clarify Staging vs Review separation / flows                        | 2026-04-25 |
-| U1-04-12 | Delete unused `dumpParser.js` + tests                               | 2026-04-26 |
-  | U1-04-13 | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` — both in active use | 2026-04-26 |
-  | U1-04-14 | Clean up unused imports in TheBrain.jsx | 2026-04-26 |
-  | U1-04-15 | Remove orphaned test files from bundle (ESLint ignore; verified dist clean) | 2026-04-26 |
+| Ticket   | Title                                                                       | Date       |
+| -------- | --------------------------------------------------------------------------- | ---------- |
+| U1-04-01 | Fix Brain Dump Panel styling                                                | 2026-04-25 |
+| U1-04-02 | Complete Phase 10 Tag Migration                                             | 2026-04-25 |
+| U1-04-03 | Add `filed_at` to staging + backfill                                        | 2026-04-25 |
+| U1-04-04 | Fix Bootstrap Wizard framework inference                                    | 2026-04-25 |
+| U1-04-05 | Verify file viewers registration                                            | 2026-04-25 |
+| U1-04-16 | Run `filed_at` migrations on production DB                                  | 2026-04-25 |
+| U1-04-17 | Bootstrap Wizard framework inference wired                                  | 2026-04-25 |
+| U1-04-06 | Integrate & fix REL Explorer graph view                                     | 2026-04-25 |
+| U1-04-07 | Add bulk tag/link operations                                                | 2026-04-26 |
+| U1-04-22 | Fix tag input in editor (Enter key + clear on navigate)                     | 2026-04-25 |
+| U1-04-23 | Rename Weekly Review "shipped" → "processed" for staging                    | 2026-04-25 |
+| U1-04-24 | Staging approval: require project if none; auto-move to folder              | 2026-04-25 |
+| U1-04-26 | Add file upload button to Hub Editor                                        | 2026-04-25 |
+| U1-04-27 | Clarify Staging vs Review separation / flows                                | 2026-04-25 |
+| U1-04-12 | Delete unused `dumpParser.js` + tests                                       | 2026-04-26 |
+| U1-04-13 | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` — both in active use         | 2026-04-26 |
+| U1-04-14 | Clean up unused imports in TheBrain.jsx                                     | 2026-04-26 |
+| U1-04-15 | Remove orphaned test files from bundle (ESLint ignore; verified dist clean) | 2026-04-26 |
 
 ---
 

@@ -46,6 +46,7 @@ Added ESLint `ignores` for `**/*.test.js`, `**/*.test.jsx`, and `**/tests/**` to
 ## Planning Sync — Ticket Queue Update (2026-04-26)
 
 Discovered that Category B tickets U1-04-22 through U1-04-27 were already implemented (commits exist) but the ticket queue still showed them as pending. Updated `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`:
+
 - Added ✅ markers to B1–B5 in Category B table.
 - Added completed entries for U1-04-22, U1-04-23, U1-04-24, U1-04-26, U1-04-27 to the Completed table (dates: 2026-04-25).
 - Updated "Next Up" list to reflect that Category B is complete and the next active tickets are Category D: U1-04-18, U1-04-19, U1-04-20, with U1-04-11 deferred.
@@ -95,5 +96,21 @@ Also added PAIN_LOG entry under "PLANNING DRIFT" to flag this desynchronization 
 - Prettier formatted
 - `grep -r "EdgeEditor" src` → `WorkflowBuilder.jsx` only (valid)
 - `grep -r "CapabilitySelect" src` → `StepPropertiesPanel.jsx` only (valid)
+
+## What Was Done (U1-04-18)
+
+### U1-04-18 — Add error boundary around BrainDumpPanel
+
+Wrapped BrainDumpPanel with existing ErrorBoundary component to prevent crashes if extraction fails. The boundary displays an error message and a reload button; logs error to console.
+
+### Files Changed
+
+- `src/TheBrain.jsx` (import ErrorBoundary; wrap BrainDumpPanel in modal)
+
+### Verification
+
+- Build: `npm run build` ✓
+- Prettier formatted
+- No new lint errors (legacy disables active)
 
 ---

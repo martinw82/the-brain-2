@@ -12,6 +12,7 @@ import {
 } from './api.js';
 import QuickTagRow from './components/QuickTagRow.jsx';
 import BrainDumpPanel from './components/BrainDumpPanel.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import MainNavigation from './components/MainNavigation.jsx';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
 import DailyCheckinModal from './components/DailyCheckinModal.jsx';
@@ -3141,7 +3142,9 @@ export default function TheBrain({
 
       {modal === 'brain-dump' && (
         <Modal title="🧠 Quick Dump" onClose={() => setModal(null)} width={700}>
-          <BrainDumpPanel />
+          <ErrorBoundary>
+            <BrainDumpPanel />
+          </ErrorBoundary>
         </Modal>
       )}
 

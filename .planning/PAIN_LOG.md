@@ -23,6 +23,7 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 **Impact:** Risk of redundant work or misaligned planning.
 
 **Action taken (this session):**
+
 - Updated Category B table to add ✅ markers to B1–B5.
 - Added missing completed entries (U1-04-22 through U1-04-27) to the completed table with correct dates (2026-04-25).
 - Corrected the "Next Up" list to reflect that all Category B tickets are complete and the next active tickets are Category D (U1-04-18, U1-04-19, U1-04-20), with U1-04-11 deferred.
@@ -1440,12 +1441,14 @@ User tested U1-03 UI; found 7 actionable issues:
 **Issue:** Many `*.test.js` files are not part of CI and could potentially be bundled into production, increasing payload size. Needed to ensure test code is completely excluded from the production bundle.
 
 **Actions taken:**
+
 - Added ESLint `ignores` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**` in `eslint.config.js`.
 - Verified Vite/Rollup does not include any test files by inspecting the `dist/` output — no test code present.
 - Confirmed dist size unchanged (~517kB main chunk).
 - No need to move files; existing import graph already excludes test files.
 
 **Evidence:**
+
 - `dist/assets/index-CbEOfr3a.js` scanned — zero occurrences of `describe(`, `it(`, or `test(`.
 - Build output shows normal chunks; no test file chunks.
 

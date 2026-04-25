@@ -1701,15 +1701,18 @@ U1-04-15 — Remove orphaned test files from bundle.
 Excluded test files from lint and verified they are not present in the production build. Added `ignores` to `eslint.config.js` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**`. Confirmed `dist/` contains no test code and bundle size unchanged.
 
 ### Files Changed
+
 - `eslint.config.js` (added ignores)
 - `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (ticket marked complete, next is U1-04-11 deferred)
 
 ### Verification
+
 - Build: `npm run build` ✓
 - Grep through `dist/assets/*.js` for `describe(`, `it(`, `test(` — no matches
 - Dist size: unchanged
 
 ### Next
+
 U1-04-11 (deferred — AICoach.jsx kept for later integration).
 
 ## 2026-04-26 — Planning Sync: Align Ticket Queue with Completed Work
@@ -1724,12 +1727,13 @@ Discovered that Category B tickets U1-04-22 through U1-04-27 were already implem
 - Added PAIN_LOG entry "⚠️ PLANNING DRIFT: Ticket Queue Desynchronization" to flag the issue for review.
 
 ### Files Changed
+
 - `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md`
 - `.planning/PAIN_LOG.md`
 - `.planning/STATE.md` (last_activity)
 - `.planning/SESSION.md` (new section)
 
 ### Verification
+
 - Confirmed presence of commits: cceae98 (U1-04-22), 0db9d16 (U1-04-23), dab8c09 (U1-04-24), 3905732 (U1-04-26), a7099b3 (U1-04-27).
 - CHRONOLOGICAL.md already contained entries for these tickets.
-
