@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
 last_updated: '2026-04-26T02:00:00+08:00'
-  last_activity: 2026-04-26 — U1-04-12, U1-04-13 complete; U1-04-14 complete: cleaned up unused imports in TheBrain.jsx, documented removals, lint status handled; next U1-04-15.
+  last_activity: 2026-04-26 — U1-04-15 complete: excluded test files from ESLint/verify dist clean; next U1-04-11 deferred (AICoach).
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -36,7 +36,7 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 Phase: U1-03 — Main Navigation & Inner Tab Container ✅ COMPLETE
 Status: U1-04 Debug & Polish Sprint in progress (user-reported fixes)
-Last activity: 2026-04-26 — U1-04-14 complete: cleaned up unused imports in TheBrain.jsx, documented removals in DEVELOPMENT_DISCIPLINE.md, lint handled with legacy disables; next U1-04-15.
+Last activity: 2026-04-26 — U1-04-15 complete: test files excluded via ESLint ignores; verified dist unchanged; next U1-04-11 deferred (AICoach retained).
 
 ### Completed Phases
 

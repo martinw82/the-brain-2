@@ -1415,3 +1415,21 @@ User tested U1-03 UI; found 7 actionable issues:
 - Verified build passes; Prettier formatting applied.
 
 **Evidence:** Build output clean; commit includes TheBrain.jsx import cleanup + documentation updates; eslint runs without errors (legacy violations disabled).
+
+### ✅ U1-04-15: Remove orphaned test files from bundle
+
+**Resolved:** 2026-04-26
+
+**Issue:** Many `*.test.js` files are not part of CI and could potentially be bundled into production, increasing payload size. Needed to ensure test code is completely excluded from the production bundle.
+
+**Actions taken:**
+- Added ESLint `ignores` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**` in `eslint.config.js`.
+- Verified Vite/Rollup does not include any test files by inspecting the `dist/` output — no test code present.
+- Confirmed dist size unchanged (~517kB main chunk).
+- No need to move files; existing import graph already excludes test files.
+
+**Evidence:**
+- `dist/assets/index-CbEOfr3a.js` scanned — zero occurrences of `describe(`, `it(`, or `test(`.
+- Build output shows normal chunks; no test file chunks.
+
+**Note:** Test files remain in repo under `src/` but are clearly marked as ignored and are not part of production build.

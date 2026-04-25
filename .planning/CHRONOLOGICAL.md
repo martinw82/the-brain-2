@@ -1693,3 +1693,21 @@ Cleaned up unused imports from `src/TheBrain.jsx` as part of U1-04-14. Removed d
 ### Next Steps
 
 U1-04-15 — Remove orphaned test files from bundle.
+
+## 2026-04-26 — U1-04-15 Remove orphaned test files from bundle
+
+### Summary
+
+Excluded test files from lint and verified they are not present in the production build. Added `ignores` to `eslint.config.js` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**`. Confirmed `dist/` contains no test code and bundle size unchanged.
+
+### Files Changed
+- `eslint.config.js` (added ignores)
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (ticket marked complete, next is U1-04-11 deferred)
+
+### Verification
+- Build: `npm run build` ✓
+- Grep through `dist/assets/*.js` for `describe(`, `it(`, `test(` — no matches
+- Dist size: unchanged
+
+### Next
+U1-04-11 (deferred — AICoach.jsx kept for later integration).

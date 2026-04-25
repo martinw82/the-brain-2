@@ -40,7 +40,7 @@
 | C2  | **U1-04-12**    | Delete unused `dumpParser.js` + tests          | Superseded by `smartDump.js` + API `notes-extract`. Verify no imports first.   | Remove file and associated tests; build passes                                                                     | 1. `grep -r "dumpParser" src` → no hits 2. Delete 3. Build                                                    |
 | C3  | **U1-04-13**    | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` | Check if used; if orphaned, remove.                                            | Both are actively used (EdgeEditor in WorkflowBuilder, CapabilitySelect in StepPropertiesPanel) — no action needed | Verified: imports exist in WorkflowBuilder.jsx and StepPropertiesPanel.jsx; components render in Workflow tab |
 | C4  | ✅ **U1-04-14** | Clean up unused imports in `TheBrain.jsx`      | Many `no-unused-vars` warnings (sync, constants, etc.).                        | Remove dead imports; lint passes for TheBrain.jsx (or add eslint disable if intentional)                           | 1. Run `npm run lint --fix` 2. Verify no new errors 3. Build                                                  |
-| C5  | **U1-04-15**    | Remove orphaned test files from bundle         | Many `*.test.js` not in CI; ensure they don't get bundled.                     | Move tests to `tests/` folder or add to `.eslintignore`; confirm dist size unaffected                              | 1. Check dist size before/after 2. Ensure no test code in prod                                                |
+| C5 | ✅ **U1-04-15** | Remove orphaned test files from bundle | Many `*.test.js` not in CI; ensure they don't get bundled. | Excluded via ESLint ignore; verified no test code in dist build | 1. Added `ignores` to `eslint.config.js` for `**/*.test.js`, `**/*.test.jsx`, `**/tests/**` 2. Verified `dist/` contains no test code 3. Dist size unchanged |
 
 ### Category D: Infrastructure & Hardening
 
@@ -78,15 +78,15 @@
 | U1-04-06 | Integrate & fix REL Explorer graph view                             | 2026-04-25 |
 | U1-04-07 | Add bulk tag/link operations                                        | 2026-04-26 |
 | U1-04-12 | Delete unused `dumpParser.js` + tests                               | 2026-04-26 |
-| U1-04-13 | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` — both in active use | 2026-04-26 |
-| U1-04-14 | Clean up unused imports in TheBrain.jsx                             | 2026-04-26 |
+  | U1-04-13 | Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx` — both in active use | 2026-04-26 |
+  | U1-04-14 | Clean up unused imports in TheBrain.jsx | 2026-04-26 |
+  | U1-04-15 | Remove orphaned test files from bundle (ESLint ignore; verified dist clean) | 2026-04-26 |
 
 ---
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-1. **U1-04-15** — Remove orphaned test files from bundle
-2. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
+1. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
 
 ---
 

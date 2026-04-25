@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default [
+  { ignores: ['**/*.test.js', '**/*.test.jsx', '**/tests/**'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx}'],

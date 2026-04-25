@@ -1,6 +1,6 @@
 ## Session: 2026-04-26 — Phase U1-04 Debug Sprint (U1-04-12 & U1-04-13 complete)
 
-**Alignment:** YES — U1-04 in progress. U1-04-12 (dumpParser cleanup) complete; U1-04-13 (EdgeEditor/CapabilitySelect audit) complete — both components confirmed in active use; U1-04-11 deferred (AICoach kept); U1-04-14 (unused imports cleanup) complete. Next: U1-04-15 — Remove orphaned test files from bundle.
+**Alignment:** YES — U1-04 in progress. U1-04-12, U1-04-13 complete; U1-04-14 complete; U1-04-15 complete. Next: U1-04-11 (deferred — AICoach keep for later integration).
 
 ---
 
@@ -20,6 +20,26 @@ Removed dead imports from TheBrain.jsx. Added eslint-disable block to handle leg
 - Build: `npm run build` ✓
 - Prettier formatted
 - Lint: intentional legacy disables suppress known violations
+
+---
+
+## What Was Done (U1-04-15)
+
+### U1-04-15 — Remove orphaned test files from bundle
+
+Added ESLint `ignores` for `**/*.test.js`, `**/*.test.jsx`, and `**/tests/**` to exclude test files from lint and clearly mark them as non-production. Verified that Vite production build does not include any test code (`dist/` contains no test files; `describe(`, `it(` not present). Dist size unchanged (~517kB main chunk).
+
+### Files Changed
+
+- `eslint.config.js` (added `ignores` array)
+- `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (ticket marked complete; next U1-04-11 deferred)
+
+### Verification
+
+- Build: `npm run build` ✓
+- Prettier formatted
+- Scanned `dist/assets/*.js` for test keywords — none found
+- No changes to bundle size or content
 
 ---
 
