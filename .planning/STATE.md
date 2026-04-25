@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-25T07:35:44+08:00'
-  last_activity: 2026-04-25 -- Implemented U1-01 Dashboard widgets (Notification, Todo, Quick Actions); added bulk mark-all-read; updated planning docs; committed and pushed
+last_updated: '2026-04-25T20:10:00+08:00'
+  last_activity: 2026-04-25 — Completed U1-03 Main Navigation (6-tab + inner containers); fixed BrainDumpPanel styling (U1-04-01); completed tag migration, filed_at migrations, bootstrap wizard framework inference, file viewers verification; user testing revealed 7 new issues logged in U1-04; starting U1-04-22 (tag input fix)
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -34,9 +34,9 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 ## Current Position
 
-Phase: U1-02 — Widget Registry & State Management ✅ COMPLETE
-Status: Complete — advancing to U1-03 Main Navigation
-Last activity: 2026-04-25 — Implemented U1-02: useWidgetState hook, WidgetRegistry, WidgetDragHandle; integrated drag-drop and settings panel; build verified
+Phase: U1-03 — Main Navigation & Inner Tab Container ✅ COMPLETE
+Status: U1-04 Debug & Polish Sprint in progress (user-reported fixes)
+Last activity: 2026-04-25 — U1-03 complete; U1-04 tickets 01-05,16-17 done; starting U1-04-22 tag input fix
 
 ### Completed Phases
 
@@ -47,7 +47,7 @@ Last activity: 2026-04-25 — Implemented U1-02: useWidgetState hook, WidgetRegi
 | T2    | Tasks Tab           | ✅ Complete    | 5/5    |
 | S1    | Intelligent Sorting | ✅ Complete    | 4/4    |
 | W1    | Working Workflows   | ✅ Complete    | 4/4    |
-| U1    | UI Overhaul         | ⏳ In Progress | 1/5    |
+| U1    | UI Overhaul         | ⏳ In Progress | 2/5 (U1-03 done; U1-04 in progress) |
 
 **TOTAL: 12/12 S1/W1/T1 plans complete ✓**
 

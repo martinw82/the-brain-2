@@ -297,14 +297,14 @@ export default async function handleSessions(
               [userId, weekStart, nextMondayStr]
             )
             .then((r) => r[0]),
-          // Staging done count: items that left 'in-review' (approved/rejected/deferred) in this week
-          // Note: staging table may not have filed_at/folder_path columns in TiDB yet, so fall back to status + updated_at
-          db
-            .execute(
-              `SELECT COUNT(*) as cnt FROM staging WHERE user_id = ? AND status != 'in-review' AND updated_at >= ? AND updated_at < ?`,
-              [userId, start, end]
-            )
-            .then((r) => r[0][0]?.cnt || 0),
+           // Staging done count: items that left 'in-review' (approved/rejected/deferred) in this week
+           // Use filed_at column (set when item is filed or status changes). Backfilled for existing rows.
+           db
+             .execute(
+               `SELECT COUNT(*) as cnt FROM staging WHERE user_id = ? AND status != 'in-review' AND filed_at >= ? AND filed_at < ?`,
+               [userId, start, end]
+             )
+             .then((r) => r[0][0]?.cnt || 0),
         ]);
 
         // Compute stats

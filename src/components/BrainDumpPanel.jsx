@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { C, S } from '../utils/constants.js';
 import { extractDump, notes, linkNotes } from '../api.js';
 
 /**
@@ -57,50 +58,64 @@ export default function BrainDumpPanel() {
   }
 
   return (
-    <div className="dump-panel p-4">
-      <h3 className="text-lg font-semibold mb-4">Chat Dump Analyzer</h3>
+    <div style={{ fontSize: 12, color: C.text }}>
+      <h3
+        style={{
+          fontSize: 16,
+          fontWeight: 600,
+          marginBottom: 16,
+          color: C.text,
+        }}
+      >
+        Chat Dump Analyzer
+      </h3>
 
       <textarea
-        className="w-full h-40 p-2 border rounded mb-4"
+        style={{
+          ...S.input,
+          height: 160,
+          resize: 'vertical',
+          marginBottom: 16,
+        }}
         value={dumpText}
         onChange={(e) => setDumpText(e.target.value)}
         placeholder="Paste chat dump or meeting notes here..."
         disabled={loading}
       />
 
-      <div className="flex gap-2 mb-4">
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         <button
           onClick={handleExtract}
           disabled={loading || !dumpText.trim()}
-          className="px-4 py-2 bg-blue-500 text-white rounded disabled:opacity-50"
+          style={{
+            ...S.btn('primary'),
+            opacity: loading || !dumpText.trim() ? 0.5 : 1,
+            cursor: loading || !dumpText.trim() ? 'not-allowed' : 'pointer',
+          }}
         >
           {loading ? 'Extracting...' : 'Extract Entities'}
         </button>
 
         {extracted.length > 0 && (
-          <button
-            onClick={handleConfirm}
-            className="px-4 py-2 bg-green-500 text-white rounded"
-          >
+          <button onClick={handleConfirm} style={S.btn('primary')}>
             Confirm & Create ({extracted.length})
           </button>
         )}
 
         {extracted.length > 0 && (
-          <button
-            onClick={handleReject}
-            className="px-4 py-2 bg-gray-300 rounded"
-          >
+          <button onClick={handleReject} style={S.btn('ghost')}>
             Clear
           </button>
         )}
       </div>
 
-      {error && <div className="text-red-500 mb-4">{error}</div>}
+      {error && <div style={{ color: C.red, marginBottom: 16 }}>{error}</div>}
 
       {extracted.length > 0 && !confirmed && (
-        <div className="space-y-4">
-          <h4 className="font-medium">Extracted Entities</h4>
+        <div>
+          <h4 style={{ fontWeight: 600, marginBottom: 12, color: C.text }}>
+            Extracted Entities
+          </h4>
           {extracted.map((entity) => (
             <EntityPreview
               key={entity.uri || entity.title}
@@ -112,7 +127,7 @@ export default function BrainDumpPanel() {
       )}
 
       {confirmed && (
-        <div className="text-green-600">
+        <div style={{ color: C.green, marginTop: 12 }}>
           ✓ {extracted.length} entities created and linked to projects
         </div>
       )}
@@ -142,16 +157,48 @@ function EntityPreview({ entity, onLink }) {
     await onLink(entity.uri, project.uri);
   }
 
+  // Local styles
+  const linkButtonStyle = {
+    color: C.blue2,
+    textDecoration: 'underline',
+    background: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: 11,
+    padding: 0,
+    display: 'inline',
+  };
+
+  const chipStyle = {
+    ...S.badge(C.green),
+    fontSize: 10,
+    padding: '4px 10px',
+    cursor: 'pointer',
+    marginRight: 4,
+    marginBottom: 4,
+  };
+
   return (
-    <div className="border rounded p-3">
-      <div className="flex justify-between items-start mb-2">
+    <div style={S.card(false)}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          marginBottom: 8,
+        }}
+      >
         <div>
-          <h5 className="font-medium">{entity.title || entity.l1_summary}</h5>
+          <div style={{ fontWeight: 600, marginBottom: 2 }}>
+            {entity.title || entity.l1_summary}
+          </div>
           {entity.l2_insight && (
-            <p className="text-sm text-gray-600">{entity.l2_insight}</p>
+            <div style={{ fontSize: 11, color: C.dim, marginTop: 2 }}>
+              {entity.l2_insight}
+            </div>
           )}
         </div>
-        <span className="text-sm bg-blue-100 px-2 py-1 rounded">
+        <span style={{ ...S.badge(C.blue2), fontSize: 10 }}>
           {Math.round((entity.confidence || 0.7) * 100)}%
         </span>
       </div>
@@ -160,24 +207,28 @@ function EntityPreview({ entity, onLink }) {
         <button
           onClick={loadSuggestions}
           disabled={loading}
-          className="text-sm text-blue-600 hover:underline"
+          style={linkButtonStyle}
         >
           {loading ? 'Loading...' : 'Suggest Projects'}
         </button>
       )}
 
       {suggestions.length > 0 && (
-        <div className="mt-2">
-          <span className="text-sm text-gray-500">Suggested projects:</span>
-          <div className="flex gap-2 mt-1 flex-wrap">
+        <div style={{ marginTop: 8 }}>
+          <div style={{ fontSize: 11, color: C.dim, marginBottom: 4 }}>
+            Suggested projects:
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {suggestions.map((s) => (
               <button
                 key={s.uri}
                 onClick={() => handleSelectProject(s)}
-                className="text-sm bg-green-100 hover:bg-green-200 px-2 py-1 rounded"
+                style={chipStyle}
               >
                 {s.name || s.l1_summary}
-                <span className="ml-1 text-green-700">
+                <span
+                  style={{ marginLeft: 4, color: C.green, fontWeight: 600 }}
+                >
                   {Math.round(s.score * 100)}%
                 </span>
               </button>

@@ -724,6 +724,16 @@ const migrations = [
     name: 'drop_entity_tags_table',
     sql: `DROP TABLE IF EXISTS entity_tags;`,
   },
+  {
+    version: 44,
+    name: 'add_filed_at_to_staging',
+    sql: `ALTER TABLE staging ADD COLUMN IF NOT EXISTS filed_at DATETIME NULL AFTER status;`,
+  },
+  {
+    version: 45,
+    name: 'backfill_filed_at_in_staging',
+    sql: `UPDATE staging SET filed_at = updated_at WHERE status != 'in-review' AND filed_at IS NULL;`,
+  },
 ];
 
 async function runMigrations() {

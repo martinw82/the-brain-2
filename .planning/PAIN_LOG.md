@@ -1222,3 +1222,63 @@ System crashed mid-session while implementing Phase 10 (Tag System Unification).
 - Add comprehensive tests for tag operations across entity types.
 - Update Phase 10 summary documents.
 
+---
+
+## 🔴 U1-04 Debug Sprint — User-Reported Issues (2026-04-25)
+
+User tested U1-03 UI; found 7 actionable issues:
+
+### 🔴 U1-04-22 — Tag input in editor broken
+- **Problem:** Typing tag in MetadataEditor + Enter does nothing; tag persists in input after navigating away.
+- **Root cause:** `useMetadata.js` only handles AI-suggested tags via `acceptAiSuggestion`; no handler for manual tag entry.
+- **Fix needed:** `addTag()` function that calls `tagsApi.attachByUri`; clear input on success; reset input when hub/file changes.
+
+### 🔴 U1-04-23 — Weekly Review "shipped" label semantically wrong
+- **Problem:** Approved staging items show as "shipped" in Weekly Review; staging items are intake, not shipped work.
+- **Fix needed:** Rename label to "Processed" or "Completed" for staging items; ensure count only includes items that left `in-review` status.
+
+### 🔴 U1-04-24 — Staging approval workflow incomplete
+- **Problems:**
+  1. Staging items can be created with no `project_id`; approving such items should require picking a project/folder first.
+  2. When approved (with project), item should auto-move from `/staging/` to appropriate project folder (content/system/design/marketing/project-artifacts) based on tag or type.
+- **Fix needed:** On approve button click, check `project_id`. If missing → show modal to select project + target folder. If present → call `moveToFolder` with smart folder selection.
+
+### 🔴 U1-04-26 — File upload missing in Hub Editor
+- **Problem:** Editor tab shows file tree and "New File" but no Upload button.
+- **Fix needed:** Add "Upload File" button (primary style) in Hub Editor top bar; on click → hidden `<input type="file">`; upload via `projectsApi.saveFile`; refresh file tree.
+
+### 🟡 U1-04-27 — Staging vs Review separation unclear
+- **Problem:** Hub has both "Staging" and "Review" tabs; they seem to show overlapping data but not clearly distinguished.
+- **Intended semantics:**
+  - **Staging (main Work tab)** — all staging items across all projects for this user.
+  - **Review (per-project Hub tab)** — only staging items that belong to *this* project.
+  - Approving in either place should remove item from both lists and trigger file move.
+- **Fix needed:** Ensure Review tab filters by `project_id` == current hubId; clarify UI labels; ensure both views stay in sync.
+
+### 🟢 U1-04-06 — REL Explorer graph integration
+- **Status:** Deferred to this sprint (Category B). `relExplorer.js` exists but not exposed in UI. Add to Brain tab as new inner tab or modal.
+
+### 🟢 U1-04-07 — Bulk tag/link operations
+- **Status:** Deferred to this sprint (Category B). Need multi-select + bulk action toolbar across staging/ideas/tables.
+
+---
+
+## ❌ Deferred to Dedicated Design Sessions
+
+| Ticket | Reason |
+|--------|--------|
+| U1-04-21 | Brain Dump size limit + multi-entity extraction requires deep backend planning (chunking, synthesis pipeline, cost budget). Will tackle in separate data ingestion session. |
+| U1-04-25 | New Project dialog simplification (template vs framework mapping) needs design doc: what are templates? What is framework? How do folder structures map? Defer to U1-05 design phase. |
+
+---
+
+## ✅ Resolved (this session)
+
+| Ticket | Resolution |
+|--------|------------|
+| U1-04-01 | BrainDumpPanel converted to inline `S.*` styles |
+| U1-04-02 | Tag migration already clean; verified `rel_entity_tags` in use |
+| U1-04-03 | Added `staging.filed_at` column + backfilled existing rows |
+| U1-04-04 | BootstrapWizard now infers framework via `FRAMEWORKS` registry lookup |
+| U1-04-05 | File viewers already registered in `fileHandlers.js`; test passed |
+

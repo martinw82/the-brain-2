@@ -12,6 +12,7 @@ import {
 } from './api.js';
 import QuickTagRow from './components/QuickTagRow.jsx';
 import BrainDumpPanel from './components/BrainDumpPanel.jsx';
+import MainNavigation from './components/MainNavigation.jsx';
 import { sync } from './sync.js';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
 import DailyCheckinModal from './components/DailyCheckinModal.jsx';
@@ -146,6 +147,12 @@ export default function TheBrain({
   // UI navigation
   const [view, setView] = useState('brain');
   const [mainTab, setMainTab] = useState('command');
+  // Inner tab state for nested navigation (U1-03)
+  const [workInnerTab, setWorkInnerTab] = useState('projects');
+  const [automateInnerTab, setAutomateInnerTab] = useState('workflows');
+  const [ideasInnerTab, setIdeasInnerTab] = useState('ideas');
+  const [brainInnerTab, setBrainInnerTab] = useState('ai');
+  const [settingsInnerTab, setSettingsInnerTab] = useState('integrations');
   const [hubId, setHubId] = useState(null);
   const [hubTab, setHubTab] = useState('editor');
   const [reviewFilter, setReviewFilter] = useState('pending'); // Phase 2.3: 'all'|'pending'|'filed'
@@ -256,7 +263,6 @@ export default function TheBrain({
   const brainTabRef = useRef(null);
   const hubTabRef = useRef(null);
   const sessionTimerRef = useRef(null);
-  const aiCoachRef = useRef(null);
   // Notification ref (Phase 4.4)
   const notificationRef = useRef(null);
 
@@ -898,39 +904,6 @@ export default function TheBrain({
   // ── TAB DEFINITIONS ────────────────────────────────────────
   const [pendingTrustCount, setPendingTrustCount] = useState(0);
 
-  const BRAIN_TABS_ALL = [
-    { id: 'command', label: '⚡ Command' },
-    { id: 'projects', label: '🗂 Projects' },
-    { id: 'bootstrap', label: '🚀 Bootstrap' },
-    {
-      id: 'staging',
-      label: `🌀 Staging${inReview > 0 ? ` (${inReview})` : ''}`,
-    },
-    { id: 'skills', label: '🤖 Skills' },
-    { id: 'workflows', label: '⚙️ Workflows' },
-    { id: 'workflow-instances', label: '📋 Instances' },
-    { id: 'workflow-builder', label: '🔨 Builder' },
-    { id: 'integrations', label: '🔌 Connect' },
-    { id: 'ideas', label: '💡 Ideas' },
-    { id: 'tasks', label: '✅ Tasks' },
-    {
-      id: 'tags',
-      label: `🏷 Tags${userTags.length > 0 ? ` (${userTags.length})` : ''}`,
-    },
-    { id: 'ai', label: '💬 AI Coach' },
-    { id: 'review', label: '📋 Review' },
-    {
-      id: 'approvals',
-      label: `🛡️ Approvals${pendingTrustCount > 0 ? ` (${pendingTrustCount})` : ''}`,
-    },
-    { id: 'provider-test', label: 'Provider Test' },
-    { id: 'diagnostics', label: 'Diagnostics' },
-    { id: 'export', label: '📤 Export' },
-  ];
-  const BRAIN_TABS =
-    getBehavior('ai_coach_tab', currentMode) === 'hidden'
-      ? BRAIN_TABS_ALL.filter((t) => t.id !== 'ai')
-      : BRAIN_TABS_ALL;
   const HUB_TABS = [
     { id: 'editor', label: '📝 Editor' },
     { id: 'overview', label: '📊 Overview' },
@@ -1893,37 +1866,30 @@ export default function TheBrain({
               WebkitOverflowScrolling: 'touch',
             }}
           >
-            {view === 'brain'
-              ? BRAIN_TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    ref={t.id === 'ai' ? aiCoachRef : null}
-                    style={{
-                      ...S.tab(mainTab === t.id),
-                      flexShrink: isMobile ? 0 : 'auto',
-                      padding: isMobile ? '10px 16px' : '7px 13px',
-                    }}
-                    onClick={() => {
-                      setMainTab(t.id);
-                      if (t.id !== 'command') setActiveAreaFilter(null);
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                ))
-              : HUB_TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    style={{
-                      ...S.tab(hubTab === t.id, '#10b981'),
-                      flexShrink: isMobile ? 0 : 'auto',
-                      padding: isMobile ? '10px 16px' : '7px 13px',
-                    }}
-                    onClick={() => setHubTab(t.id)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+            {view === 'brain' ? (
+              <MainNavigation
+                activeTab={mainTab}
+                onTabChange={(tabId) => {
+                  setMainTab(tabId);
+                  if (tabId !== 'command') setActiveAreaFilter(null);
+                }}
+                isMobile={isMobile}
+              />
+            ) : (
+              HUB_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  style={{
+                    ...S.tab(hubTab === t.id, '#10b981'),
+                    flexShrink: isMobile ? 0 : 'auto',
+                    padding: isMobile ? '10px 16px' : '7px 13px',
+                  }}
+                  onClick={() => setHubTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))
+            )}
             {view === 'hub' && hub && !isMobile && (
               <div
                 style={{
@@ -2773,7 +2739,7 @@ export default function TheBrain({
                 ? hubTabRef
                 : tourStep === 3
                   ? sessionTimerRef
-                  : aiCoachRef
+                  : brainTabRef
           }
           onNext={() => {
             if (tourStep === 1) setView('hub');
@@ -4054,6 +4020,17 @@ export default function TheBrain({
                 setModal,
                 setMainTab,
                 setView,
+                // Inner tab state (U1-03)
+                workInnerTab,
+                setWorkInnerTab,
+                automateInnerTab,
+                setAutomateInnerTab,
+                ideasInnerTab,
+                setIdeasInnerTab,
+                brainInnerTab,
+                setBrainInnerTab,
+                settingsInnerTab,
+                setSettingsInnerTab,
                 setBootstrapWiz,
                 setShowImportModal,
                 setShowGoalModal,
@@ -4095,6 +4072,8 @@ export default function TheBrain({
                 buildBrief,
                 copy,
                 showToast,
+                pendingTrustCount,
+                setPendingTrustCount,
               }}
             />
           </>

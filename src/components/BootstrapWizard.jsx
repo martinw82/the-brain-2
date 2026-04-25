@@ -3,8 +3,7 @@ import { C, S } from '../utils/constants.js';
 import {
   getWizardSteps,
   getPhaseConfig,
-  getFramework,
-  TEMPLATE_TO_FRAMEWORK,
+  FRAMEWORKS,
 } from '../utils/frameworkRegistry.js';
 
 const WIZARD_STEPS = [
@@ -31,7 +30,10 @@ const BootstrapWizard = ({ project, onComplete, onClose }) => {
 
   // Detect framework from project's phase (or default to 'buidl')
   const projectPhase = project?.phase || 'bootstrap';
-  const projectFramework = 'buidl'; // TODO: infer from template if available
+  const projectFramework =
+    Object.keys(FRAMEWORKS).find((key) =>
+      FRAMEWORKS[key].phases.some((p) => p.id === projectPhase)
+    ) || 'buidl';
 
   // Load wizard steps from registry based on phase
   const registrySteps = getWizardSteps(projectFramework, projectPhase);
