@@ -48,6 +48,7 @@ async function captureToREL(
 // Import handlers
 import handleStaging from './_lib/handlers/staging.js';
 import handleEntities from './_lib/handlers/entities.js';
+import handleRelExplorer from './_lib/handlers/relExplorer.js';
 import handleSessions from './_lib/handlers/sessions.js';
 import handleTasks from './_lib/handlers/tasks.js';
 import handleFiles from './_lib/handlers/files.js';
@@ -212,14 +213,14 @@ const HANDLERS = {
   ideas: handleStaging,
 
   // entities
-  rel: handleEntities,
-  entity: handleEntities,
-  'smart-dump': handleEntities,
-  synthesis: handleEntities,
-  temporal: handleEntities,
-  vector: handleEntities,
-  'rel-explorer': handleEntities,
-  areas: handleEntities,
+   rel: handleEntities,
+   entity: handleEntities,
+   'smart-dump': handleEntities,
+   synthesis: handleEntities,
+   temporal: handleEntities,
+   vector: handleEntities,
+   'rel-explorer': handleRelExplorer,
+   areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,
   contributions: handleEntities,

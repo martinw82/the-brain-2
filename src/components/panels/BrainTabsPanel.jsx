@@ -13,6 +13,7 @@ import { renderAIResponse } from '../URILink.jsx';
 import TasksPanel from './TasksPanel.jsx';
 import Dashboard from '../Dashboard.jsx';
 import InnerTabContainer from '../InnerTabContainer.jsx';
+import RelExplorerPanel from '../RelExplorerPanel.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -1181,6 +1182,7 @@ export default function BrainTabsPanel({ ctx }) {
               ? [{ id: 'ai', label: 'AI Coach' }]
               : []),
             { id: 'skills', label: 'Skills' },
+            { id: 'graph', label: 'Graph Explorer' },
           ]}
           activeTab={brainInnerTab}
           onTabChange={setBrainInnerTab}
@@ -1266,6 +1268,20 @@ export default function BrainTabsPanel({ ctx }) {
                     }
                   }}
                 />
+              </Suspense>
+            </div>
+          )}
+
+          {brainInnerTab === 'graph' && (
+            <div>
+              <Suspense
+                fallback={
+                  <div style={{ padding: 20, color: '#64748b' }}>
+                    Loading REL Explorer...
+                  </div>
+                }
+              >
+                <RelExplorerPanel ctx={ctx} />
               </Suspense>
             </div>
           )}
