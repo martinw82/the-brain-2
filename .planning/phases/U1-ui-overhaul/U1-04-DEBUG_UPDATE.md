@@ -77,16 +77,16 @@
 | U1-04-17 | Bootstrap Wizard framework inference wired | 2026-04-25 |
  | U1-04-06 | Integrate & fix REL Explorer graph view | 2026-04-25 |
  | U1-04-07 | Add bulk tag/link operations | 2026-04-26 |
+ | U1-04-12 | Delete unused `dumpParser.js` + tests | 2026-04-26 |
 
 ---
 
 ## 📊 Next Up (U1-04 Sprint — in order)
 
-1. **U1-04-12** — Delete unused `dumpParser.js` + tests ⬅ NOW
-2. **U1-04-13** — Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx`
-3. **U1-04-14** — Clean up unused imports in `TheBrain.jsx`
-4. **U1-04-15** — Remove orphaned test files from bundle
-5. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
+1. **U1-04-13** — Audit `EdgeEditor.jsx`, `CapabilitySelect.jsx`
+2. **U1-04-14** — Clean up unused imports in `TheBrain.jsx`
+3. **U1-04-15** — Remove orphaned test files from bundle
+4. **U1-04-11** — Remove orphaned `AICoach.jsx` (deferred — integration planned for later phase)
 
 ---
 
