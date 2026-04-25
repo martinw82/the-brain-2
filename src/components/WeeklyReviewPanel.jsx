@@ -378,7 +378,7 @@ Give a direct weekly review: what the numbers show, patterns you see, and the si
               <div style={S.statSub}>hours/night</div>
             </div>
             <div style={S.statCard}>
-              <div style={S.statLabel}>Shipped</div>
+              <div style={S.statLabel}>Processed</div>
               <div style={S.statVal}>{stats.staging_done ?? '—'}</div>
               <div style={S.statSub}>staging items</div>
             </div>

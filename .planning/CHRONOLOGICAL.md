@@ -1316,3 +1316,27 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - `src/components/panels/BrainTabsPanel.jsx` — destructured new props; added "No project" option to staging dropdown; replaced approve button with `handleApprove` routing; added approval modal
 
 ---
+
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-24 Follow-up
+
+### ✅ Fix: Allow staging items with no project
+
+**Problem:**
+- Staging creation dropdown required selecting a project — users could not create intake items without project assignment
+- This contradicted the "intake" concept where items may arrive without designated project
+
+**Fix Applied:**
+1. **UI** (`BrainTabsPanel.jsx`): Added `<option value="">No project (intake)</option>` as first select option
+2. **Backend** (`staging.js`): Removed `!pid` validation; now allows `project_id` as `NULL`
+3. **Hook** (`useStagingOps.js`): `addStaging` now sends `item.project || null` to backend
+
+**Files Changed:**
+- `src/components/panels/BrainTabsPanel.jsx`
+- `api/_lib/handlers/staging.js`
+- `src/hooks/useStagingOps.js`
+
+**Verification:**
+- Build: `npm run build` ✓
+- Prettier formatted
+
+---
