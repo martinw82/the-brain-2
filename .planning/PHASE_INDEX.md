@@ -430,7 +430,7 @@
 
 ### W1-04: Workflow → Task → Metric handoff
 
-- 
+-
 
 ---
 
@@ -442,13 +442,47 @@
 
 ### U1-01: Dashboard Widgets ✅
 
-- WidgetContainer: collapsible wrapper with localStorage persistence
-- NotificationWidget: unread count, dropdown list, mark all read bulk action
-- TodoSummaryWidget: incomplete tasks count, overdue warning, quick complete toggle
-- QuickActionsWidget: 6 action buttons (New Task, Capture File, Start Session, Parse Dump, Quick Note, Settings)
-- Dashboard: grid layout integrating 3 widgets + Smart Dump placeholder
-- Replaced BrainTabsPanel 'command' tab content with Dashboard
-- Added bulk `markAllRead` endpoint in notifications API
+**Summary:** `U1-01-SUMMARY.md` (widgets, handlers, integration, bug fixes)
+
+#### Deliverables
+
+- **WidgetContainer** — collapsible wrapper with localStorage persistence
+- **NotificationWidget** — unread count badge, dropdown list, mark all read bulk action
+- **TodoSummaryWidget** — incomplete task count, overdue warning, quick complete checkbox
+- **QuickActionsWidget** — 5 actions per plan: New Task (modal), Quick Dump (BrainDumpPanel), Run Workflow (tab), New Idea (modal), New Project (modal)
+- **Dashboard** — responsive grid layout (3 widgets + Smart Dump placeholder)
+- **BrainTabsPanel** — replaced 'command' tab content with Dashboard
+- **API** — added `PUT /api/data?resource=notifications&action=mark-all-read` handler
+
+#### Bug Fixes (10 critical issues)
+
+1. Duplicate Dashboard import line → removed
+2. WidgetContainer constants path (`../../` → `../`)
+3. Widgets constants path (`../` → `../../`)
+4. Widgets api.js path (`../` → `../../`)
+5. QuickActionsWidget missing WidgetContainer import → added
+6. QuickTagRow missing `inputVal` state → added `useState('')`
+7. NotificationWidget API call signature → `list(false, 20)`
+8. TodoSummaryWidget invalid status `'active'` → fetch all, filter client-side
+9. QuickTagRow S import inadvertently removed → restored
+10. QuickActionsWidget unused S import → removed
+
+#### Integration
+
+- TheBrain.jsx: imported BrainDumpPanel, added `modal === 'brain-dump'` rendering
+
+#### Key Files Created/Modified
+
+- New: WidgetContainer.jsx, Dashboard.jsx, 4 widget files
+- Modified: BrainTabsPanel.jsx (command tab), TheBrain.jsx (BrainDumpPanel modal), api/\_lib/handlers/notifications.js (bulk action)
+
+#### Verification
+
+- Build: npm run build ✓
+- Dev server: clean start, no errors
+- All quick actions verified: task modal, BrainDumpPanel modal, workflows tab, idea modal, project modal
+
+---
 
 ### U1-02: Widget Registry & State Management
 
@@ -465,6 +499,7 @@
 **Status:** ⏳ PENDING (planned post-U1)  
 **Plans:** 1 (S2-01)  
 **Rationale:** Phase S1 delivered the Smart Dump engine (BrainDumpPanel, auto-categorize, auto-linking) but it remains under-exposed in the UI. This phase will:
+
 - Integrate BrainDumpPanel into main workflow (e.g., Hub → Dump tab)
 - Add "Parse Dump" button with progress UI
 - Display extracted tasks/notes/staging items with reviewBeforeCreate option
@@ -509,15 +544,15 @@
 
 All core UI entities now use `brain://` scheme for taggability and consistency:
 
-| Entity | URI Pattern |
-|--------|-------------|
-| Project | `brain://project/{id}` |
-| Staging | `brain://staging/{id}` |
-| Idea | `brain://idea/{id}` |
-| Area | `brain://area/{id}` |
-| Goal | `brain://goal/{id}` |
-| File | `brain://project/{projectId}/file/{path}` |
-| Task | `task:{id}` (legacy) |
+| Entity  | URI Pattern                               |
+| ------- | ----------------------------------------- |
+| Project | `brain://project/{id}`                    |
+| Staging | `brain://staging/{id}`                    |
+| Idea    | `brain://idea/{id}`                       |
+| Area    | `brain://area/{id}`                       |
+| Goal    | `brain://goal/{id}`                       |
+| File    | `brain://project/{projectId}/file/{path}` |
+| Task    | `task:{id}` (legacy)                      |
 
 Base REL types (Note, Person, Organisation, Asset, Campaign, Revenue_Event, Review, Metric) continue to use colon-delimited URIs (e.g., `note:domain:id`).
 
@@ -537,6 +572,5 @@ Base REL types (Note, Person, Organisation, Asset, Campaign, Revenue_Event, Revi
 - Documentation: `docs/REL_INDEX.md`, `SYSTEM_REFERENCE_V2.md`, `.planning/codebase/ARCHITECTURE.md`, `src/uri.js`
 
 ---
-
 
 _Last updated: 2026-04-25_

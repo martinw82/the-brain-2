@@ -1,59 +1,56 @@
-## Session: 2026-04-25 — Phase 10 Tag System Unification ✅ COMPLETE
+## Session: 2026-04-25 — Phase U1-01 Dashboard Widgets ✅ COMPLETE
 
-**Alignment:** YES — Full alignment to Anchor + Contract. All tag operations now REL-only with canonical brain:// URIs.
+**Alignment:** YES — Dashboard widgets implemented per U1-01 plan; bug fixes completed.
 
 **What Was Done:**
 
-### Crash Recovery (First Pass)
-- Identified 8 fatal bugs in uncommitted work (duplicate key, URI mismatches, migration errors, deprecated API usage, cache key issues)
-- Fixed all blockers; committed three sequential updates (969a9ac → 3f1fae7 → 1624647)
+### U1-01 Implementation (Dashboard Widgets)
 
-### Core Implementation (Phase 10-01, 10-02, 10-03)
+- Created `WidgetContainer.jsx` — collapsible wrapper with localStorage persistence
+- Created `NotificationWidget.jsx` — unread count, list, mark all read (bulk endpoint added)
+- Created `TodoSummaryWidget.jsx` — incomplete tasks, overdue warning, quick complete
+- Created `QuickActionsWidget.jsx` — 5 actions: New Task, Quick Dump, Run Workflow, New Idea, New Project
+- Created `Dashboard.jsx` — grid layout with 3 widgets + Smart Dump placeholder
+- Updated `BrainTabsPanel.jsx` — replaced 'command' tab content with Dashboard
+- Added bulk `markAllRead` endpoint in `api/_lib/handlers/notifications.js`
 
-**1. URI Scheme Standardization**
-- Adopted `brain://type/id` for all core UI entities (Project, Staging, Idea, Area, Goal, File)
-- Updated every entity creation handler: projects.js, staging.js, entities.js (Area/Goal)
-- Verified consistency across codebase (useTagOps, api.js, handlers, cache)
+### Bug Fixes (Critical, blocking UI)
 
-**2. Migration Infrastructure**
-- Rewrote `scripts/migrate-entity-tags.js` (correct schema, proper URIs, auto-create parent rel_entities, INSERT IGNORE)
-- Migration ready for execution after backup (dry-run validated)
+1. **Duplicate Dashboard import** — removed duplicate line in BrainTabsPanel
+2. **Import path errors** — corrected constants/api.js import paths in all widget files:
+   - WidgetContainer: `../utils/constants.js` (was `../../`)
+   - Widgets: `../../utils/constants.js` and `../../api.js` (was `../`)
+3. **Missing WidgetContainer import** — added to QuickActionsWidget
+4. **Missing inputVal state** — added `useState('')` to QuickTagRow (caused `inputVal is not defined`)
+5. **Unused S import** — removed from NotificationWidget, TodoSummaryWidget, QuickActionsWidget; restored to QuickTagRow (uses `S.input`)
+6. **API call signature** — NotificationWidget: `notificationsApi.list(false, 20)` (was passing object)
+7. **Invalid status filter** — TodoSummaryWidget: removed `status: 'active'` (not in ENUM), now filters client-side
+8. **QuickActions tab mismatches** — aligned with U1-01 plan:
+   - New Task → opens task modal (no tab switch)
+   - Quick Dump → opens BrainDumpPanel modal (added to TheBrain.jsx)
+   - Run Workflow → switches to 'workflows' tab
+   - New Idea → opens idea modal
+   - New Project → opens new-project modal
 
-**3. Full Deprecation of Legacy entity_tags Stack**
-- Removed `listEntityTags`, `attachByName`, `detach` from `src/api.js`
-- Removed `'entity-tags'` route from `api/data.js`
-- Removed `entity-tags` handler block from `api/_lib/handlers/entities.js`
-- Updated `useMetadata.js` to use `attachByUri` + reload
-- Cleaned up cache: `entityTags` → `relEntityTags`
-- Zero references to deprecated APIs remain in source
+### Documentation Updates
 
-**4. Documentation Updates**
-- `docs/REL_INDEX.md`: Core Entities table + URI Format Reference updated
-- `SYSTEM_REFERENCE_V2.md`: Section 9 rewritten with Phase 10 URIs
-- `.planning/codebase/ARCHITECTURE.md`: Added `brain://area/{id}`
-- `src/uri.js`: JSDoc updated
-- `PHASE_INDEX.md`: Marked Phase 10 ✅ COMPLETE with detailed summary
-- `STATE.md`: Updated position
-- `10-SUMMARY.md`: Comprehensive completion report created
+- `PHASE_INDEX.md`: Marked U1-01 ✅ COMPLETE; added T2 (Tasks Tab) summary; noted W1 complete
+- `STATE.md`: Advanced to U1-01 complete; updated phase table (T2 now complete 5/5)
 
 **Verification:**
-- Build: `npm run build` ✓ (117 modules)
-- Tests: 76 passing (core logic intact)
-- Format: Prettier ✓
-- No grep hits for `listEntityTags` or `attachByName` in src/
 
-**Files Changed:** 30+ files across API, frontend, scripts, docs.
+- Build: `npm run build` ✓
+- Lint: No blocking errors in changed files
+- Vite dev server: starts clean, no errors
+- All commits pushed to origin/main
 
----
+**Current State:**
 
-**Deployment Instructions:**
+- Phase U1-01 complete and deployed
+- Next: U1-02 Widget Registry & State Management (per U1 plan)
 
-1. **Backup DB** (mandatory)
-2. Run migration: `node scripts/migrate-entity-tags.js --verbose`
-3. Deploy code to production
-4. QA: tag a Project, Staging, Idea, Area, Goal; verify tags appear and persist
-5. If validation passes, run migration v43 to drop `entity_tags` table (already in migrate.js)
-6. Mark Phase 10 CLOSED in next session
+**Open Questions:**
 
-**Next:** Await DBA to execute migration; then proceed to Phase T2 (Tasks Tab Overhaul) or S1 (Intelligent Sorting).
-
+- Notifications empty — expected if no system events generated yet (workflow completions, task due, staging ready)
+- TodoSummaryWidget shows UI tasks only; REL tasks excluded (by design — Tasks tab shows merged UI+REL)
+- Settings no longer accessed via Quick Actions (plan doesn't include it); could be added in future phase

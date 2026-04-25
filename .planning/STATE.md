@@ -36,7 +36,7 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 Phase: U1-01 — Dashboard Widgets ✅ COMPLETE
 Status: Complete — advancing to U1-02 Widget Registry
-Last activity: 2026-04-25 -- Implemented U1-01 Dashboard widgets (Notification, Todo, Quick Actions); added bulk mark-all-read; updated planning docs; committed and pushed
+Last activity: 2026-04-25 — Implemented U1-01 Dashboard widgets; fixed QuickTagRow, import paths, API mismatches; updated planning docs; committed and pushed
 
 ### Completed Phases
 
