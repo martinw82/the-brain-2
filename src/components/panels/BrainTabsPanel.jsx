@@ -14,6 +14,7 @@ import TasksPanel from './TasksPanel.jsx';
 import Dashboard from '../Dashboard.jsx';
 import InnerTabContainer from '../InnerTabContainer.jsx';
 import RelExplorerPanel from '../RelExplorerPanel.jsx';
+import BulkActionBar from '../BulkActionBar.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -34,7 +35,14 @@ import {
 } from '../../utils/constants.js';
 import { calcHealth } from '../../utils/projectFactory.js';
 import { BOOTSTRAP_STEPS } from '../SkillsWorkflows.jsx';
-import { token, ai, tasks as tasksApi, ideas as ideasApi } from '../../api.js';
+import {
+  token,
+  ai,
+  tasks as tasksApi,
+  ideas as ideasApi,
+  tags as tagsApi,
+  links as linksApi,
+} from '../../api.js';
 
 /**
  * BrainTabsPanel — all mainTab content panels.
@@ -54,7 +62,9 @@ export default function BrainTabsPanel({ ctx }) {
     tasks,
     tasksLoading,
     userTags = [],
+    setUserTags,
     relEntityTags = [],
+    setRelEntityTags,
     integrations,
     isMobile,
     areaStats,
@@ -131,11 +141,28 @@ export default function BrainTabsPanel({ ctx }) {
     buildBrief,
     copy,
     showToast,
+    showUndoableToast,
     pendingTrustCount,
     setPendingTrustCount,
   } = ctx;
 
   const [showAllTasks, setShowAllTasks] = useState(false);
+  const [selectedStagingIds, setSelectedStagingIds] = useState([]);
+  const [selectedIdeaIds, setSelectedIdeaIds] = useState([]);
+
+  // Bulk link form state for staging and ideas
+  const [stagingLinkFormVisible, setStagingLinkFormVisible] = useState(false);
+  const [stagingLinkForm, setStagingLinkForm] = useState({
+    targetType: 'project',
+    targetId: '',
+    relationship: 'related',
+  });
+  const [ideasLinkFormVisible, setIdeasLinkFormVisible] = useState(false);
+  const [ideasLinkForm, setIdeasLinkForm] = useState({
+    targetType: 'project',
+    targetId: '',
+    relationship: 'related',
+  });
 
   // ── STAGING APPROVAL HANDLER ─────────────────────────────────
   const handleApprove = (item) => {
@@ -545,6 +572,207 @@ export default function BrainTabsPanel({ ctx }) {
                 assigned to a project also appear in that project's{' '}
                 <strong>Review</strong> tab.
               </div>
+              {/* Bulk Action Bar for staging */}
+              {selectedStagingIds.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <BulkActionBar
+                    selectedCount={selectedStagingIds.length}
+                    onTagAction={async (tagName) => {
+                      const uris = selectedStagingIds.map(
+                        (id) => `brain://staging/${id}`
+                      );
+                      const res = await tagsApi.bulk(
+                        'attach',
+                        tagName,
+                        null,
+                        uris
+                      );
+                      const tagId = res.tag_id;
+                      const newEntries = selectedStagingIds.map((id) => ({
+                        uri: `brain://staging/${id}`,
+                        tag: tagName,
+                        tag_id: tagId,
+                        color: '#3b82f6',
+                      }));
+                      setRelEntityTags((prev) => [...prev, ...newEntries]);
+                      // Update userTags if this tag is new
+                      setUserTags((prev) =>
+                        prev.find((t) => t.name === tagName)
+                          ? prev
+                          : [
+                              ...prev,
+                              { id: tagId, name: tagName, color: '#3b82f6' },
+                            ]
+                      );
+                      showUndoableToast(
+                        `Tagged ${selectedStagingIds.length} staging items`,
+                        async () => {
+                          await tagsApi.bulk('detach', tagName, null, uris);
+                          setRelEntityTags((prev) =>
+                            prev.filter(
+                              (et) =>
+                                !newEntries.some(
+                                  (ne) => ne.uri === et.uri && ne.tag === et.tag
+                                )
+                            )
+                          );
+                        }
+                      );
+                      setSelectedStagingIds([]);
+                    }}
+                    onLinkAction={() => setStagingLinkFormVisible(true)}
+                    onClear={() => setSelectedStagingIds([])}
+                  />
+                  {stagingLinkFormVisible && (
+                    <div
+                      style={{
+                        ...S.card(false),
+                        marginTop: 8,
+                        padding: 10,
+                        display: 'flex',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        alignItems: 'flex-end',
+                      }}
+                    >
+                      <div>
+                        <span style={S.label()}>Target Type</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.targetType}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              targetType: e.target.value,
+                              targetId: '',
+                            }))
+                          }
+                        >
+                          <option value="project">Project</option>
+                          <option value="idea">Idea</option>
+                          <option value="staging">Staging Item</option>
+                          <option value="goal">Goal</option>
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Target Entity</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.targetId}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              targetId: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="">Select...</option>
+                          {stagingLinkForm.targetType === 'project' &&
+                            projects
+                              .filter((p) => p.id !== hubId)
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.emoji} {p.name}
+                                </option>
+                              ))}
+                          {stagingLinkForm.targetType === 'idea' &&
+                            ideas.map((i) => (
+                              <option key={i.id} value={i.id}>
+                                {i.title}
+                              </option>
+                            ))}
+                          {stagingLinkForm.targetType === 'staging' &&
+                            staging.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          {stagingLinkForm.targetType === 'goal' &&
+                            goals.map((g) => (
+                              <option key={g.id} value={g.id}>
+                                {g.title}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Relationship</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.relationship}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              relationship: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="related">Related</option>
+                          <option value="parent">Parent of</option>
+                          <option value="child">Child of</option>
+                          <option value="supports">Supports</option>
+                          <option value="blocks">Blocks</option>
+                        </select>
+                      </div>
+                      <button
+                        style={S.btn('primary')}
+                        onClick={async () => {
+                          const { targetType, targetId, relationship } =
+                            stagingLinkForm;
+                          if (!targetId) {
+                            showToast('Select a target');
+                            return;
+                          }
+                          const linkDefs = selectedStagingIds.map(
+                            (sourceId) => ({
+                              source_type: 'staging',
+                              source_id: sourceId,
+                              target_type: targetType,
+                              target_id: targetId,
+                              relationship,
+                            })
+                          );
+                          try {
+                            const res = await linksApi.bulk(linkDefs);
+                            showUndoableToast(
+                              `Created ${res.count} links`,
+                              async () => {
+                                for (const linkId of res.ids) {
+                                  await linksApi.delete(linkId);
+                                }
+                              }
+                            );
+                            setSelectedStagingIds([]);
+                            setStagingLinkFormVisible(false);
+                            setStagingLinkForm({
+                              targetType: 'project',
+                              targetId: '',
+                              relationship: 'related',
+                            });
+                          } catch (e) {
+                            showToast('Link creation failed');
+                          }
+                        }}
+                      >
+                        Create {selectedStagingIds.length} Links
+                      </button>
+                      <button
+                        style={S.btn('ghost')}
+                        onClick={() => {
+                          setStagingLinkFormVisible(false);
+                          setStagingLinkForm({
+                            targetType: 'project',
+                            targetId: '',
+                            relationship: 'related',
+                          });
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
               {['in-review', 'approved', 'deferred', 'rejected'].map((sk) => {
                 const items = staging.filter((s) => s.status === sk);
                 if (!items.length && sk !== 'in-review') return null;
@@ -582,6 +810,19 @@ export default function BrainTabsPanel({ ctx }) {
                             marginBottom: 5,
                           }}
                         >
+                          <input
+                            type="checkbox"
+                            checked={selectedStagingIds.includes(item.id)}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              setSelectedStagingIds((prev) =>
+                                prev.includes(item.id)
+                                  ? prev.filter((id) => id !== item.id)
+                                  : [...prev, item.id]
+                              );
+                            }}
+                            style={{ accentColor: C.blue }}
+                          />
                           <div
                             style={{
                               display: 'flex',
@@ -820,6 +1061,204 @@ export default function BrainTabsPanel({ ctx }) {
                   revenue.
                 </div>
               </div>
+              {/* Bulk Action Bar for ideas */}
+              {selectedIdeaIds.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <BulkActionBar
+                    selectedCount={selectedIdeaIds.length}
+                    onTagAction={async (tagName) => {
+                      const uris = selectedIdeaIds.map(
+                        (id) => `brain://idea/${id}`
+                      );
+                      const res = await tagsApi.bulk(
+                        'attach',
+                        tagName,
+                        null,
+                        uris
+                      );
+                      const tagId = res.tag_id;
+                      const newEntries = selectedIdeaIds.map((id) => ({
+                        uri: `brain://idea/${id}`,
+                        tag: tagName,
+                        tag_id: tagId,
+                        color: '#3b82f6',
+                      }));
+                      setRelEntityTags((prev) => [...prev, ...newEntries]);
+                      setUserTags((prev) =>
+                        prev.find((t) => t.name === tagName)
+                          ? prev
+                          : [
+                              ...prev,
+                              { id: tagId, name: tagName, color: '#3b82f6' },
+                            ]
+                      );
+                      showUndoableToast(
+                        `Tagged ${selectedIdeaIds.length} ideas`,
+                        async () => {
+                          await tagsApi.bulk('detach', tagName, null, uris);
+                          setRelEntityTags((prev) =>
+                            prev.filter(
+                              (et) =>
+                                !newEntries.some(
+                                  (ne) => ne.uri === et.uri && ne.tag === et.tag
+                                )
+                            )
+                          );
+                        }
+                      );
+                      setSelectedIdeaIds([]);
+                    }}
+                    onLinkAction={() => setIdeasLinkFormVisible(true)}
+                    onClear={() => setSelectedIdeaIds([])}
+                  />
+                  {ideasLinkFormVisible && (
+                    <div
+                      style={{
+                        ...S.card(false),
+                        marginTop: 8,
+                        padding: 10,
+                        display: 'flex',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        alignItems: 'flex-end',
+                      }}
+                    >
+                      <div>
+                        <span style={S.label()}>Target Type</span>
+                        <select
+                          style={S.sel}
+                          value={ideasLinkForm.targetType}
+                          onChange={(e) =>
+                            setIdeasLinkForm((f) => ({
+                              ...f,
+                              targetType: e.target.value,
+                              targetId: '',
+                            }))
+                          }
+                        >
+                          <option value="project">Project</option>
+                          <option value="idea">Idea</option>
+                          <option value="staging">Staging Item</option>
+                          <option value="goal">Goal</option>
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Target Entity</span>
+                        <select
+                          style={S.sel}
+                          value={ideasLinkForm.targetId}
+                          onChange={(e) =>
+                            setIdeasLinkForm((f) => ({
+                              ...f,
+                              targetId: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="">Select...</option>
+                          {ideasLinkForm.targetType === 'project' &&
+                            projects
+                              .filter((p) => true) // no hubId exclusion needed maybe
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.emoji} {p.name}
+                                </option>
+                              ))}
+                          {ideasLinkForm.targetType === 'idea' &&
+                            ideas.map((i) => (
+                              <option key={i.id} value={i.id}>
+                                {i.title}
+                              </option>
+                            ))}
+                          {ideasLinkForm.targetType === 'staging' &&
+                            staging.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          {ideasLinkForm.targetType === 'goal' &&
+                            goals.map((g) => (
+                              <option key={g.id} value={g.id}>
+                                {g.title}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Relationship</span>
+                        <select
+                          style={S.sel}
+                          value={ideasLinkForm.relationship}
+                          onChange={(e) =>
+                            setIdeasLinkForm((f) => ({
+                              ...f,
+                              relationship: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="related">Related</option>
+                          <option value="parent">Parent of</option>
+                          <option value="child">Child of</option>
+                          <option value="supports">Supports</option>
+                          <option value="blocks">Blocks</option>
+                        </select>
+                      </div>
+                      <button
+                        style={S.btn('primary')}
+                        onClick={async () => {
+                          const { targetType, targetId, relationship } =
+                            ideasLinkForm;
+                          if (!targetId) {
+                            showToast('Select a target');
+                            return;
+                          }
+                          const linkDefs = selectedIdeaIds.map((sourceId) => ({
+                            source_type: 'idea',
+                            source_id: sourceId,
+                            target_type: targetType,
+                            target_id: targetId,
+                            relationship,
+                          }));
+                          try {
+                            const res = await linksApi.bulk(linkDefs);
+                            showUndoableToast(
+                              `Created ${res.count} links`,
+                              async () => {
+                                for (const linkId of res.ids) {
+                                  await linksApi.delete(linkId);
+                                }
+                              }
+                            );
+                            setSelectedIdeaIds([]);
+                            setIdeasLinkFormVisible(false);
+                            setIdeasLinkForm({
+                              targetType: 'project',
+                              targetId: '',
+                              relationship: 'related',
+                            });
+                          } catch (e) {
+                            showToast('Link creation failed');
+                          }
+                        }}
+                      >
+                        Create {selectedIdeaIds.length} Links
+                      </button>
+                      <button
+                        style={S.btn('ghost')}
+                        onClick={() => {
+                          setIdeasLinkFormVisible(false);
+                          setIdeasLinkForm({
+                            targetType: 'project',
+                            targetId: '',
+                            relationship: 'related',
+                          });
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
               {ideas.map((idea) => (
                 <div
                   key={idea.id}
@@ -830,6 +1269,19 @@ export default function BrainTabsPanel({ ctx }) {
                     gap: 10,
                   }}
                 >
+                  <input
+                    type="checkbox"
+                    checked={selectedIdeaIds.includes(idea.id)}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      setSelectedIdeaIds((prev) =>
+                        prev.includes(idea.id)
+                          ? prev.filter((id) => id !== idea.id)
+                          : [...prev, idea.id]
+                      );
+                    }}
+                    style={{ accentColor: C.blue }}
+                  />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 11, color: C.text }}>
                       {idea.title}

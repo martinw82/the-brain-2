@@ -39,6 +39,7 @@ import HealthCheck from '../HealthCheck.jsx';
 import FileSummaryViewer from '../FileSummaryViewer.jsx';
 import FolderSyncSetup from '../FolderSyncSetup.jsx';
 import { BadgeStatus, HealthBar, Dots } from '../UI/SmallComponents.jsx';
+import BulkActionBar from '../BulkActionBar.jsx';
 import {
   projects as projectsApi,
   comments as commentsApi,
@@ -62,6 +63,7 @@ export default function HubEditorPanel({ ctx }) {
     staging,
     areas,
     goals,
+    ideas,
     templates,
     tasks,
     tasksLoading,
@@ -116,7 +118,9 @@ export default function HubEditorPanel({ ctx }) {
     moveToFolder,
     QuickTagRow,
     userTags,
+    setUserTags,
     relEntityTags,
+    setRelEntityTags,
     attachTag,
     detachTag,
     fetchMetadata,
@@ -124,11 +128,21 @@ export default function HubEditorPanel({ ctx }) {
     requestAiSuggestions,
     acceptAiSuggestion,
     showToast,
+    showUndoableToast,
     fmtTime,
   } = ctx;
 
   // ── FILE UPLOAD INPUT REF ───────────────────────────────────
   const fileInputRef = useRef(null);
+
+  // Bulk selection state for review tab
+  const [selectedReviewIds, setSelectedReviewIds] = useState([]);
+  const [reviewLinkFormVisible, setReviewLinkFormVisible] = useState(false);
+  const [reviewLinkForm, setReviewLinkForm] = useState({
+    targetType: 'project',
+    targetId: '',
+    relationship: 'related',
+  });
 
   const commKey = `${hubId}:${hub.activeFile}`;
   const fileComs = comments[commKey] || [];
@@ -775,6 +789,191 @@ export default function HubEditorPanel({ ctx }) {
             </select>
           </div>
 
+          {/* Bulk Action Bar for Review items */}
+          {selectedReviewIds.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <BulkActionBar
+                selectedCount={selectedReviewIds.length}
+                onTagAction={async (tagName) => {
+                  const uris = selectedReviewIds.map(
+                    (id) => `brain://staging/${id}`
+                  );
+                  await tagsApi.bulk('attach', tagName, null, uris);
+                  const newEntries = selectedReviewIds.map((id) => ({
+                    uri: `brain://staging/${id}`,
+                    tag: tagName,
+                    tag_id: null,
+                    color: '#3b82f6',
+                  }));
+                  setRelEntityTags((prev) => [...prev, ...newEntries]);
+                  showUndoableToast(
+                    `Tagged ${selectedReviewIds.length} review items`,
+                    async () => {
+                      await tagsApi.bulk('detach', tagName, null, uris);
+                      setRelEntityTags((prev) =>
+                        prev.filter(
+                          (et) =>
+                            !newEntries.some(
+                              (ne) => ne.uri === et.uri && ne.tag === et.tag
+                            )
+                        )
+                      );
+                    }
+                  );
+                  setSelectedReviewIds([]);
+                }}
+                onLinkAction={() => setReviewLinkFormVisible(true)}
+                onClear={() => setSelectedReviewIds([])}
+              />
+              {reviewLinkFormVisible && (
+                <div
+                  style={{
+                    ...S.card(false),
+                    marginTop: 8,
+                    padding: 10,
+                    display: 'flex',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                    alignItems: 'flex-end',
+                  }}
+                >
+                  <div>
+                    <span style={S.label()}>Target Type</span>
+                    <select
+                      style={S.sel}
+                      value={reviewLinkForm.targetType}
+                      onChange={(e) =>
+                        setReviewLinkForm((f) => ({
+                          ...f,
+                          targetType: e.target.value,
+                          targetId: '',
+                        }))
+                      }
+                    >
+                      <option value="project">Project</option>
+                      <option value="idea">Idea</option>
+                      <option value="staging">Staging Item</option>
+                      <option value="goal">Goal</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span style={S.label()}>Target Entity</span>
+                    <select
+                      style={S.sel}
+                      value={reviewLinkForm.targetId}
+                      onChange={(e) =>
+                        setReviewLinkForm((f) => ({
+                          ...f,
+                          targetId: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="">Select...</option>
+                      {reviewLinkForm.targetType === 'project' &&
+                        projects
+                          .filter((p) => p.id !== hubId)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.emoji} {p.name}
+                            </option>
+                          ))}
+                      {reviewLinkForm.targetType === 'idea' &&
+                        ideas.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.title}
+                          </option>
+                        ))}
+                      {reviewLinkForm.targetType === 'staging' &&
+                        staging.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      {reviewLinkForm.targetType === 'goal' &&
+                        goals.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.title}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div>
+                    <span style={S.label()}>Relationship</span>
+                    <select
+                      style={S.sel}
+                      value={reviewLinkForm.relationship}
+                      onChange={(e) =>
+                        setReviewLinkForm((f) => ({
+                          ...f,
+                          relationship: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="related">Related</option>
+                      <option value="parent">Parent of</option>
+                      <option value="child">Child of</option>
+                      <option value="supports">Supports</option>
+                      <option value="blocks">Blocks</option>
+                    </select>
+                  </div>
+                  <button
+                    style={S.btn('primary')}
+                    onClick={async () => {
+                      const { targetType, targetId, relationship } =
+                        reviewLinkForm;
+                      if (!targetId) {
+                        showToast('Select a target');
+                        return;
+                      }
+                      const linkDefs = selectedReviewIds.map((sourceId) => ({
+                        source_type: 'staging',
+                        source_id: sourceId,
+                        target_type: targetType,
+                        target_id: targetId,
+                        relationship,
+                      }));
+                      try {
+                        const res = await linksApi.bulk(linkDefs);
+                        showUndoableToast(
+                          `Created ${res.count} links`,
+                          async () => {
+                            for (const linkId of res.ids) {
+                              await linksApi.delete(linkId);
+                            }
+                          }
+                        );
+                        setSelectedReviewIds([]);
+                        setReviewLinkFormVisible(false);
+                        setReviewLinkForm({
+                          targetType: 'project',
+                          targetId: '',
+                          relationship: 'related',
+                        });
+                      } catch (e) {
+                        showToast('Link creation failed');
+                      }
+                    }}
+                  >
+                    Create {selectedReviewIds.length} Links
+                  </button>
+                  <button
+                    style={S.btn('ghost')}
+                    onClick={() => {
+                      setReviewLinkFormVisible(false);
+                      setReviewLinkForm({
+                        targetType: 'project',
+                        targetId: '',
+                        relationship: 'related',
+                      });
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {(() => {
             const filtered = staging
               .filter((s) => s.project === hubId)
@@ -1097,6 +1296,19 @@ export default function HubEditorPanel({ ctx }) {
                   marginBottom: 6,
                 }}
               >
+                <input
+                  type="checkbox"
+                  checked={selectedReviewIds.includes(item.id)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSelectedReviewIds((prev) =>
+                      prev.includes(item.id)
+                        ? prev.filter((id) => id !== item.id)
+                        : [...prev, item.id]
+                    );
+                  }}
+                  style={{ accentColor: C.blue }}
+                />
                 <div
                   style={{
                     display: 'flex',

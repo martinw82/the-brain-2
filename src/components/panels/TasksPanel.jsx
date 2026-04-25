@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
 import { C, S } from '../../utils/constants.js';
+import BulkActionBar from '../BulkActionBar.jsx';
+import { tags as tagsApi, links as linksApi } from '../../api.js';
 
 export default function TasksPanel({ ctx }) {
   const {
@@ -11,13 +13,19 @@ export default function TasksPanel({ ctx }) {
     completeTask,
     deleteTask,
     projects,
+    ideas,
+    goals,
+    staging,
     showToast,
+    showUndoableToast,
     setShowTaskModal,
     setTaskForm,
     setTaskAgents,
     QuickTagRow,
     userTags,
+    setUserTags,
     relEntityTags,
+    setRelEntityTags,
     attachTag,
     detachTag,
   } = ctx;
@@ -27,6 +35,15 @@ export default function TasksPanel({ ctx }) {
   const [filterAssignee, setFilterAssignee] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('due_date');
+
+  // Bulk selection
+  const [selectedTaskIds, setSelectedTaskIds] = useState([]);
+  const [taskLinkFormVisible, setTaskLinkFormVisible] = useState(false);
+  const [taskLinkForm, setTaskLinkForm] = useState({
+    targetType: 'project',
+    targetId: '',
+    relationship: 'related',
+  });
 
   // Compute filtered and sorted tasks
   const filteredTasks = useMemo(() => {
@@ -178,6 +195,202 @@ export default function TasksPanel({ ctx }) {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {/* Bulk Action Bar for tasks */}
+          {selectedTaskIds.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <BulkActionBar
+                selectedCount={selectedTaskIds.length}
+                onTagAction={async (tagName) => {
+                  const uris = selectedTaskIds.map((id) => `task:${id}`);
+                  const res = await tagsApi.bulk('attach', tagName, null, uris);
+                  const tagId = res.tag_id;
+                  const newEntries = selectedTaskIds.map((id) => ({
+                    uri: `task:${id}`,
+                    tag: tagName,
+                    tag_id: tagId,
+                    color: '#3b82f6',
+                  }));
+                  setRelEntityTags((prev) => [...prev, ...newEntries]);
+                  setUserTags((prev) =>
+                    prev.find((t) => t.name === tagName)
+                      ? prev
+                      : [
+                          ...prev,
+                          { id: tagId, name: tagName, color: '#3b82f6' },
+                        ]
+                  );
+                  showUndoableToast(
+                    `Tagged ${selectedTaskIds.length} tasks`,
+                    async () => {
+                      await tagsApi.bulk('detach', tagName, null, uris);
+                      setRelEntityTags((prev) =>
+                        prev.filter(
+                          (et) =>
+                            !newEntries.some(
+                              (ne) => ne.uri === et.uri && ne.tag === et.tag
+                            )
+                        )
+                      );
+                    }
+                  );
+                  setSelectedTaskIds([]);
+                }}
+                onLinkAction={() => setTaskLinkFormVisible(true)}
+                onClear={() => setSelectedTaskIds([])}
+              />
+              {taskLinkFormVisible && (
+                <div
+                  style={{
+                    ...S.card(false),
+                    marginTop: 8,
+                    padding: 10,
+                    display: 'flex',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                    alignItems: 'flex-end',
+                  }}
+                >
+                  <div>
+                    <span style={S.label()}>Target Type</span>
+                    <select
+                      style={S.sel}
+                      value={taskLinkForm.targetType}
+                      onChange={(e) =>
+                        setTaskLinkForm((f) => ({
+                          ...f,
+                          targetType: e.target.value,
+                          targetId: '',
+                        }))
+                      }
+                    >
+                      <option value="project">Project</option>
+                      <option value="idea">Idea</option>
+                      <option value="task">Task</option>
+                      <option value="staging">Staging Item</option>
+                      <option value="goal">Goal</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span style={S.label()}>Target Entity</span>
+                    <select
+                      style={S.sel}
+                      value={taskLinkForm.targetId}
+                      onChange={(e) =>
+                        setTaskLinkForm((f) => ({
+                          ...f,
+                          targetId: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="">Select...</option>
+                      {taskLinkForm.targetType === 'project' &&
+                        projects.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.emoji} {p.name}
+                          </option>
+                        ))}
+                      {taskLinkForm.targetType === 'idea' &&
+                        ideas.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.title}
+                          </option>
+                        ))}
+                      {taskLinkForm.targetType === 'task' &&
+                        tasks.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.title}
+                          </option>
+                        ))}
+                      {taskLinkForm.targetType === 'staging' &&
+                        staging.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      {taskLinkForm.targetType === 'goal' &&
+                        goals.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.title}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div>
+                    <span style={S.label()}>Relationship</span>
+                    <select
+                      style={S.sel}
+                      value={taskLinkForm.relationship}
+                      onChange={(e) =>
+                        setTaskLinkForm((f) => ({
+                          ...f,
+                          relationship: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="related">Related</option>
+                      <option value="parent">Parent of</option>
+                      <option value="child">Child of</option>
+                      <option value="supports">Supports</option>
+                      <option value="blocks">Blocks</option>
+                    </select>
+                  </div>
+                  <button
+                    style={S.btn('primary')}
+                    onClick={async () => {
+                      const { targetType, targetId, relationship } =
+                        taskLinkForm;
+                      if (!targetId) {
+                        showToast('Select a target');
+                        return;
+                      }
+                      const linkDefs = selectedTaskIds.map((sourceId) => ({
+                        source_type: 'task',
+                        source_id: sourceId,
+                        target_type: targetType,
+                        target_id: targetId,
+                        relationship,
+                      }));
+                      try {
+                        const res = await linksApi.bulk(linkDefs);
+                        showUndoableToast(
+                          `Created ${res.count} links`,
+                          async () => {
+                            for (const linkId of res.ids) {
+                              await linksApi.delete(linkId);
+                            }
+                          }
+                        );
+                        setSelectedTaskIds([]);
+                        setTaskLinkFormVisible(false);
+                        setTaskLinkForm({
+                          targetType: 'project',
+                          targetId: '',
+                          relationship: 'related',
+                        });
+                      } catch (e) {
+                        showToast('Link creation failed');
+                      }
+                    }}
+                  >
+                    Create {selectedTaskIds.length} Links
+                  </button>
+                  <button
+                    style={S.btn('ghost')}
+                    onClick={() => {
+                      setTaskLinkFormVisible(false);
+                      setTaskLinkForm({
+                        targetType: 'project',
+                        targetId: '',
+                        relationship: 'related',
+                      });
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {filteredTasks.map((task) => {
             const isOverdue =
               task.due_date &&
@@ -214,13 +427,16 @@ export default function TasksPanel({ ctx }) {
               >
                 <input
                   type="checkbox"
-                  checked={task.status === 'complete'}
-                  onChange={() => {
-                    if (task.status !== 'complete') {
-                      completeTask(task.id);
-                    }
+                  checked={selectedTaskIds.includes(task.id)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    setSelectedTaskIds((prev) =>
+                      prev.includes(task.id)
+                        ? prev.filter((id) => id !== task.id)
+                        : [...prev, task.id]
+                    );
                   }}
-                  style={{ marginTop: 2 }}
+                  style={{ accentColor: C.blue }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div

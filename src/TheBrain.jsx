@@ -335,6 +335,7 @@ export default function TheBrain({
   });
 
   const showToast = (msg) => setToast({ msg });
+  const showUndoableToast = (msg, undoFn) => setToast({ msg, onUndo: undoFn });
 
   // ── STAGING APPROVAL HANDLER ─────────────────────────────────
   const openStagingApproval = (item) => {
@@ -1133,7 +1134,13 @@ export default function TheBrain({
         fontSize: userSettings.fontSize,
       }}
     >
-      {toast && <Toast msg={toast.msg} onDone={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          msg={toast.msg}
+          onDone={() => setToast(null)}
+          onUndo={toast.onUndo}
+        />
+      )}
 
       {/* Undo/Redo Toast */}
       {undoToast && (
@@ -4029,7 +4036,9 @@ export default function TheBrain({
                   moveToFolder,
                   QuickTagRow,
                   userTags,
+                  setUserTags,
                   relEntityTags,
+                  setRelEntityTags,
                   attachTag,
                   detachTag,
                   fetchMetadata,
@@ -4037,6 +4046,7 @@ export default function TheBrain({
                   requestAiSuggestions,
                   acceptAiSuggestion,
                   showToast,
+                  showUndoableToast,
                   fmtTime,
                 }}
               />
@@ -4062,7 +4072,9 @@ export default function TheBrain({
                 tasks,
                 tasksLoading,
                 userTags,
+                setUserTags,
                 relEntityTags,
+                setRelEntityTags,
                 setTaskForm,
                 setShowTaskModal,
                 createTask,
@@ -4144,6 +4156,7 @@ export default function TheBrain({
                 buildBrief,
                 copy,
                 showToast,
+                showUndoableToast,
                 pendingTrustCount,
                 setPendingTrustCount,
               }}

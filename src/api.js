@@ -380,6 +380,14 @@ export const tags = {
     ),
 
   listRelEntityTags: () => get(`${BASE}/api/data?resource=rel-entity-tags`),
+
+  bulk: (operation, tag, color, uris) =>
+    post(`${BASE}/api/data?resource=rel-entity-tags&action=bulk`, {
+      operation,
+      tag,
+      color,
+      uris,
+    }),
 };
 
 // ── LINKS ─────────────────────────────────────────────────────
@@ -397,6 +405,9 @@ export const links = {
       target_id: targetId,
       relationship,
     }),
+
+  bulk: (linkDefs) =>
+    post(`${BASE}/api/data?resource=links&action=bulk`, { links: linkDefs }),
 
   delete: (id) => del(`${BASE}/api/data?resource=links&id=${id}`),
 };

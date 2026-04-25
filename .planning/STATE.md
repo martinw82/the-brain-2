@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-25T23:30:00+08:00'
-  last_activity: 2026-04-25 — U1-04-06 complete: REL Explorer fully operational (health, orphans, prune, graph tabs). U1-04-07 ready to start.
+last_updated: '2026-04-26T00:30:00+08:00'
+  last_activity: 2026-04-26 — U1-04-07 complete: Bulk tag/link operations fully implemented with undo on staging, ideas, and tasks panels.
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -36,7 +36,7 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 Phase: U1-03 — Main Navigation & Inner Tab Container ✅ COMPLETE
 Status: U1-04 Debug & Polish Sprint in progress (user-reported fixes)
-Last activity: 2026-04-25 — U1-03 complete; U1-04 tickets 01-05,16-17 done; starting U1-04-22 tag input fix
+Last activity: 2026-04-26 — U1-04-07 complete: Bulk tag/link implemented (staging, ideas, tasks) with undo; user-tags state wire-up done; build & Prettier green.
 
 ### Completed Phases
 

@@ -1351,3 +1351,11 @@ User tested U1-03 UI; found 7 actionable issues:
 | U1-04-27 | Added UI explanatory text clarifying Staging (global all-projects) vs Review (per-project) separation |
 | U1-04-06 | REL Explorer: health score (0-100), orphan analysis, link pruning suggestions, graph filters |
 
+
+### ✅ U1-04-07: Bulk tag/link JSX syntax error (missing closing parentheses)
+
+**Resolved:** 2026-04-26
+**Fix:** Corrected JSX closure in BrainTabsPanel ideas link form (`))}` for map callbacks in select options).
+**Evidence:** Build passes, all three panels (staging/ideas/tasks) render correctly with bulk action bars.
+
+---

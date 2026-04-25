@@ -1480,3 +1480,74 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 **U1-04-06 status: ✅ DONE — Graph Explorer fully functional**
 
 ---
+
+---
+
+## 2026-04-26 — U1-04-07 Bulk Tag & Link Operations
+
+### U1-04-07: Multi-select bulk tagging and linking across entities
+
+**Status:** ✅ COMPLETE — All panels support checkbox selection, bulk tag, bulk link, undo.
+
+**Backend:**
+
+1. **Extended `api/_lib/handlers/entities.js`:**
+   - Added `action=bulk` branch to `rel-entity-tags` POST handler
+   - Supports `operation: 'attach'` (bulk INSERT IGNORE) and `operation: 'detach'` (bulk DELETE)
+   - Finds or creates tag first, then applies to all provided URIs
+   - Added `action=bulk` to `links` POST handler for batch link creation
+   - Returns `{ success: true, count, ids? }`
+
+2. **Extended `src/api.js`:**
+   - Added `tags.bulk(operation, tag, color, uris)` wrapper
+   - Added `links.bulk(linkDefs)` wrapper
+
+**Frontend:**
+
+3. **BulkActionBar component** (`src/components/BulkActionBar.jsx`):
+   - Sticky action bar shown when items selected
+   - Displays selected count, "Add Tag" inline input, "Create Link" button, "Clear" button
+   - Tag input submits on Enter/blur, emits `(tagName)`
+   - Link button emits `onLinkAction`
+
+4. **Toast undo support** (already present):
+   - `Toast` component accepts `onUndo` prop and renders Undo button
+   - Bulk operations use `showUndoableToast(msg, undoFn)`
+
+5. **HubEditorPanel** (`src/components/panels/HubEditorPanel.jsx`):
+   - Added `selectedReviewIds` state and checkboxes to review items
+   - Integrated BulkActionBar for review items with tag & link actions
+   - Link form supports target type/entity/relationship selection
+   - Undo restores tag detach or link deletion
+
+6. **BrainTabsPanel** (`src/components/panels/BrainTabsPanel.jsx`):
+   - Added `selectedStagingIds` and `selectedIdeaIds` states with checkboxes
+   - Integrated BulkActionBar for staging items and ideas
+   - Bulk tag/link forms for both entity types
+   - Undo support for both operations
+
+7. **TasksPanel** (`src/components/panels/TasksPanel.jsx`):
+   - Added `selectedTaskIds` state with checkboxes on task rows
+   - Integrated BulkActionBar with tag/link actions
+   - Bulk link form for tasks (target: project/idea/task/staging/goal)
+   - Undo support for tag detach and link deletion
+
+**Undo Implementation:**
+- Tag undo: detach same tag from same URIs
+- Link undo: delete created link records by returned IDs
+
+**Files Changed:**
+- `src/api.js`
+- `api/_lib/handlers/entities.js`
+- `src/components/BulkActionBar.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/components/panels/HubEditorPanel.jsx`
+- `src/components/panels/TasksPanel.jsx`
+- `src/TheBrain.jsx` (ctx wiring: setUserTags, setRelEntityTags)
+
+**Verification:**
+- Build: `npm run build` ✓
+- Prettier formatted
+- Manual testing: staging, ideas, tasks multi-select → tag & link → undo works
+
+---

@@ -152,11 +152,11 @@ export const Modal = ({ title, onClose, children, width = 400 }) => (
 );
 
 // Inline toast — replaces alert() for save confirmations
-export const Toast = ({ msg, onDone }) => {
+export const Toast = ({ msg, onDone, onUndo }) => {
   useEffect(() => {
     const t = setTimeout(onDone, 2200);
     return () => clearTimeout(t);
-  }, []);
+  }, [onDone]);
   return (
     <div
       style={{
@@ -171,9 +171,31 @@ export const Toast = ({ msg, onDone }) => {
         color: C.green,
         zIndex: 9999,
         boxShadow: `0 4px 24px rgba(0,0,0,0.4)`,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
       }}
     >
-      {msg}
+      <span>{msg}</span>
+      {onUndo && (
+        <button
+          onClick={() => {
+            onUndo();
+            onDone();
+          }}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: C.blue,
+            cursor: 'pointer',
+            fontSize: 10,
+            textDecoration: 'underline',
+            padding: 0,
+          }}
+        >
+          Undo
+        </button>
+      )}
     </div>
   );
 };

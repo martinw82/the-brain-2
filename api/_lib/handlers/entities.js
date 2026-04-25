@@ -516,6 +516,59 @@ export default async function handleEntities(
         return ok(res, { rel_entity_tags: rows });
       }
       if (req.method === 'POST') {
+        const { action } = req.query;
+        // ── BULK TAG OPERATION ──────────────────────────────────
+        if (action === 'bulk') {
+          const { operation, tag, color, uris } = req.body || {};
+          if (!tag || !Array.isArray(uris) || uris.length === 0) {
+            return err(res, 'tag and uris[] array required', 400);
+          }
+          const tagName = tag.trim();
+          // Find or create tag in tags table
+          let [tagRows] = await db.execute(
+            'SELECT id, name FROM tags WHERE user_id = ? AND name = ?',
+            [userId, tagName]
+          );
+          let tagId;
+          if (tagRows.length === 0) {
+            tagId = crypto.randomUUID();
+            await db.execute(
+              'INSERT INTO tags (id, user_id, name, color, category) VALUES (?, ?, ?, ?, ?)',
+              [tagId, userId, tagName, color || '#3b82f6', 'custom']
+            );
+          } else {
+            tagId = tagRows[0].id;
+          }
+          if (operation === 'attach') {
+            // Build INSERT IGNORE for multiple URIs
+            const placeholders = uris.map(() => '(?, ?)').join(', ');
+            const flat = [];
+            for (const uri of uris) {
+              flat.push(uri, tagName);
+            }
+            await db.execute(
+              `INSERT IGNORE INTO rel_entity_tags (uri, tag) VALUES ${placeholders}`,
+              flat
+            );
+            return ok(res, {
+              success: true,
+              count: uris.length,
+              tag_id: tagId,
+            });
+          } else if (operation === 'detach') {
+            const placeholders = uris.map(() => '?').join(', ');
+            const result = await db.execute(
+              `DELETE FROM rel_entity_tags WHERE tag = ? AND uri IN (${placeholders})`,
+              [tagName, ...uris]
+            );
+            // result[0].affectedRows gives count
+            const count = result[0]?.affectedRows || 0;
+            return ok(res, { success: true, count });
+          } else {
+            return err(res, 'invalid operation', 400);
+          }
+        }
+        // ── SINGLE ATTACH ───────────────────────────────────────
         const { tag_name, tag_color, uri } = req.body || {};
         if (!tag_name || !uri) return err(res, 'tag_name and uri required');
         // Find or create tag
@@ -585,6 +638,47 @@ export default async function handleEntities(
       return ok(res, { links: rows });
     }
     if (req.method === 'POST') {
+      const { action } = req.query;
+      // ── BULK LINK OPERATION ───────────────────────────────────
+      if (action === 'bulk') {
+        const { links: linkDefs } = req.body || {};
+        if (!Array.isArray(linkDefs) || linkDefs.length === 0) {
+          return err(res, 'links[] array required', 400);
+        }
+        const ids = [];
+        for (const link of linkDefs) {
+          const {
+            source_type,
+            source_id,
+            target_type,
+            target_id,
+            relationship,
+          } = link || {};
+          if (!source_type || !source_id || !target_type || !target_id) {
+            return err(
+              res,
+              'each link requires source_type, source_id, target_type, target_id',
+              400
+            );
+          }
+          const id = crypto.randomUUID();
+          await db.execute(
+            'INSERT INTO entity_links (id, user_id, source_type, source_id, target_type, target_id, relationship) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [
+              id,
+              userId,
+              source_type,
+              source_id,
+              target_type,
+              target_id,
+              relationship || 'related',
+            ]
+          );
+          ids.push(id);
+        }
+        return ok(res, { success: true, count: ids.length, ids }, 201);
+      }
+      // ── SINGLE LINK CREATE ────────────────────────────────────
       const { source_type, source_id, target_type, target_id, relationship } =
         req.body || {};
       if (!source_type || !source_id || !target_type || !target_id)
