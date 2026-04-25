@@ -84,7 +84,7 @@ export default async function handleStaging(
     }
     if (req.method === 'PUT' && resourceId) {
       const { action } = req.query;
-      const { status, notes, folder_id, filename } = req.body || {};
+      const { status, notes, project_id, folder_id, filename } = req.body || {};
 
       if (action === 'moveToFolder' && folder_id && filename) {
         try {
@@ -187,6 +187,10 @@ export default async function handleStaging(
       if (notes !== undefined) {
         fields.push('notes = ?');
         values.push(notes);
+      }
+      if (project_id !== undefined) {
+        fields.push('project_id = ?');
+        values.push(project_id);
       }
       if (fields.length) {
         values.push(resourceId, userId);

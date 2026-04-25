@@ -1250,3 +1250,69 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - `src/components/ProjectHub.jsx`
 
 ---
+
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-24 Staging Approval Workflow
+
+### ✅ U1-04-24: Staging approval — require project if none; auto-move to correct folder
+
+**Problem:**
+- Staging items could be approved without a project, causing ambiguity
+- Approved items were not automatically filed into the correct project folder; they remained in staging
+
+**Solution Implemented:**
+
+1. **Backend** (`api/_lib/handlers/staging.js`):
+   - Added support for updating `project_id` via staging PUT request (previously only `status`/`notes` allowed)
+   - This enables assigning a project to a staging item upon approval if missing
+
+2. **Hook extension** (`src/hooks/useStagingOps.js`):
+   - Added `inferTargetFolder(item)` — determines target folder based on item `tag` prefix (CODE_, FINAL_, IDEA_, etc.) or file extension
+   - Added `updateStagingProject(id, projectId)` — updates staging item's project
+   - Added `approveStaging(item, folderId, newProjectId?)` — orchestrates approval: (optionally update project), set status to 'approved', then move to folder
+   - Extended `moveToFolder` to accept optional `itemOverride` to avoid stale state issues during combined operations
+
+3. **TheBrain.jsx**:
+   - Added state: `approvingItem`, `approvalForm`
+   - Added `openStagingApproval(item)` to launch modal for project/folder selection
+   - Added `handleApprovalConfirm()` to execute approval
+   - Passed `approveStaging`, `openStagingApproval`, `inferTargetFolder` to context
+
+4. **BrainTabsPanel.jsx**:
+   - Destructured new context props
+   - Implemented `handleApprove(item)` — routes to modal if no project, else direct auto-approve
+   - Replaced direct `updateStagingStatus` on approve button with `handleApprove`
+
+5. **Modal** (in TheBrain):
+   - New "Approve & File Staging Item" modal (triggered by `modal === 'approve-staging'`)
+   - Shows project dropdown only if item lacks project
+   - Shows folder dropdown populated from project's standard + custom folders, auto-selected when project chosen
+   - Confirm button executes approval; cancels close modal
+
+**Workflow:**
+- User clicks ✅ Approve on a staging item
+- If item has no project → modal opens → user selects project and folder → Confirm → item approved, filed
+- If item has project → immediate approval with auto-inferred folder → file moved
+
+**Folder inference mapping:**
+- `CODE_*` tags → `code-modules`
+- `FINAL_`, `DRAFT_`, `REWRITE_*` → `content-assets`
+- `IDEA_`, `SKETCH_`, `RND_` → `project-artifacts`
+- `PROMPT_` → `system`
+- File extension fallback: `.js/.ts/.py` → code-modules; `.md/.txt/.pdf` → content-assets; images → design-assets; media → marketing; configs → system
+
+**Verification:**
+- Build: `npm run build` ✓
+- No new lint errors
+
+**Manual QA Steps:**
+1. Create a staging item with no project (if possible) or edit DB to remove project → verify Approve button opens modal; select project+folder → confirm; item moves to correct folder and status becomes approved
+2. Create a staging item with project (tag e.g. `CODE_`) → click Approve → item auto-filed to `code-modules`
+3. Verify item disappears from "in-review" list and appears in "approved" list; file appears in project's correct folder
+
+**Files Changed:**
+- `api/_lib/handlers/staging.js`
+- `src/hooks/useStagingOps.js`
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+
+---

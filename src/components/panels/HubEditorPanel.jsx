@@ -52,78 +52,78 @@ import {
  * review, devlog, gantt, comments, meta, links).
  * Accepts a single ctx prop with all required state/callbacks.
  */
- export default function HubEditorPanel({ ctx }) {
-   const {
-     hub,
-     hubId,
-     hubTab,
-     hubAllFolders,
-     projects,
-     staging,
-     areas,
-     goals,
-     templates,
-     tasks,
-     comments,
-     commentsLoading,
-     setHubTab,
-     newComment,
-     setNewComment,
-     setComments,
-     hubLinks,
-     setHubLinks,
-     newLinkForm,
-     setNewLinkForm,
-     reviewFilter,
-     setReviewFilter,
-     dragOver,
-     setDragOver,
-     mobileFileTreeOpen,
-     setMobileFileTreeOpen,
-     modal,
-     setModal,
-     setProjects,
-     setBootstrapWiz,
-     setTemplates,
-     sessionLog,
-     setSessionLog,
-     fileMetadataState: fileMetadata,
-     setFileMetadata,
-     loadingMetadata,
-     setLoadingMetadata,
-     aiSuggestions,
-     setAiSuggestions,
-     loadingAiSuggestions,
-     setLoadingAiSuggestions,
-     userSettings,
-     syncState,
-     setSyncState,
-     isMobile,
-     isTablet,
-     hubTabRef,
-     activeGoal,
-     areaStats,
-     saveFile,
-     handleHubSave,
-     saving,
-     deleteFile,
-     handleDrop,
-     updateProject,
-     exportProject,
-     updateStagingStatus,
-     moveToFolder,
-     QuickTagRow,
-     userTags,
-     relEntityTags,
-     attachTag,
-     detachTag,
-     fetchMetadata,
-     saveMetadata,
-     requestAiSuggestions,
-     acceptAiSuggestion,
-     showToast,
-     fmtTime,
-   } = ctx;
+export default function HubEditorPanel({ ctx }) {
+  const {
+    hub,
+    hubId,
+    hubTab,
+    hubAllFolders,
+    projects,
+    staging,
+    areas,
+    goals,
+    templates,
+    tasks,
+    comments,
+    commentsLoading,
+    setHubTab,
+    newComment,
+    setNewComment,
+    setComments,
+    hubLinks,
+    setHubLinks,
+    newLinkForm,
+    setNewLinkForm,
+    reviewFilter,
+    setReviewFilter,
+    dragOver,
+    setDragOver,
+    mobileFileTreeOpen,
+    setMobileFileTreeOpen,
+    modal,
+    setModal,
+    setProjects,
+    setBootstrapWiz,
+    setTemplates,
+    sessionLog,
+    setSessionLog,
+    fileMetadataState: fileMetadata,
+    setFileMetadata,
+    loadingMetadata,
+    setLoadingMetadata,
+    aiSuggestions,
+    setAiSuggestions,
+    loadingAiSuggestions,
+    setLoadingAiSuggestions,
+    userSettings,
+    syncState,
+    setSyncState,
+    isMobile,
+    isTablet,
+    hubTabRef,
+    activeGoal,
+    areaStats,
+    saveFile,
+    handleHubSave,
+    saving,
+    deleteFile,
+    handleDrop,
+    updateProject,
+    exportProject,
+    updateStagingStatus,
+    moveToFolder,
+    QuickTagRow,
+    userTags,
+    relEntityTags,
+    attachTag,
+    detachTag,
+    fetchMetadata,
+    saveMetadata,
+    requestAiSuggestions,
+    acceptAiSuggestion,
+    showToast,
+    fmtTime,
+  } = ctx;
 
   const commKey = `${hubId}:${hub.activeFile}`;
   const fileComs = comments[commKey] || [];
@@ -323,14 +323,14 @@ import {
                   <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
                     🧠 brain://{hubId}/{hub.activeFile}
                   </div>
-                   <QuickTagRow
-                     entityType="file"
-                     entityId={`${hubId}/${hub.activeFile}`}
-                     userTags={userTags}
-                     relEntityTags={relEntityTags}
-                     attachTag={attachTag}
-                     detachTag={detachTag}
-                   />
+                  <QuickTagRow
+                    entityType="file"
+                    entityId={`${hubId}/${hub.activeFile}`}
+                    userTags={userTags}
+                    relEntityTags={relEntityTags}
+                    attachTag={attachTag}
+                    detachTag={detachTag}
+                  />
                 </div>
               )}
               {(hub.activeFile &&

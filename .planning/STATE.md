@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-25T20:30:00+08:00'
-  last_activity: 2026-04-25 — Completed U1-04-22 (tag input Enter key fix + clear on navigate); starting U1-04-24 (staging approval requires project + auto-move to folder)
+last_updated: '2026-04-25T21:00:00+08:00'
+  last_activity: 2026-04-25 — Completed U1-04-24 (staging approval with project requirement and auto-move to folder); starting U1-04-23 (Weekly Review label rename: shipped → processed)
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes

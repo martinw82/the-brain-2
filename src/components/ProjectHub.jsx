@@ -109,14 +109,14 @@ const ProjectHub = ({
             {p.desc}
           </div>
           <div style={{ fontSize: 10, color: C.green }}>→ {p.nextAction}</div>
-           <QuickTagRow
-             entityType="project"
-             entityId={p.id}
-             userTags={userTags}
-             relEntityTags={relEntityTags}
-             attachTag={attachTag}
-             detachTag={detachTag}
-           />
+          <QuickTagRow
+            entityType="project"
+            entityId={p.id}
+            userTags={userTags}
+            relEntityTags={relEntityTags}
+            attachTag={attachTag}
+            detachTag={detachTag}
+          />
         </div>
       ))}
       {projects.length === 0 && (

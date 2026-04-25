@@ -75,12 +75,22 @@ export default function BrainTabsPanel({ ctx }) {
     setModal,
     setMainTab,
     setView,
+    // Inner tab state (U1-03)
+    workInnerTab,
+    setWorkInnerTab,
+    automateInnerTab,
+    setAutomateInnerTab,
+    ideasInnerTab,
+    setIdeasInnerTab,
+    brainInnerTab,
+    setBrainInnerTab,
+    settingsInnerTab,
+    setSettingsInnerTab,
     setBootstrapWiz,
     setShowImportModal,
     setShowGoalModal,
     setShowTrainingModal,
     setShowOutreachModal,
-    setShowTaskModal,
     showIdeaModal,
     setShowIdeaModal,
     setSessionOn,
@@ -103,6 +113,9 @@ export default function BrainTabsPanel({ ctx }) {
     exportProject,
     addStaging,
     updateStagingStatus,
+    approveStaging,
+    openStagingApproval,
+    inferTargetFolder,
     addIdea,
     askAI,
     completeTask,
@@ -119,19 +132,21 @@ export default function BrainTabsPanel({ ctx }) {
     showToast,
     pendingTrustCount,
     setPendingTrustCount,
-    workInnerTab,
-    setWorkInnerTab,
-    automateInnerTab,
-    setAutomateInnerTab,
-    ideasInnerTab,
-    setIdeasInnerTab,
-    brainInnerTab,
-    setBrainInnerTab,
-    settingsInnerTab,
-    setSettingsInnerTab,
   } = ctx;
 
   const [showAllTasks, setShowAllTasks] = useState(false);
+
+  // ── STAGING APPROVAL HANDLER ─────────────────────────────────
+  const handleApprove = (item) => {
+    if (!item.project) {
+      // No project assigned — open modal to select
+      openStagingApproval(item);
+    } else {
+      // Has project — auto-approve with inferred folder
+      const folderId = inferTargetFolder(item);
+      approveStaging(item, folderId);
+    }
+  };
 
   // Ensure brainInnerTab always points to a valid tab (handles AI-hide mode changes)
   useEffect(() => {
@@ -607,7 +622,9 @@ export default function BrainTabsPanel({ ctx }) {
                                     fontSize: 8,
                                   }}
                                   onClick={() =>
-                                    updateStagingStatus(item.id, s)
+                                    s === 'approved'
+                                      ? handleApprove(item)
+                                      : updateStagingStatus(item.id, s)
                                   }
                                 >
                                   {REVIEW_STATUSES[s].icon} {s}

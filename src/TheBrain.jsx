@@ -336,6 +336,34 @@ export default function TheBrain({
 
   const showToast = (msg) => setToast({ msg });
 
+  // ── STAGING APPROVAL HANDLER ─────────────────────────────────
+  const openStagingApproval = (item) => {
+    setApprovingItem(item);
+    // Pre-select project if item already has one
+    const projId = item.project || item.project_id || '';
+    setApprovalForm({
+      projectId: projId,
+      folderId: projId ? inferTargetFolder(item) : '',
+    });
+    setModal('approve-staging');
+  };
+
+  const handleApprovalConfirm = async () => {
+    if (!approvingItem) return;
+    try {
+      await approveStaging(
+        approvingItem,
+        approvalForm.folderId,
+        approvalForm.projectId || undefined
+      );
+      setModal(null);
+      setApprovingItem(null);
+    } catch (e) {
+      console.error('[approve]', e.message);
+      showToast('⚠ Approval failed');
+    }
+  };
+
   // ── TAG OPS ──────────────────────────────────────────────
   const { getEntityTags, attachTag, detachTag } = useTagOps({
     relEntityTags,
@@ -614,13 +642,26 @@ export default function TheBrain({
   }, [user?.id]);
 
   // ── STAGING OPS ─────────────────────────────────────────
-  const { addStaging, updateStagingStatus, moveToFolder } = useStagingOps({
+  const {
+    addStaging,
+    updateStagingStatus,
+    moveToFolder,
+    approveStaging,
+    inferTargetFolder,
+  } = useStagingOps({
     staging,
     setStaging,
     hubId,
     hub,
     setProjects,
     showToast,
+  });
+
+  // ── STAGING APPROVAL MODAL STATE ───────────────────────────
+  const [approvingItem, setApprovingItem] = useState(null);
+  const [approvalForm, setApprovalForm] = useState({
+    projectId: '',
+    folderId: '',
   });
 
   // ── FILE OPS ─────────────────────────────────────────────
@@ -2622,78 +2663,100 @@ export default function TheBrain({
         </Modal>
       )}
 
-      {modal === 'rename-project' && hub && (
-        <Modal title={`Rename: ${hub.name}`} onClose={() => setModal(null)}>
-          <input
-            style={{ ...S.input, marginBottom: 12 }}
-            value={renameValue}
-            onChange={(e) => setRenameValue(e.target.value)}
-            onKeyDown={(e) =>
-              e.key === 'Enter' && renameProject(hubId, renameValue)
-            }
-            autoFocus
-          />
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              style={S.btn('primary')}
-              onClick={() =>
-                renameValue.trim() && renameProject(hubId, renameValue)
-              }
-            >
-              Rename
-            </button>
-            <button style={S.btn('ghost')} onClick={() => setModal(null)}>
-              Cancel
-            </button>
+      {/* ── STAGING APPROVAL MODAL (U1-04-24) ──────────────────────── */}
+      {modal === 'approve-staging' && approvingItem && (
+        <Modal
+          title="Approve & File Staging Item"
+          onClose={() => {
+            setModal(null);
+            setApprovingItem(null);
+          }}
+        >
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 10, color: C.dim, marginBottom: 6 }}>
+              Item: <strong>{approvingItem.name}</strong>
+            </div>
+            {!approvingItem.project && (
+              <div style={{ marginBottom: 8 }}>
+                <label style={{ fontSize: 9, color: C.dim }}>
+                  Project (required)
+                </label>
+                <select
+                  style={{ ...S.sel, width: '100%', marginTop: 4 }}
+                  value={approvalForm.projectId}
+                  onChange={(e) => {
+                    const projId = e.target.value;
+                    setApprovalForm((f) => ({
+                      ...f,
+                      projectId: projId,
+                      folderId: inferTargetFolder(approvingItem),
+                    }));
+                  }}
+                >
+                  <option value="">Select a project...</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.emoji} {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label style={{ fontSize: 9, color: C.dim }}>Target Folder</label>
+              <select
+                style={{ ...S.sel, width: '100%', marginTop: 4 }}
+                value={approvalForm.folderId}
+                onChange={(e) =>
+                  setApprovalForm((f) => ({ ...f, folderId: e.target.value }))
+                }
+                disabled={!approvalForm.projectId && !approvingItem.project}
+              >
+                {approvalForm.projectId || approvingItem.project ? (
+                  (() => {
+                    const proj = projects.find(
+                      (p) =>
+                        p.id ===
+                        (approvalForm.projectId || approvingItem.project)
+                    );
+                    const folders = [
+                      ...STANDARD_FOLDERS,
+                      ...(proj?.customFolders || []),
+                    ];
+                    return folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.icon} {f.label}
+                      </option>
+                    ));
+                  })()
+                ) : (
+                  <option value="">Select project first</option>
+                )}
+              </select>
+            </div>
           </div>
-        </Modal>
-      )}
-
-      {modal === 'delete-project' && hub && (
-        <Modal title="Delete Project?" onClose={() => setModal(null)}>
-          <div
-            style={{
-              fontSize: 11,
-              color: C.text,
-              marginBottom: 16,
-              lineHeight: 1.7,
-            }}
-          >
-            Delete <strong>{hub.name}</strong> from the database? This cannot be
-            undone. Export first if you want a backup.
-          </div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              style={{ ...S.btn('primary'), background: C.red }}
-              onClick={() => deleteProject(hubId)}
-            >
-              Delete from DB
-            </button>
+          <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
             <button
               style={S.btn('ghost')}
               onClick={() => {
-                exportProject(hubId);
                 setModal(null);
+                setApprovingItem(null);
               }}
             >
-              Export first
-            </button>
-            <button style={S.btn('ghost')} onClick={() => setModal(null)}>
               Cancel
+            </button>
+            <button
+              style={S.btn('primary')}
+              disabled={
+                !approvalForm.folderId ||
+                (!approvingItem.project && !approvalForm.projectId)
+              }
+              onClick={handleApprovalConfirm}
+            >
+              ✓ Approve & File
             </button>
           </div>
         </Modal>
-      )}
-
-      {bootstrapWizardId && (
-        <BootstrapWizard
-          project={projects.find((p) => p.id === bootstrapWizardId)}
-          onComplete={(brief) => completeBootstrap(bootstrapWizardId, brief)}
-          onClose={() => {
-            setBootstrapWiz(null);
-            openHub(bootstrapWizardId);
-          }}
-        />
       )}
 
       {/* ── ONBOARDING WIZARD (Phase 4.2) ─────────────────────── */}
@@ -3902,79 +3965,79 @@ export default function TheBrain({
             }
 
             return (
-               <HubEditorPanel
-                 ctx={{
-                   hub,
-                   hubId,
-                   hubTab,
-                   hubAllFolders,
-                   projects,
-                   staging,
-                   areas,
-                   goals,
-                   templates,
-                   tasks,
-                   comments,
-                   commentsLoading,
-                   setHubTab,
-                   newComment,
-                   setNewComment,
-                   setComments,
-                   hubLinks,
-                   setHubLinks,
-                   newLinkForm,
-                   setNewLinkForm,
-                   reviewFilter,
-                   setReviewFilter,
-                   dragOver,
-                   setDragOver,
-                   mobileFileTreeOpen,
-                   setMobileFileTreeOpen,
-                   modal,
-                   setModal,
-                   setProjects,
-                   setBootstrapWiz,
-                   setTemplates,
-                   sessionLog,
-                   setSessionLog,
-                   fileMetadataState: fileMetadata,
-                   setFileMetadata,
-                   loadingMetadata,
-                   setLoadingMetadata,
-                   aiSuggestions,
-                   setAiSuggestions,
-                   loadingAiSuggestions,
-                   setLoadingAiSuggestions,
-                   userSettings,
-                   syncState,
-                   setSyncState,
-                   isMobile,
-                   isTablet,
-                   hubTabRef,
-                   activeGoal,
-                   areaStats,
-                   saveFile,
-                   handleHubSave,
-                   saving,
-                   deleteFile,
-                   handleDrop,
-                   updateProject,
-                   exportProject,
-                   updateStagingStatus,
-                   moveToFolder,
-                   QuickTagRow,
-                   userTags,
-                   relEntityTags,
-                   attachTag,
-                   detachTag,
-                   fetchMetadata,
-                   saveMetadata,
-                   requestAiSuggestions,
-                   acceptAiSuggestion,
-                   showToast,
-                   fmtTime,
-                 }}
-               />
+              <HubEditorPanel
+                ctx={{
+                  hub,
+                  hubId,
+                  hubTab,
+                  hubAllFolders,
+                  projects,
+                  staging,
+                  areas,
+                  goals,
+                  templates,
+                  tasks,
+                  comments,
+                  commentsLoading,
+                  setHubTab,
+                  newComment,
+                  setNewComment,
+                  setComments,
+                  hubLinks,
+                  setHubLinks,
+                  newLinkForm,
+                  setNewLinkForm,
+                  reviewFilter,
+                  setReviewFilter,
+                  dragOver,
+                  setDragOver,
+                  mobileFileTreeOpen,
+                  setMobileFileTreeOpen,
+                  modal,
+                  setModal,
+                  setProjects,
+                  setBootstrapWiz,
+                  setTemplates,
+                  sessionLog,
+                  setSessionLog,
+                  fileMetadataState: fileMetadata,
+                  setFileMetadata,
+                  loadingMetadata,
+                  setLoadingMetadata,
+                  aiSuggestions,
+                  setAiSuggestions,
+                  loadingAiSuggestions,
+                  setLoadingAiSuggestions,
+                  userSettings,
+                  syncState,
+                  setSyncState,
+                  isMobile,
+                  isTablet,
+                  hubTabRef,
+                  activeGoal,
+                  areaStats,
+                  saveFile,
+                  handleHubSave,
+                  saving,
+                  deleteFile,
+                  handleDrop,
+                  updateProject,
+                  exportProject,
+                  updateStagingStatus,
+                  moveToFolder,
+                  QuickTagRow,
+                  userTags,
+                  relEntityTags,
+                  attachTag,
+                  detachTag,
+                  fetchMetadata,
+                  saveMetadata,
+                  requestAiSuggestions,
+                  acceptAiSuggestion,
+                  showToast,
+                  fmtTime,
+                }}
+              />
             );
           })()}
 
@@ -4062,6 +4125,9 @@ export default function TheBrain({
                 exportProject,
                 addStaging,
                 updateStagingStatus,
+                approveStaging,
+                openStagingApproval,
+                inferTargetFolder,
                 addIdea,
                 askAI,
                 completeTask,

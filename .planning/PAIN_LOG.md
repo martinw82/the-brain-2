@@ -1282,4 +1282,5 @@ User tested U1-03 UI; found 7 actionable issues:
 | U1-04-04 | BootstrapWizard now infers framework via `FRAMEWORKS` registry lookup |
 | U1-04-05 | File viewers already registered in `fileHandlers.js`; test passed |
 | U1-04-22 | Fixed QuickTagRow: added attachTag/detachTag wiring, clear-on-navigate behavior |
+| U1-04-24 | Staging approval: modal for missing project; auto-move to inferred folder based on tag/type |
 

@@ -106,14 +106,14 @@ const Editor = ({
           >
             tags
           </span>
-           <QuickTagRow
-             entityType="file"
-             entityId={`${hubId}/${hub.activeFile}`}
-             userTags={userTags}
-             relEntityTags={relEntityTags}
-             attachTag={attachTag}
-             detachTag={detachTag}
-           />
+          <QuickTagRow
+            entityType="file"
+            entityId={`${hubId}/${hub.activeFile}`}
+            userTags={userTags}
+            relEntityTags={relEntityTags}
+            attachTag={attachTag}
+            detachTag={detachTag}
+          />
         </div>
       )}
 

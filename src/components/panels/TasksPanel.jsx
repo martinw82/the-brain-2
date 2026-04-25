@@ -1,26 +1,26 @@
 import { useState, useMemo } from 'react';
 import { C, S } from '../../utils/constants.js';
 
- export default function TasksPanel({ ctx }) {
-   const {
-     tasks,
-     setTasks,
-     tasksLoading,
-     loadTasks,
-     createTask,
-     completeTask,
-     deleteTask,
-     projects,
-     showToast,
-     setShowTaskModal,
-     setTaskForm,
-     setTaskAgents,
-     QuickTagRow,
-     userTags,
-     relEntityTags,
-     attachTag,
-     detachTag,
-   } = ctx;
+export default function TasksPanel({ ctx }) {
+  const {
+    tasks,
+    setTasks,
+    tasksLoading,
+    loadTasks,
+    createTask,
+    completeTask,
+    deleteTask,
+    projects,
+    showToast,
+    setShowTaskModal,
+    setTaskForm,
+    setTaskAgents,
+    QuickTagRow,
+    userTags,
+    relEntityTags,
+    attachTag,
+    detachTag,
+  } = ctx;
 
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterProject, setFilterProject] = useState('');
@@ -295,18 +295,18 @@ import { C, S } from '../../utils/constants.js';
                       </span>
                     )}
                   </div>
-                   {/* Tags */}
-                   {QuickTagRow && (
-                     <QuickTagRow
-                       entityType="task"
-                       entityId={task.id}
-                       uri={task.uri}
-                       userTags={userTags}
-                       relEntityTags={relEntityTags}
-                       attachTag={attachTag}
-                       detachTag={detachTag}
-                     />
-                   )}
+                  {/* Tags */}
+                  {QuickTagRow && (
+                    <QuickTagRow
+                      entityType="task"
+                      entityId={task.id}
+                      uri={task.uri}
+                      userTags={userTags}
+                      relEntityTags={relEntityTags}
+                      attachTag={attachTag}
+                      detachTag={detachTag}
+                    />
+                  )}
                 </div>
                 <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                   <button
