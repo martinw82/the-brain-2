@@ -99,7 +99,7 @@ export default function useStagingOps(deps) {
     try {
       const res = await stagingApi.create({
         ...item,
-        project_id: item.project,
+        project_id: item.project || null, // allow null
       });
       setStaging((prev) =>
         prev.map((s) => (s.id === tmp.id ? { ...s, id: res.id } : s))

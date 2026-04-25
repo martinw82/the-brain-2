@@ -474,6 +474,7 @@ export default function BrainTabsPanel({ ctx }) {
                       }))
                     }
                   >
+                    <option value="">No project (intake)</option>
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.emoji} {p.name}

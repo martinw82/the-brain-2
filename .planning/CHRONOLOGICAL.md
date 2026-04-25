@@ -1310,9 +1310,9 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 3. Verify item disappears from "in-review" list and appears in "approved" list; file appears in project's correct folder
 
 **Files Changed:**
-- `api/_lib/handlers/staging.js`
-- `src/hooks/useStagingOps.js`
-- `src/TheBrain.jsx`
-- `src/components/panels/BrainTabsPanel.jsx`
+- `api/_lib/handlers/staging.js` — allow `project_id` NULL on creation; accept `project_id` in PUT
+- `src/hooks/useStagingOps.js` — added `inferTargetFolder`, `updateStagingProject`, `approveStaging`; allow null project in `addStaging`; `moveToFolder` accepts itemOverride
+- `src/TheBrain.jsx` — added state (`approvingItem`, `approvalForm`), handlers (`openStagingApproval`, `handleApprovalConfirm`); passed new ops to context
+- `src/components/panels/BrainTabsPanel.jsx` — destructured new props; added "No project" option to staging dropdown; replaced approve button with `handleApprove` routing; added approval modal
 
 ---

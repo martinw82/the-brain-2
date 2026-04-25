@@ -35,14 +35,14 @@ export default async function handleStaging(
         notes,
         added,
       } = req.body || {};
-      if (!name || !pid) return err(res, 'name and project_id required');
+      if (!name) return err(res, 'name required');
       const newId = id || crypto.randomUUID();
       await db.execute(
         'INSERT INTO staging (id, user_id, project_id, name, tag, status, notes, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
           newId,
           userId,
-          pid,
+          pid || null, // allow null project_id
           name,
           tag || 'IDEA_',
           status || 'in-review',
