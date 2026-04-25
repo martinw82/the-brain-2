@@ -17,6 +17,9 @@ const Editor = ({
   fileMetadata,
   saveMetadata,
   userTags,
+  relEntityTags,
+  attachTag,
+  detachTag,
   aiSuggestions,
   requestAiSuggestions,
   loadingAiSuggestions,
@@ -103,10 +106,14 @@ const Editor = ({
           >
             tags
           </span>
-          <QuickTagRow
-            entityType="file"
-            entityId={`${hubId}/${hub.activeFile}`}
-          />
+           <QuickTagRow
+             entityType="file"
+             entityId={`${hubId}/${hub.activeFile}`}
+             userTags={userTags}
+             relEntityTags={relEntityTags}
+             attachTag={attachTag}
+             detachTag={detachTag}
+           />
         </div>
       )}
 

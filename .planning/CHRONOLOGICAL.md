@@ -1196,3 +1196,57 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - Complete Phase 10 summary docs and mark phase COMPLETE.
 
 ---
+
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-22 Tag Input Fix
+
+### ✅ U1-04-22: Fix tag input in editor (Enter key + clear on navigate)
+
+**Problem:**
+- In Hub Editor's tag input, pressing Enter did nothing (tag not attached)
+- Tag input retained text after navigating to another file
+
+**Root Cause:**
+- `QuickTagRow` requires `attachTag` and `detachTag` props, but `HubEditorPanel` and `Editor` did not pass them
+- `QuickTagRow` did not reset its internal `inputVal` state when the `entityId` prop changed (i.e., file navigation)
+
+**Fix Applied:**
+
+1. **QuickTagRow.jsx** — added resilience and correct behavior:
+   - Imported `useEffect`
+   - Added `useEffect(() => { setInputVal(''); }, [entityId]);` to clear input on entity change
+   - Made `attachTag`/`detachTag` calls defensive (check for existence before invoking)
+   
+2. **TheBrain.jsx** — extended `HubEditorPanel` context:
+   - Added `userTags`, `relEntityTags`, `attachTag`, `detachTag` to the `ctx` object passed to `HubEditorPanel`
+
+3. **HubEditorPanel.jsx** — consumed new props:
+   - Destructured `userTags`, `relEntityTags`, `attachTag`, `detachTag` from `ctx`
+   - Passed them to `QuickTagRow` component
+
+4. **TasksPanel.jsx** — fixed missing props:
+   - Destructured `userTags`, `relEntityTags`, `attachTag`, `detachTag` from `ctx`
+   - Passed them to `QuickTagRow`
+
+5. **Editor.jsx** (orphaned) — added missing props for consistency
+6. **ProjectHub.jsx** (orphaned) — added missing props for consistency
+
+**Verification:**
+- Build: `npm run build` ✓
+- No new lint errors introduced
+
+**Manual QA Steps:**
+1. Open Hub → Editor tab
+2. Type a new tag in the tag input
+3. Press Enter → tag appears in tag list, input clears
+4. Switch to another file → tag input is empty
+5. Try removing a tag via × → tag removed
+
+**Files Changed:**
+- `src/components/QuickTagRow.jsx`
+- `src/TheBrain.jsx`
+- `src/components/panels/HubEditorPanel.jsx`
+- `src/components/panels/TasksPanel.jsx`
+- `src/components/Editor.jsx`
+- `src/components/ProjectHub.jsx`
+
+---

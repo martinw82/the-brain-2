@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-25T20:10:00+08:00'
-  last_activity: 2026-04-25 — Completed U1-03 Main Navigation (6-tab + inner containers); fixed BrainDumpPanel styling (U1-04-01); completed tag migration, filed_at migrations, bootstrap wizard framework inference, file viewers verification; user testing revealed 7 new issues logged in U1-04; starting U1-04-22 (tag input fix)
+last_updated: '2026-04-25T20:30:00+08:00'
+  last_activity: 2026-04-25 — Completed U1-04-22 (tag input Enter key fix + clear on navigate); starting U1-04-24 (staging approval requires project + auto-move to folder)
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
