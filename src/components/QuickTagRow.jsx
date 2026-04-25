@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { C } from '../utils/constants.js';
+import { C, S } from '../utils/constants.js';
 import { TagPill } from './UI/SmallComponents.jsx';
 
 function buildEntityUri(entityType, entityId) {
