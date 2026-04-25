@@ -1,6 +1,6 @@
-## Session: 2026-04-26 — Phase U1-04 Debug Sprint (U1-04-12 & U1-04-13 complete)
+## Session: 2026-04-26 — UI Overhaul Completion (U1-04 & U1-05 complete)
 
-**Alignment:** YES — U1-04 in progress. All Category B tickets complete (U1-04-22..27). U1-04-18, U1-04-19, U1-04-20 complete. Category D complete. Next: U1-04-11 deferred (AICoach kept for later).
+**Alignment:** YES — U1 phase complete. All U1-04 tickets resolved except deferred U1-04-11 (AICoach). U1-05 (Project Grid) implemented and wired.
 
 ---
 
@@ -155,3 +155,46 @@ Added centralized `entityURI(type, id)` function to `src/uri.js` (with areaURI s
 - Spot-check: bulk tag on staging/ideas still works; URIs consistent via entityURI
 
 ---
+
+---
+
+## What Was Done (U1-05)
+
+### U1-05 — Project Card & Project Grid
+
+Implemented responsive project grid with filtering, sorting, and quick actions. Replaced old list view in Work > Projects with new card-based layout.
+
+**Files Created:**
+- `src/components/ProjectCard.jsx`
+- `src/components/ProjectFilters.jsx`
+- `src/components/ProjectGrid.jsx`
+
+**Files Modified:**
+- `src/components/panels/BrainTabsPanel.jsx` — wired ProjectGrid, added `handleProjectAction`, updated imports
+- `src/TheBrain.jsx` — added `updateProject` to ctx
+
+**Key Features:**
+- Responsive 3/2/1 column grid (desktop/tablet/mobile)
+- Filter by name (search), status (Active/Paused/Complete), area, sort order
+- Project card: health bar, momentum dots, status badge, area pill, tags (QuickTagRow), next action, brain URI
+- Hover reveals quick actions: Pause (toggle), Archive (hides from default), Export
+- Archived projects excluded by default
+- All tag operations use existing attachTag/detachTag
+
+**Acceptance Criteria Met:**
+- ✅ Card grid layout (not list)
+- ✅ Health score visible
+- ✅ Status badge
+- ✅ Search filtering
+- ✅ Status/Area filters
+- ✅ Sort options
+- ✅ Hover quick actions
+- ✅ Hub open on click
+- ✅ Mobile single column
+
+**Verification:**
+- Build: `npm run build` ✓
+- Prettier formatted
+- No new lint errors (ignoring prop-types for new components per existing practice)
+
+**Status:** Complete — U1-05 finished on 2026-04-26

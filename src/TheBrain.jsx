@@ -4118,6 +4118,7 @@ export default function TheBrain({
                 openHub,
                 saveFile,
                 exportProject,
+                updateProject,
                 addStaging,
                 updateStagingStatus,
                 approveStaging,

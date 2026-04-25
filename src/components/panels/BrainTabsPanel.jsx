@@ -15,6 +15,7 @@ import Dashboard from '../Dashboard.jsx';
 import InnerTabContainer from '../InnerTabContainer.jsx';
 import RelExplorerPanel from '../RelExplorerPanel.jsx';
 import BulkActionBar from '../BulkActionBar.jsx';
+import ProjectGrid from '../ProjectGrid.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -122,6 +123,7 @@ export default function BrainTabsPanel({ ctx }) {
     openHub,
     saveFile,
     exportProject,
+    updateProject,
     addStaging,
     updateStagingStatus,
     approveStaging,
@@ -173,6 +175,18 @@ export default function BrainTabsPanel({ ctx }) {
       // Has project — auto-approve with inferred folder
       const folderId = inferTargetFolder(item);
       approveStaging(item, folderId);
+    }
+  };
+
+  // ── PROJECT QUICK ACTIONS HANDLER ─────────────────────────────
+  const handleProjectAction = async (action, project) => {
+    if (action === 'pause') {
+      const newStatus = project.status === 'paused' ? 'active' : 'paused';
+      await updateProject(project.id, { status: newStatus });
+      showToast(`Project ${newStatus === 'paused' ? 'paused' : 'resumed'}`);
+    } else if (action === 'archive') {
+      await updateProject(project.id, { status: 'archived' });
+      showToast('Project archived');
     }
   };
 
@@ -366,104 +380,18 @@ export default function BrainTabsPanel({ ctx }) {
                   ⬆ Import
                 </button>
               </div>
-              {projects.map((p) => (
-                <div key={p.id} style={S.card(false)}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: 6,
-                      flexWrap: 'wrap',
-                      gap: 6,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: 8,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span style={{ fontSize: 18 }}>{p.emoji}</span>
-                      <div>
-                        <div
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 700,
-                            color: '#f1f5f9',
-                          }}
-                        >
-                          {p.name}
-                        </div>
-                        <div style={{ fontSize: 8, color: C.muted }}>
-                          {p.phase} · #{p.priority} · {p.lastTouched}
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: 5,
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <HealthBar score={p.health} />
-                      <Dots n={p.momentum} />
-                      <BadgeStatus status={p.status} />
-                      <button
-                        style={{ ...S.btn('success'), fontSize: 9 }}
-                        onClick={() => openHub(p.id)}
-                      >
-                        🗂 Hub
-                      </button>
-                      <button
-                        style={{ ...S.btn('ghost'), fontSize: 9 }}
-                        onClick={() => exportProject(p.id)}
-                      >
-                        ⬇
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 10,
-                      color: C.muted,
-                      lineHeight: 1.5,
-                      marginBottom: 4,
-                    }}
-                  >
-                    {p.desc}
-                  </div>
-                  <div style={{ fontSize: 10, color: C.green }}>
-                    → {p.nextAction}
-                  </div>
-                  <div style={{ fontSize: 8, color: C.dim, marginTop: 2 }}>
-                    🧠 brain://{p.id}
-                  </div>
-                  <QuickTagRow
-                    entityType="project"
-                    entityId={p.id}
-                    userTags={userTags}
-                    relEntityTags={relEntityTags}
-                    attachTag={attachTag}
-                    detachTag={detachTag}
-                  />
-                </div>
-              ))}
-              {projects.length === 0 && (
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: C.dim,
-                    textAlign: 'center',
-                    padding: '40px 0',
-                  }}
-                >
-                  No projects yet. Create your first one above.
-                </div>
-              )}
+              <ProjectGrid
+                projects={projects.filter((p) => p.status !== 'archived')}
+                areas={areas}
+                userTags={userTags}
+                relEntityTags={relEntityTags}
+                attachTag={attachTag}
+                detachTag={detachTag}
+                isMobile={isMobile}
+                onProjectClick={(p) => openHub(p.id)}
+                onProjectAction={handleProjectAction}
+                onExport={(p) => exportProject(p.id)}
+              />
             </div>
           )}
 

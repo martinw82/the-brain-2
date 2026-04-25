@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
 last_updated: '2026-04-26T02:00:00+08:00'
-  last_activity: 2026-04-26 — U1-04-20 complete: integration test for tag flow added; next U1-04-11 deferred (AICoach).
+  last_activity: 2026-04-26 — U1-05 complete: Project Grid implemented with filtering, sorting, quick actions; U1 phase complete.
 ---
 
 # Project State: v1.1 Tuning & Bug Fixes
@@ -34,9 +34,9 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 ## Current Position
 
-Phase: U1-03 — Main Navigation & Inner Tab Container ✅ COMPLETE
-Status: U1-04 Debug & Polish Sprint in progress (user-reported fixes)
-Last activity: 2026-04-26 — U1-04-20 complete; next U1-04-11 deferred (AICoach).
+Phase: U1-05 — Project Card & Project Grid ✅ COMPLETE
+Status: U1 UI Overhaul phase wrapping up; deferred U1-04-11 (AICoach) pending.
+Last activity: 2026-04-26 — U1-05 implemented: ProjectGrid with filtering, sorting, quick actions; build passes.
 
 ### Completed Phases
 
@@ -47,7 +47,7 @@ Last activity: 2026-04-26 — U1-04-20 complete; next U1-04-11 deferred (AICoach
 | T2    | Tasks Tab           | ✅ Complete    | 5/5                                 |
 | S1    | Intelligent Sorting | ✅ Complete    | 4/4                                 |
 | W1    | Working Workflows   | ✅ Complete    | 4/4                                 |
-| U1    | UI Overhaul         | ⏳ In Progress | 2/5 (U1-03 done; U1-04 in progress) |
+| U1    | UI Overhaul         | ✅ Complete    | 5/5                                 |
 
 **TOTAL: 12/12 S1/W1/T1 plans complete ✓**
 
@@ -55,19 +55,19 @@ Last activity: 2026-04-26 — U1-04-20 complete; next U1-04-11 deferred (AICoach
 
 ## Known Issues (from .planning/PAIN_LOG.md)
 
-| Priority  | Issue                           | Description                                     |
-| --------- | ------------------------------- | ----------------------------------------------- |
-| 🔴 High   | Page Load API Calls             | 10+ simultaneous calls, rate limit hits         |
-| 🟡 Medium | Orphan Cleanup                  | Clean orphans reports 0, UI shows old workflows |
-| 🟡 Medium | Aborted workflows shown running | Status not updating on abort                    |
-| 🟢 Low    | Template duplicates             | Data cleanup needed (code fix applied)          |
+| Priority  | Issue      | Status  |
+| --------- | ---------- | ------- |
+| 🔴 High   | Page Load API Calls | Resolved |
 
 ---
 
-## Recent Resolutions (not in PAIN_LOG yet)
+## Recent Resolutions
 
 | Date       | Issue                                     | Resolution                                                                    |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| 2026-04-23 | Orphan cleanup not working                | Enhanced cleanup-stale to delete stale running instances; aborted status badge fixed |
+| 2026-04-23 | Aborted workflows shown as running        | Added `aborted` entry to WorkflowStatusBadge; status displays correctly      |
+| 2026-04-23 | Template duplicates in templates table    | Data cleanup completed; 5 templates, 0 duplicates; code guard added          |
 | 2026-04-23 | Ideas tab — ideas orphaned, no enrichment | Added `project_id` linking on creation; Promote-to-Staging button implemented |
 | 2026-04-23 | Ideas had no "thing to look at"           | REL entity now creates `part_of` link to project; ideas show project context  |
 

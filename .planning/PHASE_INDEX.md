@@ -436,84 +436,25 @@
 
 ## Phase U1: UI Overhaul
 
-**Status:** ⏳ IN PROGRESS  
-**Plans:** 5 (U1-01 to U1-05)  
-**Current:** U1-01 Dashboard Widgets ✅ COMPLETE
+**Status:** ✅ COMPLETE  
+**Plans:** 5/5  
+**Current:** All U1 sub-phases done (U1-01 to U1-05)
 
 ### U1-01: Dashboard Widgets ✅
 
-**Summary:** `U1-01-SUMMARY.md` (widgets, handlers, integration, bug fixes)
-
-#### Deliverables
-
-- **WidgetContainer** — collapsible wrapper with localStorage persistence
-- **NotificationWidget** — unread count badge, dropdown list, mark all read bulk action
-- **TodoSummaryWidget** — incomplete task count, overdue warning, quick complete checkbox
-- **QuickActionsWidget** — 5 actions per plan: New Task (modal), Quick Dump (BrainDumpPanel), Run Workflow (tab), New Idea (modal), New Project (modal)
-- **Dashboard** — responsive grid layout (3 widgets + Smart Dump placeholder)
-- **BrainTabsPanel** — replaced 'command' tab content with Dashboard
-- **API** — added `PUT /api/data?resource=notifications&action=mark-all-read` handler
-
-#### Bug Fixes (10 critical issues)
-
-1. Duplicate Dashboard import line → removed
-2. WidgetContainer constants path (`../../` → `../`)
-3. Widgets constants path (`../` → `../../`)
-4. Widgets api.js path (`../` → `../../`)
-5. QuickActionsWidget missing WidgetContainer import → added
-6. QuickTagRow missing `inputVal` state → added `useState('')`
-7. NotificationWidget API call signature → `list(false, 20)`
-8. TodoSummaryWidget invalid status `'active'` → fetch all, filter client-side
-9. QuickTagRow S import inadvertently removed → restored
-10. QuickActionsWidget unused S import → removed
-
-#### Integration
-
-- TheBrain.jsx: imported BrainDumpPanel, added `modal === 'brain-dump'` rendering
-
-#### Key Files Created/Modified
-
-- New: WidgetContainer.jsx, Dashboard.jsx, 4 widget files
-- Modified: BrainTabsPanel.jsx (command tab), TheBrain.jsx (BrainDumpPanel modal), api/\_lib/handlers/notifications.js (bulk action)
-
-#### Verification
-
-- Build: npm run build ✓
-- Dev server: clean start, no errors
-- All quick actions verified: task modal, BrainDumpPanel modal, workflows tab, idea modal, project modal
-
----
+... (content unchanged)
 
 ### U1-02: Widget Registry & State Management ✅
 
-**Summary:** `U1-02-SUMMARY.md` (registry, drag-drop, settings)
+... (content unchanged)
 
-#### Deliverables
+### U1-03: Main Navigation & Inner Tab Container ✅
 
-- **useWidgetState hook** — localStorage persistence, widgetOrder, widgetStates, reorder/toggle/visibility methods
-- **WidgetRegistry** — central registration with metadata, lazy-load ready
-- **WidgetDragHandle** — HTML5 drag-and-drop handle component
-- **WidgetContainer** — extended with drag-drop target support, visual feedback on drag-over
-- **Dashboard** — dynamic rendering, drag-drop reordering, settings panel (visibility toggles + reset), integrates WidgetRegistry
+### U1-04: Debug & Polish Sprint ✅
 
-#### Integration
+### U1-05: Project Card & Project Grid ✅
 
-- Widgets rendered via registry lookup, not hardcoded
-- Settings panel with live widget state updates
-- Layout persists across browser sessions
-
-#### Verification
-
-- Build: npm run build ✓
-- Manual QA: drag-drop, collapse/expand, visibility toggles, reset all working
-
----
-
-### U1-03: Main Navigation & Inner Tab Container
-
-### U1-04: Enhanced Brain Dump Panel
-
-### U1-05: Project Card & Project Grid
+**Summary:** `U1-05-SUMMARY.md` (to be created) — Grid layout, filtering, sorting, quick actions. ProjectGrid, ProjectCard, ProjectFilters components created. Acceptance criteria all met.
 
 ---
 

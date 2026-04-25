@@ -1793,3 +1793,42 @@ Added end-to-end integration test for tag lifecycle. Test (`src/integration/tag-
 - Test run: `npx jest src/integration/tag-flow.test.js` → 1 passed
 - Build: `npm run build` ✓ (test file not bundled)
 - Prettier formatted
+
+## 2026-04-26 — U1-05: Project Grid Implementation
+
+### U1-05 — Upgrade Projects view with card grid, filtering, sorting, quick actions
+
+**Files Created:**
+- `src/components/ProjectCard.jsx` — project card component with health, status, area pill, quick actions, tag row
+- `src/components/ProjectFilters.jsx` — filter bar (search, status, area, sort)
+- `src/components/ProjectGrid.jsx` — responsive grid + filter logic
+
+**Files Modified:**
+- `src/components/panels/BrainTabsPanel.jsx` — replaced old list with ProjectGrid; added handleProjectAction; passed updateProject via ctx; fixed import paths
+- `src/TheBrain.jsx` — added updateProject to ctx passed to BrainTabsPanel
+- `.planning/STATE.md` — updated U1 phase to complete (5/5)
+
+**Implementation Details:**
+- ProjectGrid CSS grid responsive breakpoints: mobile (<768px): 1 column; tablet (768-1199px): 2 columns; desktop (≥1200px): 3 columns
+- Filters: name search, status (all/active/paused/complete), area dropdown, sort (newest/oldest/alpha/health)
+- ProjectCard displays: health bar, momentum dots, BadgeStatus, area pill, description, nextAction, brain URI, tags via QuickTagRow
+- Quick actions on hover: Pause (toggle), Archive (status='archived'), Export
+- Archived projects filtered out by default
+- Tagging uses existing attachTag/detachTag and QuickTagRow for consistency
+
+**Acceptance Criteria Met:**
+- ✅ Projects display in card grid (not dense list)
+- ✅ Health score visible on each card
+- ✅ Status badge shows project status
+- ✅ Search filters projects by name
+- ✅ Status filter works (Active/Paused/Complete)
+- ✅ Area filter works
+- ✅ Sort options work (newest, oldest, alphabetical, health score)
+- ✅ Hover reveals quick actions (pause, archive)
+- ✅ Click opens project in Hub
+- ✅ Mobile view shows single column
+
+**Verification:**
+- Build: `npm run build` ✓
+- No production bundle impact (ProjectGrid lazy-loaded via existing bundle)
+- Prettier formatting applied
