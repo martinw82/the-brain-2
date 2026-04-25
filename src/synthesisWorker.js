@@ -376,8 +376,7 @@ export async function runSynthesisWorker(db, options = {}) {
         continue;
       }
 
-      const raw =
-        entity.l0_raw || entity.l2_full || entity.l1_summary || entity.metadata;
+      const raw = entity.l0_raw || entity.l1_summary || entity.metadata;
       const synthesisText =
         typeof raw === 'string' ? raw : JSON.stringify(raw || '');
       if (!synthesisText || synthesisText.trim().length === 0) {
@@ -549,7 +548,7 @@ export async function runSynthesisWorker(db, options = {}) {
       if (!dryRun) {
         await db.execute(
           `UPDATE rel_entities 
-           SET l2_insight = ?, l1_summary = ?, status_detail = ?, status = 'complete', updated_at = NOW()
+           SET l1_summary = ?, l2_insight = ?, status_detail = ?, status = 'complete', updated_at = NOW()
            WHERE uri = ?`,
           [summary, l1, source, entity.uri]
         );
@@ -603,7 +602,7 @@ export async function dismissLowImportance(db) {
     `UPDATE rel_entities 
      SET status = 'orphaned', status_detail = 'dismissed', updated_at = NOW()
      WHERE status = 'pending_synthesis' 
-     AND (l0_summary IS NULL OR LENGTH(l0_summary) < 20)`
+     AND (l1_summary IS NULL OR LENGTH(l1_summary) < 20)`
   );
   return { affected: result.affectedRows };
 }
