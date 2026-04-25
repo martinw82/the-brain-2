@@ -1336,6 +1336,51 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 
 ---
 
+## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-26 Add File Upload Button
+
+### ✅ U1-04-26: Add file upload button to Hub Editor
+
+**Problem:**
+- Hub Editor (Editor tab) had no visible upload button — users only had drag & drop in the Review tab
+- New users needed an explicit way to add files
+
+**Solution Applied:**
+
+1. **Hook** (`src/hooks/useFileCrud.js`):
+   - Added `handleFileUpload` — mirrors `handleDrop` logic but triggered via `<input type="file">`
+   - Files are read (text or dataURL), added to project's `files` under `staging/` path, staged via `addStaging`, and saved via `projectsApi.saveFile`
+   - Added `handleFileUpload` to hook return object
+
+2. **UI** (`src/components/panels/HubEditorPanel.jsx`):
+   - Added `fileInputRef` (useRef) to trigger file picker
+   - Inserted hidden `<input type="file" multiple>` in file tree container
+   - **Mobile**: Added ⤴️ Upload button to mobile file tree header (next to Files label, before close)
+   - **Desktop**: Added desktop file tree header with "📁 Files" label and "⤴️ Upload" button
+   - Button triggers `fileInputRef.current.click()`, then calls `handleFileUpload(e, hubId)`
+
+**Workflow:**
+- User clicks "Upload" button in file tree header
+- File picker opens — user selects one or more files
+- Files appear under `staging/` in file tree and are saved to DB
+- Auto-create staging items with `DRAFT_` tag and current project
+
+**Verification:**
+- Build: `npm run build` ✓
+
+**Manual QA:**
+1. Open any project Hub → Editor tab
+2. Click "Upload" button in file tree header
+3. Select a file (text, markdown, image, etc.)
+4. File appears in file tree under `staging/`
+5. Staging item created with DRAFT_ tag
+6. Drag-drop still works in Review tab
+
+**Files Changed:**
+- `src/hooks/useFileCrud.js`
+- `src/components/panels/HubEditorPanel.jsx`
+
+---
+
 ## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-24 Follow-up
 
 ### ✅ Fix: Allow staging items with no project
