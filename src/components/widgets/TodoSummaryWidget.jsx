@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import WidgetContainer from './WidgetContainer.jsx';
+import WidgetContainer from '../WidgetContainer.jsx';
 import { tasks as tasksApi } from '../api.js';
 import { C, S } from '../../utils/constants.js';
 
