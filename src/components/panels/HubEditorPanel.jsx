@@ -1010,6 +1010,19 @@ export default function HubEditorPanel({ ctx }) {
                       marginBottom: 7,
                     }}
                   >
+                    <input
+                      type="checkbox"
+                      checked={selectedReviewIds.includes(item.id)}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        setSelectedReviewIds((prev) =>
+                          prev.includes(item.id)
+                            ? prev.filter((id) => id !== item.id)
+                            : [...prev, item.id]
+                        );
+                      }}
+                      style={{ accentColor: C.blue, marginRight: 8 }}
+                    />
                     <div
                       style={{
                         display: 'flex',

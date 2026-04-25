@@ -20,6 +20,36 @@ Do not start any work without reading these in this order. No exceptions.
 
 ---
 
+## Starting the Development Environment
+
+Two processes must be running for full-stack development:
+
+| Process | Port | Command |
+|---------|------|---------|
+| **API server** (Express wrapper around Vercel handlers) | 3100 | `./run-server.sh` |
+| **Frontend dev server** (Vite) | 5173 | `npm run dev` |
+
+**Important:** Do NOT run `node api/data.js` directly — it's a serverless function handler, not a standalone HTTP server. Use `./run-server.sh` which loads environment variables from `.env` and starts `scripts/local-server.js`.
+
+**If port 3100 is already in use:**
+```bash
+pkill -f "node scripts/local-server.js"
+./run-server.sh
+```
+
+**One-terminal convenience (concurrent):**
+```bash
+npm run dev:all   # if available; otherwise use two terminals
+```
+
+**Verify API is up:**
+```bash
+curl http://localhost:3100/api/health
+# Expected: {"status":"ok","mode":"local",...}
+```
+
+---
+
 ## Mandatory Discovery Rule (Critical Anti-Drift Guard)
 
 During **any** coding, debugging, or exploration session:
