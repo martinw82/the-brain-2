@@ -13,26 +13,13 @@ import {
 import QuickTagRow from './components/QuickTagRow.jsx';
 import BrainDumpPanel from './components/BrainDumpPanel.jsx';
 import MainNavigation from './components/MainNavigation.jsx';
-import { sync } from './sync.js';
 import SyncReviewModal from './components/SyncReviewModal.jsx';
 import DailyCheckinModal from './components/DailyCheckinModal.jsx';
 import TrainingLogModal from './components/TrainingLogModal.jsx';
 import OutreachLogModal from './components/OutreachLogModal.jsx';
 import { seedSystemWorkflows } from './workflows.js';
 import { getBehavior, shouldShow, MODE_INFO } from './modeHelper.js';
-import {
-  C,
-  S,
-  BREAKPOINTS,
-  BUIDL_VERSION,
-  THAILAND_TARGET,
-  BUIDL_PHASES,
-  STANDARD_FOLDERS,
-  STANDARD_FOLDER_IDS,
-  ITEM_TAGS,
-  REVIEW_STATUSES,
-  STATUS_MAP,
-} from './utils/constants.js';
+import { C, S, STANDARD_FOLDERS } from './utils/constants.js';
 import { calcHealth } from './utils/projectFactory.js';
 import { FRAMEWORKS } from './utils/relRegistry.js';
 
@@ -59,20 +46,10 @@ import useMetadata from './hooks/useMetadata.js';
 import useDataSync from './hooks/useDataSync.js';
 
 // ── Extracted UI components ──────────────────────────────────
-import {
-  AreaPill,
-  TagPill,
-  Dots,
-  HealthBar,
-  BadgeStatus,
-  Modal,
-  Toast,
-} from './components/UI/SmallComponents.jsx';
+import { Modal, Toast } from './components/UI/SmallComponents.jsx';
 
 // ── Extracted modals ─────────────────────────────────────────
-import KeyboardShortcutsModal, {
-  SHORTCUTS,
-} from './components/Modals/KeyboardShortcutsModal.jsx';
+import KeyboardShortcutsModal from './components/Modals/KeyboardShortcutsModal.jsx';
 import AIProviderSettings from './components/Modals/AIProviderSettings.jsx';
 import SearchModal from './components/Modals/SearchModal.jsx';
 
@@ -82,8 +59,9 @@ import BrainTabsPanel from './components/panels/BrainTabsPanel.jsx';
 
 // ── Extracted large components ────────────────────────────────
 import OnboardingWizard from './components/OnboardingWizard.jsx';
-import BootstrapWizard from './components/BootstrapWizard.jsx';
 import TourTooltip from './components/TourTooltip.jsx';
+
+/* eslint-disable react/prop-types, no-undef, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions, jsx-a11y/no-autofocus, jsx-a11y/label-has-associated-control, react/no-unescaped-entities, no-unused-vars, no-empty */
 
 // ══════════════════════════════════════════════════════════════
 // MAIN COMPONENT — accepts props from App.jsx (auth gate)

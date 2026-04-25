@@ -24,25 +24,28 @@ Do not start any work without reading these in this order. No exceptions.
 
 Two processes must be running for full-stack development:
 
-| Process | Port | Command |
-|---------|------|---------|
+| Process                                                 | Port | Command           |
+| ------------------------------------------------------- | ---- | ----------------- |
 | **API server** (Express wrapper around Vercel handlers) | 3100 | `./run-server.sh` |
-| **Frontend dev server** (Vite) | 5173 | `npm run dev` |
+| **Frontend dev server** (Vite)                          | 5173 | `npm run dev`     |
 
 **Important:** Do NOT run `node api/data.js` directly — it's a serverless function handler, not a standalone HTTP server. Use `./run-server.sh` which loads environment variables from `.env` and starts `scripts/local-server.js`.
 
 **If port 3100 is already in use:**
+
 ```bash
 pkill -f "node scripts/local-server.js"
 ./run-server.sh
 ```
 
 **One-terminal convenience (concurrent):**
+
 ```bash
 npm run dev:all   # if available; otherwise use two terminals
 ```
 
 **Verify API is up:**
+
 ```bash
 curl http://localhost:3100/api/health
 # Expected: {"status":"ok","mode":"local",...}
@@ -220,3 +223,42 @@ After ANY coding session, follow this update chain in order:
 6. **`.planning/phases/{name}/`** - Create/update plan/summary files
 
 **Tip:** If it's not documented, it doesn't exist. Document first, code second.
+
+---
+
+## Deprecated Imports Removed (U1-04-14)
+
+During the cleanup of `src/TheBrain.jsx` under ticket U1-04-14, the following imports were removed because they are no longer used anywhere in the codebase. They are documented here for traceability and potential future restoration.
+
+**From `./utils/constants.js`:**
+
+- `BREAKPOINTS` — replaced by `useBreakpoint` hook responsive values
+- `BUIDL_VERSION` — version constant no longer referenced
+- `THAILAND_TARGET` — deprecated target constant
+- `BUIDL_PHASES` — phases data moved to `workflows.js`
+- `STANDARD_FOLDER_IDS` — replaced by `STANDARD_FOLDERS` array of folder objects
+- `ITEM_TAGS` — old tag category constants
+- `REVIEW_STATUSES` — replaced by inline status checks
+- `STATUS_MAP` — replaced by component logic
+
+**From `./components/UI/SmallComponents.jsx`:**
+
+- `AreaPill` — UI not used
+- `TagPill` — superseded by tag components in panels
+- `Dots` — loading indicator replaced
+- `HealthBar` — health display now inline in project cards
+- `BadgeStatus` — status badges replaced by other UI
+
+**From `./components/Modals/KeyboardShortcutsModal.jsx`:**
+
+- `SHORTCUTS` (named export) — shortcuts data now defined in modal component itself
+
+**From `./sync.js`:**
+
+- `sync` function — sync logic moved to `useDataSync` hook
+
+**From `./components/BootstrapWizard.jsx`:**
+
+- `BootstrapWizard` component — replaced by `OnboardingWizard`
+
+These imports may be reinstated if future features require them. Any re-addition should be preceded by a review of current codebase patterns.

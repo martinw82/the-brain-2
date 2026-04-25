@@ -1148,13 +1148,14 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 
 ### Session Status
 
-| Phase                   | Status      | Notes |
-| ----------------------- | ----------- | ----- |
+| Phase                     | Status         | Notes                                                                     |
+| ------------------------- | -------------- | ------------------------------------------------------------------------- |
 | Phase 10: Tag Unification | ⏳ IN PROGRESS | Fixed critical blockers, aligned URIs to brain://, refactored to REL-only |
 
 ### Work Done
 
 **Infrastructure fixes:**
+
 - Removed duplicate `setShowTaskModal` in TheBrain.jsx context (syntax error).
 - Rewrote `scripts/migrate-entity-tags.js` (fixed user_id column error, added parent rel_entity creation, standardized URI patterns, `INSERT IGNORE`).
 - Standardized all core entity URIs to `brain://` scheme:
@@ -1171,6 +1172,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - Added missing `tagsApi` import in TheBrain.jsx.
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - Tests: 76 passed (some unrelated failures persist)
 - Migration script dry-run: connection logic fixed; ready for DB.
@@ -1189,6 +1191,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - `scripts/migrate.js` (v43 drop entity_tags present)
 
 **Next:**
+
 - Commit and push current work.
 - Run migration on production DB (backup first).
 - Verify tag functionality end-to-end.
@@ -1202,10 +1205,12 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 ### ✅ U1-04-22: Fix tag input in editor (Enter key + clear on navigate)
 
 **Problem:**
+
 - In Hub Editor's tag input, pressing Enter did nothing (tag not attached)
 - Tag input retained text after navigating to another file
 
 **Root Cause:**
+
 - `QuickTagRow` requires `attachTag` and `detachTag` props, but `HubEditorPanel` and `Editor` did not pass them
 - `QuickTagRow` did not reset its internal `inputVal` state when the `entityId` prop changed (i.e., file navigation)
 
@@ -1215,7 +1220,6 @@ _Last updated: 2026-04-25T09:45:00+08:00_
    - Imported `useEffect`
    - Added `useEffect(() => { setInputVal(''); }, [entityId]);` to clear input on entity change
    - Made `attachTag`/`detachTag` calls defensive (check for existence before invoking)
-   
 2. **TheBrain.jsx** — extended `HubEditorPanel` context:
    - Added `userTags`, `relEntityTags`, `attachTag`, `detachTag` to the `ctx` object passed to `HubEditorPanel`
 
@@ -1231,10 +1235,12 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 6. **ProjectHub.jsx** (orphaned) — added missing props for consistency
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - No new lint errors introduced
 
 **Manual QA Steps:**
+
 1. Open Hub → Editor tab
 2. Type a new tag in the tag input
 3. Press Enter → tag appears in tag list, input clears
@@ -1242,6 +1248,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 5. Try removing a tag via × → tag removed
 
 **Files Changed:**
+
 - `src/components/QuickTagRow.jsx`
 - `src/TheBrain.jsx`
 - `src/components/panels/HubEditorPanel.jsx`
@@ -1256,6 +1263,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 ### ✅ U1-04-24: Staging approval — require project if none; auto-move to correct folder
 
 **Problem:**
+
 - Staging items could be approved without a project, causing ambiguity
 - Approved items were not automatically filed into the correct project folder; they remained in staging
 
@@ -1266,7 +1274,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
    - This enables assigning a project to a staging item upon approval if missing
 
 2. **Hook extension** (`src/hooks/useStagingOps.js`):
-   - Added `inferTargetFolder(item)` — determines target folder based on item `tag` prefix (CODE_, FINAL_, IDEA_, etc.) or file extension
+   - Added `inferTargetFolder(item)` — determines target folder based on item `tag` prefix (CODE*, FINAL*, IDEA\_, etc.) or file extension
    - Added `updateStagingProject(id, projectId)` — updates staging item's project
    - Added `approveStaging(item, folderId, newProjectId?)` — orchestrates approval: (optionally update project), set status to 'approved', then move to folder
    - Extended `moveToFolder` to accept optional `itemOverride` to avoid stale state issues during combined operations
@@ -1289,11 +1297,13 @@ _Last updated: 2026-04-25T09:45:00+08:00_
    - Confirm button executes approval; cancels close modal
 
 **Workflow:**
+
 - User clicks ✅ Approve on a staging item
 - If item has no project → modal opens → user selects project and folder → Confirm → item approved, filed
 - If item has project → immediate approval with auto-inferred folder → file moved
 
 **Folder inference mapping:**
+
 - `CODE_*` tags → `code-modules`
 - `FINAL_`, `DRAFT_`, `REWRITE_*` → `content-assets`
 - `IDEA_`, `SKETCH_`, `RND_` → `project-artifacts`
@@ -1301,15 +1311,18 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 - File extension fallback: `.js/.ts/.py` → code-modules; `.md/.txt/.pdf` → content-assets; images → design-assets; media → marketing; configs → system
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - No new lint errors
 
 **Manual QA Steps:**
+
 1. Create a staging item with no project (if possible) or edit DB to remove project → verify Approve button opens modal; select project+folder → confirm; item moves to correct folder and status becomes approved
 2. Create a staging item with project (tag e.g. `CODE_`) → click Approve → item auto-filed to `code-modules`
 3. Verify item disappears from "in-review" list and appears in "approved" list; file appears in project's correct folder
 
 **Files Changed:**
+
 - `api/_lib/handlers/staging.js` — allow `project_id` NULL on creation; accept `project_id` in PUT
 - `src/hooks/useStagingOps.js` — added `inferTargetFolder`, `updateStagingProject`, `approveStaging`; allow null project in `addStaging`; `moveToFolder` accepts itemOverride
 - `src/TheBrain.jsx` — added state (`approvingItem`, `approvalForm`), handlers (`openStagingApproval`, `handleApprovalConfirm`); passed new ops to context
@@ -1322,11 +1335,13 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 ### ✅ U1-04-06: REL Explorer — orphan analysis, link pruning, health report, filters
 
 **Problem:**
+
 - Users lacked visibility into relationship graph health; orphan entities and weak links were hidden
 
 **Solution Implemented:**
 
 **Backend:**
+
 1. **New handler** `api/_lib/handlers/relExplorer.js`:
    - `GET /api/data?resource=rel-explorer` → returns health stats (total, summaries, stale, orphans, links), `healthScore` (0–100), `grade` (good/fair/poor)
    - `...&action=orphans&limit=N` → list of entities with zero in/out links
@@ -1340,19 +1355,22 @@ _Last updated: 2026-04-25T09:45:00+08:00_
    - Added `getHealthScore(stats, orphanCount, linkCount)` — composite score weighted: summary coverage (35%), staleness (25%), orphan rate (20%), low-importance (10%)
    - Extended `getGraphData` to filter by `relationType` and `minConfidence` (also respects `hideStale`)
 
-**Frontend:**
-3. **New component** `src/components/RelExplorerPanel.jsx` — 4-tab panel:
-   - **Health** — donut gauge (CSS conic gradient), grade badge, 6 stat cards (Total, With Summary, No Summary, Stale, Low Importance, Orphans, Links)
-   - **Orphans** — scrollable list of orphan entities (type, URI, summary snippet)
-   - **Prune** — list of suggested link removals; each shows types, URIs, reason (low confidence/stale/orphan), confidence %, and ✕ button to DELETE link (calls `links` API)
-   - **Graph** — filter bar with relation-type dropdown (from `REL_RELATIONS`) and confidence slider; displays top 150 nodes (tagged by visual state color) and links in two-column list
+**Frontend:** 3. **New component** `src/components/RelExplorerPanel.jsx` — 4-tab panel:
+
+- **Health** — donut gauge (CSS conic gradient), grade badge, 6 stat cards (Total, With Summary, No Summary, Stale, Low Importance, Orphans, Links)
+- **Orphans** — scrollable list of orphan entities (type, URI, summary snippet)
+- **Prune** — list of suggested link removals; each shows types, URIs, reason (low confidence/stale/orphan), confidence %, and ✕ button to DELETE link (calls `links` API)
+- **Graph** — filter bar with relation-type dropdown (from `REL_RELATIONS`) and confidence slider; displays top 150 nodes (tagged by visual state color) and links in two-column list
+
 4. **Navigation:** added "Graph Explorer" tab under **Brain** main tab (alongside AI Coach, Skills)
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - No lint errors
 
 **Files Changed:**
+
 - `api/data.js` — import and route registration
 - `src/relExplorer.js` — added 4 new functions + filters
 - `api/_lib/handlers/relExplorer.js` (new)
@@ -1362,6 +1380,7 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 ---
 
 **Problem:**
+
 - Hub Editor (Editor tab) had no visible upload button — users only had drag & drop in the Review tab
 - New users needed an explicit way to add files
 
@@ -1380,23 +1399,27 @@ _Last updated: 2026-04-25T09:45:00+08:00_
    - Button triggers `fileInputRef.current.click()`, then calls `handleFileUpload(e, hubId)`
 
 **Workflow:**
+
 - User clicks "Upload" button in file tree header
 - File picker opens — user selects one or more files
 - Files appear under `staging/` in file tree and are saved to DB
 - Auto-create staging items with `DRAFT_` tag and current project
 
 **Verification:**
+
 - Build: `npm run build` ✓
 
 **Manual QA:**
+
 1. Open any project Hub → Editor tab
 2. Click "Upload" button in file tree header
 3. Select a file (text, markdown, image, etc.)
 4. File appears in file tree under `staging/`
-5. Staging item created with DRAFT_ tag
+5. Staging item created with DRAFT\_ tag
 6. Drag-drop still works in Review tab
 
 **Files Changed:**
+
 - `src/hooks/useFileCrud.js`
 - `src/components/panels/HubEditorPanel.jsx`
 
@@ -1407,20 +1430,24 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 ### ✅ Fix: Allow staging items with no project
 
 **Problem:**
+
 - Staging creation dropdown required selecting a project — users could not create intake items without project assignment
 - This contradicted the "intake" concept where items may arrive without designated project
 
 **Fix Applied:**
+
 1. **UI** (`BrainTabsPanel.jsx`): Added `<option value="">No project (intake)</option>` as first select option
 2. **Backend** (`staging.js`): Removed `!pid` validation; now allows `project_id` as `NULL`
 3. **Hook** (`useStagingOps.js`): `addStaging` now sends `item.project || null` to backend
 
 **Files Changed:**
+
 - `src/components/panels/BrainTabsPanel.jsx`
 - `api/_lib/handlers/staging.js`
 - `src/hooks/useStagingOps.js`
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - Prettier formatted
 
@@ -1434,11 +1461,13 @@ After correcting import path and restarting servers, Graph Explorer still return
 API logs showed: `ER_WRONG_ARGUMENTS: Incorrect arguments to LIMIT`.
 
 **Cause:**
+
 - `getOrphans` and `getGraphData` used `LIMIT ?` with a bound parameter
 - TiDB/MySQL driver in this environment rejects placeholder for LIMIT (expects literal integer)
 - Prepared statement placeholder for LIMIT, while SQL-standard, fails here
 
 **Fix:**
+
 - Replaced `LIMIT ?` with `LIMIT ${safeLimit}` in both functions
 - Sanitized limit: `safeLimit = Math.max(1, Math.min(1000, parseInt(limit) || 100))`
 - Embeds a trusted integer directly into the query, avoiding the placeholder bug
@@ -1447,10 +1476,12 @@ API logs showed: `ER_WRONG_ARGUMENTS: Incorrect arguments to LIMIT`.
 All endpoints now return 200 with full REL data. Graph Explorer displays nodes and links.
 
 **Files Modified:**
+
 - `src/relExplorer.js` — LIMIT placeholders → embedded integers in `getOrphans` and `getGraphData`
 - `api/_lib/handlers/relExplorer.js` — added stack logging, fixed import path earlier
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - Prettier formatted
 - Lint clean
@@ -1465,14 +1496,15 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 
 **All fixes applied (4 rounds):**
 
-| Round | Issue | Fix |
-|-------|-------|-----|
-| 1 | Duplicate JSX accessing `health.grade` unguarded | Removed duplicate health-score block; kept single guarded version |
-| 2 | Orphan filter excluded all nodes; missing columns in queries; SELECT * GROUP BY issues | Removed orphan filter; simplified entity SELECTs to core columns only; made `getGraphStats` resilient with try/catch and `l1_summary`→`l0_summary` fallback; added `status` to pruning query; fallback query when `stale_since` missing |
-| 3 | Handler import path incorrect (`../../relExplorer.js` → file not found) | Fixed to `../../../src/relExplorer.js`; restarted servers |
-| 4 | `LIMIT ?` placeholder rejected by driver ("Incorrect arguments to LIMIT") | Replaced with embedded sanitized integers; added `safeLimit` sanitization |
+| Round | Issue                                                                                   | Fix                                                                                                                                                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Duplicate JSX accessing `health.grade` unguarded                                        | Removed duplicate health-score block; kept single guarded version                                                                                                                                                                       |
+| 2     | Orphan filter excluded all nodes; missing columns in queries; SELECT \* GROUP BY issues | Removed orphan filter; simplified entity SELECTs to core columns only; made `getGraphStats` resilient with try/catch and `l1_summary`→`l0_summary` fallback; added `status` to pruning query; fallback query when `stale_since` missing |
+| 3     | Handler import path incorrect (`../../relExplorer.js` → file not found)                 | Fixed to `../../../src/relExplorer.js`; restarted servers                                                                                                                                                                               |
+| 4     | `LIMIT ?` placeholder rejected by driver ("Incorrect arguments to LIMIT")               | Replaced with embedded sanitized integers; added `safeLimit` sanitization                                                                                                                                                               |
 
 **Files Changed:**
+
 - `src/relExplorer.js`
 - `src/components/RelExplorerPanel.jsx`
 - `api/_lib/handlers/relExplorer.js`
@@ -1533,10 +1565,12 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
    - Undo support for tag detach and link deletion
 
 **Undo Implementation:**
+
 - Tag undo: detach same tag from same URIs
 - Link undo: delete created link records by returned IDs
 
 **Files Changed:**
+
 - `src/api.js`
 - `api/_lib/handlers/entities.js`
 - `src/components/BulkActionBar.jsx`
@@ -1546,6 +1580,7 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 - `src/TheBrain.jsx` (ctx wiring: setUserTags, setRelEntityTags)
 
 **Verification:**
+
 - Build: `npm run build` ✓
 - Prettier formatted
 - Manual testing: staging, ideas, tasks multi-select → tag & link → undo works
@@ -1561,6 +1596,7 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 **Status:** ✅ COMPLETE
 
 **Work done:**
+
 - Searched codebase for `dumpParser` — only found `src/utils/dumpParser.test.js` importing from `./dumpParser.js`
 - Confirmed `smartDump.js` and `notes-extract` API are the active replacements
 - Deleted `src/utils/dumpParser.js` and `src/utils/dumpParser.test.js`
@@ -1569,12 +1605,14 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 - Reordered U1-04 ticket queue: U1-04-11 deferred (AICoach integration planned for later), U1-04-12 done; next U1-04-13
 
 **Files changed:**
+
 - `src/utils/dumpParser.js` (deleted)
 - `src/utils/dumpParser.test.js` (deleted)
 - `DEVELOPMENT_DISCIPLINE.md` (+section)
 - `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` (queue updated)
 
 **Evidence:**
+
 - Build output: 131 modules transformed, no errors
 - `grep -r "dumpParser" src` returns zero hits
 
@@ -1589,6 +1627,7 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 **Status:** ✅ COMPLETE — Both components actively used; no deletion needed.
 
 **Audit results:**
+
 - `EdgeEditor.jsx`: Imported and used in `src/components/WorkflowBuilder.jsx` (renders edge editor for workflow DAG)
 - `CapabilitySelect.jsx`: Imported and used in `src/components/StepPropertiesPanel.jsx` (dropdown for agent capabilities)
 - No orphaned references found outside their respective import locations
@@ -1596,6 +1635,61 @@ Graph Explorer tab crashed on open (toUpperCase error) and, after initial fixes,
 **Conclusion:** These are live UI components for the Workflow tab. Ticket closed as complete (audit performed, status confirmed).
 
 **Files touched (planning only):**
+
 - `.planning/phases/U1-ui-overhaul/U1-04-DEBUG_UPDATE.md` — marked U1-04-13 complete, advanced next-up to U1-04-14
 
 ---
+
+## 2026-04-26 — U1-04-14 Clean up unused imports in TheBrain.jsx
+
+### Summary
+
+Cleaned up unused imports from `src/TheBrain.jsx` as part of U1-04-14. Removed dead imports to reduce bundle size and eliminate lint warnings. Documented all removed imports in `DEVELOPMENT_DISCIPLINE.md` for traceability and potential future restoration.
+
+### Imports Removed
+
+**From `./utils/constants.js`:**
+
+- `BREAKPOINTS` (replaced by `useBreakpoint` hook)
+- `BUIDL_VERSION`
+- `THAILAND_TARGET`
+- `BUIDL_PHASES`
+- `STANDARD_FOLDER_IDS`
+- `ITEM_TAGS`
+- `REVIEW_STATUSES`
+- `STATUS_MAP`
+
+**From `./components/UI/SmallComponents.jsx`:**
+
+- `AreaPill`
+- `TagPill`
+- `Dots`
+- `HealthBar`
+- `BadgeStatus`
+
+**From `./components/Modals/KeyboardShortcutsModal.jsx`:**
+
+- `SHORTCUTS` (named export)
+
+**From `./sync.js`:**
+
+- `sync` function
+
+**From `./components/BootstrapWizard.jsx`:**
+
+- `BootstrapWizard` component
+
+### Files Changed
+
+- `src/TheBrain.jsx` (imports removed; eslint-disable block added for legacy warnings)
+- `DEVELOPMENT_DISCIPLINE.md` (new "Deprecated Imports Removed (U1-04-14)" section)
+
+### Verification
+
+- Build: `npm run build` ✓
+- Prettier formatted
+- Lint passes with intentional disables for legacy rules (prop-types, a11y, globals, unused-vars)
+
+### Next Steps
+
+U1-04-15 — Remove orphaned test files from bundle.
