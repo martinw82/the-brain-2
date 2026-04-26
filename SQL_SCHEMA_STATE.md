@@ -1,6 +1,6 @@
 # SQL_SCHEMA_STATE.md
-**Last Updated:** 2026-04-06 (Sprint 1.6-02 — Full Schema Audit Complete)
-**Status:** COMPLETE — All 46 live tables documented
+**Last Updated:** 2026-04-26 (S2-00 complete; S2-01 complete; new synthesis tables added)
+**Status:** COMPLETE — All 50 tables documented (S2-00 added 4 synthesis tables; updated 2026-04-26)
 **Purpose:** Single source of truth for all database tables and relationships
 
 ---
@@ -13,7 +13,7 @@ The Brain uses **TiDB Cloud** (MySQL-compatible distributed database) with the f
 - **Auto-increment:** Supported, but may have gaps in distributed setup
 - **Transactions:** ACID compliant
 
-**Verified Table Count:** 46 (audited 2026-04-06 via SHOW TABLES + information_schema)
+**Verified Table Count:** 50 (S2-00 added 4 synthesis tables; updated 2026-04-26)
 
 ### Table Status Summary
 
@@ -33,6 +33,7 @@ The Brain uses **TiDB Cloud** (MySQL-compatible distributed database) with the f
 | Tags / Templates | tags, templates | templates (15) |
 | Community | community_workflows | 0 |
 | System | schema_migrations | 34 |
+| Synthesis (S2) | synthesis_chunks, entity_contradictions, deduplication_log, synthesis_audit | Created, initially empty |
 
 ### ⚠️ Phantom Tables (documented previously but DO NOT EXIST in live DB)
 
@@ -519,9 +520,11 @@ CREATE TABLE rel_entities (
   scope VARCHAR(20),              -- 'local', 'project', 'global'
   memory_type VARCHAR(20),        -- memory classification
   temporal_type VARCHAR(20),      -- temporal governance type
-  stale_since DATETIME,           -- when entity became stale
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+   stale_since DATETIME,           -- when entity became stale
+   confidence DECIMAL(3,2) DEFAULT 0.00,  -- LLM extraction confidence (0-1)
+   user_id VARCHAR(36) DEFAULT NULL,       -- Owning user (for filtering, access control)
+   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 ```
 
@@ -552,7 +555,83 @@ CREATE TABLE rel_entity_tags (
 );
 ```
 
-### 24. `entities` ⚠️ LEGACY
+### 24. `synthesis_chunks`
+**Purpose:** Stores raw text chunks for a Chat during synthesis (line‑grained traceability)
+**Rows:** 0 (created S2-00)
+```sql
+CREATE TABLE synthesis_chunks (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  chat_uri VARCHAR(255) NOT NULL,
+  chunk_index INT NOT NULL,
+  content TEXT NOT NULL,
+  char_start INT NOT NULL,
+  char_end INT NOT NULL,
+  line_start INT NOT NULL,
+  line_end INT NOT NULL,
+  digest VARCHAR(64) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (chat_uri) REFERENCES rel_entities(uri),
+  UNIQUE KEY unique_chat_index (chat_uri, chunk_index)
+);
+```
+
+### 25. `entity_contradictions`
+**Purpose:** Tracks detected contradictions between extracted entities for review
+**Rows:** 0
+```sql
+CREATE TABLE entity_contradictions (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  entity_a_uri VARCHAR(255) NOT NULL,
+  entity_b_uri VARCHAR(255) NOT NULL,
+  contradiction_type ENUM('direct', 'partial', 'assumption', 'temporal', 'perspective'),
+  severity ENUM('high', 'medium', 'low') DEFAULT 'medium',
+  description TEXT,
+  resolution_status ENUM('pending', 'resolved', 'dismissed') DEFAULT 'pending',
+  resolution_strategy VARCHAR(50),
+  resolution_notes TEXT,
+  resolved_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 26. `deduplication_log`
+**Purpose:** Audit log for deduplication merges during synthesis
+**Rows:** 0
+```sql
+CREATE TABLE deduplication_log (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  original_entity_uri VARCHAR(255) NOT NULL,
+  merged_into_uri VARCHAR(255),
+  merge_level ENUM('exact', 'semantic', 'fuzzy', 'cross_document') NOT NULL,
+  similarity_score DECIMAL(3,2),
+  action ENUM('merged', 'kept_both', 'replaced', 'dismissed') NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 27. `synthesis_audit`
+**Purpose:** Per‑run synthesis audit trail (throughput, errors, LLM provider/model)
+**Rows:** 0
+```sql
+CREATE TABLE synthesis_audit (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
+  chat_uri VARCHAR(255) NOT NULL,
+  run_id VARCHAR(36) NOT NULL,
+  chunks_processed INT DEFAULT 0,
+  entities_extracted INT DEFAULT 0,
+  entities_merged INT DEFAULT 0,
+  contradictions_detected INT DEFAULT 0,
+  auto_approved INT DEFAULT 0,
+  review_required INT DEFAULT 0,
+  run_duration_ms INT,
+  llm_provider VARCHAR(50),
+  llm_model VARCHAR(100),
+  error_message TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 28. `entities` ⚠️ LEGACY
 **Purpose:** Original generic entity table from Sprint 0 design — superseded by `rel_entities`
 **Rows:** Not queried (assumed low/zero — the `rel_entities` system replaced this)
 **Note:** Both tables exist but `entity_links` has 0 rows while `rel_entity_links` has 364. The `rel_*` tables are the active system. This table is kept for reference but should be treated as legacy.
@@ -573,7 +652,7 @@ CREATE TABLE entities (
 );
 ```
 
-### 25. `entity_links` ⚠️ LEGACY
+### 29. `entity_links` ⚠️ LEGACY
 **Purpose:** Original linking table (type/id-based) — superseded by `rel_entity_links` (URI-based)
 **Rows:** 0 — CANDIDATE FOR ARCHIVE (contains a hybrid of old and new columns from migrations)
 ```sql
@@ -594,7 +673,7 @@ CREATE TABLE entity_links (
 );
 ```
 
-### 26. `entity_tags` ⚠️ LEGACY
+### 30. `entity_tags` ⚠️ LEGACY
 **Purpose:** Tag associations for legacy entities — superseded by `rel_entity_tags`
 **Rows:** 0 — CANDIDATE FOR ARCHIVE
 ```sql
@@ -617,7 +696,7 @@ CREATE TABLE entity_tags (
 
 ## Auth Tables
 
-### 27. `sessions`
+### 31. `sessions`
 **Purpose:** User work sessions — tracks project time and activity log
 **Rows:** 0
 ```sql
@@ -634,7 +713,7 @@ CREATE TABLE sessions (
 );
 ```
 
-### 28. `refresh_tokens`
+### 32. `refresh_tokens`
 **Purpose:** JWT refresh token store for persistent authentication
 **Rows:** 0
 ```sql
@@ -652,7 +731,7 @@ CREATE TABLE refresh_tokens (
 
 ## Integration Tables
 
-### 29. `user_integrations`
+### 33. `user_integrations`
 **Purpose:** OAuth tokens and connection state for external service integrations (GitHub, Google, etc.)
 **Rows:** 0
 ```sql
@@ -672,7 +751,7 @@ CREATE TABLE user_integrations (
 );
 ```
 
-### 30. `project_integrations`
+### 34. `project_integrations`
 **Purpose:** Per-project integration configs (e.g. GitHub repo linked to a project)
 **Rows:** 0
 ```sql
@@ -692,7 +771,7 @@ CREATE TABLE project_integrations (
 );
 ```
 
-### 31. `integration_sync_log`
+### 35. `integration_sync_log`
 **Purpose:** Log of sync operations between Brain and external integrations
 **Rows:** 0
 ```sql
@@ -713,7 +792,7 @@ CREATE TABLE integration_sync_log (
 );
 ```
 
-### 32. `sync_state`
+### 36. `sync_state`
 **Purpose:** Desktop-to-cloud sync state per project (folder handle, last sync time)
 **Rows:** 0
 ```sql
@@ -730,7 +809,7 @@ CREATE TABLE sync_state (
 );
 ```
 
-### 33. `sync_file_state`
+### 37. `sync_file_state`
 **Purpose:** Per-file content hash comparison for desktop↔cloud sync conflict detection
 **Rows:** 0
 ```sql
@@ -751,7 +830,7 @@ CREATE TABLE sync_file_state (
 
 ## Life Management Tables
 
-### 34. `goals`
+### 38. `goals`
 **Purpose:** Financial and personal goals with target amounts and timeframes
 **Rows:** 1 (ACTIVE)
 ```sql
@@ -770,7 +849,7 @@ CREATE TABLE goals (
 );
 ```
 
-### 35. `goal_contributions`
+### 39. `goal_contributions`
 **Purpose:** Individual income/progress contributions toward a goal
 **Rows:** 0
 ```sql
@@ -787,7 +866,7 @@ CREATE TABLE goal_contributions (
 );
 ```
 
-### 36. `life_areas`
+### 40. `life_areas`
 **Purpose:** Life area categories for personal organisation (Health, Work, Relationships, etc.)
 **Rows:** 10 (ACTIVE)
 ```sql
@@ -807,7 +886,7 @@ CREATE TABLE life_areas (
 );
 ```
 
-### 37. `daily_checkins`
+### 41. `daily_checkins`
 **Purpose:** Daily health and wellbeing check-ins (sleep, energy, training, gut)
 **Rows:** 0
 ```sql
@@ -826,7 +905,7 @@ CREATE TABLE daily_checkins (
 );
 ```
 
-### 38. `training_logs`
+### 42. `training_logs`
 **Purpose:** Fitness/training session records
 **Rows:** 0
 ```sql
@@ -844,7 +923,7 @@ CREATE TABLE training_logs (
 );
 ```
 
-### 39. `weekly_reviews`
+### 43. `weekly_reviews`
 **Purpose:** Weekly retrospective records with AI analysis
 **Rows:** 0
 ```sql
@@ -863,7 +942,7 @@ CREATE TABLE weekly_reviews (
 );
 ```
 
-### 40. `memories`
+### 44. `memories`
 **Purpose:** Brain's persistent memory store — structured observations from workflows, sessions, checkins
 **Rows:** 0 (memory system not yet writing)
 ```sql
@@ -890,7 +969,7 @@ CREATE TABLE memories (
 
 ## Content & Ideas Tables
 
-### 41. `staging`
+### 45. `staging`
 **Purpose:** Staging queue for content ideas and items under review before action
 **Rows:** 0 (UI feature exists, no items currently staged)
 ```sql
@@ -909,7 +988,7 @@ CREATE TABLE staging (
 );
 ```
 
-### 42. `ideas`
+### 46. `ideas`
 **Purpose:** Idea bank — scored ideas with tags for future exploration
 **Rows:** 0
 ```sql
@@ -925,7 +1004,7 @@ CREATE TABLE ideas (
 );
 ```
 
-### 43. `outreach_log`
+### 47. `outreach_log`
 **Purpose:** B2B/personal outreach activity log (messages sent, targets, dates)
 **Rows:** 0
 ```sql
@@ -946,7 +1025,7 @@ CREATE TABLE outreach_log (
 
 ## Tag & Template Tables
 
-### 44. `tags`
+### 48. `tags`
 **Purpose:** User-defined tags with colours for cross-entity labelling
 **Rows:** 0
 ```sql
@@ -961,7 +1040,7 @@ CREATE TABLE tags (
 );
 ```
 
-### 45. `templates`
+### 49. `templates`
 **Purpose:** Reusable project/task/content templates with JSON config
 **Rows:** 15 (ACTIVE)
 ```sql
@@ -984,7 +1063,7 @@ CREATE TABLE templates (
 
 ## System Tables
 
-### 46. `schema_migrations`
+### 50. `schema_migrations`
 **Purpose:** Migration version tracking — records every applied DB migration
 **Rows:** 34 (ACTIVE — 34 migrations applied)
 ```sql
