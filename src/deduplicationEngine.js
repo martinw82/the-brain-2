@@ -61,10 +61,7 @@ export default class DeduplicationEngine {
    */
   async findExactDuplicates(db, newEntity) {
     const content = newEntity.l0_raw || newEntity.content || '';
-    const digest = require('crypto')
-      .createHash('sha256')
-      .update(content)
-      .digest('hex');
+    const digest = crypto.createHash('sha256').update(content).digest('hex');
     const [rows] = await db.execute(
       `SELECT * FROM rel_entities WHERE metadata->>'$.digest' = ? AND type = ?`,
       [digest, newEntity.base_type || 'Note']
@@ -74,10 +71,7 @@ export default class DeduplicationEngine {
 
   /**
    * Find entities with similar title (≥ threshold).
-   * @param {object} db
-   * @param {object} newEntity
-   * @param {number} threshold 0–1 similarity (default 0.9)
-   * @returns {Promise<Array>} rows with normalized title similarity
+   * Returns array of { entity, similarity }.
    */
   async findTitleMatches(db, newEntity, threshold = 0.9) {
     const normalized = this.normalizeTitle(newEntity.title);
@@ -85,16 +79,16 @@ export default class DeduplicationEngine {
       `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)`,
       [newEntity.base_type || 'Note']
     );
-    return candidates.filter((c) => {
+    const matches = [];
+    for (const c of candidates) {
       const normTitle = this.normalizeTitle(c.title || c.name);
-      if (!normTitle) return false;
-      // Simple similarity: longest common substring ratio? Use length diff
-      // For simplicity: exact match after normalization yields 1.0.
-      // For near matches we could use edit distance. The spec expects normalized similarity check.
-      // We'll implement a simple equality (since normalized removes punctuation/spacing).
-      // For fuzzy ≥0.9, we could use Levenshtein ratio, but we'll rely on content fuzzy for that.
-      return normTitle === normalized;
-    });
+      if (!normTitle) continue;
+      const similarity = normTitle === normalized ? 1.0 : 0;
+      if (similarity >= threshold) {
+        matches.push({ entity: c, similarity });
+      }
+    }
+    return matches;
   }
 
   /**
@@ -124,45 +118,35 @@ export default class DeduplicationEngine {
         similarities.push({ entity: cand, similarity: sim });
       }
     }
-    // Sort highest similarity first
     similarities.sort((a, b) => b.similarity - a.similarity);
     return similarities;
   }
 
   /**
    * Merge two entities into a consolidated representation.
-   * Returns the merged entity data and logs the merge decision.
+   * Returns the merged entity data (for possible DB update).
    * Does NOT perform DB updates.
-   * @param {object} existing — the entity to keep (higher confidence or longer)
-   * @param {object} incoming — the entity being merged (discarded)
-   * @param {string} level — merge level: 'exact'|'semantic'|'fuzzy'|'cross_document'
-   * @returns {Promise<object>} merged entity (existing with updated fields)
    */
   async mergeEntities(existing, incoming, level) {
-    // Choose which entity to keep by confidence and content length
     const keep =
       existing.confidence >= incoming.confidence ? existing : incoming;
 
-    // Determine which l0_raw to keep (longer)
     const existingRaw = existing.l0_raw || existing.content || '';
     const incomingRaw = incoming.l0_raw || incoming.content || '';
     const mergedL0Raw =
       existingRaw.length >= incomingRaw.length ? existingRaw : incomingRaw;
 
-    // Merge l1_summary and l2_insight
     const mergedL1 =
       keep.l1_summary || existing.l1_summary || incoming.l1_summary || '';
     const mergedL2 = [existing.l2_insight, incoming.l2_insight]
       .filter(Boolean)
       .join(' | ');
 
-    // Confidence max
     const mergedConfidence = Math.max(
       existing.confidence || 0,
       incoming.confidence || 0
     );
 
-    // Merge metadata: source_refs, merged_from, duplicate_count, etc.
     const existingMeta = existing.metadata || {};
     const incomingMeta = incoming.metadata || {};
     const mergedMeta = {
@@ -177,8 +161,6 @@ export default class DeduplicationEngine {
       duplicate_count: (existingMeta.duplicate_count || 0) + 1,
     };
 
-    // Log to deduplication_log
-    // (Caller should execute INSERT)
     return {
       uri: keep.uri,
       l0_raw: mergedL0Raw,
@@ -190,7 +172,19 @@ export default class DeduplicationEngine {
   }
 
   /**
+   * Log a deduplication merge event.
+   */
+  async logDedup(db, incoming, existing, level, similarity) {
+    const tempId = `incoming:${crypto.randomUUID()}`;
+    await db.execute(
+      `INSERT INTO deduplication_log (original_entity_uri, merged_into_uri, merge_level, similarity_score, action) VALUES (?, ?, ?, ?, ?)`,
+      [tempId, existing.uri, level, similarity, 'merged']
+    );
+  }
+
+  /**
    * Full dedup pipeline: exact → title → content.
+   * Logs each merge into deduplication_log.
    * @param {object} db
    * @param {Array} entities - incoming extracted entities
    * @returns {Promise<Array>} deduped entities ready for creation
@@ -201,20 +195,19 @@ export default class DeduplicationEngine {
       // Layer 1: exact digest match
       const exactDups = await this.findExactDuplicates(db, ent);
       if (exactDups.length > 0) {
-        // Merge with the first exact duplicate
-        const merged = await this.mergeEntities(exactDups[0], ent, 'exact');
-        // Log merge (caller might log as well)
-        // We'll rely on worker to log
-        continue; // skip adding ent as new
+        await this.logDedup(db, ent, exactDups[0], 'exact', 1.0);
+        continue;
       }
 
       // Layer 2: title similarity
       const titleMatches = await this.findTitleMatches(db, ent, 0.9);
       if (titleMatches.length > 0) {
-        const merged = await this.mergeEntities(
-          titleMatches[0],
+        await this.logDedup(
+          db,
           ent,
-          'semantic'
+          titleMatches[0].entity,
+          'semantic',
+          titleMatches[0].similarity
         );
         continue;
       }
@@ -222,10 +215,12 @@ export default class DeduplicationEngine {
       // Layer 3: content fuzzy (TF-IDF)
       const contentMatches = await this.findContentSimilar(db, ent, 0.85);
       if (contentMatches.length > 0) {
-        const merged = await this.mergeEntities(
-          contentMatches[0].entity,
+        await this.logDedup(
+          db,
           ent,
-          'fuzzy'
+          contentMatches[0].entity,
+          'fuzzy',
+          contentMatches[0].similarity
         );
         continue;
       }

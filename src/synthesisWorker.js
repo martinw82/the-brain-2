@@ -213,8 +213,8 @@ async function createDerivedEntity(db, chat, ent, options, results) {
     baseType === 'Task' && taskId
       ? `task:${taskId}`
       : `${baseType.toLowerCase()}:${crypto.randomUUID()}`;
-  const entStatus = autoApprove ? 'complete' : 'pending_review';
-  const entStatusDetail = autoApprove ? 'auto_approved' : 'llm_extracted';
+  let entStatus = autoApprove ? 'complete' : 'pending_review';
+  let entStatusDetail = autoApprove ? 'auto_approved' : 'llm_extracted';
   if (confidence < 0.5) entStatusDetail = 'low_confidence';
 
   const contentDigest = crypto
@@ -291,7 +291,6 @@ async function getExistingProjects(db) {
  */
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
-  const dryRun = options.dryRun === true;
   const targetUri = options.uri;
   const aiCall = options.aiCall || cascadeLLMCall;
 
@@ -415,12 +414,12 @@ export async function runSynthesisWorker(db, options = {}) {
         let parsed;
         try {
           parsed = JSON.parse(llmResult);
-        } catch (e) {
+        } catch (err) {
           console.error(
             '[Synthesis] LLM returned invalid JSON:',
             llmResult.substring(0, 200)
           );
-          throw new Error('Invalid JSON from LLM');
+          throw new Error('Invalid JSON from LLM', { cause: err });
         }
 
         // Adjust line references
