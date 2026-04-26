@@ -458,21 +458,183 @@
 
 ---
 
-## 📌 Phase S2: Smart Dump Reconciliation & UI Polish
+## Phase S2: Smart Dump Reconciliation & UI Polish
 
 **Status:** ⏳ PENDING (planned post-U1)  
-**Plans:** 1 (S2-01)  
-**Rationale:** Phase S1 delivered the Smart Dump engine (BrainDumpPanel, auto-categorize, auto-linking) but it remains under-exposed in the UI. This phase will:
+**Plans:** 8 (S2-00 through S2-07)  
+**Rationale:** Phase S1 delivered the Smart Dump engine (synthesisWorker, chunking, LLM extraction) but it remains under-exposed and incomplete. Phase S2 delivers production-ready intake system: unified `brain-capture` endpoint, observability, deduplication, contradiction resolution, Hub + global UI, TASKS.md sync decoupling, settings, and full documentation.
 
-- Integrate BrainDumpPanel into main workflow (e.g., Hub → Dump tab)
-- Add "Parse Dump" button with progress UI
-- Display extracted tasks/notes/staging items with reviewBeforeCreate option
-- Surface domain suggestions and project matching Confidence scores
-- Add bulk actions (approve all, edit, discard)
-- Wire synthesis worker for pending_synthesis items
-- Test with real chat/email dumps; refine extraction heuristics
+### S2-00: Phase 0 — Pre-Sprint Tidy Up (Schema Lock & Intake Unification)
 
-**Triggers:** After Phase U1 dashboard stabilizes; user requests full dump→REL pipeline testing.
+**Status:** ⏳ NOT STARTED  
+**Priority:** BLOCKER  
+**Duration:** 1 day
+
+- Add `confidence` and `user_id` columns + 6 indexes to `rel_entities`
+- Fix `brain-capture` endpoint to store `l0_raw`, `user_id`, `status='pending_synthesis'`
+- Deprecate `notes-extract` (return 410) and remove `BrainDumpPanel` from UI
+- Migration script: fix old Chat data + create `synthesis_chunks`, `entity_contradictions`, `deduplication_log`, `synthesis_audit`
+- Add `smartDump` API wrapper to `src/api.js`
+- Decouple TASKS.md sync from autosave; implement `tasksMdSync.js` with periodic + manual trigger
+
+**Blocks:** All S2-01–07
+
+---
+
+### S2-01: Synthesis Worker v3 — The Engine
+
+**Status:** ▶️ IN PROGRESS (code already created ahead of schedule)
+**Priority:** P0
+**Duration:** 2–3 days
+
+- Chunking with line tracking (`src/lib/chunking.js`) ✅ created
+- Synthesis v4 prompt with factor-level confidence ✅ created (`prompts/synthesis_v4.md`)
+- `runSynthesisWorker()` core loop: chunk → LLM → parse → cross-chunk merge → dedup → contradiction → entity creation ✅ rewritten in `src/synthesisWorker.js`
+- Task dual-write (`tasks` + `rel_entities`) ✅ implemented
+- No-project handling (orphan pool, `domain='general'`) ✅ implemented
+- Auto-approve thresholds per entity type ✅ implemented
+- Audit + chunk + contradiction + dedup logging ✅ implemented
+
+**Deliverables:** `src/synthesisWorker.js` (rewritten v3), `src/lib/chunking.js`, `src/deduplicationEngine.js`, `src/contradictionResolver.js`, `prompts/synthesis_v4.md`
+
+**Remaining for S2-01:** Unit tests, LLM cascade integration verification, DB table access tests.
+
+---
+
+### S2-02: SmartDumpPanel UI
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P0  
+**Duration:** 2–3 days
+
+- 3-tab component: Capture, Queued, Review
+- Capture: monospace textarea, project dropdown (required), source selector, tags, char counter, Preview modal (chunks/cost/time estimate), Capture button
+- Queued: auto-polling list (10s), dismiss, process-now
+- Review: filter/sort/bulk actions; EntityApprovalCard with editable fields, confidence breakdown, project assigner, contradiction badge
+- Hub integration: per-project Dump tab (project locked)
+- Global Synthesis tab (Work tab) showing all projects
+- Badge counts on nav tabs
+
+**Deliverables:** `src/components/SmartDumpPanel.jsx`, `SmartDumpPanel/*`, `src/components/panels/SynthesisInboxTab.jsx`
+
+---
+
+### S2-03: Deduplication & Contradiction Engine
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P1  
+**Duration:** 1–2 days
+
+- 4-layer deduplication: exact digest, title similarity (≥0.9), content TF-IDF (≥0.85), cross-document (deferred)
+- Merge logic: keep higher-confidence entity; log to `deduplication_log`
+- Contradiction detection: direct negation, priority conflict, temporal mismatch, assumption vs fact
+- `entity_contradictions` table + `status_detail='contradiction_flagged'`
+- Preview duplicate warnings
+- ContradictionResolutionModal (keep/dismiss/merge strategies)
+- Contradiction badge in Review tab
+
+**Deliverables:** `src/deduplicationEngine.js`, `src/contradictionResolver.js`, `src/components/ContradictionResolutionModal.jsx`
+
+---
+
+### S2-04: TASKS.md Sync & Decoupling
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P1  
+**Duration:** 1 day
+
+- `src/utils/tasksMdSync.js`: `syncTasksToMd()` (triggered on task approval), `syncMdToTasks()` (5-min cron OR manual "Sync Now")
+- TASKS.md format: sections (Pending/Active/Complete), checkboxes, priority badges, task IDs
+- Trigger DB→file on `approveTask()` + synthesis auto-approve
+- Periodic file→DB diff runs every 5 minutes (configurable)
+- "Sync Now" button in Synthesis tab
+- Error handling + toast notifications; file lock to prevent races
+
+**Deliverables:** `src/utils/tasksMdSync.js`, "Sync Now" button in UI
+
+---
+
+### S2-05: Hub & Global Integration
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P1  
+**Duration:** 1 day
+
+- Hub Editor → Dump tab wired to `SmartDumpPanel(initialProjectUri)`
+- Capture tab: project locked, no "No Project"
+- Queued tab: filtered by project
+- Review tab: default project filter + "Show all" toggle
+- Work tab → SynthesisInboxTab (global view)
+- Badge counts: per-project in Dump tab, global in Work tab
+- E2E flow verify: capture (Hub) → review → approve → TASKS.md updated within 2s
+
+**Deliverables:** `src/components/panels/SynthesisInboxTab.jsx`, BrainTabsPanel updates
+
+---
+
+### S2-06: Settings, Monitoring & Revenue Guardrails
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P2  
+**Duration:** 1 day
+
+- Settings schema + defaults stored in `rel_entities` (domain=settings)
+- Settings UI: synthesis batch/interval, auto-approve thresholds, dedup window, cost cap
+- Dashboard widgets: Pending Synthesis count, Review Queue count, Last run age, Today's cost ($X/$cap)
+- Alerts: backlog > 20 warning, cost > 80% cap warning
+- Worker respects `daily_cost_cap_usd`: skips batch if projected cost exceeds remaining
+- Cost tracking: `$0.002/chunk` estimate → `synthesis_audit.estimated_cost_usd`
+
+**Deliverables:** Settings section, SynthesisStatusWidget, worker cost-gate
+
+---
+
+### S2-07: Testing, Documentation & Acceptance
+
+**Status:** ⏳ NOT STARTED  
+**Priority:** P2  
+**Duration:** 1–2 days
+
+- Unit tests: `chunking`, `deduplicationEngine`, `contradictionResolver`, `tasksMdSync`, `synthesisWorker` (mocked LLM)
+- Integration (Cypress): Hub Dump capture flow, global orphan→project assign, duplicate preview, TASKS.md sync, cost cap, thresholds
+- E2E manual: large dump, no-project, contradiction resolution
+- Documentation: `SYSTEM_REFERENCE_V2.md` (S2 section, lifecycle diagram), `REL_INDEX.md` (new fields + tables), `DEVELOPMENT_DISCIPLINE.md` (run instructions, migration, tuning), `API_REFERENCE.md` (new endpoints)
+- Acceptance checklist; user sign-off
+
+**Deliverables:** Test files, doc updates, S2-07-SUMMARY.md
+
+---
+
+## Triggers & Dependencies
+
+- **Pre-requisite:** Phase U1 complete (UI stable)
+- **S2-00** blocks all other S2 sub-phases
+- **S2-01** blocks S2-02, S2-03, S2-05
+- **S2-02** blocks S2-05 (Hub integration)
+- **S2-03** integrates into S2-02 (Review tab UI)
+- **S2-04** can run in parallel with S2-02–05 but required before final acceptance
+- **S2-06** independent (can run in parallel)
+- **S2-07** waits for all above
+
+---
+
+## Files Created (S2 total)
+
+```
+.planning/phases/S2-smart-dump-reconciliation/
+├── S2-00-PLAN.md
+├── S2-01-PLAN.md
+├── S2-02-PLAN.md
+├── S2-03-PLAN.md
+├── S2-04-PLAN.md
+├── S2-05-PLAN.md
+├── S2-06-PLAN.md
+└── S2-07-PLAN.md
+```
+
+---
+
+_Last updated: 2026-04-26_
 
 ---
 

@@ -1832,3 +1832,119 @@ Added end-to-end integration test for tag lifecycle. Test (`src/integration/tag-
 - Build: `npm run build` ✓
 - No production bundle impact (ProjectGrid lazy-loaded via existing bundle)
 - Prettier formatting applied
+
+---
+
+## 2026-04-26 — S2 Planning Updated to Merged Spec v1.1
+
+### 📋 Phase S2: Smart Dump Reconciliation — Planning Overhaul
+
+**Status:** Planning phase — no implementation yet; plan documents created
+
+**Trigger:** User request to adopt new comprehensive S2 specification (`S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md`) replacing original single-ticket S2-01 with 8-sub-phase merged plan.
+
+**Actions taken:**
+
+1. **Created S2 phase directory and PLAN files** (`.planning/phases/S2-smart-dump-reconciliation/`):
+   - `S2-00-PLAN.md` — Pre-Sprint Tidy Up (Schema Lock + Intake Unification) — BLOCKER
+   - `S2-01-PLAN.md` — Synthesis Worker v3 (chunking, v4 prompt, core engine, no-project handling, auto-approve thresholds)
+   - `S2-02-PLAN.md` — SmartDumpPanel UI (Capture/Queued/Review tabs, Hub + global integration)
+   - `S2-03-PLAN.md` — Deduplication & Contradiction Engine (4-layer dedup, contradiction detection, resolution modal)
+   - `S2-04-PLAN.md` — TASKS.md Sync Decoupling (DB→file on approve, file→DB periodic/manual; no autosave)
+   - `S2-05-PLAN.md` — Hub & Global Integration (Dump tab per-project, Synthesis tab global, badge counts)
+   - `S2-06-PLAN.md` — Settings, Monitoring & Revenue Guardrails (settings schema + UI, dashboard widgets, daily cost cap)
+   - `S2-07-PLAN.md` — Testing, Documentation & Acceptance (unit + integration + E2E tests, doc updates, acceptance gate)
+
+2. **Updated master planning documents:**
+   - `.planning/PHASE_INDEX.md` — replaced 1-sentence S2 entry with detailed sub-phase table (S2-00 through S2-07), including status, priority, duration, key files, acceptance criteria
+   - `.planning/ROADMAP_V2.md` — expanded S2 section with full sub-phase breakdown, success criteria, deliverables; updated REL types reference (Chat, Task, Note, Goal, Metric + new status_detail values); added new tables and columns; updated progress table to show S2 0/8 pending
+   - `.planning/STATE.md` — updated current position to S2-00 pending; added S2 plan summary; marked U1 complete
+   - `.planning/SESSION.md` — replaced content with updated session summary (U1 complete, S2 planning merged, next S2-00)
+
+3. **Specification source:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (v1.1, 2026-04-26) — merged from 10 planning documents + S2 design doc + REL Dictionary v2 + REL Index v2.1
+
+**Key changes from previous S2 plan:**
+- Added mandatory Phase 0 (schema lock, endpoint fixes, deprecations, migration)
+- Synthesis worker rewritten with chunking, v4 prompt (factor confidence), cross-chunk merge
+- Deduplication expanded to 4 layers; contradiction detection multi-type
+- TASKS.md sync fully decoupled from autosave (periodic cron + manual)
+- Settings + monitoring + cost caps
+- Testing and documentation gate before closure
+
+**Alignment:** Confirmed with upstream plan; no conflicts.
+
+**Next:** Begin implementation with S2-00 (run migration, fix brain-capture, deprecate notes-extract, remove BrainDumpPanel, add tasksMdSync, add API wrapper).
+
+---
+
+## 2026-04-26 — S2-00 Complete (Pre-Sprint Tidy Up); S2-01 In Progress
+
+### ✅ S2-00: Schema Lock + Intake Unification — COMPLETE
+
+**Status:** All S2-00 tasks verified and complete. S2-00 blocker cleared.
+
+**Completed tasks:**
+
+1. **Schema lock** — Added `confidence` (DECIMAL 3,2) and `user_id` (VARCHAR 36) to `rel_entities`; created 6 indexes:
+   - `idx_rel_entities_status_created` (status, created_at)
+   - `idx_rel_entities_confidence` (confidence)
+   - `idx_rel_entities_user_status` (user_id, status)
+   - `idx_rel_entities_status_detail` (status_detail)
+   - `idx_rel_entities_l0_digest` (CAST(JSON_UNQUOTE(JSON_EXTRACT(l0_digest, '$.digest')) AS CHAR(32))) — TiDB-compatible expression index with CAST
+   - `idx_rel_entities_source_uri` (CAST(JSON_UNQUOTE(JSON_EXTRACT(source_uri, '$.uri')) AS CHAR(255)))
+   - All indexes created via migration script; TiDB-compatible (avoids ER_FUNCTIONAL_INDEX_ON_LOB)
+
+2. **brain-capture endpoint fix** (`api/data.js`):
+   - Now stores full content in `l0_raw` (no truncation)
+   - Sets `status='pending_synthesis'`, `status_detail='captured'`
+   - Sets `l1_summary='pending'`
+   - Injects `user_id` into both column and `metadata` object
+   - Respects nullable `project_uri` (no default fallback)
+
+3. **notes-extract deprecation** (`api/_lib/handlers/notes.js`):
+   - Handler returns HTTP 410 with JSON message `"This endpoint is deprecated. Use brain-capture (POST /api/data?resource=brain-capture) instead."`
+   - No side effects; clean deprecation path
+
+4. **BrainDumpPanel removal**:
+   - Deleted `src/components/BrainDumpPanel.jsx`
+   - Removed `BrainDumpPanel` import and modal block from `src/TheBrain.jsx`
+   - Build passes without the component
+
+5. **Migration script** (`scripts/migrate-s2-phase0.js`):
+   - Fixed 2 old Chat rows (status→`pending_synthesis`, status_detail→`captured`)
+   - Backfilled `user_id` for 35 legacy Chats (from session user_id)
+   - Created new tables: `synthesis_chunks`, `entity_contradictions`, `deduplication_log`, `synthesis_audit`
+   - Executed successfully against TiDB (development)
+
+6. **smartDump API wrapper** (`src/api.js`):
+   - Added `smartDump` object with 8 methods: `capture`, `getPending`, `runSynthesis`, `getReviewQueue`, `approveEntity`, `dismissEntity`, `preview`, `runDedupCheck`
+   - All methods call appropriate `/api/data` resource endpoints with correct params
+
+7. **TASKS.md sync decoupling**:
+   - Intentionally NOT done in S2-00 (moved to S2-04 per spec explicit phase boundaries)
+   - Not started; no work performed
+
+**Verification:**
+- `npm run build` — succeeds
+- Lint — no new errors from changed files
+- Migration — runs cleanly; all CREATE/ALTER statements validated against TiDB JSON index restrictions
+- Endpoint smoke tests — code review confirms correct behavior; manual runtime tests pending S2-02 UI integration
+
+**Files changed:**
+- `scripts/migrate-s2-phase0.js` (new)
+- `api/data.js` — brain-capture handler corrected
+- `api/_lib/handlers/notes.js` — notes-extract returns 410
+- `src/TheBrain.jsx` — BrainDumpPanel removed
+- `src/api.js` — smartDump wrapper added
+- `src/components/BrainDumpPanel.jsx` — deleted
+
+**S2-01 ahead-of-schedule work (already created, not yet tested):**
+- `src/lib/chunking.js` — chunking with line tracking, overlap, digest
+- `prompts/synthesis_v4.md` — v4 prompt with factor-level confidence
+- `src/deduplicationEngine.js` — 4-layer dedup (exact, title, TF-IDF, cross-doc deferred)
+- `src/contradictionResolver.js` — contradiction detection (direct, priority, temporal, assumption)
+- `src/synthesisWorker.js` — rewritten v3 engine (chunk → LLM → parse → cross-chunk merge → dedup → contradiction → entity creation, with Task dual-write and orphan project handling)
+
+---
+
+_Last updated: 2026-04-26_

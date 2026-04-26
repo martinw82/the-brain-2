@@ -390,6 +390,51 @@ export const tags = {
     }),
 };
 
+// ── SMART DUMP ────────────────────────────────────────────────────
+export const smartDump = {
+  // Capture raw content for synthesis
+  capture: (body) => post(`${BASE}/api/data?resource=brain-capture`, body),
+
+  // Get pending synthesis Chats (awaiting processing)
+  getPending: () =>
+    get(`${BASE}/api/data?resource=rel&status=pending_synthesis&type=Chat`),
+
+  // Run synthesis worker on specific Chat or all pending
+  runSynthesis: (uri) =>
+    get(
+      `${BASE}/api/data?resource=synthesis&run=true${uri ? '&uri=' + encodeURIComponent(uri) : ''}`
+    ),
+
+  // Get review queue (entities pending human approval)
+  getReviewQueue: (filters = {}) => {
+    const qs = new URLSearchParams(filters).toString();
+    return get(`${BASE}/api/data?resource=rel-review-queue&${qs}`);
+  },
+
+  // Approve an entity (optionally with edits)
+  approveEntity: (uri, edits = {}) =>
+    post(`${BASE}/api/data?resource=rel-approve`, {
+      action: 'approve',
+      uri,
+      ...edits,
+    }),
+
+  // Dismiss (reject) an entity
+  dismissEntity: (uri) =>
+    post(`${BASE}/api/data?resource=rel-approve`, { action: 'dismiss', uri }),
+
+  // Preview extraction without creating entities
+  preview: (content, projectUri) =>
+    post(`${BASE}/api/data?resource=smart-dump-preview`, {
+      content,
+      project_uri: projectUri,
+    }),
+
+  // Check for duplicates before finalizing
+  runDedupCheck: (entity) =>
+    post(`${BASE}/api/data?resource=dedup-check`, { entity }),
+};
+
 // ── LINKS ─────────────────────────────────────────────────────
 export const links = {
   query: (entityType, entityId) =>

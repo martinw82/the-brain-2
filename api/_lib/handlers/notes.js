@@ -118,36 +118,15 @@ export default async function handleNotes(req, res, { db, userId, ok, err }) {
     }
   }
 
-  // ── NOTES EXTRACT ───────────────────────────────────────
-  if (resource === 'notes-extract') {
-    if (req.method === 'POST') {
-      const { text } = req.body || {};
-      if (!text) return err(res, 'text required');
-
-      // Estimate cost
-      const estimatedCost = estimateLLMCost(text, 'chat_dump_extraction');
-      const COST_LIMIT = 0.5;
-
-      if (estimatedCost > COST_LIMIT) {
-        return ok(res, {
-          error: 'cost_exceeded',
-          estimatedCost,
-          limit: COST_LIMIT,
-        });
-      }
-
-      // Chunk text
-      const chunks = chunkText(text, 1000, 200);
-      const entities = [];
-
-      // For each chunk, simulate LLM extraction
-      // In production, this would call synthesisWorker
-      for (const chunk of chunks) {
-        const extracted = extractEntitiesFromChunk(chunk);
-        entities.push(...extracted);
-      }
-
-      // Deduplicate
+   // ── NOTES EXTRACT — DEPRECATED ───────────────────────────────────────
+   if (resource === 'notes-extract') {
+     console.warn('[DEPRECATED] notes-extract is deprecated. Use brain-capture.');
+     return res.status(410).json({
+       error: 'notes-extract is deprecated',
+       redirect_to: '/api/data?resource=brain-capture',
+       message: 'Use brain-capture for all smart dump ingestion'
+     });
+   }
       const unique = deduplicateBySimilarity(entities);
 
       // Create notes

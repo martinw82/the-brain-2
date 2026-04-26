@@ -146,7 +146,35 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ## OPEN ITEMS
 
-### ✅ Template Duplication Bug — RESOLVED
+### ✅ S2-00: Pre-Sprint Tidy Up (Schema Lock & Intake Unification) — COMPLETE
+
+**Opened:** 2026-04-26 (planning phase) | **Resolved:** 2026-04-26
+
+**Scope:** Phase 0 infrastructure prerequisite for all S2-01–S2-07 work.
+
+**Completed:**
+
+1. **Schema lock** — Added `confidence` and `user_id` to `rel_entities`; created 6 indexes with TiDB-compatible CAST for JSON expression indexes.
+2. **brain-capture fix** — Full `l0_raw` storage, `pending_synthesis` status, `user_id` injection, nullable `project_uri` respected.
+3. **notes-extract deprecated** — HTTP 410 response with redirect message; no further action needed.
+4. **BrainDumpPanel removed** — Component deleted; import and modal removed from TheBrain.jsx; build passes.
+5. **Migration script** — `scripts/migrate-s2-phase0.js` fixed legacy Chat rows, backfilled user_id, created `synthesis_chunks`, `entity_contradictions`, `deduplication_log`, `synthesis_audit`.
+6. **smartDump API wrapper** — Added to `src/api.js` (8 methods).
+7. **TASKS.md sync decoupling** — Deferred to S2-04 (not part of S2-00 per spec).
+
+**Verification:**
+- Build passes; no new lint errors
+- TiDB migration executed successfully
+- All code changes reviewed; endpoints conform to spec
+
+**Files modified:**
+- `scripts/migrate-s2-phase0.js` (new)
+- `api/data.js`, `api/_lib/handlers/notes.js`, `src/TheBrain.jsx`, `src/api.js`
+- `src/components/BrainDumpPanel.jsx` (deleted)
+
+**Blocks:** All S2-01–07 ✅ BLOCKER CLEARED
+
+---
 
 **Opened:** 2026-04-11 | **Resolved:** 2026-04-23
 

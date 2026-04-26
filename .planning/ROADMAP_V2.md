@@ -132,6 +132,88 @@
 
 ---
 
+### Phase S2: Smart Dump Reconciliation & UI Polish (v2.1 — Super Merged Spec)
+
+**Goal:** Production-ready smart dump intake: unified `brain-capture`, synthesis v3 worker (chunking, v4 prompt, factor confidence), 4-layer deduplication, contradiction resolution, Hub + global UI, TASKS.md sync decoupling, settings + cost guardrails
+
+**REL Types Used:** `Chat` (captured dumps), derived `Task`/`Note`/`Goal`/`Metric`
+
+**Spec:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (merged v1.1, 2026-04-26)
+
+**Plans:** 8 (S2-00 through S2-07)
+
+#### S2-00: Pre-Sprint Tidy Up — Schema Lock & Intake Unification
+
+- Add `confidence` + `user_id` + 6 indexes to `rel_entities`
+- Fix `brain-capture` endpoint (store `l0_raw`, inject `user_id`, `status='pending_synthesis'`)
+- Deprecate `notes-extract` (410); remove `BrainDumpPanel.jsx`
+- Migration: fix old Chat status + create `synthesis_chunks`, `entity_contradictions`, `deduplication_log`, `synthesis_audit`
+- Add `smartDump` API wrapper to `src/api.js`
+- Decouple TASKS.md sync: `tasksMdSync.js` with explicit triggers (no autosave)
+
+#### S2-01: Synthesis Worker v3 — The Engine
+
+- `src/lib/chunking.js` — line-numbered chunks with overlap
+- `prompts/synthesis_v4.md` — factor-level confidence JSON output
+- `runSynthesisWorker()` — chunk → LLM → parse → cross-chunk merge → dedup → contradiction → entity creation
+- Task dual-write (`tasks` + `rel_entities`)
+- No-project handling (`domain='general'`, orphan pool)
+- Auto-approve thresholds: Task 0.90, Decision 0.85, Note/Insight 0.80, Goal 0.85, Metric 0.80
+- Observability: `synthesis_audit`, `synthesis_chunks`
+
+#### S2-02: SmartDumpPanel UI
+
+- CaptureTab: monospace textarea (5000+ chars), project dropdown (required), source/tags, Preview modal (chunks/cost/time), Capture button
+- QueuedTab: poll 10s, dismiss, process-now
+- ReviewTab: filter/sort/bulk; EntityApprovalCard (editable title/desc, confidence breakdown tooltip, project assigner, tags, contradiction badge; actions Approve/Edit/Dismiss/Resolve)
+- Hub → Dump tab: project-locked; Queued/Review filtered to project
+- Work → Synthesis tab: global review (all projects); badge counts
+- Bulk action bar; editable fields; preview duplicate warnings
+
+#### S2-03: Deduplication & Contradiction Engine
+
+- 4-layer dedup: exact (digest), title ≥0.9, content TF-IDF ≥0.85, cross-doc (defer)
+- Merge logic: keep higher-confidence, merge `l0_raw`/`l2_insight`, log to `deduplication_log`
+- Contradiction detection: direct negation (keyword pairs), priority conflict, temporal mismatch, assumption vs fact
+- `entity_contradictions` table; `status_detail='contradiction_flagged'`
+- Preview duplicate warnings (pre-capture); ContradictionResolutionModal (keep/dismiss/merge)
+- Badge in Review tab
+
+#### S2-04: TASKS.md Sync & Decoupling
+
+- `src/utils/tasksMdSync.js`: `syncTasksToMd()` (trigger: task approval/status change), `syncMdToTasks()` (trigger: 5-min cron OR manual "Sync Now")
+- TASKS.md format: sections (Pending/Active/Complete), checkboxes, priority badges, task ID suffix
+- Hook `approveTask()` + synthesis auto-approve → `syncTasksToMd()`
+- Background interval (configurable via settings); "Sync Now" button in Synthesis tab
+- File lock + error handling + toast
+
+#### S2-05: Hub & Global Integration
+
+- Hub Editor → Dump tab wired; project pre-selected, read-only
+- Queued filtered by project; Review default project-filtered + "Show all" toggle
+- Work tab → SynthesisInboxTab (global view: all projects + orphans)
+- Badge counts: per-project Dump tab, global Work tab
+- E2E verified: capture (Hub) → review → approve → TASKS.md updated ≤2s
+
+#### S2-06: Settings, Monitoring & Revenue Guardrails
+
+- Settings schema + defaults (stored `rel_entities` domain=settings)
+- Settings UI: synthesis batch/interval, auto-approve thresholds, dedup window, cost cap, TASKS.md sync interval
+- Dashboard widget: Pending Synthesis, Review Queue, Last run age, Today's cost ($X/$cap)
+- Alerts: backlog > 20, cost > 80% cap
+- Worker cost gate: skip batch if projected cost exceeds remaining `daily_cost_cap_usd`
+- Cost tracking: `$0.002/chunk` estimate → `synthesis_audit.estimated_cost_usd`
+
+#### S2-07: Testing, Documentation & Acceptance
+
+- Unit tests: chunking, dedup, contradiction, synthesisWorker (mocked LLM), tasksMdSync
+- Integration (Cypress): Hub capture flow, orphan→project assign, duplicate preview, contradiction resolution, TASKS.md sync, cost cap, auto-approve thresholds
+- E2E manual validation
+- Documentation: `SYSTEM_REFERENCE_V2.md` (S2 flow + lifecycle diagram), `REL_INDEX.md` (new fields + tables), `DEVELOPMENT_DISCIPLINE.md` (run/migration/tuning), `API_REFERENCE.md` (new endpoints: `brain-capture`, `smart-dump-preview`, `synthesis`, `rel-approve`, `dedup-check`, `resolve-contradiction`)
+- Acceptance checklist; user sign-off; S2-07-SUMMARY.md
+
+---
+
 ## Progress
 
 | Phase                 | Plans | Status      |
@@ -139,6 +221,8 @@
 | T1: Task System       | 4/4   | ✅ Complete |
 | S1: Intelligent Sort  | 4/4   | ✅ Complete |
 | W1: Working Workflows | 4/4   | ✅ Complete |
+| U1: UI Overhaul       | 5/5   | ✅ Complete |
+| S2: Smart Dump        | 0/8   | ⏳ Pending  |
 
 ---
 
@@ -152,7 +236,7 @@
 
 ## REL Types Reference
 
-Per REL_INDEX.md v2.1 (10 types):
+Per REL_INDEX.md v2.1 and S2 spec:
 
 | This Phase | Uses Type | Domain Values                      |
 | ---------- | --------- | ---------------------------------- |
@@ -161,6 +245,25 @@ Per REL_INDEX.md v2.1 (10 types):
 | W1         | Campaign  | content, competition               |
 | W1         | Asset     | video, script, ad_creative         |
 | W1         | Metric    | workflow, ad_performance           |
+| S2         | Chat      | (captured dump)                    |
+| S2         | Task      | action_item                        |
+| S2         | Note      | decision, insight, idea, blocker, general |
+| S2         | Goal      | (any)                              |
+| S2         | Metric    | (any)                              |
+
+**New `status_detail` values introduced in S2:**
+- Chat: `captured`, `processing`, `llm_synthesis`
+- Derived entities: `llm_extracted`, `auto_approved`, `approved`, `approved_edited`, `dismissed`, `low_confidence`, `contradiction_flagged`
+
+**New tables introduced in S2:**
+- `synthesis_chunks` — chunk text + line ranges + digest
+- `entity_contradictions` — contradiction instances + resolution status
+- `deduplication_log` — dedup decisions and merge levels
+- `synthesis_audit` — worker run metrics (duration, counts, provider, errors)
+
+**New columns introduced in S2-00:**
+- `rel_entities.confidence` (DECIMAL 3,2)
+- `rel_entities.user_id` (VARCHAR 36)
 
 ---
 

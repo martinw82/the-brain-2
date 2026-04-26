@@ -249,61 +249,62 @@ const HANDLERS = {
   'file-summaries': handleFiles,
   scripts: handleFiles,
 
-  // brain - memory loop
-  'brain-capture': async (req, res, ctx) => {
-    const { userId } = ctx;
-    const { content, source, tags, project_uri } = req.body || {};
-    if (!content) return err(res, 'content required');
+   // brain - memory loop
+   'brain-capture': async (req, res, ctx) => {
+     const { userId } = ctx;
+     const { content, source, tags, project_uri } = req.body || {};
+     if (!content) return err(res, 'content required');
 
-    const uri = `chat:capture-${Date.now()}`;
-    const db = await getDb();
+     const uri = `chat:capture-${Date.now()}`;
+     const db = await getDb();
 
-    await db.execute(
-      `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n       VALUES (?, ?, 'Chat', 'pending_synthesis', ?, ?, ?)`,
-      [
-        uri,
-        `Session Capture ${new Date().toISOString()}`,
-        content,
-        'pending',
-        JSON.stringify({
-          raw_content: content,
-          source: source || 'manual',
-          tags: tags || [],
-          project_uri: project_uri || 'project:the-brain-2026',
-        }),
-      ]
-    );
+     const effectiveUserId = userId || 'system';
 
-    // Link to project if specified
-    const targetProject = project_uri || 'project:the-brain-2026';
-    if (targetProject) {
-      await db.execute(
-        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
-        [uri, targetProject]
-      );
-    }
+     // Insert Chat entity with full raw text, status pending_synthesis, status_detail='captured'
+     await db.execute(
+       `INSERT INTO rel_entities 
+         (uri, name, type, status, status_detail, l0_raw, l1_summary, user_id, metadata) 
+        VALUES (?, ?, 'Chat', 'pending_synthesis', 'captured', ?, 'pending', ?, ?)`,
+       [
+         uri,
+         `Session Capture ${new Date().toISOString()}`,
+         content,
+         effectiveUserId,
+         JSON.stringify({
+           raw_content: content,
+           source: source || 'manual',
+           tags: tags || [],
+           project_uri: project_uri || null,  // NULL = orphan pool
+           user_id: effectiveUserId
+         }),
+       ]
+     );
 
-    // Fallback userId if not authenticated
-    const effectiveUserId = userId || 'system';
+     // Link to project ONLY if project_uri provided (orphan pool if null)
+     if (project_uri) {
+       await db.execute(
+         `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+         [uri, project_uri]
+       );
+     }
 
-    // Also save raw content as a file in the project folder
-    // Derive projectId from project_uri, default to 'root-user' for captures without project assignment
-    const projectUri = project_uri || 'project:the-brain-2026';
-    let projectId = 'root-user';
-    if (projectUri && projectUri.startsWith('project:')) {
-      projectId = projectUri.replace('project:', '');
-    }
-    const dateStr = new Date().toISOString().split('T')[0];
-    const timeStr =
-      new Date()
-        .toISOString()
-        .slice(11, 19)
-        .replace(':', '')
-        .replace(/[T:]/g, '') +
-      '-' +
-      Date.now().toString(36); // HHMMSS-ms + random
-    const filename = `sessions/${dateStr}-${timeStr}.md`;
-    const fileContent = `---
+     // Also save raw content as a file in the project folder (backup)
+     // Derive projectId from project_uri if provided; else fallback to 'root-user'
+     let projectId = 'root-user';
+     if (project_uri && project_uri.startsWith('project:')) {
+       projectId = project_uri.replace('project:', '');
+     }
+     const dateStr = new Date().toISOString().split('T')[0];
+     const timeStr =
+       new Date()
+         .toISOString()
+         .slice(11, 19)
+         .replace(':', '')
+         .replace(/[T:]/g, '') +
+       '-' +
+       Date.now().toString(36);
+     const filename = `sessions/${dateStr}-${timeStr}.md`;
+     const fileContent = `---
 source: ${source || 'manual'}
 tags: ${(tags || []).join(', ')}
 captured: ${new Date().toISOString()}
@@ -311,22 +312,22 @@ captured: ${new Date().toISOString()}
 
 ${content}
 `;
-    try {
-      await db.execute(
-        `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
-        [projectId, effectiveUserId, filename, fileContent]
-      );
-    } catch (fileErr) {
-      console.log('[brain-capture] File save skipped:', fileErr.message);
-    }
+     try {
+       await db.execute(
+         `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
+         [projectId, effectiveUserId, filename, fileContent]
+       );
+     } catch (fileErr) {
+       console.log('[brain-capture] File save skipped:', fileErr.message);
+     }
 
-    return ok(res, {
-      uri,
-      status: 'captured',
-      message: 'Session captured, awaiting synthesis',
-      file: filename,
-    });
-  },
+     return ok(res, {
+       uri,
+       status: 'captured',
+       message: 'Session captured, awaiting synthesis',
+       file: filename,
+     });
+   },
   'brain-context': async (req, res, ctx) => {
     const db = await getDb();
 
