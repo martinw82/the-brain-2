@@ -12,7 +12,7 @@ const CHUNK_CONFIG = {
     overlap: 300,
     preserve_lines: true,
     min_chunk_size: 100,
-    priority: 'semantic', // prefer paragraph/header boundaries
+    priority: 'semantic',
   },
   chat: {
     max_chunk_size: 3000,
@@ -35,28 +35,15 @@ export function chunkText(content, config = CHUNK_CONFIG.text) {
   let lineStart = 0;
   let charStart = 0;
 
-  // Helper: is this line a semantic boundary?
-  const isBoundary = (line) => {
-    // Header (markdown #)
-    if (/^#{1,6}\s/.test(line)) return true;
-    // Empty line
-    if (/^\s*$/.test(line)) return true;
-    // Reference link (e.g., [ref]:...)
-    if (/^\[.*\]:/.test(line)) return true;
-    return false;
-  };
-
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-
-    // Check if adding this line exceeds max (and we have enough to make a chunk)
     const projectedLength = current.length + line.length + 1; // +1 for newline
+
     if (
       projectedLength > config.max_chunk_size &&
-      current.length > config.min_chunk_size
+      current.length >= config.min_chunk_size
     ) {
-      // Emit current chunk
-      const chunkText = current.trim();
+      const chunkText = current.trimEnd();
       if (chunkText) {
         chunks.push({
           text: chunkText,
@@ -69,19 +56,21 @@ export function chunkText(content, config = CHUNK_CONFIG.text) {
       }
 
       // Overlap: rewind to include previous N lines
-      const overlapLines = Math.floor(config.overlap / 80); // approx 80 chars/line
+      const overlapLines = Math.floor(config.overlap / 80);
       const rewindTo = Math.max(0, i - overlapLines);
-      const overlapLinesContent = lines.slice(rewindTo, i);
-      current = overlapLinesContent.join('\n') + '\n';
+      const overlapContent = lines.slice(rewindTo, i).join('\n') + '\n';
+      current = overlapContent;
       lineStart = rewindTo;
-      charStart = lines.slice(0, lineStart).join('\n').length;
+      charStart = lines
+        .slice(0, lineStart)
+        .reduce((acc, l) => acc + l.length + 1, 0);
     }
 
     current += line + '\n';
   }
 
   // Final chunk
-  const finalText = current.trim();
+  const finalText = current.trimEnd();
   if (finalText) {
     chunks.push({
       text: finalText,
@@ -98,10 +87,7 @@ export function chunkText(content, config = CHUNK_CONFIG.text) {
 
 /**
  * Chunk chat/conversation text, grouping by message if configured.
- * For chat mode, the same algorithm is used but with different config.
- * (Future: could respect `group_by_message` to keep each message intact)
  */
 export function chunkChat(content) {
-  // Currently uses same chunkText with chat config.
   return chunkText(content, CHUNK_CONFIG.chat);
 }

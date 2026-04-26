@@ -34,8 +34,8 @@ All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
 
 ## Current Position
 
-Phase: S2-01 — Smart Dump Reconciliation (Synthesis Worker v3) ▶️ IN PROGRESS
-Status: S2-00 complete. All S2-00 tasks verified (build, endpoints, migration, cleanup). S2-01 implementation already in progress (core engine files created).
+Phase: S2-02 — SmartDumpPanel UI ▶️ IN PROGRESS
+Status: S2-00 and S2-01 complete. S2-01: synthesisWorker v3 with correct cascade, dedup logging, unit tests (41 passing). S2-02: Build SmartDumpPanel UI with Capture/Queued/Review tabs.
 
 ### Completed Phases
 

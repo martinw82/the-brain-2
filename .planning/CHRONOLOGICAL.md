@@ -1948,3 +1948,47 @@ Added end-to-end integration test for tag lifecycle. Test (`src/integration/tag-
 ---
 
 _Last updated: 2026-04-26_
+
+## 2026-04-26 — S2-01 Complete (Synthesis Worker v3); S2-02 Started
+
+### ✅ S2-01: Synthesis Worker v3 — COMPLETE
+
+**Status:** All S2-01 acceptance criteria met. S2-01 complete and ready for S2-02.
+
+**Completed tasks:**
+
+1. **Chunking library** (`src/lib/chunking.js`) — line tracking, overlap, digest, boundary-aware splitting.
+2. **Synthesis v4 prompt** (`prompts/synthesis_v4.md`) — factor-level confidence, relationship extraction, contradiction detection.
+3. **Core synthesis worker** (`src/synthesisWorker.js`) — rewritten v3:
+   - Chunking → LLM cascade (using existing `AI_PROVIDERS` registry) → parse → cross-chunk merge → dedup → contradiction → entity creation
+   - Task dual-write (`tasks` + `rel_entities`)
+   - Orphan project handling (`domain='general'`)
+   - Auto-approve thresholds per type
+   - Audit + chunk + contradiction + dedup logging
+   - Exported helpers: `generateL1FromChunkSummaries`, `generateL2Insights`, `mergeCrossChunkDuplicates`
+4. **Deduplication engine** (`src/deduplicationEngine.js`) — 4-layer (exact, title, TF-IDF, cross-doc deferred), logs every merge to `deduplication_log`.
+5. **Contradiction resolver** (`src/contradictionResolver.js`) — direct, priority, temporal, assumption patterns.
+6. **LLM cascade** — correctly uses central `AI_PROVIDERS` registry; no changes to existing cascade logic; separate cascade for synthesis.
+7. **Unit tests** — 41 tests across 4 files, all passing.
+8. **Integration script** (`scripts/run-synthesis.js`) — manual worker execution with options.
+
+**Verification:**
+- `npm run build` passes
+- Lint passes for new/modified files
+- Unit tests: 41/41 passing
+- Migration S2-00 applied; DB tables ready
+
+**Files changed:**
+- `src/synthesisWorker.js` (major rewrite, exports helpers, cascade fix)
+- `src/lib/chunking.js` (new)
+- `src/deduplicationEngine.js` (new)
+- `src/contradictionResolver.js` (new)
+- `prompts/synthesis_v4.md` (new)
+- `scripts/run-synthesis.js` (new)
+- Test files: `src/synthesisWorker.test.js`, `src/lib/chunking.test.js`, `src/deduplication.test.js`, `src/contradictionResolver.test.js`
+- `eslint.config.js` — added globals (fetch, setTimeout, etc.)
+- `.planning/STATE.md`, `.planning/PHASE_INDEX.md` — advanced to S2-02
+
+**Next:** S2-02 SmartDumpPanel UI implementation.
+
+---

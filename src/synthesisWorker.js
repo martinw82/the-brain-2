@@ -111,15 +111,11 @@ async function cascadeLLMCall(prompt) {
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
 
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-function generateL1FromChunkSummaries(summaries) {
+export function generateL1FromChunkSummaries(summaries) {
   return summaries.slice(0, 3).join(' | ');
 }
 
-function generateL2Insights(insights, contradictions) {
+export function generateL2Insights(insights, contradictions) {
   let base = insights.slice(0, 3).join(' | ');
   if (contradictions && contradictions.length > 0) {
     base += ` (${contradictions.length} contradictions flagged)`;
@@ -127,27 +123,41 @@ function generateL2Insights(insights, contradictions) {
   return base.substring(0, 500);
 }
 
-function mergeCrossChunkDuplicates(entities) {
+export function mergeCrossChunkDuplicates(entities) {
   const map = new Map();
   for (const ent of entities) {
-    const key = ent.title.toLowerCase().trim();
+    const key = (ent.title || '').toLowerCase().trim();
+    if (!key) {
+      // No title? keep as-is
+      map.set(crypto.randomUUID(), ent);
+      continue;
+    }
     if (map.has(key)) {
       const existing = map.get(key);
-      if (ent.confidence > existing.confidence) {
-        map.set(key, ent);
-      } else {
-        if ((ent.content || '').length > (existing.content || '').length) {
-          existing.content = ent.content;
-        }
-        existing.metadata = existing.metadata || {};
-        existing.metadata.duplicate_count =
-          (existing.metadata.duplicate_count || 0) + 1;
-      }
+      // Determine winner by confidence
+      const keep = ent.confidence > existing.confidence ? ent : existing;
+      const discard = ent.confidence > existing.confidence ? existing : ent;
+      // Merge: keep longer content
+      keep.content =
+        (keep.content || '').length >= (discard.content || '').length
+          ? keep.content
+          : discard.content;
+      // Merge metadata: increment duplicate_count
+      keep.metadata = keep.metadata || {};
+      keep.metadata.duplicate_count = (keep.metadata.duplicate_count || 0) + 1;
+      // Preserve other fields from winner
+      map.set(key, keep);
     } else {
+      ent.metadata = ent.metadata || {};
+      ent.metadata.duplicate_count = ent.metadata.duplicate_count || 0;
       map.set(key, ent);
     }
   }
   return Array.from(map.values());
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 async function resolveProject(db, suggestedProject, defaultProjectUri) {

@@ -21,6 +21,11 @@ export default [
         document: 'readonly',
         console: 'readonly',
         process: 'readonly',
+        fetch: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        URLSearchParams: 'readonly',
+        crypto: 'readonly',
       },
     },
     plugins: {

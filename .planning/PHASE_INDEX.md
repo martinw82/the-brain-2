@@ -483,21 +483,24 @@
 
 ### S2-01: Synthesis Worker v3 — The Engine
 
-**Status:** ▶️ IN PROGRESS (code already created ahead of schedule)
+**Status:** ✅ COMPLETE
 **Priority:** P0
-**Duration:** 2–3 days
+**Completed:** 2026-04-26
 
-- Chunking with line tracking (`src/lib/chunking.js`) ✅ created
-- Synthesis v4 prompt with factor-level confidence ✅ created (`prompts/synthesis_v4.md`)
-- `runSynthesisWorker()` core loop: chunk → LLM → parse → cross-chunk merge → dedup → contradiction → entity creation ✅ rewritten in `src/synthesisWorker.js`
-- Task dual-write (`tasks` + `rel_entities`) ✅ implemented
-- No-project handling (orphan pool, `domain='general'`) ✅ implemented
-- Auto-approve thresholds per entity type ✅ implemented
-- Audit + chunk + contradiction + dedup logging ✅ implemented
+- Chunking with line tracking (`src/lib/chunking.js`) ✅
+- Synthesis v4 prompt (`prompts/synthesis_v4.md`) ✅
+- `runSynthesisWorker()` core loop with LLM cascade ✅
+- Deduplication (`src/deduplicationEngine.js`) with logging ✅
+- Contradiction detection (`src/contradictionResolver.js`) ✅
+- Task dual-write and orphan project handling ✅
+- Auto-approve thresholds and audit logging ✅
+- Uses existing `AI_PROVIDERS` cascade (no new cascade logic) ✅
+- Unit tests: 41 passing across 4 test files ✅
+- Integration script (`scripts/run-synthesis.js`) created ✅
 
-**Deliverables:** `src/synthesisWorker.js` (rewritten v3), `src/lib/chunking.js`, `src/deduplicationEngine.js`, `src/contradictionResolver.js`, `prompts/synthesis_v4.md`
+**Verification:** Build passes, lint passes (new files), migration S2-00 applied, tests green.
 
-**Remaining for S2-01:** Unit tests, LLM cascade integration verification, DB table access tests.
+**Blocks:** S2-02 (UI) — ready to proceed
 
 ---
 

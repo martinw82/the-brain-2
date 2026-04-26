@@ -118,9 +118,10 @@ export default class ContradictionResolver {
     }
 
     // Temporal mismatch (e.g., Q1 vs Q2, different years/months)
+    // Content is already lowercased; patterns use lowercase
     const datePatterns = [
-      /\bQ[1-4]\b/,
-      /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/,
+      /\bq[1-4]\b/,
+      /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/,
       /\b20\d{2}\b/,
     ];
     const aDates = datePatterns.flatMap((p) => contentA.match(p) || []);
