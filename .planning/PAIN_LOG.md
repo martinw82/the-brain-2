@@ -146,47 +146,66 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ## 🔴 OPEN ITEMS
 
-### 🔴 S2-02: Synthesis parse errors — fix deployed, awaiting verification (2026-04-27)
+### ✅ S2-02: SmartDumpPanel UI (Synthesis parse errors + ReviewTab display) — RESOLVED
 
-**Opened:** 2026-04-27 | **Status:** IN PROGRESS (fix implemented, validation pending)
+**Opened:** 2026-04-27 | **Resolved:** 2026-04-28
 
-**Problem:**
-- Smart dump chats (status=pending_synthesis) fail during LLM synthesis with `status_detail='parse_error'`
-- Root cause traced to **LLM output truncation** — responses incomplete mid-JSON
-- Initial suspicion: chunk size 2000 exceeds some providers' output limits
-- Quality constraint: chunk size must remain ≥2000 for synthesis depth
+**Issues fixed:**
 
-**Diagnostics completed:**
-- Collected parse_error samples (3 failures, 2883–3043 chars). All truncated mid-JSON.
-- Enhanced cascade logging to capture provider, model, token usage, stop reason.
-- Discovered cascade accepted first HTTP 200 regardless of response validity.
+1. **Synthesis parse errors** — LLM output truncation causing JSON.parse failures
 
-**Fix deployed (commit dac2d56):**
-1. **Increased `max_tokens`** from 4000 → 16000 in `cascadeLLMCall` settings. Removes arbitrary cap; covers all provider output windows.
-2. **Added JSON validation** before accepting a provider's response:
-   - Attempts `JSON.parse(content)`; if fails, continues to next provider
-   - Sanity-checks required fields (`l1_summary`, `rel_entities`, `relationships`)
-   - Logs warning when a provider returns invalid JSON and falls through
-3. Chunk size remains at 2000 (quality preserved).
+2. **ReviewTab showing count but no items** — filter `type='all'` incorrectly applied
 
-**Expected behavior:**
-- If provider A truncates/returns malformed JSON, cascade continues to provider B, C, etc. until one returns valid JSON.
-- All providers are still tried; no false positives.
+**Root causes & fixes:**
+
+#### Parse errors
+
+Diagnostic: Collected `parse_error` chat samples. Initially suspected chunk size (2000) exceeded some providers' output limits. But quality constraint required ≥2000. Instead discovered cascade accepted first HTTP 200 even if JSON invalid.
+
+Fixes applied (cumulative):
+- Increased `max_tokens` from 4000 → 16000 in `cascadeLLMCall` (removes artificial cap)
+- Added JSON validation: attempts `JSON.parse(content)` and checks required fields (`l1_summary`, `rel_entities`, `relationships`); if invalid, continues to next provider
+- Reordered `FREE_CASCADE` to prioritize high-output providers:
+  1. `bytedance-seed/dola-seed-2.0-pro:free` (128K output)
+  2. `google/gemini-2.5-flash-lite` (64K, 1000 RPD)
+  3. `google/gemini-2.5-flash` (64K, 250 RPD)
+  4. `kilocode/elephant-alpha` (32K)
+  5. `kilocode/kilo-auto/free` (~32K router)
+  6. `openrouter/meta-llama/llama-3.3-70b-instruct:free` (~16K, marginal)
+- Removed low-output/unreliable models: `mistral-small-latest` (4K), `groq/llama-3.3-70b-versatile` (paid), `openrouter/free` (unpredictable)
+- Added file-based logging to `logs/synthesis-llm.jsonl` for per-attempt diagnostics (provider, model, response length, tokens, isValid)
+
+Result: Synthesis now succeeds on previously failed chats; cascade automatically skips any provider returning invalid JSON.
+
+#### ReviewTab display
+
+Bug: ReviewTab badge count correct (1) but list empty. FilterBar default `type='all'` passed to API as `type=all`, which added `AND type='all'` in SQL, matching nothing.
+
+Fix:
+- Client: `src/api.js` `getReviewQueue()` strips `type='all'` before sending
+- Server: `api/_lib/handlers/entities.js` ignores `type` when value is `'all'` in both `resource=rel` and `resource=entity` handlers
 
 **Files modified:**
-- `src/synthesisWorker.js` — `cascadeLLMCall` enhancements
-- `src/lib/chunking.js` — unchanged (2000 retained)
+- `src/synthesisWorker.js` (max_tokens, JSON validation, logging, cascade order)
+- `src/lib/chunking.js` (no change — 2000 retained)
+- `src/api.js` (getReviewQueue filter clean)
+- `api/_lib/handlers/entities.js` (type filter guard)
+- `src/utils/synthesisLogger.js` (new — file logger)
+- `scripts/trigger-synthesis.js` (new — manual test helper)
+- `scripts/clean-db.js` (new — DB cleanup for testing)
 
-**To verify:**
-1. Reset a failed chat: remove `metadata.parse_error` and set status to `pending_synthesis`.
-2. Trigger synthesis (via UI or API).
-3. Check server logs: should see which provider ultimately returned valid JSON.
-4. Confirm chat status becomes `complete` (or `llm_synthesis` intermediate) and no `parse_error`.
-5. If parse errors persist, logs will show all providers rejected — investigate truncation pattern.
+**Evidence:**
+- Both test chats (`capture-1777241622118`, `capture-1777239807088) now `complete`
+- File logger shows provider `kilocode/kilo-auto/free` returning valid JSON 4K–4.5K chars
+- API `GET /api/data?resource=rel&status=pending_review&type=all` now returns correct entity
+- Dedupe correctly eliminated 38 duplicates to 0 on large chat
 
-**Next:**
-- Monitor synthesis runs; if a provider consistently fails validation, demote it in FREE_CASCADE.
-- Consider adding high-output providers (NVIDIA NIM, Mistral Large) if cascade exhausts without success.
+**Verification:**
+- Reset failed chats → synthesis succeeds
+- ReviewTab displays `pending_review` entity
+- No new `parse_error` entries in DB
+
+**Next:** DB clean for fresh testing; proceed to S2-03.
 
 ---
 

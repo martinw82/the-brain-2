@@ -2063,38 +2063,36 @@ During testing, two additional blockers discovered and resolved:
 - `api/_lib/handlers/sessions.js` (2 queries)
 - `api/_lib/trustLadder.js`
 
-### Current Status (2026-04-27 — end of session)
+### Current Status (2026-04-28 — S2-02 complete)
 
 - ✅ **Capture** endpoint functional — creates Chat with `pending_synthesis` status
 - ✅ **Preview** endpoint functional — returns extraction estimate
 - ✅ **Synthesis logs** visible in Info modal (auth header fixed)
 - ✅ **Re-synthesis** of manually reset chats works (chunk duplicate cleared)
 - ✅ **TiDB LIMIT** compatibility fixed across all affected endpoints
-- ✅ **Parse error fix deployed** — Increased `max_tokens` to 16000 and added JSON validation to `cascadeLLMCall`. Cascade skips providers returning invalid JSON.
-- 📊 **File-based LLM logging** — Created `logs/synthesis-llm.jsonl` to record every provider attempt (provider, model, tokens, stopReason, isValid). Accessible via `tail -f` or `jq` for offline analysis.
-- 🔧 **Verification pending** — Need to test on a failed chat to confirm parse_error eliminated.
+- ✅ **Parse error root cause fixed** — Cascade now validates JSON before accepting; invalid JSON triggers fallthrough to next provider. `max_tokens` increased to 16000. Cascade reordered to prioritize high-output providers (dola-seed 128K, gemini flash 64K, elephant-alpha 32K, kil-auto/router 32K, llama 16K). Removed low-output providers (mistral-small, groq-paid, openrouter-free).
+- ✅ **ReviewTab bug fixed** — `type='all'` filter now ignored; displays pending_review items correctly.
+- ✅ **File-based logging** — `logs/synthesis-llm.jsonl` records every provider attempt with full diagnostics.
+- ✅ **Database cleanup script** — `scripts/clean-db.js` for fresh test setups (preserves core config or use `--all` for full wipe).
 
-**Total files modified this session:** 12 core + planning
-- `src/components/SmartDumpPanel/PendingChatCard.jsx`
-- `src/components/ProviderDiagnostics.jsx`
-- `src/synthesisWorker.js` (enhanced: JSON validation, max_tokens 16000, file logging)
-- `src/api.js`
-- `api/_lib/handlers/smartDumpPreview.js`
-- `api/_lib/handlers/synthesisLogs.js`
-- `api/data.js`
-- `api/projects.js`
-- `api/_lib/handlers/sessions.js`
-- `api/_lib/trustLadder.js`
-- `src/lib/chunking.js` (unchanged — 2000 retained)
-- `src/utils/synthesisLogger.js` (new — file-based logging)
+**S2-02 status: COMPLETE.** Both synthesis and UI working; clean DB recommended before full validation.
+
+**Total files modified this session:** 13 core + scripts + docs
+- `src/synthesisWorker.js` (core fix: JSON validation, max_tokens 16000, cascade reorder, enhanced logging)
+- `src/lib/chunking.js` (2000 retained)
+- `src/api.js` (getReviewQueue strips type='all')
+- `api/_lib/handlers/entities.js` (type filter guard)
+- `src/utils/synthesisLogger.js` (new)
+- `scripts/trigger-synthesis.js` (new)
+- `scripts/clean-db.js` (new)
+- `src/components/SmartDumpPanel/ReviewTab.jsx` (no direct change, but filter bug fixed at API layer)
 
 **Build & Lint:** All changes pass `npm run build`. Prettier formatting applied.
 
-**Next:** Manual verification — reset a failed chat (`UPDATE rel_entities SET status='pending_synthesis', metadata=JSON_REMOVE(metadata, '$.parse_error') WHERE uri='...'`), trigger synthesis, then check:
-  - Server console for provider selection logs
-  - `logs/synthesis-llm.jsonl` for full attempt history
-  - Chat status in DB
+**Verification steps:**
+1. (Optional) Run `node scripts/clean-db.js` to wipe test data
+2. Create a new capture via UI → Process → confirm entities extracted without parse_error
+3. Check ReviewTab should show items with status=pending_review
+4. Monitor `logs/synthesis-llm.jsonl` for provider usage; ensure output tokens < model limits
 
-If parse errors persist, examine which providers failed validation; demote or remove low-output models from FREE_CASCADE.
-
-_Last updated: 2026-04-27 (fix deployed, logging in place, validation pending)_
+_Last updated: 2026-04-28 (S2-02 resolved, documentation updated)_
