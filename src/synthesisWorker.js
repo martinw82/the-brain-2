@@ -77,26 +77,31 @@ const AUTO_APPROVE_THRESHOLDS = {
 };
 
 // ── LLM CASCADE ─────────────────────────────────────────────────────────────
-// Mirrors the working cascade from api/agent-execute.js (FREE_CASCADE order).
-// Uses central AI_PROVIDERS registry for provider configuration.
-// Does not modify existing cascade logic; this is a separate cascade for synthesis.
-
+// Optimized ordering by output capacity and reliability.
+// See S2-02 planning docs for full analysis.
+// Request max_tokens: 16000 (well within all these models' output windows).
 const FREE_CASCADE = [
-  { provider: 'kilocode', model: 'kilo-auto/free' },
-  { provider: 'kilocode', model: 'elephant-alpha' },
+  // Tier 1: Massive output (128K) + strong reasoning
   { provider: 'kilocode', model: 'bytedance-seed/dola-seed-2.0-pro:free' },
-  { provider: 'mistral', model: 'mistral-small-latest' },
+
+  // Tier 2: High output (64K) + generous rate limits
   { provider: 'google', model: 'gemini-2.5-flash-lite' },
-  { provider: 'groq', model: 'llama-3.3-70b-versatile' },
   { provider: 'google', model: 'gemini-2.5-flash' },
-  { provider: 'openrouter', model: 'openrouter/free' },
+
+  // Tier 3: Solid output (32K)
+  { provider: 'kilocode', model: 'elephant-alpha' },
+
+  // Tier 4: Router (variable output ~32K, but quality varies)
+  { provider: 'kilocode', model: 'kilo-auto/free' },
+
+  // Tier 5: Marginal 16K output — only used if all above fail
   { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
 ];
 
 async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
-  // Request generous output limit — most models support 8k–128k output.
-  // Using 16000 covers all synthesis responses comfortably.
+  // Request generous output: synthesis JSON typically needs 5K–8K tokens.
+  // 16000 provides margin for large chunks; all cascade models support ≥16K output.
   const settings = { model: null, max_tokens: 16000, temperature: 0.1 };
 
   for (const entry of FREE_CASCADE) {

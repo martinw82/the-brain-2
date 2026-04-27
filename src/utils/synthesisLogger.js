@@ -11,7 +11,9 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const LOG_FILE = path.join(__dirname, '..', 'logs', 'synthesis-llm.jsonl');
+// Place log file at project root: logs/synthesis-llm.jsonl
+const projectRoot = path.resolve(__dirname, '../..'); // src/utils/ -> src/ -> project root
+const LOG_FILE = path.join(projectRoot, 'logs', 'synthesis-llm.jsonl');
 
 // Ensure logs directory exists
 const logDir = path.dirname(LOG_FILE);
