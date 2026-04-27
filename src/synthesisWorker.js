@@ -77,19 +77,84 @@ const AUTO_APPROVE_THRESHOLDS = {
 };
 
 // ── LLM CASCADE ─────────────────────────────────────────────────────────────
-// Production synthesis cascade — prioritize reliable, high-output providers.
-// max_tokens set to 8000 (safe for Gemini 8192; others have higher capacity).
-// Order: try Google first (generous rate limits, stable), fall back to Kilocode.
+// Comprehensive free provider cascade per free-cascade-update.md (2026-04-28)
+// Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
+// max_tokens: 10000 (safe for most providers; adjust if needed)
 const FREE_CASCADE = [
-  { provider: 'google', model: 'gemini-2.5-flash-lite' },
+  // Kilo tier — KILO API KEY required
+  { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
+  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
+  { provider: 'kilocode', model: 'tencent/hy3-preview:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-1t:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
+  { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
   { provider: 'kilocode', model: 'kilo-auto/free' },
+
+  // Mistral tier — MISTRAL_API_KEY required
+  { provider: 'mistral', model: 'mistral-tiny' },
+  { provider: 'mistral', model: 'mistral-small-latest' },
+  { provider: 'mistral', model: 'open-mixtral-8x7b' },
+  { provider: 'mistral', model: 'codestral-latest' },
+  { provider: 'mistral', model: 'devstral-2512' },
+  { provider: 'mistral', model: 'devstral-medium-latest' },
+
+  // NVIDIA tier — NVIDIA_API_KEY required
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
+  { provider: 'nvidia', model: 'z-ai/glm-4.7' },
+  { provider: 'nvidia', model: 'minimaxai/minimax-m2.5' },
+  { provider: 'nvidia', model: 'google/gemma-4-31b-it' },
+  { provider: 'nvidia', model: 'mistralai/mistral-small-4-119b-2603' },
+  { provider: 'nvidia', model: 'stepfun-ai/step-3.5-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_2' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-thinking' },
+  { provider: 'nvidia', model: 'mistral-large-3-675b-instruct-2512' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_1-terminus' },
+  { provider: 'nvidia', model: 'bytedance/seed-oss-36b-instruct' },
+  { provider: 'nvidia', model: 'qwen/qwen3-coder-480b-a35b-instruct' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-instruct' },
+  { provider: 'nvidia', model: 'mistralai/mistral-medium-3-instruct' },
+  { provider: 'nvidia', model: 'meta/llama-4-maverick-17b-128e-instruct' },
+
+  // Google tier — GOOGLE_API_KEY required
+  { provider: 'google', model: 'gemini-2.5-flash-lite' },
+  { provider: 'google', model: 'gemini-2.5-flash' },
+
+  // Groq tier — GROQ_API_KEY required
+  { provider: 'groq', model: 'qwen/qwen3-32b' },
+  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
+  { provider: 'groq', model: 'openai/gpt-oss-20b' },
+  { provider: 'groq', model: 'openai/gpt-oss-120b' },
+
+  // OpenRouter tier — OPENROUTER_API_KEY required
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
+  { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
+  { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
+  {
+    provider: 'openrouter',
+    model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free',
+  },
+  {
+    provider: 'openrouter',
+    model: 'nousresearch/hermes-3-llama-3.1-405b:free',
+  },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
+  { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
 ];
 
 async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
-  // Safe max_tokens: 8000 fits within Gemini Flash 8192 limit, plenty for synthesis.
-  // Kilocode models support much higher, so no truncation risk.
-  const settings = { model: null, max_tokens: 8000, temperature: 0.1 };
+  // Request 10k tokens output; most free providers support this or higher.
+  // If a provider rejects due to lower limit, it will error and cascade continues.
+  const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
 
   for (const entry of FREE_CASCADE) {
     const config = AI_PROVIDERS[entry.provider];
