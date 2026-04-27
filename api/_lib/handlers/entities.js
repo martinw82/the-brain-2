@@ -768,24 +768,24 @@ export default async function handleEntities(
       );
     }
 
-    // GET: Query rel entities
-    if (req.method === 'GET') {
-      const { status, type, tag, q, limit = 50 } = req.query;
-      let query = 'SELECT * FROM rel_entities WHERE 1=1';
-      const params = [];
+     // GET: Query rel entities
+     if (req.method === 'GET') {
+       const { status, type, tag, q, limit = 50 } = req.query;
+       let query = 'SELECT * FROM rel_entities WHERE 1=1';
+       const params = [];
 
-      if (status) {
-        query += ' AND status = ?';
-        params.push(status);
-      }
-      if (type) {
-        query += ' AND type = ?';
-        params.push(type);
-      }
-      if (q) {
-        query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
-        params.push(`%${q}%`, `%${q}%`);
-      }
+       if (status) {
+         query += ' AND status = ?';
+         params.push(status);
+       }
+       if (type && type !== 'all') {
+         query += ' AND type = ?';
+         params.push(type);
+       }
+       if (q) {
+         query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
+         params.push(`%${q}%`, `%${q}%`);
+       }
 
       const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
       query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
@@ -796,25 +796,25 @@ export default async function handleEntities(
     }
   }
 
-  // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-  if (resource === 'entity') {
-    if (req.method === 'GET') {
-      const { status, type, tag, q, limit = 50 } = req.query;
-      let query = 'SELECT * FROM rel_entities WHERE 1=1';
-      const params = [];
+   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
+   if (resource === 'entity') {
+     if (req.method === 'GET') {
+       const { status, type, tag, q, limit = 50 } = req.query;
+       let query = 'SELECT * FROM rel_entities WHERE 1=1';
+       const params = [];
 
-      if (status) {
-        query += ' AND status = ?';
-        params.push(status);
-      }
-      if (type) {
-        query += ' AND type = ?';
-        params.push(type);
-      }
-      if (q) {
-        query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
-        params.push(`%${q}%`, `%${q}%`);
-      }
+       if (status) {
+         query += ' AND status = ?';
+         params.push(status);
+       }
+       if (type && type !== 'all') {
+         query += ' AND type = ?';
+         params.push(type);
+       }
+       if (q) {
+         query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
+         params.push(`%${q}%`, `%${q}%`);
+       }
 
       const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
       query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
