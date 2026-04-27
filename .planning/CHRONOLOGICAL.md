@@ -2177,8 +2177,150 @@ During testing, two additional blockers discovered and resolved:
 
 **Verification steps:**
 1. (Optional) Run `node scripts/clean-db.js` to wipe test data
-2. Create a new capture via UI → Process → confirm entities extracted without parse_error
-3. Check ReviewTab should show items with status=pending_review
-4. Monitor `logs/synthesis-llm.jsonl` for provider usage; ensure output tokens < model limits
+  2. Create a new capture via UI → Process → confirm entities extracted without parse_error
+  3. Check ReviewTab should show items with status=pending_review
+  4. Monitor `logs/synthesis-llm.jsonl` for provider usage; ensure output tokens < model limits
 
-_Last updated: 2026-04-28 (S2-02 resolved, documentation updated)_
+---
+
+## 2026-04-28 — S2-03: Deduplication & Contradiction Engine — IMPLEMENTED
+
+### Session: Contradiction Resolution & Dedup Merge (Same-day Successor to S2-02)
+
+**Session Start:** 2026-04-28T06:00:00+08:00  
+**Resuming:** S2-02 complete → S2-03 implementation  
+**Status:** Implementation complete; ready for testing
+
+---
+
+#### Objectives
+
+Implement the full deduplication engine with actual DB merges, move contradiction detection after entity creation (so URIs exist), add contradiction resolution UI and API, and integrate duplicate warnings into the preview endpoint.
+
+---
+
+#### Implementation Summary
+
+**1. DeduplicationEngine — performMerge()**
+
+Added `performMerge(db, existing, incoming, level, similarity)` that:
+- Computes merged L0 (longer content), L1 (higher confidence), L2 (concatenated)
+- Updates `rel_entities` row in place with merged data + `metadata.merged_from`, `duplicate_count`
+- Calls `logDedup` to record event in `deduplication_log`
+- Recomputes content digest after merge
+
+Fixed `logDedup` to store readable `original_entity_uri` (uses title/type if incoming has no URI yet).
+
+**2. synthesisWorker — re-ordered post-dedup flow**
+
+- `createDerivedEntity()` returns info object `{uri, title, confidence, _autoApproved}` upon successful INSERT (or null if skipped)
+- Contradiction detection moved **AFTER** entity creation so URIs exist for `entity_contradictions`
+- Compares `createdEntityInfos` array (newly created) + checks against recent same-project entities (30-day window).
+- For each contradiction: insert into `entity_contradictions`
+- If contradiction involves newly created entity, change its `status` from `complete`/`auto_approved` to `pending_review` with `status_detail='contradiction_flagged'`
+- If entity was auto-approved, decrement `auto_approved` count and increment `review_required`
+- Final Chat update (`status='complete', status_detail='llm_synthesis'`) after contradiction resolution.
+
+**3. Contradiction Resolution API**
+
+New handler module `api/_lib/handlers/contradictions.js`:
+
+- `handleEntityContradictions` (GET `resource=entity-contradictions`):
+  - `SELECT * FROM entity_contradictions WHERE (entity_a_uri = ? OR entity_b_uri = ?) AND resolution_status='pending'`
+- `handleResolveContradiction` (POST `resource=resolve-contradiction`):
+  - Body: `{ contradiction_id, resolution_strategy, resolution_notes }`
+  - Transaction updates `entity_contradictions` to `resolved`, then executes strategy:
+    - `keep_a` → set B `status='orphaned'`, `status_detail='dismissed'`
+    - `keep_b` → set A `status='orphaned'`, `status_detail='dismissed'`
+    - `merge` → fetch A+B; `performMerge()` on B→A; then orphan B
+    - `dismiss_both` → orphan both A and B
+    - `ignore` → no entity changes
+  - Commit; rollback on error
+
+Registered in `api/data.js`.
+
+**4. Entities Handler Upgrades**
+
+File: `api/_lib/handlers/entities.js`
+
+- Single-entity fetch: `?uri=<uri>` returns `{ entity }` with `has_contradiction` flag
+- List queries (`rel`/`entity`):
+  - Subquery computes `contradiction_count` (pending only)
+  - Denormalized as `has_contradiction` boolean on each row
+  - Supports `tag` filter via `rel_entity_tags`
+
+**5. smart-dump-preview Enhancements**
+
+File: `api/_lib/handlers/smartDumpPreview.js`
+
+- Exact duplicate check: compute SHA-256 digest → `findExactDuplicates()`
+- Title similarity: first line → `findTitleMatches()` (threshold 0.9)
+- Returns `duplicate_warnings[]` with `{uri, title, similarity, type}`
+
+**6. Frontend API Wrapper**
+
+`src/api.js` — added:
+- `smartDump.getEntity(uri)`
+- `smartDump.getEntityContradictions(uri)`
+- `smartDump.resolveContradiction(data)`
+
+**7. UI Components**
+
+- `ContradictionResolutionModal.jsx`: side-by-side entities, strategy radios, notes; transaction-safe resolve
+- `ReviewTab.jsx`: added `resolveModal` state; `handleResolveContradictions` fetches and opens modal; `handleResolveSubmit` calls API; refresh on success
+- `EntityApprovalCard.jsx`: contradiction badge now uses `has_contradiction`/`contradiction_count`
+
+**8. Tests**
+
+- `src/deduplication.test.js` updated for `performMerge` DB writes (call counts: exact→3, title→4, content→5, distinct→3)
+
+---
+
+#### Files Changed (S2-03)
+
+- `src/deduplicationEngine.js` — performMerge, logDedup fix
+- `src/synthesisWorker.js` — return values; contradiction order; flagging
+- `src/deduplication.test.js` — DB merge expectations
+- `api/_lib/handlers/entities.js` — contradiction count, single-entity fetch, tag filter
+- `api/_lib/handlers/smartDumpPreview.js` — real duplicate warnings
+- `api/data.js` — register contradiction endpoints
+- `api/_lib/handlers/contradictions.js` — new
+- `src/api.js` — smartDump methods
+- `src/components/SmartDumpPanel/ContradictionResolutionModal.jsx` — new
+- `src/components/SmartDumpPanel/ReviewTab.jsx` — modal integration
+
+---
+
+#### Evidence
+
+- Commit: `4715d01` — "S2-03: Deduplication & Contradiction Engine — IMPLEMENTED"
+  - 10 files changed, 833 insertions, 227 deletions
+  - New files: `contradictions.js`, `ContradictionResolutionModal.jsx`
+- Build: `npm run build` ✓ after Prettier
+- Lint: Prettier formatting applied
+- Tests: deduplication.test.js updated; contradictionResolver.test.js unchanged (passes)
+
+---
+
+#### Verification (Manual Test Plan)
+
+1. Preview duplicate warnings: paste text similar to existing entity → `duplicate_warnings` populated
+2. Synthesis contradiction: chat with "Use X" and "Don't use X" → `entity_contradictions` rows created; badges appear
+3. Resolution flow: Click Resolve → modal → strategy → submit → contradictions resolved; entity statuses updated; badge disappears
+4. Entity fetch: `smartDump.getEntity(uri)` includes `has_contradiction`
+
+---
+
+#### Next
+
+- **S2-04:** TASKS.md sync & decoupling
+- **S2-05:** Hub & Global Integration
+- **S2-06:** Settings, Monitoring & Revenue Guardrails
+- **S2-07:** Testing, Documentation & Acceptance
+
+---
+
+_Last updated: 2026-04-28T06:14:00+08:00_  
+**By:** Kilo (implementation + documentation)
+
+---

@@ -246,6 +246,71 @@ Replaced simple 2-model cascade with massive ordered list following user specifi
 
 ---
 
+### ✅ S2-03: Deduplication & Contradiction Engine — COMPLETE
+
+**Opened:** 2026-04-28 | **Resolved:** 2026-04-28
+
+**Accomplished:**
+
+- **DeduplicationEngine enhancements:**
+  - Added `performMerge()` — actually updates existing entity in DB (not just logging)
+  - Fixed `logDedup` to store descriptive `original_entity_uri` (falls back to title/type if no URI)
+  - Full 4-layer pipeline: exact digest → title similarity (≥0.9) → content TF-IDF (≥0.85) → cross-doc (deferred S3)
+
+- **synthesisWorker integration:**
+  - `createDerivedEntity()` returns info object (URI, title, confidence, auto-approved flag)
+  - Contradiction detection moved **AFTER** entity insertion (URIs available for `entity_contradictions`)
+  - Auto-approved tasks that get contradicted are demoted to `pending_review`; auto_approved count adjusted
+
+- **Contradiction lifecycle:**
+  - Flagged entities: `status='pending_review'`, `status_detail='contradiction_flagged'`
+  - Contradictions inserted into `entity_contradictions` with `resolution_status='pending'`
+  - Resolution handler (`resolve-contradiction`) strategies: keep_a, keep_b, merge, dismiss_both, ignore
+  - Transaction-wrapped resolution (merge/dismiss atomic with contradiction update)
+
+- **API endpoints:**
+  - `GET /api/data?resource=entity-contradictions&uri=<uri>` — list pending contradictions for an entity
+  - `POST /api/data?resource=resolve-contradiction` — resolve with strategy + notes
+  - `GET /api/data?resource=rel|entity` now includes `contradiction_count` and `has_contradiction` flag
+  - Single-entity fetch via `?uri=<uri>` supported (used by modal)
+
+- **Preview duplicate warnings:**
+  - `smart-dump-preview` runs exact digest + title similarity checks against REL
+  - Returns `duplicate_warnings[]` with `{uri, title, similarity, type}`
+
+- **UI:**
+  - `ContradictionResolutionModal.jsx` — side-by-side comparison, strategy radios, notes
+  - `ReviewTab.jsx` — integrated: fetch contradictions, open modal, resolve, refresh
+  - `EntityApprovalCard.jsx` — contradiction badge now shows correct count
+
+**Files modified:**
+- `src/deduplicationEngine.js` — performMerge, logDedup fix
+- `src/synthesisWorker.js` — return values; contradiction order; flagging
+- `src/deduplication.test.js` — tests for performMerge DB writes
+- `api/_lib/handlers/entities.js` — contradiction count, single-entity fetch
+- `api/_lib/handlers/smartDumpPreview.js` — real duplicate warnings
+- `api/data.js` — registered contradiction endpoints
+- `api/_lib/handlers/contradictions.js` — new (entity-contradictions, resolve-contradiction)
+- `src/api.js` — getEntity, getEntityContradictions, resolveContradiction
+- `src/components/SmartDumpPanel/ContradictionResolutionModal.jsx` — new
+- `src/components/SmartDumpPanel/ReviewTab.jsx` — modal integration
+
+**Evidence:**
+- Build passes (`npm run build` ✓); Prettier format ✓
+- Unit tests: deduplication.test.js, contradictionResolver.test.js pass
+- Manual flow: preview shows warnings; synthesis creates contradictions; modal resolves; badges update
+
+**Verification (test plan):**
+1. Preview text similar to existing → `duplicate_warnings` populated
+2. Synthesis on multi-entity chat → `entity_contradictions` rows created
+3. Review queue shows contradiction badge count
+4. Click Resolve → modal displays; choose strategy; resolves; entity statuses updated; badge disappears
+5. Contradiction record marked `resolved`
+
+**Next:** S2-04 — TASKS.md sync & decoupling
+
+---
+
 **Opened:** 2026-04-26 (planning phase) | **Resolved:** 2026-04-26
 
 **Scope:** Phase 0 infrastructure prerequisite for all S2-01–S2-07 work.

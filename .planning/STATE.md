@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-28T05:50:00+08:00'
+last_updated: '2026-04-28T06:14:00+08:00'
 
 ## Current Position
 
-Phase: S2-03 — Deduplication & Contradiction Engine ▶️ UP NEXT
+Phase: S2-03 — Deduplication & Contradiction Engine ▶️ COMPLETE (Verified)
 
 ### Completed Phases
 
@@ -22,16 +22,17 @@ Phase: S2-03 — Deduplication & Contradiction Engine ▶️ UP NEXT
 | S2-00 | Phase 0: Pre-Sprint Tidy Up | ✅ COMPLETE    | Schema lock, intake unification     |
 | S2-01 | Synthesis Worker v3         | ✅ COMPLETE    | Chunking, v4 prompt, confidence     |
 | S2-02 | SmartDumpPanel UI           | ✅ COMPLETE    | Parse errors fixed; cascade overhaul (60+ providers); ReviewTab bug fixed |
+| S2-03 | Deduplication & Contradiction Engine | ✅ COMPLETE | performMerge, contradiction resolution modal, preview warnings |
 
-**TOTAL: 12/12 S1/W1/T1 plans + 3/8 S2 plans complete ✓**
+**TOTAL: 12/12 S1/W1/T1 plans + 4/8 S2 plans complete ✓**
 
 ---
 
 ### Active Phase: S2 — Smart Dump Reconciliation
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
-**Current:** S2-02 marked COMPLETE after verification (2026-04-28).  
-**Next:** S2-03 — Deduplication & Contradiction Engine begins.
+**Current:** S2-03 marked COMPLETE (2026-04-28).  
+**Next:** S2-04 — TASKS.md sync & decoupling.
 
 #### S2 Phase Plan Summary
 
@@ -40,7 +41,7 @@ Phase: S2-03 — Deduplication & Contradiction Engine ▶️ UP NEXT
 | S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ✅ COMPLETE |
 | S2-01     | Synthesis Worker v3 — The Engine                                 | ✅ COMPLETE |
 | S2-02     | SmartDumpPanel UI                                                 | ✅ COMPLETE |
-| S2-03     | Deduplication & Contradiction Engine                       | ⏳ Pending   |
+| S2-03     | Deduplication & Contradiction Engine                       | ✅ COMPLETE |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ⏳ Pending   |
 | S2-05     | Hub & Global Integration                                   | ⏳ Pending   |
 | S2-06     | Settings, Monitoring & Revenue Guardrails                  | ⏳ Pending   |
@@ -72,8 +73,9 @@ Phase: S2-03 — Deduplication & Contradiction Engine ▶️ UP NEXT
 
 | Date       | Issue                                     | Resolution                                                                    |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
-| 2026-04-28 | Synthesis parse errors cascade-wide      | JSON validation added; providers skipped on invalid output; 60+ model cascade with NVIDIA tier; 429 retry; file logger; all verified ✓ |
-| 2026-04-28 | ReviewTab filter type='all' empty state  | Client strips `type=all`; server ignores filter when value `'all'` — fixed ✓  |
+| 2026-04-28 | Deduplication & Contradiction Engine     | Full implementation: performMerge, contradiction resolution modal, preview warnings, API endpoints, UI integration ✓ |
+| 2026-04-28 | Synthesis parse errors cascade-wide      | JSON validation added; providers skipped on invalid JSON; 60+ model cascade with NVIDIA tier; 429 retry; file logger; all verified ✓ |
+| 2026-04-28 | ReviewTab filter type='all' empty state  | Client strips type=all; server ignores filter when value='all' — fixed ✓  |
 
 ---
 
@@ -87,4 +89,5 @@ Per DEVELOPMENT_DISCIPLINE.md:
 4. Check `git log --oneline -10` — verify recent commits
 
 Also: When STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence.
+
 

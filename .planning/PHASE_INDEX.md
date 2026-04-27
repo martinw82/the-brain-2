@@ -533,19 +533,24 @@
 
 ### S2-03: Deduplication & Contradiction Engine
 
-**Status:** ⏳ NOT STARTED  
+**Status:** ✅ COMPLETE (2026-04-28)  
 **Priority:** P1  
-**Duration:** 1–2 days
+**Duration:** 1 day (2026-04-28)
 
-- 4-layer deduplication: exact digest, title similarity (≥0.9), content TF-IDF (≥0.85), cross-document (deferred)
-- Merge logic: keep higher-confidence entity; log to `deduplication_log`
-- Contradiction detection: direct negation, priority conflict, temporal mismatch, assumption vs fact
-- `entity_contradictions` table + `status_detail='contradiction_flagged'`
-- Preview duplicate warnings
-- ContradictionResolutionModal (keep/dismiss/merge strategies)
-- Contradiction badge in Review tab
+**Accomplished:**
+- DeduplicationEngine: added `performMerge()` for actual DB updates; `logDedup` improved
+- 4-layer dedup: exact digest → title (≥0.9) → content TF-IDF (≥0.85) → cross-doc (deferred)
+- Contradiction detection integrated into synthesisWorker after entity creation
+- Flagging: `status='pending_review'`, `status_detail='contradiction_flagged'`
+- Auto-approved tasks demoted if contradicted; counts adjusted
+- API: `entity-contradictions` (GET), `resolve-contradiction` (POST) — transaction-safe
+- Entities handler: contradiction_count denormalized; single-entity fetch; tag filter
+- Preview: real duplicate warnings (exact + title)
+- UI: `ContradictionResolutionModal.jsx`; ReviewTab integrated; badge populated
 
-**Deliverables:** `src/deduplicationEngine.js`, `src/contradictionResolver.js`, `src/components/ContradictionResolutionModal.jsx`
+**Deliverables:** `src/deduplicationEngine.js` (enhanced), `src/contradictionResolver.js` (enhanced), `src/components/SmartDumpPanel/ContradictionResolutionModal.jsx` (new), API endpoints, handler upgrades, tests
+
+**Blocks:** S2-02 complete; S2-04 ready to start
 
 ---
 
