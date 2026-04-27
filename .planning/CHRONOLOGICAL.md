@@ -2070,14 +2070,14 @@ During testing, two additional blockers discovered and resolved:
 - ✅ **Synthesis logs** visible in Info modal (auth header fixed)
 - ✅ **Re-synthesis** of manually reset chats works (chunk duplicate cleared)
 - ✅ **TiDB LIMIT** compatibility fixed across all affected endpoints
-- ✅ **Parse error fix deployed** — Increased `max_tokens` to 16000 and added JSON validation to `cascadeLLMCall`. Cascade now falls through to next provider if current one returns invalid JSON.
+- ✅ **Parse error fix deployed** — Increased `max_tokens` to 16000 and added JSON validation to `cascadeLLMCall`. Cascade skips providers returning invalid JSON.
+- 📊 **File-based LLM logging** — Created `logs/synthesis-llm.jsonl` to record every provider attempt (provider, model, tokens, stopReason, isValid). Accessible via `tail -f` or `jq` for offline analysis.
 - 🔧 **Verification pending** — Need to test on a failed chat to confirm parse_error eliminated.
-- Chunk size remains at **2000 chars** (quality intact).
 
-**Total files modified this session:** 11 core + 1 test fix, plus planning updates
+**Total files modified this session:** 12 core + planning
 - `src/components/SmartDumpPanel/PendingChatCard.jsx`
 - `src/components/ProviderDiagnostics.jsx`
-- `src/synthesisWorker.js` (3x: logPhase, cascade diagnostics, JSON validation)
+- `src/synthesisWorker.js` (enhanced: JSON validation, max_tokens 16000, file logging)
 - `src/api.js`
 - `api/_lib/handlers/smartDumpPreview.js`
 - `api/_lib/handlers/synthesisLogs.js`
@@ -2086,9 +2086,15 @@ During testing, two additional blockers discovered and resolved:
 - `api/_lib/handlers/sessions.js`
 - `api/_lib/trustLadder.js`
 - `src/lib/chunking.js` (unchanged — 2000 retained)
+- `src/utils/synthesisLogger.js` (new — file-based logging)
 
 **Build & Lint:** All changes pass `npm run build`. Prettier formatting applied.
 
-**Next:** Manual verification — reset a failed chat, run synthesis, confirm success. If issues persist, examine logs to see which providers fail validation and adjust FREE_CASCADE ordering.
+**Next:** Manual verification — reset a failed chat (`UPDATE rel_entities SET status='pending_synthesis', metadata=JSON_REMOVE(metadata, '$.parse_error') WHERE uri='...'`), trigger synthesis, then check:
+  - Server console for provider selection logs
+  - `logs/synthesis-llm.jsonl` for full attempt history
+  - Chat status in DB
 
-_Last updated: 2026-04-27 (fix deployed, validation pending)_
+If parse errors persist, examine which providers failed validation; demote or remove low-output models from FREE_CASCADE.
+
+_Last updated: 2026-04-27 (fix deployed, logging in place, validation pending)_
