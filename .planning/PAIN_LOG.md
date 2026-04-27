@@ -146,48 +146,47 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ## 🔴 OPEN ITEMS
 
-### 🔴 S2-02: Synthesis parse errors — investigating (2026-04-27)
+### 🔴 S2-02: Synthesis parse errors — fix deployed, awaiting verification (2026-04-27)
 
-**Opened:** 2026-04-27 | **Status:** ACTIVE (diagnostics enhanced, provider identification pending)
+**Opened:** 2026-04-27 | **Status:** IN PROGRESS (fix implemented, validation pending)
 
 **Problem:**
 - Smart dump chats (status=pending_synthesis) fail during LLM synthesis with `status_detail='parse_error'`
-- User reports multiple chats returning "error_parsing"/"parse_error"
-- Diagnostic data captured: `metadata.llm_raw` (full LLM response), `metadata.parse_error`, `synthesis_audit`, `synthesis_logs`
+- Root cause traced to **LLM output truncation** — responses incomplete mid-JSON
+- Initial suspicion: chunk size 2000 exceeds some providers' output limits
+- Quality constraint: chunk size must remain ≥2000 for synthesis depth
 
-**Infrastructure fixes completed earlier:**
-- Synthesis logs visible in Info modal (auth header fixed)
-- Parse errors shown inline on PendingChatCard
-- TiDB LIMIT bind issues fixed across endpoints
-- SmartDump preview crash fixed
-- Duplicate chunk on re-synthesis fixed
-- Rate limit raised to 200/60s
+**Diagnostics completed:**
+- Collected parse_error samples (3 failures, 2883–3043 chars). All truncated mid-JSON.
+- Enhanced cascade logging to capture provider, model, token usage, stop reason.
+- Discovered cascade accepted first HTTP 200 regardless of response validity.
 
-**Diagnostic work:**
-- Collected parse_error samples (3+ failures, lengths 2883–3043 chars)
-- Identified pattern: **LLM output truncation** — JSON incomplete, missing closing brackets
-- Initial hypothesis: chunk size (2000 chars) may exceed some providers' output limits
-- **Quality constraint:** Chunk size must remain ≥2000 chars for synthesis quality
+**Fix deployed (commit dac2d56):**
+1. **Increased `max_tokens`** from 4000 → 16000 in `cascadeLLMCall` settings. Removes arbitrary cap; covers all provider output windows.
+2. **Added JSON validation** before accepting a provider's response:
+   - Attempts `JSON.parse(content)`; if fails, continues to next provider
+   - Sanity-checks required fields (`l1_summary`, `rel_entities`, `relationships`)
+   - Logs warning when a provider returns invalid JSON and falls through
+3. Chunk size remains at 2000 (quality preserved).
 
-**Enhanced diagnostics deployed:**
-- Added detailed logging to `cascadeLLMCall()` in `src/synthesisWorker.js`:
-  - Provider and model that succeeded
-  - Response length (characters)
-  - Token usage (input_tokens, output_tokens) from API response
-  - Stop reason
-  - Chunk index and chat URI
-- This will identify which provider in the cascade is truncating and why
+**Expected behavior:**
+- If provider A truncates/returns malformed JSON, cascade continues to provider B, C, etc. until one returns valid JSON.
+- All providers are still tried; no false positives.
+
+**Files modified:**
+- `src/synthesisWorker.js` — `cascadeLLMCall` enhancements
+- `src/lib/chunking.js` — unchanged (2000 retained)
+
+**To verify:**
+1. Reset a failed chat: remove `metadata.parse_error` and set status to `pending_synthesis`.
+2. Trigger synthesis (via UI or API).
+3. Check server logs: should see which provider ultimately returned valid JSON.
+4. Confirm chat status becomes `complete` (or `llm_synthesis` intermediate) and no `parse_error`.
+5. If parse errors persist, logs will show all providers rejected — investigate truncation pattern.
 
 **Next:**
-1. Monitor logs after next synthesis run to see which provider produced the response
-2. Check output token count vs provider's advertised limits
-3. If provider-specific output cap is the bottleneck:
-   - Either increase required output tokens in request (some respect `max_tokens`)
-   - Or reorder cascade to prioritize providers with larger output windows
-   - Or add new high-output providers (NVIDIA, Mistral large, etc.)
-4. Re-test with failed chats after cascade adjustment
-
-**Blocks:** None — instrumentation in place, awaiting runtime data.
+- Monitor synthesis runs; if a provider consistently fails validation, demote it in FREE_CASCADE.
+- Consider adding high-output providers (NVIDIA NIM, Mistral Large) if cascade exhausts without success.
 
 ---
 

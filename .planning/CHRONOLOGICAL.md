@@ -2070,14 +2070,14 @@ During testing, two additional blockers discovered and resolved:
 - ✅ **Synthesis logs** visible in Info modal (auth header fixed)
 - ✅ **Re-synthesis** of manually reset chats works (chunk duplicate cleared)
 - ✅ **TiDB LIMIT** compatibility fixed across all affected endpoints
-- ⏳ **Parse error root cause** — identified as LLM output truncation, but exact provider/cause not yet confirmed
-- 🔧 **Diagnostics enhanced** — Added detailed logging to `cascadeLLMCall()` to capture provider, model, response length, token usage, and stop reason. This will identify which cascade provider is truncating and why.
-- Chunk size remains at **2000 chars** (quality constraint). No degradation without confirmed provider limit evidence.
+- ✅ **Parse error fix deployed** — Increased `max_tokens` to 16000 and added JSON validation to `cascadeLLMCall`. Cascade now falls through to next provider if current one returns invalid JSON.
+- 🔧 **Verification pending** — Need to test on a failed chat to confirm parse_error eliminated.
+- Chunk size remains at **2000 chars** (quality intact).
 
-**Total files modified this session:** 11
+**Total files modified this session:** 11 core + 1 test fix, plus planning updates
 - `src/components/SmartDumpPanel/PendingChatCard.jsx`
 - `src/components/ProviderDiagnostics.jsx`
-- `src/synthesisWorker.js` (2x: logging enhancement + cascade diagnostics)
+- `src/synthesisWorker.js` (3x: logPhase, cascade diagnostics, JSON validation)
 - `src/api.js`
 - `api/_lib/handlers/smartDumpPreview.js`
 - `api/_lib/handlers/synthesisLogs.js`
@@ -2085,10 +2085,10 @@ During testing, two additional blockers discovered and resolved:
 - `api/projects.js`
 - `api/_lib/handlers/sessions.js`
 - `api/_lib/trustLadder.js`
-- `src/lib/chunking.js` (no change — restored to 2000 after test)
+- `src/lib/chunking.js` (unchanged — 2000 retained)
 
-**Build & Lint:** All changes pass `npm run build`. Lint errors are pre-existing and unrelated.
+**Build & Lint:** All changes pass `npm run build`. Prettier formatting applied.
 
-**Next:** Monitor synthesis logs after next run to see which provider succeeded, its output token count, and stop reason. Use that data to adjust cascade order or add high-output providers (NVIDIA, Mistral large, etc.). S2-02 remains active until truncation eliminated.
+**Next:** Manual verification — reset a failed chat, run synthesis, confirm success. If issues persist, examine logs to see which providers fail validation and adjust FREE_CASCADE ordering.
 
-_Last updated: 2026-04-27 (diagnostics deployed, awaiting runtime data)_
+_Last updated: 2026-04-27 (fix deployed, validation pending)_

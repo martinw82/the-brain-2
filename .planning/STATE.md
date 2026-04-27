@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-28T00:30:00+08:00'
-  last_activity: 2026-04-27 — S2-02 diagnostics enhanced with provider-level logging. Truncation root cause not yet confirmed; awaiting runtime data to identify which cascade provider is limiting output. Chunk size maintained at 2000. S2-02 still IN PROGRESS.
+last_updated: '2026-04-28T01:00:00+08:00'
+  last_activity: 2026-04-27 — S2-02 fix deployed: increased max_tokens to 16000 and added JSON validation to cascadeLLMCall; cascade now skips providers returning invalid JSON. Verification pending via manual re-synthesis of failed chat.
 
 ## Current Position
 
-Phase: S2-02 — SmartDumpPanel UI ▶️ DEBUGGING PARSE_ERROR
-Status: S2-00 and S2-01 complete. S2-02 infrastructure complete. **Current focus:** Identify which provider is truncating LLM output. Enhanced cascade logging deployed to capture provider, model, token usage, and response length. Awaiting runtime data to adjust cascade. See `.planning/phases/S2-smart-dump-reconciliation/S2-02-debug-parse_error.md` for full plan.
+Phase: S2-02 — SmartDumpPanel UI ▶️ FIX DEPLOYED — VERIFICATION PENDING
+Status: S2-00 and S2-01 complete. S2-02 fix deployed (JSON validation cascade + max_tokens 16000). **Current focus:** Verify fix by re-synthesizing a previously failed chat; confirm parse_error eliminated. If successful, mark S2-02 complete. See `.planning/phases/S2-smart-dump-reconciliation/S2-02-debug-parse_error.md` for plan.
 
 ### Completed Phases
 
@@ -30,7 +30,7 @@ Status: S2-00 and S2-01 complete. S2-02 infrastructure complete. **Current focus
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
 **Started:** S2-02 implementation begun (2026-04-26)
-**Next:** Continue S2-02 — identify truncating provider via enhanced cascade logs; adjust cascade order or add high-output providers; validate fix on failed chats.
+**Next:** Verify S2-02 fix by re-synthesizing a parse_error chat; confirm success; then move to S2-03.
 
 #### S2 Phase Plan Summary
 
@@ -38,7 +38,7 @@ Status: S2-00 and S2-01 complete. S2-02 infrastructure complete. **Current focus
 | --------- | ---------------------------------------------------------- | ------------ |
 | S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ✅ COMPLETE |
 | S2-01     | Synthesis Worker v3 — The Engine                                 | ✅ COMPLETE |
-| S2-02     | SmartDumpPanel UI                                                 | ▶️ IN PROGRESS |
+| S2-02     | SmartDumpPanel UI                                                 | ▶️ FIX DEPLOYED (verification pending) |
 | S2-03     | Deduplication & Contradiction Engine                       | ⏳ Pending   |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ⏳ Pending   |
 | S2-05     | Hub & Global Integration                                   | ⏳ Pending   |
