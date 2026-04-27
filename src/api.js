@@ -410,8 +410,10 @@ export const smartDump = {
     const qs = new URLSearchParams({
       status: 'pending_review',
       ...filters,
-    }).toString();
-    return get(`${BASE}/api/data?resource=rel&${qs}`);
+    });
+    // 'all' is not a valid type — remove it if present
+    if (qs.get('type') === 'all') qs.delete('type');
+    return get(`${BASE}/api/data?resource=rel&${qs.toString()}`);
   },
 
   // Approve an entity (optionally with edits)
