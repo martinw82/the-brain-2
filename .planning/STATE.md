@@ -3,13 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-28T01:00:00+08:00'
-  last_activity: 2026-04-27 — S2-02 fix deployed: increased max_tokens to 16000 and added JSON validation to cascadeLLMCall; cascade now skips providers returning invalid JSON. Verification pending via manual re-synthesis of failed chat.
+last_updated: '2026-04-28T05:50:00+08:00'
 
 ## Current Position
 
-Phase: S2-02 — SmartDumpPanel UI ▶️ FIX DEPLOYED — VERIFICATION PENDING
-Status: S2-00 and S2-01 complete. S2-02 fix deployed (JSON validation cascade + max_tokens 16000). **Current focus:** Verify fix by re-synthesizing a previously failed chat; confirm parse_error eliminated. If successful, mark S2-02 complete. See `.planning/phases/S2-smart-dump-reconciliation/S2-02-debug-parse_error.md` for plan.
+Phase: S2-03 — Deduplication & Contradiction Engine ▶️ UP NEXT
 
 ### Completed Phases
 
@@ -21,16 +19,19 @@ Status: S2-00 and S2-01 complete. S2-02 fix deployed (JSON validation cascade + 
 | S1    | Intelligent Sorting         | ✅ Complete    | 4/4                                 |
 | W1    | Working Workflows           | ✅ Complete    | 4/4                                 |
 | U1    | UI Overhaul                 | ✅ Complete    | 5/5                                 |
+| S2-00 | Phase 0: Pre-Sprint Tidy Up | ✅ COMPLETE    | Schema lock, intake unification     |
+| S2-01 | Synthesis Worker v3         | ✅ COMPLETE    | Chunking, v4 prompt, confidence     |
+| S2-02 | SmartDumpPanel UI           | ✅ COMPLETE    | Parse errors fixed; cascade overhaul (60+ providers); ReviewTab bug fixed |
 
-**TOTAL: 12/12 S1/W1/T1 plans complete ✓**
+**TOTAL: 12/12 S1/W1/T1 plans + 3/8 S2 plans complete ✓**
 
 ---
 
 ### Active Phase: S2 — Smart Dump Reconciliation
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
-**Started:** S2-02 implementation begun (2026-04-26)
-**Next:** Verify S2-02 fix by re-synthesizing a parse_error chat; confirm success; then move to S2-03.
+**Current:** S2-02 marked COMPLETE after verification (2026-04-28).  
+**Next:** S2-03 — Deduplication & Contradiction Engine begins.
 
 #### S2 Phase Plan Summary
 
@@ -38,14 +39,14 @@ Status: S2-00 and S2-01 complete. S2-02 fix deployed (JSON validation cascade + 
 | --------- | ---------------------------------------------------------- | ------------ |
 | S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ✅ COMPLETE |
 | S2-01     | Synthesis Worker v3 — The Engine                                 | ✅ COMPLETE |
-| S2-02     | SmartDumpPanel UI                                                 | ▶️ FIX DEPLOYED (verification pending) |
+| S2-02     | SmartDumpPanel UI                                                 | ✅ COMPLETE |
 | S2-03     | Deduplication & Contradiction Engine                       | ⏳ Pending   |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ⏳ Pending   |
 | S2-05     | Hub & Global Integration                                   | ⏳ Pending   |
 | S2-06     | Settings, Monitoring & Revenue Guardrails                  | ⏳ Pending   |
 | S2-07     | Testing, Documentation & Acceptance                        | ⏳ Pending   |
 
-**Specification:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (v1.1, 2026-04-26) — merged from 10 planning docs + S2 design doc + REL v2.1
+**Specification:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (v1.1, 2026-04-26)
 
 **Key changes from original S2 plan:**
 - Phase 0 added (schema lock, brain-capture fix, notes-extract deprecation, migration, API wrapper, TASKS.md decoupling)
@@ -59,27 +60,24 @@ Status: S2-00 and S2-01 complete. S2-02 fix deployed (JSON validation cascade + 
 
 ---
 
-## Known Issues (from .planning/PAIN_LOG.md)
+### Known Issues (from .planning/PAIN_LOG.md)
 
 | Priority  | Issue      | Status  |
 | --------- | ---------- | ------- |
-| 🔴 High   | Page Load API Calls | Resolved |
+| 🔴 High   | (none)     | —       |
 
 ---
 
-## Recent Resolutions
+### Recent Resolutions
 
 | Date       | Issue                                     | Resolution                                                                    |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
-| 2026-04-23 | Orphan cleanup not working                | Enhanced cleanup-stale to delete stale running instances; aborted status badge fixed |
-| 2026-04-23 | Aborted workflows shown as running        | Added `aborted` entry to WorkflowStatusBadge; status displays correctly      |
-| 2026-04-23 | Template duplicates in templates table    | Data cleanup completed; 5 templates, 0 duplicates; code guard added          |
-| 2026-04-23 | Ideas tab — ideas orphaned, no enrichment | Added `project_id` linking on creation; Promote-to-Staging button implemented |
-| 2026-04-23 | Ideas had no "thing to look at"           | REL entity now creates `part_of` link to project; ideas show project context  |
+| 2026-04-28 | Synthesis parse errors cascade-wide      | JSON validation added; providers skipped on invalid output; 60+ model cascade with NVIDIA tier; 429 retry; file logger; all verified ✓ |
+| 2026-04-28 | ReviewTab filter type='all' empty state  | Client strips `type=all`; server ignores filter when value `'all'` — fixed ✓  |
 
 ---
 
-## Session Start Ritual
+### Session Start Ritual
 
 Per DEVELOPMENT_DISCIPLINE.md:
 
@@ -89,3 +87,4 @@ Per DEVELOPMENT_DISCIPLINE.md:
 4. Check `git log --oneline -10` — verify recent commits
 
 Also: When STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence.
+

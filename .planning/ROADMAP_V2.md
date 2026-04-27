@@ -222,7 +222,7 @@
 | S1: Intelligent Sort  | 4/4   | ✅ Complete |
 | W1: Working Workflows | 4/4   | ✅ Complete |
 | U1: UI Overhaul       | 5/5   | ✅ Complete |
-| S2: Smart Dump        | 0/8   | ⏳ Pending  |
+| S2: Smart Dump        | 3/8   | ⏳ In Progress (S2-00, S2-01, S2-02 complete) |
 
 ---
 

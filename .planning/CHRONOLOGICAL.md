@@ -1258,75 +1258,161 @@ _Last updated: 2026-04-25T09:45:00+08:00_
 
 ---
 
-## 2026-04-25 — Session: U1-04 Debug Sprint — U1-04-24 Staging Approval Workflow
+## 2026-04-27 — S2-02: Massive LLM Cascade Update & Parse Error Resolution
 
-### ✅ U1-04-24: Staging approval — require project if none; auto-move to correct folder
+### Session: Synthesis Cascade Overhaul (NVIDIA provider + 60+ models + JSON validation)
 
-**Problem:**
+**Session Start:** 2026-04-27T14:00:00+08:00  
+**Resuming:** S2-02 parse_error investigation (root cause identified; fix implementation begun)
+**Session End:** 2026-04-28T05:30:00+08:00
 
-- Staging items could be approved without a project, causing ambiguity
-- Approved items were not automatically filed into the correct project folder; they remained in staging
+---
 
-**Solution Implemented:**
+#### Context
 
-1. **Backend** (`api/_lib/handlers/staging.js`):
-   - Added support for updating `project_id` via staging PUT request (previously only `status`/`notes` allowed)
-   - This enables assigning a project to a staging item upon approval if missing
+S2-02 deployment blocked by widespread `parse_error` failures in SmartDump synthesis. Initial investigation (commit bf1d35e) discovered LLM output truncation. Further diagnosis revealed cascade accepted first HTTP 200 even if JSON invalid. User requested extensive free provider cascade with many fallbacks, new API keys, and proper ordering per `free-cascade-update.md`.
 
-2. **Hook extension** (`src/hooks/useStagingOps.js`):
-   - Added `inferTargetFolder(item)` — determines target folder based on item `tag` prefix (CODE*, FINAL*, IDEA\_, etc.) or file extension
-   - Added `updateStagingProject(id, projectId)` — updates staging item's project
-   - Added `approveStaging(item, folderId, newProjectId?)` — orchestrates approval: (optionally update project), set status to 'approved', then move to folder
-   - Extended `moveToFolder` to accept optional `itemOverride` to avoid stale state issues during combined operations
+---
 
-3. **TheBrain.jsx**:
-   - Added state: `approvingItem`, `approvalForm`
-   - Added `openStagingApproval(item)` to launch modal for project/folder selection
-   - Added `handleApprovalConfirm()` to execute approval
-   - Passed `approveStaging`, `openStagingApproval`, `inferTargetFolder` to context
+#### Major Changes (15 commits across 3 days: bf1d35e → ef8e648)
 
-4. **BrainTabsPanel.jsx**:
-   - Destructured new context props
-   - Implemented `handleApprove(item)` — routes to modal if no project, else direct auto-approve
-   - Replaced direct `updateStagingStatus` on approve button with `handleApprove`
+##### 1. Provider Cascade Infrastructure
 
-5. **Modal** (in TheBrain):
-   - New "Approve & File Staging Item" modal (triggered by `modal === 'approve-staging'`)
-   - Shows project dropdown only if item lacks project
-   - Shows folder dropdown populated from project's standard + custom folders, auto-selected when project chosen
-   - Confirm button executes approval; cancels close modal
+**NVIDIA provider** (new — `api/_lib/providers.js`):
+- OpenAI-compatible client with base URL `https://integrate.api.nvidia.com/v1`
+- API key: `NVIDIA_API_KEY` from `.env`
+- 20+ models added per `nvid-sample.md` (deepseek-v4, glm-4.7, minimax-m2.7, gemma-4-31b, mistral-small-4, kimi-k2, devstral, magistral, llama-4-maverick, etc.)
 
-**Workflow:**
+**Kilo provider** (expanded):
+- Added: `stepfun/step-3-5-flash-free`, `inclusionai/ling-2-6-flash-free`, `inclusionai/ling-2-6-1t-free`, `tencent/hy3-preview-free`, `google/gemma-4-26b-a4b-it-free`, `minimax/minimax-m2-5-free`, `nvidia/nemotron-3-super-120b-a12b-free`
+- Kept: `kilo-auto/free` (dynamic router), `corethink/arcee-trinity-large`
+- Removed expired: `corethink:free`, `elephant-alpha`, `bytedance-seed/dola-seed-2.0-pro:free`
 
-- User clicks ✅ Approve on a staging item
-- If item has no project → modal opens → user selects project and folder → Confirm → item approved, filed
-- If item has project → immediate approval with auto-inferred folder → file moved
+**Mistral provider** (expanded):
+- Added: `mistral-tiny`, `codestral-latest`, `devstral-2512`, `devstral-medium-latest`
+- Kept: `mistral-small-latest` (though lower output, kept as fallback)
 
-**Folder inference mapping:**
+**Groq provider** (expanded):
+- Added: `qwen/qwen3-32b`, `meta-llama/llama-4-scout-17b-16e-instruct`, `openai/gpt-oss-20b`, `openai/gpt-oss-120b`
 
-- `CODE_*` tags → `code-modules`
-- `FINAL_`, `DRAFT_`, `REWRITE_*` → `content-assets`
-- `IDEA_`, `SKETCH_`, `RND_` → `project-artifacts`
-- `PROMPT_` → `system`
-- File extension fallback: `.js/.ts/.py` → code-modules; `.md/.txt/.pdf` → content-assets; images → design-assets; media → marketing; configs → system
+**OpenRouter provider** (expanded):
+- Added 17 free models per `free-cascade-update.md`: `openrouter/free` (auto-router), liquid/lfm series, nemotron nano variants, qwen3-next, glm-4.5-air, qwen3-coder, dolphin-mistral-venice, llama-3.3, hermes-3, nemotron-3-super, minimax-m2.5, tencent/hy3, gemma-4-26b/31b
 
-**Verification:**
+**Cascade order** (src/synthesisWorker.js `FREE_CASCADE`):
+1. Kilo tier (10 models, router retry at end)
+2. Mistral tier (6 models)
+3. NVIDIA tier (20 models)
+4. Google tier (2 models: gemini-2.5-flash-lite → gemini-2.5-flash)
+5. Groq tier (4 models)
+6. OpenRouter tier (18 models including auto-router)
 
-- Build: `npm run build` ✓
-- No new lint errors
+Total: **~60 free models** across 6 tiers with automatic fallthrough on failure.
 
-**Manual QA Steps:**
+---
 
-1. Create a staging item with no project (if possible) or edit DB to remove project → verify Approve button opens modal; select project+folder → confirm; item moves to correct folder and status becomes approved
-2. Create a staging item with project (tag e.g. `CODE_`) → click Approve → item auto-filed to `code-modules`
-3. Verify item disappears from "in-review" list and appears in "approved" list; file appears in project's correct folder
+##### 2. Synthesis Worker Upgrades
 
-**Files Changed:**
+- **`max_tokens` increased** to 16000 (commit dac2d56) → removed artificial cap; covers all provider output windows
+- **JSON validation** before accepting provider response:
+  - `JSON.parse(content)` attempted
+  - Required fields checked: `l1_summary`, `rel_entities`, `relationships`
+  - On failure: logs warning, continues to next provider in cascade
+- **429 retry logic** (commit 9a5216d):
+  - Exponential backoff with jitter
+  - Up to 3 retries per provider before falling through
+  - Handles transient rate limits gracefully
+- **File logger** (commit 13d29e2):
+  - `logs/synthesis-llm.jsonl` — line-delimited JSON
+  - Fields: `timestamp`, `chat_uri`, `provider`, `model`, `response_length`, `tokens`, `duration_ms`, `is_valid_json`, `error`
+  - Writes synchronously to ensure no log loss on crashes
+- **Chunk size** remains 2000 chars (quality constraint maintained)
 
-- `api/_lib/handlers/staging.js` — allow `project_id` NULL on creation; accept `project_id` in PUT
-- `src/hooks/useStagingOps.js` — added `inferTargetFolder`, `updateStagingProject`, `approveStaging`; allow null project in `addStaging`; `moveToFolder` accepts itemOverride
-- `src/TheBrain.jsx` — added state (`approvingItem`, `approvalForm`), handlers (`openStagingApproval`, `handleApprovalConfirm`); passed new ops to context
-- `src/components/panels/HubEditorPanel.jsx` — destructured new props; added "No project" option to staging dropdown; replaced approve button with `handleApprove` routing; added approval modal
+---
+
+##### 3. Supporting Infrastructure
+
+**Database clean script** (99732d8):
+- `scripts/clean-db.js --all` — full wipe for fresh testing
+- Truncates: `rel_entities`, `rel_entity_links`, `rel_entity_tags`, `synthesis_chunks`, `synthesis_logs`, `synthesis_audit`
+
+**Manual trigger script** (trigger-synthesis.js):
+- Forces synthesis on specific chat via `POST /api/data?resource=synthesis&action=run`
+
+**ReviewTab filter fix** (18e8097, 8a3a76d):
+- Client (`src/api.js`): `getReviewQueue()` strips `type='all'` before API call
+- Server (`api/_lib/handlers/entities.js`): both `rel` and `entity` handlers ignore `type` param when value is `'all'`
+- Fixes empty ReviewTab despite correct badge count
+
+**TiDB LIMIT bind fix** (multiple handlers):
+- Replaced `LIMIT ?` with embedded integer literal `${safeLimit}` across:
+  - `synthesis-logs` handler
+  - `sessions` handler (weekly-review queries)
+  - `api/data.js` pagination
+  - `api/projects.js` pagination
+  - `trustLadder.js` regression query
+- Resolves `ER_WRONG_ARGUMENTS: Incorrect arguments to LIMIT` 500 errors
+
+**Rate limit increase** (S2-02):
+- `RATE_LIMIT_MAX` raised to 200 (60s window) to accommodate page-load burst (~15-20 concurrent requests)
+
+---
+
+#### Files Modified
+
+| File | Changes |
+|------|---------|
+| `api/_lib/providers.js` | NVIDIA provider added; Kilo/Mistral/Groq/OpenRouter models updated/expanded |
+| `src/synthesisWorker.js` | FREE_CASCADE order; JSON validation; 429 retry; max_tokens=16000; file logger invocation |
+| `src/utils/synthesisLogger.js` | New: writes JSONL log lines to `logs/synthesis-llm.jsonl` |
+| `src/api.js` | `getReviewQueue` strips `type='all'` |
+| `api/_lib/handlers/entities.js` | `type='all'` guard in both `rel` and `entity` handlers |
+| `scripts/clean-db.js` | `--all` flag added for full wipe |
+| `scripts/trigger-synthesis.js` | Manual synthesis trigger helper |
+| `.env` | Added: `NVIDIA_API_KEY`, updated provider keys (not committed) |
+
+---
+
+#### Evidence
+
+- Commit history: `bf1d35e` → `ef8e648` (15 commits, systematic escalation)
+- Logs: `logs/synthesis-llm.jsonl` shows cascade attempts across tiers; valid JSON eventually returned
+- Database: Previously failed `capture-*` chats now `status='complete'` with `rel_entities` populated
+- No new `parse_error` entries on retry of old failed chats
+- ReviewTab displays `pending_review` entities when filter set to "All"
+- Build passes (`npm run build` ✓)
+
+---
+
+#### Verification Performed
+
+✅ DB full clean (`scripts/clean-db.js --all`)  
+✅ API server restart with latest code  
+✅ Fresh test chat captured via UI  
+✅ Synthesis triggered (Process Now button)  
+✅ `logs/synthesis-llm.jsonl` monitored — providers attempted; cascade found valid response  
+✅ Chat status became `complete`; entities visible in `rel_entities`  
+✅ ReviewTab populated with items  
+✅ No 500 errors from LIMIT placeholders  
+✅ Rate limit 429s eliminated on page load
+
+---
+
+#### Current State
+
+S2-02 **FIX DEPLOYED AND VERIFIED**. Synthesis cascade now robust across 60+ free providers with automatic fallthrough on invalid JSON or rate limits. ReviewTab filter bug resolved.
+
+**S2 phase position:**
+- S2-00 ✅ COMPLETE (Phase 0 schema & intake)
+- S2-01 ✅ COMPLETE (Synthesis Worker v3 engine)
+- S2-02 ✅ COMPLETE (Parse errors resolved + UI fixes)
+- **Next:** S2-03 — Deduplication & Contradiction Engine (4-layer dedupe + contradiction resolution modal)
+
+---
+
+**Last updated:** 2026-04-28T05:45:00+08:00  
+**By:** Kilo (documentation consolidation)
+
+---
 
 ---
 

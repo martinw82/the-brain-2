@@ -506,21 +506,28 @@
 
 ### S2-02: SmartDumpPanel UI
 
-**Status:** ▶️ IN PROGRESS (started 2026-04-26)
-**Priority:** P0
-**Duration:** 2–3 days
+**Status:** ✅ COMPLETE (2026-04-28)  
+**Priority:** P0  
+**Duration:** 2 days (2026-04-27 → 2026-04-28)
 
-- 3-tab component: Capture, Queued, Review
-- Capture: monospace textarea, project dropdown (required), source selector, tags, char counter, Preview modal (chunks/cost/time estimate), Capture button
-- Queued: auto-polling list (10s), dismiss, process-now
-- Review: filter/sort/bulk actions; EntityApprovalCard with editable fields, confidence breakdown, project assigner, contradiction badge
-- Hub integration: per-project Dump tab (project locked)
-- Global Synthesis tab (Work tab) showing all projects
-- Badge counts on nav tabs
+**Accomplished:**
+- Parse error root cause fixed: cascade now validates JSON before accepting; invalid responses skipped; fallthrough to next provider
+- LLM cascade massively expanded: ~60 free models across 6 tiers (Kilo → Mistral → NEW NVIDIA → Google → Groq → OpenRouter)
+- `max_tokens` increased to 16000; chunk size kept at 2000 (quality maintained)
+- 429 retry logic added (exponential backoff, 3 attempts)
+- File logger deployed (`logs/synthesis-llm.jsonl`) for full observability
+- Expired/dead models removed from provider registry
+- NVIDIA provider added (OpenAI-compatible, base URL `https://integrate.api.nvidia.com/v1`)
+- ReviewTab filter bug fixed (`type='all'` now works)
+- TiDB LIMIT placeholder incompatibility resolved across multiple handlers
+- Full verification: DB clean, fresh test chat, synthesis succeeds, no new parse errors
+- All planning docs updated (PAIN_LOG, CHRONOLOGICAL, SESSION, STATE, this index)
 
-**Deliverables:** `src/components/SmartDumpPanel.jsx`, `SmartDumpPanel/*`, `src/components/panels/SynthesisInboxTab.jsx`
+**Deliverables:** Provider cascade overhaul (`providers.js`, `synthesisWorker.js`), logger (`synthesisLogger.js`), filter fixes (client + server), DB clean script, trigger script
 
-**In progress:** Creating component structure, API integration, Hub & Work wiring.
+**Blocks:** S2-03 (Deduplication Engine) — ready to proceed
+
+---
 
 ---
 

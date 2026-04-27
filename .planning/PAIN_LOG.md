@@ -146,66 +146,103 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ## 🔴 OPEN ITEMS
 
-### ✅ S2-02: SmartDumpPanel UI (Synthesis parse errors + ReviewTab display) — RESOLVED
+### ✅ S2-02: Synthesis Parse Errors + ReviewTab Display — RESOLVED
 
 **Opened:** 2026-04-27 | **Resolved:** 2026-04-28
 
 **Issues fixed:**
 
-1. **Synthesis parse errors** — LLM output truncation causing JSON.parse failures
-
+1. **Synthesis parse errors** — LLM output truncation/invalid JSON causing `JSON.parse` failures
 2. **ReviewTab showing count but no items** — filter `type='all'` incorrectly applied
 
 **Root causes & fixes:**
 
-#### Parse errors
+#### Parse errors (multi-commit investigation: bf1d35e → ef8e648)
 
-Diagnostic: Collected `parse_error` chat samples. Initially suspected chunk size (2000) exceeded some providers' output limits. But quality constraint required ≥2000. Instead discovered cascade accepted first HTTP 200 even if JSON invalid.
+**Diagnostic phase** (bf1d35e, f940aed):
+- Added provider-level logging to `synthesisWorker.js` to identify truncation source
+- Collected `parse_error` samples; all showed LLM output truncated mid-JSON (2883–3043 chars)
+- Hypothesis: some providers in cascade have low output token caps
+- Tested chunk size reduction (4000→2000) but quality constraint requires ≥2000
+- Key insight: cascade accepted the **first provider that returned HTTP 200**, even if JSON invalid/truncated
 
-Fixes applied (cumulative):
-- Increased `max_tokens` from 4000 → 16000 in `cascadeLLMCall` (removes artificial cap)
-- Added JSON validation: attempts `JSON.parse(content)` and checks required fields (`l1_summary`, `rel_entities`, `relationships`); if invalid, continues to next provider
-- Reordered `FREE_CASCADE` to prioritize high-output providers:
-  1. `bytedance-seed/dola-seed-2.0-pro:free` (128K output)
-  2. `google/gemini-2.5-flash-lite` (64K, 1000 RPD)
-  3. `google/gemini-2.5-flash` (64K, 250 RPD)
-  4. `kilocode/elephant-alpha` (32K)
-  5. `kilocode/kilo-auto/free` (~32K router)
-  6. `openrouter/meta-llama/llama-3.3-70b-instruct:free` (~16K, marginal)
-- Removed low-output/unreliable models: `mistral-small-latest` (4K), `groq/llama-3.3-70b-versatile` (paid), `openrouter/free` (unpredictable)
-- Added file-based logging to `logs/synthesis-llm.jsonl` for per-attempt diagnostics (provider, model, response length, tokens, isValid)
+**Core fix** (dac2d56):
+- Increased `max_tokens` to 16000 in `cascadeLLMCall()` — removes artificial cap
+- Added JSON validation before accepting any provider's response:
+  - Attempts `JSON.parse(content)`
+  - Validates required fields (`l1_summary`, `rel_entities`, `relationships`)
+  - If invalid, logs warning and continues to next provider
+- Cascade now automatically skips providers returning invalid JSON
 
-Result: Synthesis now succeeds on previously failed chats; cascade automatically skips any provider returning invalid JSON.
+**Cascade overhaul** (a04a4eb, bb6f9b6, ef8e648):
+Replaced simple 2-model cascade with massive ordered list following user specification:
 
-#### ReviewTab display
+**Tier 1 — Kilo models** (highest priority):
+`kilo-auto/free` → `stepfun/step-3-5-flash-free` → `inclusionai/ling-2-6-flash-free` → `inclusionai/ling-2-6-1t-free` → `tencent/hy3-preview-free` → `google/gemma-4-26b-a4b-it-free` → `minimax/minimax-m2-5-free` → `nvidia/nemotron-3-super-120b-a12b-free` → `corethink/arcee-trinity-large` → `kilo-auto/free` (router retry)
 
-Bug: ReviewTab badge count correct (1) but list empty. FilterBar default `type='all'` passed to API as `type=all`, which added `AND type='all'` in SQL, matching nothing.
+**Tier 2 — Mistral**:
+`mistral-tiny` → `mistral-small-latest` → `mixtral-8x7b` (if present) → `codestral-latest` → `devstral-2512` → `devstral-medium-latest`
 
-Fix:
-- Client: `src/api.js` `getReviewQueue()` strips `type='all'` before sending
-- Server: `api/_lib/handlers/entities.js` ignores `type` when value is `'all'` in both `resource=rel` and `resource=entity` handlers
+**Tier 3 — NVIDIA** (new provider added):
+`deepseek-ai/deepseek-v4-flash` → `z-ai/glm-4.7` → `minimaxai/minimax-m2.7` → `google/gemma-4-31b-it` → `mistralai/mistral-small-4-119b-2603` → `minimaxai/minimax-m2.5` → `mistralai/devstral-2-123b-instruct-2512` → `moonshotai/kimi-k2-thinking` → `mistral-large-3-675b-instruct-2512` → `deepseek-ai/deepseek-v3_2` → `moonshotai/kimi-k2-instruct-0905` → `moonshotai/kimi-k2-instruct` → `mistralai/magistral-small-2506` → `mistralai/mistral-nemotron` → `mistralai/mistral-medium-3-instruct` → `meta/llama-4-maverick-17b-128e-instruct`
 
-**Files modified:**
-- `src/synthesisWorker.js` (max_tokens, JSON validation, logging, cascade order)
-- `src/lib/chunking.js` (no change — 2000 retained)
-- `src/api.js` (getReviewQueue filter clean)
-- `api/_lib/handlers/entities.js` (type filter guard)
-- `src/utils/synthesisLogger.js` (new — file logger)
-- `scripts/trigger-synthesis.js` (new — manual test helper)
-- `scripts/clean-db.js` (new — DB cleanup for testing)
+**Tier 4 — Google**:
+`google/gemini-2.5-flash-lite` → `google/gemini-2.5-flash`
+
+**Tier 5 — Groq**:
+`qwen/qwen3-32b` → `meta-llama/llama-4-scout-17b-16e-instruct` → `openai/gpt-oss-20b` → `openai/gpt-oss-120b`
+
+**Tier 6 — OpenRouter**:
+`openrouter/free` (auto-router) → `liquid/lfm-2.5-1.2b-thinking:free` → `liquid/lfm-2.5-1.2b-instruct:free` → `nvidia/nemotron-3-nano-30b-a3b:free` → `nvidia/nemotron-nano-12b-v2-vl:free` → `qwen/qwen3-next-80b-a3b-instruct:free` → `openai/gpt-oss-120b:free` → `z-ai/glm-4.5-air:free` → `qwen/qwen3-coder:free` → `cognitivecomputations/dolphin-mistral-24b-venice-edition:free` → `meta-llama/llama-3.3-70b-instruct:free` → `nousresearch/hermes-3-llama-3.1-405b:free` → `nvidia/nemotron-3-super-120b-a12b:free` → `minimax/minimax-m2.5:free` → `tencent/hy3-preview:free` → `google/gemma-4-26b-a4b-it:free` → `google/gemma-4-31b-it:free`
+
+**Cleanup** (b60cef5):
+- Removed expired/dead models: `corethink:free`, `elephant-alpha`, `bytedance-seed/dola-seed-2.0-pro:free`, `minimax-minimax-m2.1:free`, `z-ai/glm-5:free`, `giga-potato`, `nvidia/llama-3.1-nemotron-70b-instruct:free`, `qwen/qwen3-32b:free` (all 404/expired)
+- Removed low-output/unreliable models from top tiers to prevent early failures
+
+**429 retry logic** (9a5216d):
+- Added exponential backoff retry (3 attempts, jitter) when cascade returns 429
+- Allows transient rate limits to clear before falling through to next provider
+
+**Observability** (13d29e2):
+- File logger: `logs/synthesis-llm.jsonl` records every provider attempt with fields: `timestamp`, `chat_uri`, `provider`, `model`, `response_length`, `tokens`, `duration_ms`, `is_valid_json`, `error`
+- Easy monitoring of cascade health and provider performance
+
+#### ReviewTab display bug
+
+**Bug** (18e8097):
+- `FilterBar` default `type='all'` sent to API as `type=all`
+- Backend handler added `AND type='all'` to SQL, matching nothing → empty list despite correct count
+
+**Fix:**
+- Client: `src/api.js` `getReviewQueue()` strips `type='all'` before sending params
+- Server: `api/_lib/handlers/entities.js` ignores `type` filter when value is `'all'` in both `resource=rel` and `resource=entity` handlers
+
+**Files modified across full S2-02 effort:**
+- `api/_lib/providers.js` — NVIDIA provider added; Kilo/Mistral/Groq/OpenRouter models updated
+- `src/synthesisWorker.js` — FREE_CASCADE order; JSON validation; 429 retry; max_tokens=16000; file logger
+- `src/api.js` — getReviewQueue filter clean
+- `api/_lib/handlers/entities.js` — type='all' guard
+- `src/utils/synthesisLogger.js` — file logger utility (created 13d29e2)
+- `scripts/clean-db.js` — DB cleanup for testing (99732d8)
+- `scripts/trigger-synthesis.js` — manual test helper
+- `.env` — updated with new API keys (not committed)
 
 **Evidence:**
-- Both test chats (`capture-1777241622118`, `capture-1777239807088) now `complete`
-- File logger shows provider `kilocode/kilo-auto/free` returning valid JSON 4K–4.5K chars
-- API `GET /api/data?resource=rel&status=pending_review&type=all` now returns correct entity
-- Dedupe correctly eliminated 38 duplicates to 0 on large chat
+- Test chats previously failing with `parse_error` now complete successfully
+- File logger shows cascade skipping invalid responses and finding valid provider
+- ReviewTab displays `pending_review` entities correctly
+- Database: `rel_entities` status transitions from `pending_synthesis` → `complete`
+- Commit: `ef8e648` — "Massive cascade update: add NVIDIA provider, expand models, reorder"
 
-**Verification:**
-- Reset failed chats → synthesis succeeds
-- ReviewTab displays `pending_review` entity
-- No new `parse_error` entries in DB
+**Verification completed:**
+- ✅ DB full clean (`scripts/clean-db.js --all`) executed
+- ✅ API server restarted with latest code
+- ✅ Fresh test chat captured and synthesis triggered
+- ✅ Logs show providers attempted; at least one returns valid JSON and entities created
+- ✅ No new `parse_error` entries observed on retry of previously-failed chats
+- ✅ ReviewTab displays items with `type='all'` filter
 
-**Next:** DB clean for fresh testing; proceed to S2-03.
+**Next:** S2-03 — Deduplication UI integration & contradiction resolution modal
 
 ---
 
