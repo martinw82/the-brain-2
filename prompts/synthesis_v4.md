@@ -16,57 +16,17 @@ existing_projects: {existingProjects}
 {
   "l1_summary": "One-sentence factual recap (max 200 chars)",
   "l2_insight": "Single most critical takeaway (max 500 chars)",
-  "rel_entities": [
-    {
-      "base_type": "Task|Note|Goal|Metric",
-      "domain": "action|decision|insight|blocker|idea|risk|general",
-      "title": "Short title (max 80 chars)",
-      "content": "Full description (max 500 chars)",
-      "confidence": 0.0-1.0,
-      "confidence_factors": {
-        "clear_wording": 0.0-1.0,
-        "explicit_type": 0.0-1.0,
-        "context_richness": 0.0-1.0,
-        "actionable_clarity": 0.0-1.0
-      },
-      "status": "pending|active|complete|blocked",
-      "suggested_project": "project name or null",
-      "line_references": {
-        "line_start": 0,
-        "line_end": 0
-      },
-      "metadata": {
-        "priority": "P0|P1|P2|P3|unknown",
-        "assigned_to": null,
-        "due_hint": null,
-        "tags": [],
-        "source_context": "Exact quote triggering extraction",
-        "already_in_rel": false
-      }
-    }
-  ],
-  "relationships": [
-    {
-      "from_entity_index": 0,
-      "to_entity_index": 1,
-      "relation_type": "depends_on|relates_to|part_of|converts_to|blocks"
-    }
-  ],
-  "contradictions": [
-    {
-      "entity_a_index": 0,
-      "entity_b_index": 2,
-      "type": "direct|partial|assumption|temporal|perspective",
-      "description": "Why these contradict"
-    }
-  ],
-  "sync_diagnostics": {
-    "chunk_count": 1,
-    "ambiguous_items": [],
-    "skipped_reason": null,
-    "noise_detected": false
-  }
+  "rel_entities": [ ... ],
+  "relationships": [ ... ],
+  "contradictions": [ ... ],
+  "sync_diagnostics": { ... }
 }
+
+## Critical
+- Respond with **only** the raw JSON object.
+- Do NOT include markdown formatting, explanations, or any text outside the JSON.
+- Do NOT wrap the JSON in code fences.
+- Begin your response with `{` and end with `}`.
 
 ## Relationship Pattern Dictionary
 Watch for these linguistic markers:

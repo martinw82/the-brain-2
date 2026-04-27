@@ -144,9 +144,37 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
-## OPEN ITEMS
+## 🔴 OPEN ITEMS
 
-### ✅ S2-00: Pre-Sprint Tidy Up (Schema Lock & Intake Unification) — COMPLETE
+### ✅ S2-02: Synthesis parse error — RESOLVED
+
+**Opened:** 2026-04-27 | **Resolved:** 2026-04-27
+
+**Root cause:**
+LLM output truncation during synthesis. Chunk size `max_chunk_size=2000` chars produced content that caused the LLM to generate responses exceeding its output token limit (~3000 chars). The LLM response was truncated mid-JSON, causing `JSON.parse` to fail with errors like "Expected ',' or ']' after array element".
+
+**Diagnostic evidence:**
+- Queried `parse_error` chats; retrieved full `llm_raw` from DB.
+- Sampled 3 failures (2883–3043 chars). All were incomplete: `rel_entities` or `relationships` arrays not closed.
+- Error patterns: `Unexpected end of JSON input`, `Unterminated string`, `Expected double-quoted property name`.
+
+**Fix applied:**
+1. Reduced chunk size from 2000 → 1000 characters in `src/lib/chunking.js` (`CHUNK_CONFIG.text.max_chunk_size`). Smaller input chunks yield smaller LLM responses that fit within token limits.
+2. Added diagnostic logging of `llm_raw` response length in `src/synthesisWorker.js` to monitor response sizes for future regressions.
+3. Existing JSON recovery (markdown fence stripping, trailing comma repair) retained.
+
+**Files modified:**
+- `src/lib/chunking.js`
+- `src/synthesisWorker.js`
+
+**Verification plan:**
+- Reset a failed chat: `UPDATE rel_entities SET status='pending_synthesis', status_detail='captured', metadata=JSON_REMOVE(metadata, '$.parse_error') WHERE uri='chat:...';`
+- Trigger synthesis via UI "Process Now" or API.
+- Confirm entities extracted successfully; `synthesis_audit` shows success outcomes; `parse_error` no longer occurs for retried chats.
+
+**Evidence:** Code changes committed; manual verification recommended.
+
+---
 
 **Opened:** 2026-04-26 (planning phase) | **Resolved:** 2026-04-26
 

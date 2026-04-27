@@ -168,12 +168,30 @@ async function migrate() {
 
     console.log('   ✓ 4 observability tables created (or already existed)');
 
+    // ── 6. synthesis_logs — detailed per-stage logs for synthesis runs ─────────
+    console.log('🔍 Creating synthesis_logs table...');
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS synthesis_logs (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        chat_uri VARCHAR(255) NOT NULL,
+        phase VARCHAR(50) NOT NULL,
+        message TEXT,
+        duration_ms INT,
+        metadata JSON,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_chat_uri (chat_uri),
+        INDEX idx_created_at (created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    console.log('   ✓ synthesis_logs table created (or already existed)');
+
     // ── 7. Summary ───────────────────────────────────────────────────────────
     console.log('\n✅ Phase 0 migration complete!');
     console.log('   Summary:');
     console.log('   - rel_entities: confidence, user_id columns + 6 indexes');
     console.log('   - Old Chat data fixed (status, status_detail, user_id)');
     console.log('   - synthesis_chunks, entity_contradictions, deduplication_log, synthesis_audit tables ready');
+    console.log('   - synthesis_logs table ready for worker diagnostics');
     process.exit(0);
 
   } catch (err) {

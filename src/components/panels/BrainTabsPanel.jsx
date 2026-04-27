@@ -16,6 +16,7 @@ import InnerTabContainer from '../InnerTabContainer.jsx';
 import RelExplorerPanel from '../RelExplorerPanel.jsx';
 import BulkActionBar from '../BulkActionBar.jsx';
 import ProjectGrid from '../ProjectGrid.jsx';
+import SmartDumpPanel from '../SmartDumpPanel.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -353,6 +354,7 @@ export default function BrainTabsPanel({ ctx }) {
               label: `Staging (${staging.filter((s) => s.status === 'in-review').length})`,
             },
             { id: 'review', label: 'Weekly Review' },
+            { id: 'dump', label: 'Smart Dump' },
           ]}
           activeTab={workInnerTab}
           onTabChange={setWorkInnerTab}
@@ -393,6 +395,484 @@ export default function BrainTabsPanel({ ctx }) {
                 onExport={(p) => exportProject(p.id)}
               />
             </div>
+          )}
+
+          {workInnerTab === 'tasks' && <TasksPanel ctx={ctx} />}
+
+          {workInnerTab === 'staging' && (
+            <div>
+              <div style={S.card(false)}>
+                <span style={S.label()}>🌀 Stage Something</span>
+                <div
+                  style={{
+                    fontSize: 9,
+                    color: C.dim,
+                    marginBottom: 8,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  Intake across all projects. Items without a project appear
+                  here only. Once assigned to a project, they appear in that
+                  project's <strong>Review</strong> tab for processing.
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                    gap: 6,
+                    marginBottom: 6,
+                  }}
+                >
+                  <select
+                    style={S.sel}
+                    value={newStaging.tag}
+                    onChange={(e) =>
+                      setNewStaging((s) => ({
+                        ...s,
+                        tag: e.target.value,
+                      }))
+                    }
+                  >
+                    {ITEM_TAGS.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                  <select
+                    style={S.sel}
+                    value={newStaging.project}
+                    onChange={(e) =>
+                      setNewStaging((s) => ({
+                        ...s,
+                        project: e.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">No project (intake)</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.emoji} {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  style={{ ...S.input, marginBottom: 6 }}
+                  placeholder="Name or description..."
+                  value={newStaging.name}
+                  onChange={(e) =>
+                    setNewStaging((s) => ({ ...s, name: e.target.value }))
+                  }
+                />
+                <input
+                  style={{ ...S.input, marginBottom: 6 }}
+                  placeholder="Notes..."
+                  value={newStaging.notes}
+                  onChange={(e) =>
+                    setNewStaging((s) => ({ ...s, notes: e.target.value }))
+                  }
+                />
+                <button
+                  style={S.btn('primary')}
+                  onClick={() => {
+                    if (newStaging.name.trim()) {
+                      addStaging(newStaging);
+                      setNewStaging({
+                        name: '',
+                        tag: 'IDEA_',
+                        project: projects[0]?.id || '',
+                        notes: '',
+                      });
+                    }
+                  }}
+                >
+                  → Stage It
+                </button>
+              </div>
+              {/* Clarification: Staging shows all items globally; assigned items also appear in project's Review tab */}
+              <div
+                style={{
+                  fontSize: 9,
+                  color: C.dim,
+                  marginBottom: 12,
+                  padding: '6px 10px',
+                  background: C.bg,
+                  borderRadius: 4,
+                  borderLeft: `2px solid ${C.blue}`,
+                }}
+              >
+                <span style={{ color: C.blue, fontWeight: 600 }}>ℹ️ </span>
+                This view shows all staging items across every project. Items
+                assigned to a project also appear in that project's{' '}
+                <strong>Review</strong> tab.
+              </div>
+              {selectedStagingIds.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <BulkActionBar
+                    selectedCount={selectedStagingIds.length}
+                    onTagAction={async (tagName) => {
+                      const uris = selectedStagingIds.map((id) =>
+                        entityURI('staging', id)
+                      );
+                      const res = await tagsApi.bulk(
+                        'attach',
+                        tagName,
+                        null,
+                        uris
+                      );
+                      const tagId = res.tag_id;
+                      const newEntries = selectedStagingIds.map((id) => ({
+                        uri: entityURI('staging', id),
+                        tag: tagName,
+                        tag_id: tagId,
+                        color: '#3b82f6',
+                      }));
+                      setRelEntityTags((prev) => [...prev, ...newEntries]);
+                      setUserTags((prev) =>
+                        prev.find((t) => t.name === tagName)
+                          ? prev
+                          : [
+                              ...prev,
+                              { id: tagId, name: tagName, color: '#3b82f6' },
+                            ]
+                      );
+                      showUndoableToast(
+                        `Tagged ${selectedStagingIds.length} staging items`,
+                        async () => {
+                          await tagsApi.bulk('detach', tagName, null, uris);
+                          setRelEntityTags((prev) =>
+                            prev.filter(
+                              (et) =>
+                                !newEntries.some(
+                                  (ne) => ne.uri === et.uri && ne.tag === et.tag
+                                )
+                            )
+                          );
+                        }
+                      );
+                      setSelectedStagingIds([]);
+                    }}
+                    onLinkAction={() => setStagingLinkFormVisible(true)}
+                    onClear={() => setSelectedStagingIds([])}
+                  />
+                  {stagingLinkFormVisible && (
+                    <div
+                      style={{
+                        ...S.card(false),
+                        marginTop: 8,
+                        padding: 10,
+                        display: 'flex',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        alignItems: 'flex-end',
+                      }}
+                    >
+                      <div>
+                        <span style={S.label()}>Target Type</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.targetType}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              targetType: e.target.value,
+                              targetId: '',
+                            }))
+                          }
+                        >
+                          <option value="project">Project</option>
+                          <option value="idea">Idea</option>
+                          <option value="staging">Staging Item</option>
+                          <option value="goal">Goal</option>
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Target Entity</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.targetId}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              targetId: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="">Select...</option>
+                          {stagingLinkForm.targetType === 'project' &&
+                            projects
+                              .filter((p) => p.id !== hubId)
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.emoji} {p.name}
+                                </option>
+                              ))}
+                          {stagingLinkForm.targetType === 'idea' &&
+                            ideas.map((i) => (
+                              <option key={i.id} value={i.id}>
+                                {i.title}
+                              </option>
+                            ))}
+                          {stagingLinkForm.targetType === 'staging' &&
+                            staging.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          {stagingLinkForm.targetType === 'goal' &&
+                            goals.map((g) => (
+                              <option key={g.id} value={g.id}>
+                                {g.title}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div>
+                        <span style={S.label()}>Relationship</span>
+                        <select
+                          style={S.sel}
+                          value={stagingLinkForm.relationship}
+                          onChange={(e) =>
+                            setStagingLinkForm((f) => ({
+                              ...f,
+                              relationship: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="related">Related</option>
+                          <option value="parent">Parent of</option>
+                          <option value="child">Child of</option>
+                          <option value="supports">Supports</option>
+                          <option value="blocks">Blocks</option>
+                        </select>
+                      </div>
+                      <button
+                        style={S.btn('primary')}
+                        onClick={async () => {
+                          const { targetType, targetId, relationship } =
+                            stagingLinkForm;
+                          if (!targetId) {
+                            showToast('Select a target');
+                            return;
+                          }
+                          const linkDefs = selectedStagingIds.map(
+                            (sourceId) => ({
+                              source_type: 'staging',
+                              source_id: sourceId,
+                              target_type: targetType,
+                              target_id: targetId,
+                              relationship,
+                            })
+                          );
+                          try {
+                            const res = await linksApi.bulk(linkDefs);
+                            showUndoableToast(
+                              `Created ${res.count} links`,
+                              async () => {
+                                for (const linkId of res.ids) {
+                                  await linksApi.delete(linkId);
+                                }
+                              }
+                            );
+                            setSelectedStagingIds([]);
+                            setStagingLinkFormVisible(false);
+                            setStagingLinkForm({
+                              targetType: 'project',
+                              targetId: '',
+                              relationship: 'related',
+                            });
+                          } catch (e) {
+                            showToast('Link creation failed');
+                          }
+                        }}
+                      >
+                        Create {selectedStagingIds.length} Links
+                      </button>
+                      <button
+                        style={S.btn('ghost')}
+                        onClick={() => {
+                          setStagingLinkFormVisible(false);
+                          setStagingLinkForm({
+                            targetType: 'project',
+                            targetId: '',
+                            relationship: 'related',
+                          });
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {['in-review', 'approved', 'deferred', 'rejected'].map((sk) => {
+                const items = staging.filter((s) => s.status === sk);
+                if (!items.length && sk !== 'in-review') return null;
+                const sc = REVIEW_STATUSES[sk];
+                return (
+                  <div key={sk} style={{ marginBottom: 14 }}>
+                    <div
+                      style={{
+                        fontSize: 9,
+                        color: sc.color,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        marginBottom: 6,
+                      }}
+                    >
+                      {sc.icon} {sc.label} ({items.length})
+                    </div>
+                    {!items.length && (
+                      <div style={{ fontSize: 9, color: C.dim }}>
+                        Nothing here.
+                      </div>
+                    )}
+                    {items.map((item) => {
+                      const proj = projects.find((p) => p.id === item.project);
+                      const isc = REVIEW_STATUSES[item.status];
+                      return (
+                        <div
+                          key={item.id}
+                          style={{
+                            background: C.surface,
+                            border: `1px solid ${isc.color}22`,
+                            borderLeft: `3px solid ${isc.color}`,
+                            borderRadius: '0 5px 5px 0',
+                            padding: '8px 13px',
+                            marginBottom: 5,
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedStagingIds.includes(item.id)}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              setSelectedStagingIds((prev) =>
+                                prev.includes(item.id)
+                                  ? prev.filter((id) => id !== item.id)
+                                  : [...prev, item.id]
+                              );
+                            }}
+                            style={{ accentColor: C.blue }}
+                          />
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: 5,
+                              marginBottom: 3,
+                            }}
+                          >
+                            <div>
+                              <span
+                                style={{
+                                  fontSize: 9,
+                                  background: C.border,
+                                  padding: '1px 5px',
+                                  borderRadius: 3,
+                                  marginRight: 6,
+                                }}
+                              >
+                                {item.tag}
+                              </span>
+                              <span style={{ fontSize: 11 }}>{item.name}</span>
+                            </div>
+                            <span style={{ fontSize: 8, color: C.muted }}>
+                              {proj?.emoji} {proj?.name} · {item.added}
+                            </span>
+                          </div>
+                          {item.notes && (
+                            <div
+                              style={{
+                                fontSize: 9,
+                                color: C.muted,
+                                marginBottom: 5,
+                              }}
+                            >
+                              {item.notes}
+                            </div>
+                          )}
+                          <div
+                            style={{ fontSize: 8, color: C.dim, marginTop: 2 }}
+                          >
+                            🧠 brain://{item.project_id}/staging/{item.name}
+                          </div>
+                          <QuickTagRow
+                            entityType="staging"
+                            entityId={item.id}
+                            userTags={userTags}
+                            relEntityTags={relEntityTags}
+                            attachTag={attachTag}
+                            detachTag={detachTag}
+                          />
+                          <div
+                            style={{ display: 'flex', gap: 4, marginTop: 4 }}
+                          >
+                            {['approved', 'rejected', 'deferred']
+                              .filter((s) => s !== sk)
+                              .map((s) => (
+                                <button
+                                  key={s}
+                                  style={{
+                                    ...S.btn(
+                                      s === 'approved'
+                                        ? 'success'
+                                        : s === 'rejected'
+                                          ? 'danger'
+                                          : 'ghost'
+                                    ),
+                                    padding: '2px 7px',
+                                    fontSize: 8,
+                                  }}
+                                  onClick={() =>
+                                    s === 'approved'
+                                      ? handleApprove(item)
+                                      : updateStagingStatus(item.id, s)
+                                  }
+                                >
+                                  {REVIEW_STATUSES[s].icon} {s}
+                                </button>
+                              ))}
+                            <button
+                              style={{
+                                ...S.btn('ghost'),
+                                padding: '2px 7px',
+                                fontSize: 8,
+                              }}
+                              onClick={() => openHub(item.project)}
+                            >
+                              🗂 Hub
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {workInnerTab === 'review' && (
+            <WeeklyReviewPanel
+              token={token.get()}
+              onAskAI={async (prompt) => {
+                const d = await ai.ask(prompt);
+                return d.content?.map((b) => b.text || '').join('') || '';
+              }}
+            />
+          )}
+
+          {workInnerTab === 'dump' && (
+            <Suspense
+              fallback={
+                <div style={{ padding: 20, color: C.dim }}>
+                  Loading SmartDump...
+                </div>
+              }
+            >
+              <SmartDumpPanel />
+            </Suspense>
           )}
 
           {workInnerTab === 'tasks' && <TasksPanel ctx={ctx} />}

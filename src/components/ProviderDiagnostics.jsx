@@ -9,6 +9,7 @@ import {
   userAISettings,
   providerTest,
   dataApi,
+  token,
 } from '../api.js';
 
 // ── SHARED COMPONENTS ─────────────────────────────────────────
@@ -811,6 +812,9 @@ const FREE_CASCADE_ORDER = [
 function RELTEntriesTab() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedEntry, setSelectedEntry] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
 
   useEffect(() => {
     loadEntries();
@@ -826,6 +830,35 @@ function RELTEntriesTab() {
       console.error('[RELTEntriesTab] load error:', e);
     }
     setLoading(false);
+  };
+
+  const fetchLogs = async (chatUri) => {
+    setLoadingLogs(true);
+    try {
+      const res = await fetch(
+        `/api/data?resource=synthesis-logs&uri=${encodeURIComponent(chatUri)}&limit=20`,
+        {
+          headers: {
+            Authorization: `Bearer ${token.get()}`,
+          },
+        }
+      );
+      const data = await res.json();
+      setLogs(data.logs || []);
+    } catch (e) {
+      console.error('Failed to fetch logs:', e);
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
+
+  const handleInfoClick = (entry) => {
+    setSelectedEntry(entry);
+    if (entry.type === 'Chat') {
+      fetchLogs(entry.uri);
+    } else {
+      setLogs([]);
+    }
   };
 
   const getStatusColor = (s) => {
@@ -880,6 +913,7 @@ function RELTEntriesTab() {
                 padding: '4px 8px',
                 background: i % 2 === 0 ? C.bg : 'transparent',
                 borderRadius: 4,
+                alignItems: 'center',
               }}
             >
               <span style={{ color: C.muted, width: 30 }}>{i + 1}.</span>
@@ -909,8 +943,155 @@ function RELTEntriesTab() {
               <span style={{ color: C.muted, flexShrink: 0 }}>
                 {e.created_at ? new Date(e.created_at).toLocaleString() : ''}
               </span>
+              <button
+                onClick={() => handleInfoClick(e)}
+                style={{ ...S.btn('ghost'), fontSize: 9, padding: '2px 6px' }}
+              >
+                Info
+              </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Info Modal */}
+      {selectedEntry && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              ...S.card(true),
+              width: '700px',
+              maxHeight: '80vh',
+              overflow: 'auto',
+            }}
+          >
+            <h3 style={{ marginBottom: 12 }}>Entity Diagnostics</h3>
+            <div style={{ marginBottom: 12 }}>
+              <strong>URI:</strong> {selectedEntry.uri}
+              <br />
+              <strong>Type:</strong> {selectedEntry.type}
+              <br />
+              <strong>Status:</strong> {selectedEntry.status} /{' '}
+              {selectedEntry.status_detail || '—'}
+              <br />
+              <strong>Created:</strong>{' '}
+              {selectedEntry.created_at
+                ? new Date(selectedEntry.created_at).toLocaleString()
+                : '—'}
+              <br />
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <strong>Metadata:</strong>
+              <pre
+                style={{
+                  background: C.bg,
+                  padding: 8,
+                  borderRadius: 4,
+                  fontSize: 10,
+                  overflow: 'auto',
+                  maxHeight: 150,
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-all',
+                }}
+              >
+                {JSON.stringify(selectedEntry.metadata || {}, null, 2)}
+              </pre>
+            </div>
+
+            {selectedEntry.l0_raw && (
+              <div style={{ marginBottom: 12 }}>
+                <strong>Raw Content Preview:</strong>
+                <pre
+                  style={{
+                    background: C.bg,
+                    padding: 8,
+                    borderRadius: 4,
+                    fontSize: 10,
+                    overflow: 'auto',
+                    maxHeight: 150,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-all',
+                  }}
+                >
+                  {selectedEntry.l0_raw.substring(0, 1000)}
+                </pre>
+              </div>
+            )}
+
+            {selectedEntry.type === 'Chat' && (
+              <div>
+                <strong>Synthesis Logs:</strong>
+                {loadingLogs ? (
+                  <div style={{ padding: 8 }}>Loading logs...</div>
+                ) : logs.length === 0 ? (
+                  <div style={{ padding: 8, color: C.dim }}>
+                    No logs found for this Chat.
+                  </div>
+                ) : (
+                  <table
+                    style={{
+                      width: '100%',
+                      fontSize: 10,
+                      borderCollapse: 'collapse',
+                    }}
+                  >
+                    <thead>
+                      <tr style={{ background: C.bg }}>
+                        <th style={{ textAlign: 'left', padding: 4 }}>Phase</th>
+                        <th style={{ textAlign: 'left', padding: 4 }}>
+                          Message
+                        </th>
+                        <th style={{ textAlign: 'right', padding: 4 }}>
+                          Dur (ms)
+                        </th>
+                        <th style={{ textAlign: 'left', padding: 4 }}>Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {logs.map((log, i) => (
+                        <tr
+                          key={i}
+                          style={{ borderBottom: `1px solid ${C.border}` }}
+                        >
+                          <td style={{ padding: 4 }}>{log.phase}</td>
+                          <td style={{ padding: 4 }}>{log.message}</td>
+                          <td style={{ textAlign: 'right', padding: 4 }}>
+                            {log.duration_ms ?? '-'}
+                          </td>
+                          <td style={{ padding: 4, color: C.dim }}>
+                            {new Date(log.created_at).toLocaleTimeString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            <div style={{ marginTop: 16, textAlign: 'right' }}>
+              <button
+                onClick={() => setSelectedEntry(null)}
+                style={S.btn('primary')}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

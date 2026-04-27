@@ -54,8 +54,8 @@ function addPagination(query, params, req) {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const offset = (page - 1) * limit;
   return {
-    query: `${query} LIMIT ? OFFSET ?`,
-    params: [...params, limit, offset],
+    query: `${query} LIMIT ${limit} OFFSET ${offset}`,
+    params: params,
     pagination: { page, limit, offset },
   };
 }

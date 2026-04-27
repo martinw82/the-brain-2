@@ -407,8 +407,11 @@ export const smartDump = {
 
   // Get review queue (entities pending human approval)
   getReviewQueue: (filters = {}) => {
-    const qs = new URLSearchParams(filters).toString();
-    return get(`${BASE}/api/data?resource=rel-review-queue&${qs}`);
+    const qs = new URLSearchParams({
+      status: 'pending_review',
+      ...filters,
+    }).toString();
+    return get(`${BASE}/api/data?resource=rel&${qs}`);
   },
 
   // Approve an entity (optionally with edits)
@@ -424,11 +427,7 @@ export const smartDump = {
     post(`${BASE}/api/data?resource=rel-approve`, { action: 'dismiss', uri }),
 
   // Preview extraction without creating entities
-  preview: (content, projectUri) =>
-    post(`${BASE}/api/data?resource=smart-dump-preview`, {
-      content,
-      project_uri: projectUri,
-    }),
+  preview: (body) => post(`${BASE}/api/data?resource=smart-dump-preview`, body),
 
   // Check for duplicates before finalizing
   runDedupCheck: (entity) =>

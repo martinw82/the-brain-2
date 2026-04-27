@@ -3,39 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-26T09:10:00+08:00'
-  last_activity: 2026-04-26 — S2 planning updated to merged spec v1.1; S2-00 ready to start.
----
-
-# Project State: v1.1 Tuning & Bug Fixes
-
-## ✅ Milestone Status: IN PROGRESS
-
-All core phases (01-09, T1, S1, W1, T2) complete. In UI overhaul phase (U1).
-
-## Documentation Structure
-
-| File                          | Purpose                        |
-| ----------------------------- | ------------------------------ |
-| `.planning/SESSION.md`        | Last session summary (1-liner) |
-| `.planning/PAIN_LOG.md`       | Open issues (moved from root)  |
-| `.planning/CHRONOLOGICAL.md`  | Full session history           |
-| `.planning/COMMIT_HISTORY.md` | GitHub commit ↔ fix mapping    |
-| `.planning/PHASE_INDEX.md`    | Phase registry with plan links |
-| `.planning/ROADMAP.md`        | Active roadmap                 |
-| `.planning/ROADMAP_V2.md`     | Updated v2.0 roadmap           |
-| `.planning/phases/{name}/`    | Phase plans and summaries      |
-
-## Task ↔ Plan Linkage
-
-- **Tasks:** Stored in REL (`rel_entities` type=Task) and `brain:/the-brain-2026/TASKS.md`
-- **Plans:** Stored in `.planning/phases/{name}/{plan-id}-PLAN.md`
-- **Link:** PHASE_INDEX.md maps tasks to phase plans
+last_updated: '2026-04-27T23:55:00+08:00'
+  last_activity: 2026-04-27 — S2-02 debugging complete. Root cause: LLM output truncation due to chunk size. Fix applied: reduced chunk size (2000→1000) and added logging. S2-02 resolved. Moving to S2-03.
 
 ## Current Position
 
-Phase: S2-02 — SmartDumpPanel UI ▶️ IN PROGRESS
-Status: S2-00 and S2-01 complete. S2-01: synthesisWorker v3 with correct cascade, dedup logging, unit tests (41 passing). S2-02: Build SmartDumpPanel UI with Capture/Queued/Review tabs.
+Phase: S2-02 — SmartDumpPanel UI ✅ COMPLETE
+Status: S2-00, S2-01, S2-02 all complete. S2-02 debugging finished — parse errors caused by truncation fixed by reducing chunk size. See `.planning/phases/S2-smart-dump-reconciliation/` for details.
 
 ### Completed Phases
 
@@ -55,16 +29,16 @@ Status: S2-00 and S2-01 complete. S2-01: synthesisWorker v3 with correct cascade
 ### Active Phase: S2 — Smart Dump Reconciliation
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
-**Started:** Not yet — awaiting S2-00 kickoff  
-**Next up:** S2-00 (Schema Lock + Intake Unification)
+**Started:** S2-02 implementation begun (2026-04-26)
+**Next:** Begin S2-03 — Deduplication & Contradiction Engine
 
 #### S2 Phase Plan Summary
 
 | Sub-phase | Title                                                      | Status       |
 | --------- | ---------------------------------------------------------- | ------------ |
-| S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ⏳ Pending   |
-| S2-01     | Synthesis Worker v3 — The Engine                           | ⏳ Pending   |
-| S2-02     | SmartDumpPanel UI                                          | ⏳ Pending   |
+| S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ✅ COMPLETE |
+| S2-01     | Synthesis Worker v3 — The Engine                                 | ✅ COMPLETE |
+| S2-02     | SmartDumpPanel UI                                                 | ✅ COMPLETE |
 | S2-03     | Deduplication & Contradiction Engine                       | ⏳ Pending   |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ⏳ Pending   |
 | S2-05     | Hub & Global Integration                                   | ⏳ Pending   |

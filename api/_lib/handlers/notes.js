@@ -118,52 +118,15 @@ export default async function handleNotes(req, res, { db, userId, ok, err }) {
     }
   }
 
-   // ── NOTES EXTRACT — DEPRECATED ───────────────────────────────────────
-   if (resource === 'notes-extract') {
-     console.warn('[DEPRECATED] notes-extract is deprecated. Use brain-capture.');
-     return res.status(410).json({
-       error: 'notes-extract is deprecated',
-       redirect_to: '/api/data?resource=brain-capture',
-       message: 'Use brain-capture for all smart dump ingestion'
-     });
-   }
-      const unique = deduplicateBySimilarity(entities);
-
-      // Create notes
-      const created = [];
-      for (const entity of unique) {
-        const uri = `note:${crypto.randomUUID()}`;
-        await db.execute(
-          `INSERT INTO rel_entities (uri, type, domain, l1_summary, l2_insight, status, status_detail, metadata)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            uri,
-            'Note',
-            'chat_dump',
-            entity.title || entity.l1_summary || '',
-            entity.insight || '',
-            entity.status || 'pending',
-            'chat_dump_extracted',
-            JSON.stringify({
-              source_type: 'chat_dump',
-              confidence: entity.confidence || 0.7,
-              extracted_type: entity.extracted_type || 'unknown',
-              chunk_count: chunks.length,
-            }),
-          ]
-        );
-        created.push({
-          uri,
-          title: entity.title || entity.l1_summary,
-          type: 'Note',
-          domain: 'chat_dump',
-          confidence: entity.confidence || 0.7,
-        });
-      }
-
-      return ok(res, { created: created.length, entities: created });
+    // ── NOTES EXTRACT — DEPRECATED ───────────────────────────────────────
+    if (resource === 'notes-extract') {
+      console.warn('[DEPRECATED] notes-extract is deprecated. Use brain-capture.');
+      return res.status(410).json({
+        error: 'notes-extract is deprecated',
+        redirect_to: '/api/data?resource=brain-capture',
+        message: 'Use brain-capture for all smart dump ingestion'
+      });
     }
-  }
 
   // ── NOTES LINK ────────────────────────────────────────────────
   if (resource === 'notes-link' || resource === 'notes-link-project') {

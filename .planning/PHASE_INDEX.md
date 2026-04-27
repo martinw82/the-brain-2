@@ -506,8 +506,8 @@
 
 ### S2-02: SmartDumpPanel UI
 
-**Status:** ⏳ NOT STARTED  
-**Priority:** P0  
+**Status:** ▶️ IN PROGRESS (started 2026-04-26)
+**Priority:** P0
 **Duration:** 2–3 days
 
 - 3-tab component: Capture, Queued, Review
@@ -519,6 +519,8 @@
 - Badge counts on nav tabs
 
 **Deliverables:** `src/components/SmartDumpPanel.jsx`, `SmartDumpPanel/*`, `src/components/panels/SynthesisInboxTab.jsx`
+
+**In progress:** Creating component structure, API integration, Hub & Work wiring.
 
 ---
 

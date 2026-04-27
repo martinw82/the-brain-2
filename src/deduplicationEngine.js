@@ -16,6 +16,7 @@ export default class DeduplicationEngine {
    * Normalize title for similarity comparison.
    */
   normalizeTitle(title) {
+    if (!title) return '';
     return title
       .toLowerCase()
       .replace(/[^\w\s]/g, '')

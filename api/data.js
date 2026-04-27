@@ -64,6 +64,10 @@ import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
 import handleNotes from './_lib/handlers/notes.js';
+import handleSynthesisLogs from './_lib/handlers/synthesisLogs.js';
+import handleRelApprove from './_lib/handlers/relApprove.js';
+import handleSmartDumpPreview from './_lib/handlers/smartDumpPreview.js';
+import handleRunSynthesis from './_lib/handlers/runSynthesis.js';
 import handleProviders from './provider-diagnostics.js';
 import { initStartup } from './_lib/startup.js';
 
@@ -119,8 +123,8 @@ function addPagination(query, params, req) {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const offset = (page - 1) * limit;
   return {
-    query: `${query} LIMIT ? OFFSET ?`,
-    params: [...params, limit, offset],
+    query: `${query} LIMIT ${limit} OFFSET ${offset}`,
+    params: params,
     pagination: { page, limit, offset },
   };
 }
@@ -139,7 +143,7 @@ function formatPaginatedResponse(items, count, pagination) {
 // ── RATE LIMITING ────────────────────────────────────────────
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60 * 1000;
-const RATE_LIMIT_MAX = 100;
+const RATE_LIMIT_MAX = 200;  // raised from 100 for S2 testing
 
 function checkRateLimit(userId) {
   const now = Date.now();
@@ -152,7 +156,11 @@ function checkRateLimit(userId) {
     record.count++;
   }
   rateLimitMap.set(key, record);
-  return record.count <= RATE_LIMIT_MAX;
+  const allowed = record.count <= RATE_LIMIT_MAX;
+  if (!allowed) {
+    console.log(`[RATE_LIMIT] User ${key || 'anonymous'} exceeded limit: ${record.count} requests in ${Math.round((now - record.windowStart)/1000)}s`);
+  }
+  return allowed;
 }
 
 // ── INPUT SANITIZATION ──────────────────────────────────────
@@ -196,15 +204,15 @@ function sanitizeObject(obj) {
 
 // ── AUTH-EXEMPT RESOURCES ────────────────────────────────────
 // These resources skip JWT check (e.g. login, register)
-const AUTH_EXEMPT = new Set([
-  'auth',
-  'brain-context',
-  'brain-capture',
-  'rel',
-  'staging',
-  'tasks',
-  'synthesis',
-]);
+ const AUTH_EXEMPT = new Set([
+   'auth',
+   'brain-context',
+   'brain-capture',
+   'rel',
+   'staging',
+   'tasks',
+   'synthesis',
+ ]);
 
 // ── HANDLER REGISTRY ─────────────────────────────────────────
 const HANDLERS = {
@@ -213,13 +221,13 @@ const HANDLERS = {
   ideas: handleStaging,
 
   // entities
-   rel: handleEntities,
-   entity: handleEntities,
-   'smart-dump': handleEntities,
-   synthesis: handleEntities,
-   temporal: handleEntities,
-   vector: handleEntities,
-   'rel-explorer': handleRelExplorer,
+    rel: handleEntities,
+    entity: handleEntities,
+    'smart-dump': handleEntities,
+    synthesis: handleRunSynthesis,
+    temporal: handleEntities,
+    vector: handleEntities,
+    'rel-explorer': handleRelExplorer,
    areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,
@@ -230,6 +238,15 @@ const HANDLERS = {
   search: handleEntities,
   'rel-relationships': handleEntities,
   'workflow-entity': handleEntities,
+
+  // synthesis logs
+  'synthesis-logs': handleSynthesisLogs,
+
+  // rel actions
+  'rel-approve': handleRelApprove,
+
+  // smart dump
+  'smart-dump-preview': handleSmartDumpPreview,
 
   // sessions group
   sessions: handleSessions,

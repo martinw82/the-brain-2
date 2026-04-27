@@ -24,6 +24,46 @@ import { AI_PROVIDERS } from '../api/_lib/providers.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
+// Helper to write synthesis log entries to DB
+async function logPhase(
+  db,
+  chatUri,
+  phase,
+  message,
+  durationMs = null,
+  metadata = {}
+) {
+  try {
+    await db.execute(
+      `INSERT INTO synthesis_logs (chat_uri, phase, message, duration_ms, metadata) VALUES (?, ?, ?, ?, ?)`,
+      [chatUri, phase, message, durationMs, JSON.stringify(metadata)]
+    );
+    if (
+      [
+        'start',
+        'complete',
+        'failed',
+        'chunking',
+        'llm',
+        'dedup',
+        'contradiction',
+      ].includes(phase)
+    ) {
+      console.log(`[SynthesisLog] ✓ ${chatUri} | ${phase} | ${message}`);
+    }
+  } catch (e) {
+    console.error(
+      `[SynthesisLog] FAILED for ${chatUri} phase=${phase}:`,
+      e.message
+    );
+    console.error(
+      `[SynthesisLog] DB error details:`,
+      e.code,
+      e.sqlMessage || e.stack
+    );
+  }
+}
+
 // Auto-approve thresholds per entity type (confidence 0-1)
 const AUTO_APPROVE_THRESHOLDS = {
   task: 0.9,
@@ -53,7 +93,7 @@ const FREE_CASCADE = [
 
 async function cascadeLLMCall(prompt) {
   const messages = [{ role: 'user', content: prompt }];
-  const settings = { model: null, max_tokens: 1000, temperature: 0.1 };
+  const settings = { model: null, max_tokens: 4000, temperature: 0.1 };
 
   for (const entry of FREE_CASCADE) {
     const config = AI_PROVIDERS[entry.provider];
@@ -173,7 +213,7 @@ async function resolveProject(db, suggestedProject, defaultProjectUri) {
     return {
       projectUri: projects[0].uri,
       projectId: projects[0].uri.split('/').pop(),
-      domain: projects[0].name.toLowerCase(),
+      domain: (projects[0].name || '').toLowerCase() || 'project',
     };
   }
   if (projects.length > 1) {
@@ -192,6 +232,11 @@ async function resolveProject(db, suggestedProject, defaultProjectUri) {
 }
 
 async function createDerivedEntity(db, chat, ent, options, results) {
+  // Ensure required fields exist; skip entity if title missing
+  if (!ent.title || ent.title.trim().length === 0) {
+    console.warn(`[Synthesis] Entity missing title, skipping:`, ent);
+    return;
+  }
   const confidence = ent.confidence || 0.5;
   const baseType = ent.base_type || 'Note';
   const threshold = AUTO_APPROVE_THRESHOLDS[baseType.toLowerCase()] || 0.8;
@@ -326,11 +371,14 @@ export async function runSynthesisWorker(db, options = {}) {
   const startTime = Date.now();
 
   for (const entity of rows) {
+    const entityStart = Date.now();
     try {
       if (entity.status_detail === 'llm_synthesis') {
         results.skipped++;
         continue;
       }
+
+      await logPhase(db, entity.uri, 'start', 'Beginning synthesis', 0);
 
       const rawContent = entity.l0_raw;
       if (!rawContent || rawContent.trim().length < 10) {
@@ -339,6 +387,13 @@ export async function runSynthesisWorker(db, options = {}) {
           [entity.uri]
         );
         results.skipped++;
+        await logPhase(
+          db,
+          entity.uri,
+          'skipped',
+          'Empty content',
+          Date.now() - entityStart
+        );
         continue;
       }
 
@@ -364,6 +419,20 @@ export async function runSynthesisWorker(db, options = {}) {
                   .digest('hex'),
               },
             ];
+
+      await logPhase(
+        db,
+        entity.uri,
+        'chunking',
+        `Created ${chunks.length} chunks`,
+        Date.now() - entityStart,
+        { chunkCount: chunks.length }
+      );
+
+      // Clear any existing chunks for this chat (allow re-synthesis after reset)
+      await db.execute(`DELETE FROM synthesis_chunks WHERE chat_uri = ?`, [
+        entity.uri,
+      ]);
 
       // Store chunks
       for (const [idx, chunk] of chunks.entries()) {
@@ -413,6 +482,9 @@ export async function runSynthesisWorker(db, options = {}) {
         let llmResult;
         try {
           llmResult = await aiCall(prompt);
+          console.log(
+            `[Synthesis] LLM response received for chunk ${i}, length: ${llmResult.length} chars`
+          );
         } catch (err) {
           console.error(
             `[Synthesis] LLM call failed for chunk ${i}:`,
@@ -426,10 +498,49 @@ export async function runSynthesisWorker(db, options = {}) {
           parsed = JSON.parse(llmResult);
         } catch (err) {
           console.error(
-            '[Synthesis] LLM returned invalid JSON:',
+            '[Synthesis] LLM returned invalid JSON, attempting recovery...',
             llmResult.substring(0, 200)
           );
-          throw new Error('Invalid JSON from LLM', { cause: err });
+          // Strip markdown code fences if present
+          let cleaned = llmResult
+            .replace(/^```json\n?/, '')
+            .replace(/\n?```$/, '');
+          // Extract first JSON object
+          const jsonMatch = cleaned.match(/{[\s\S]*}/);
+          if (jsonMatch) {
+            let candidate = jsonMatch[0];
+            // Repair: strip trailing commas before } or ]
+            candidate = candidate.replace(/,(\s*[}\]])/g, '$1');
+            try {
+              parsed = JSON.parse(candidate);
+              console.log('[Synthesis] JSON recovery succeeded (after repair)');
+            } catch (e2) {
+              console.error('[Synthesis] JSON recovery failed:', e2.message);
+              try {
+                await db.execute(
+                  `UPDATE rel_entities SET metadata = JSON_SET(COALESCE(metadata, '{}'), '$.llm_raw', ?, '$.parse_error', ?) WHERE uri = ?`,
+                  [
+                    llmResult,
+                    `Initial parse failed; recovery also failed: ${e2.message}`,
+                    entity.uri,
+                  ]
+                );
+              } catch (dbErr) {
+                console.error('Failed to store LLM raw output:', dbErr);
+              }
+              throw new Error('Invalid JSON from LLM', { cause: err });
+            }
+          } else {
+            try {
+              await db.execute(
+                `UPDATE rel_entities SET metadata = JSON_SET(COALESCE(metadata, '{}'), '$.llm_raw', ?, '$.parse_error', ?) WHERE uri = ?`,
+                [llmResult, err.message, entity.uri]
+              );
+            } catch (dbErr) {
+              console.error('Failed to store LLM raw output:', dbErr);
+            }
+            throw new Error('Invalid JSON from LLM', { cause: err });
+          }
         }
 
         // Adjust line references
@@ -459,12 +570,36 @@ export async function runSynthesisWorker(db, options = {}) {
         await sleep(500);
       }
 
+      await logPhase(
+        db,
+        entity.uri,
+        'llm',
+        `Processed ${chunks.length} chunks, extracted ${allEntities.length} raw entities`,
+        Date.now() - entityStart,
+        {
+          chunkCount: chunks.length,
+          rawEntityCount: allEntities.length,
+        }
+      );
+
       // Merge duplicates across chunks
       const merged = mergeCrossChunkDuplicates(allEntities);
       results.duplicates_found += allEntities.length - merged.length;
 
       // Dedup against existing REL
       const deduped = await dedupEngine.dedupAgainstExisting(db, merged);
+
+      await logPhase(
+        db,
+        entity.uri,
+        'dedup',
+        `Deduplicated to ${deduped.length} entities`,
+        Date.now() - entityStart,
+        {
+          afterMerge: merged.length,
+          afterDedup: deduped.length,
+        }
+      );
 
       // Contradiction detection
       const contradictions = await contradictionResolver.detectContradictions(
@@ -473,6 +608,17 @@ export async function runSynthesisWorker(db, options = {}) {
         entity
       );
       results.contradictions_detected += contradictions.length;
+
+      await logPhase(
+        db,
+        entity.uri,
+        'contradiction',
+        `Detected ${contradictions.length} contradictions`,
+        Date.now() - entityStart,
+        {
+          contradictionCount: contradictions.length,
+        }
+      );
 
       // Finalize Chat
       const finalL1 = generateL1FromChunkSummaries(chunkSummaries);
@@ -493,6 +639,18 @@ export async function runSynthesisWorker(db, options = {}) {
         await createContradictionEntity(db, entity, contra);
       }
 
+      await logPhase(
+        db,
+        entity.uri,
+        'complete',
+        `Created ${deduped.length} entities, ${contradictions.length} contradictions`,
+        Date.now() - entityStart,
+        {
+          entitiesCreated: deduped.length,
+          contradictionsCreated: contradictions.length,
+        }
+      );
+
       results.processed.push({
         uri: entity.uri,
         entities_extracted: deduped.length,
@@ -500,10 +658,25 @@ export async function runSynthesisWorker(db, options = {}) {
       });
     } catch (err) {
       console.error(`[Synthesis] Error processing ${entity.uri}:`, err.message);
+      console.error(
+        `[Synthesis] Stack for ${entity.uri}:`,
+        err.stack?.split('\n').slice(0, 5).join('\n')
+      );
       results.errors.push({ uri: entity.uri, error: err.message });
       await db.execute(
         `UPDATE rel_entities SET status = 'failed', status_detail = 'parse_error' WHERE uri = ?`,
         [entity.uri]
+      );
+      await logPhase(
+        db,
+        entity.uri,
+        'failed',
+        err.message,
+        Date.now() - entityStart,
+        {
+          error: err.message,
+          stack: err.stack,
+        }
       );
     }
   }

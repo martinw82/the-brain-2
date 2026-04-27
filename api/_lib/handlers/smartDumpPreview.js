@@ -1,0 +1,61 @@
+// Handler for smart-dump-preview — estimates extraction without persisting
+
+import { chunkText } from '../../../src/lib/chunking.js';
+import DeduplicationEngine from '../../../src/deduplicationEngine.js';
+import ContradictionResolver from '../../../src/contradictionResolver.js';
+
+ export default async function handleSmartDumpPreview(req, res, { db, ok, err }) {
+   if (req.method !== 'POST') return err(res, 'POST required', 405);
+
+   const { content, project_uri } = req.body || {};
+   console.log('[Preview] full req.body:', req.body, '| content type:', typeof content, '| content value:', JSON.stringify(content).substring(0, 200));
+   if (!content) return err(res, 'content required');
+   if (typeof content !== 'string') return err(res, `content must be string, got ${typeof content}`, 400);
+
+  try {
+    // 1. Chunk
+    const chunks = content.length > 2000 ? chunkText(content) : [{
+      text: content,
+      line_start: 0,
+      line_end: content.split('\n').length - 1,
+      char_start: 0,
+      char_end: content.length,
+      digest: 'preview-digest',
+    }];
+
+    // 2. Estimate cost & time (rough)
+    const charCount = content.length;
+    const estimatedChunks = chunks.length;
+    const estimatedCost = (charCount / 1000) * 0.002; // $0.002 per 1k chars (very rough)
+    const estimatedTimeSeconds = Math.max(3, chunks.length * 2);
+
+    // 3. Run fast entity extraction on first chunk only (no LLM calls in preview — use heuristics)
+    // For now, just estimate: assume 1-3 entities per chunk
+    const estimatedEntities = [
+      { type: 'Task', count: Math.ceil(chunks.length * 0.5), confidence: 0.85 },
+      { type: 'Note', count: Math.ceil(chunks.length * 1.2), confidence: 0.8 },
+      { type: 'Goal', count: Math.ceil(chunks.length * 0.3), confidence: 0.75 },
+      { type: 'Metric', count: Math.ceil(chunks.length * 0.2), confidence: 0.7 },
+    ];
+
+    // 4. Check for duplicates (quick title similarity against REL)
+    const dedupEngine = new DeduplicationEngine();
+    const dupWarnings = [];
+    // We'll skip full dedup for preview; just report approximate
+   dupWarnings.push('Full deduplication will run during actual synthesis');
+
+    // 5. No contradiction check in preview (too expensive)
+
+    return ok(res, {
+      estimated_chunks: estimatedChunks,
+      estimated_cost: estimatedCost,
+      estimated_time_seconds: estimatedTimeSeconds,
+      entities: estimatedEntities,
+      duplicate_warnings: dupWarnings,
+      contradictions: 0, // not checked
+    });
+  } catch (e) {
+    console.error('Preview error:', e);
+    return err(res, 'Preview failed: ' + e.message, 500);
+  }
+}

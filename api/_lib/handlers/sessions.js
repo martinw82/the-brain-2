@@ -20,14 +20,15 @@ export default async function handleSessions(
 
   // ── SESSIONS ──────────────────────────────────────────────
   if (resource === 'sessions') {
-    if (req.method === 'GET') {
-      const lim = parseInt(limit || '20');
-      const [rows] = await db.execute(
-        'SELECT * FROM sessions WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
-        [userId, lim]
-      );
-      return ok(res, { sessions: rows });
-    }
+     if (req.method === 'GET') {
+       const lim = parseInt(limit || '20');
+       const safeLimit = Math.min(100, Math.max(1, lim));
+       const [rows] = await db.execute(
+         `SELECT * FROM sessions WHERE user_id = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+         [userId]
+       );
+       return ok(res, { sessions: rows });
+     }
     if (req.method === 'POST') {
       const {
         project_id: pid,
@@ -352,14 +353,15 @@ export default async function handleSessions(
         }));
 
         return ok(res, { review, stats, sessions });
-      } else {
-        const listCount = parseInt(req.query.list || '8');
-        const [rows] = await db.execute(
-          'SELECT * FROM weekly_reviews WHERE user_id = ? ORDER BY week_start DESC LIMIT ?',
-          [userId, listCount]
-        );
-        return ok(res, { reviews: rows });
-      }
+       } else {
+         const listCount = parseInt(req.query.list || '8');
+         const safeLimit = Math.min(100, Math.max(1, listCount));
+         const [rows] = await db.execute(
+           `SELECT * FROM weekly_reviews WHERE user_id = ? ORDER BY week_start DESC LIMIT ${safeLimit}`,
+           [userId]
+         );
+         return ok(res, { reviews: rows });
+       }
     }
     if (req.method === 'POST') {
       const {
