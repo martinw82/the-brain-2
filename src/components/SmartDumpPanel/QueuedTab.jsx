@@ -4,7 +4,7 @@ import { smartDump } from '../../api.js';
 import PendingChatCard from './PendingChatCard.jsx';
 import useInterval from '../../hooks/useInterval.js';
 
-export default function QueuedTab() {
+export default function QueuedTab({ initialProjectUri = null }) {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -16,7 +16,13 @@ export default function QueuedTab() {
     setLoading(true);
     try {
       const response = await smartDump.getPending();
-      const chats = Array.isArray(response.entities) ? response.entities : [];
+      let chats = Array.isArray(response.entities) ? response.entities : [];
+      // Filter by project if initialProjectUri provided (Hub view)
+      if (initialProjectUri) {
+        chats = chats.filter(
+          (chat) => chat.metadata?.project_uri === initialProjectUri
+        );
+      }
       setChats(chats);
     } catch (err) {
       console.error('Failed to fetch pending chats:', err);

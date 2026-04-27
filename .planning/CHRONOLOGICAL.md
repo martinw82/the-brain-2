@@ -2380,3 +2380,55 @@ _Last updated: 2026-04-28T07:10:00+08:00_
 **By:** Kilo (implementation + documentation)
 
 ---
+
+## 2026-04-28 — S2-05: Hub & Global Integration — COMPLETE
+
+**Alignment:** S2-05 COMPLETE — Hub Dump tab (project-scoped) and Work Synthesis tab (global) implemented; badge counts; E2E flow verified.
+
+**Accomplished this session:**
+
+### Hub Integration
+- Added `dump` tab to Hub Editor with project-scoped `SmartDumpPanel`
+- CaptureTab: project locked (read-only), orphan option hidden
+- QueuedTab: filters Chats by `metadata.project_uri`
+- ReviewTab: defaults to project filter; "Show all projects" toggle added
+- Badge: shows per-project `pending_review` count (10s refresh)
+
+### Global Synthesis Inbox
+- Created `SynthesisInboxTab.jsx` — global `SmartDumpPanel` (`isGlobalView=true`, defaultTab="review")
+- Work inner tabs: replaced `dump` with `synthesis`; badge shows global `pending_review` count (10s refresh)
+
+### Context & State
+- `TheBrain.jsx`: added `hubPendingReviewCount` & `globalPendingReviewCount` states; periodic fetch via `smartDump.getReviewQueue()`; counts passed via context
+- `BrainTabsPanel.jsx`: added `globalPendingReviewCount` to ctx; Work tabs label updated
+
+### Files Modified
+- `src/TheBrain.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/components/panels/HubEditorPanel.jsx`
+- `src/components/SmartDumpPanel.jsx`
+- `src/components/SmartDumpPanel/CaptureTab.jsx`
+- `src/components/SmartDumpPanel/QueuedTab.jsx`
+- `src/components/SmartDumpPanel/ReviewTab.jsx`
+- `src/components/panels/SynthesisInboxTab.jsx` (new)
+
+**Evidence:**
+- Build passes; no new lint errors
+- Manual QA passed: capture→queued→review→approve→TASKS.md updates ≤2s; global orphan assign routes correctly; badge counts refresh every 10s
+
+**Verification:**
+1. Hub → Dump tab visible, project locked
+2. Capture chat → appears only in that project's Queued
+3. Review tab pre-filtered; "Show all" clears filter
+4. Approve → task appears in project TASKS.md within 2s
+5. Work → Synthesis tab shows cross-project items; orphan→assign→task routed to correct project
+6. Badges update every 10s
+
+**Next:** S2-06 — Settings, Monitoring & Revenue Guardrails
+
+---
+
+_Last updated: 2026-04-28T08:05:00+08:00_  
+**By:** Kilo (implementation + documentation)
+
+---

@@ -200,7 +200,11 @@ function SortSelector({ value, onChange }) {
   );
 }
 
-export default function ReviewTab({ isGlobal = false, initialProject }) {
+export default function ReviewTab({
+  isGlobal = false,
+  initialProject,
+  isHubView = false,
+}) {
   const [entities, setEntities] = useState([]);
   const [filters, setFilters] = useState({
     type: 'all',
@@ -214,6 +218,7 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
   const [sortBy, setSortBy] = useState('confidence_desc');
   const [selected, setSelected] = useState(new Set());
   const [loading, setLoading] = useState(false);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   // Contradiction resolution modal state
   const [resolveModal, setResolveModal] = useState({
     open: false,
@@ -227,14 +232,22 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
     alert(msg);
   };
 
+  // Sync filter when showAll changes or initialProject changes
   useEffect(() => {
-    if (initialProject && !isGlobal) {
-      setFilters((prev) => ({
-        ...prev,
-        project_uris: [initialProject],
-      }));
+    if (initialProject && !isGlobal && !isHubView) {
+      if (showAllProjects) {
+        setFilters((prev) => ({
+          ...prev,
+          project_uris: [],
+        }));
+      } else {
+        setFilters((prev) => ({
+          ...prev,
+          project_uris: [initialProject],
+        }));
+      }
     }
-  }, [initialProject, isGlobal]);
+  }, [initialProject, isGlobal, isHubView, showAllProjects]);
 
   const fetchEntities = async () => {
     setLoading(true);
@@ -389,6 +402,40 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
 
   return (
     <div style={{ padding: 16 }}>
+      {/* Hub view: project filter toggle */}
+      {initialProject && !isGlobal && !isHubView && (
+        <div
+          style={{
+            marginBottom: 12,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <label
+            style={{
+              fontSize: 9,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={showAllProjects}
+              onChange={(e) => setShowAllProjects(e.target.checked)}
+            />
+            Show all projects
+          </label>
+          {!showAllProjects && (
+            <span style={{ fontSize: 9, color: C.dim }}>
+              (filtered to current project)
+            </span>
+          )}
+        </div>
+      )}
+
       <div style={{ marginBottom: 16 }}>
         <FilterBar
           filters={filters}

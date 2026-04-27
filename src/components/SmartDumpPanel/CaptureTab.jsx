@@ -7,13 +7,20 @@ import TagInput from '../TagInput.jsx';
 import TextArea from '../UI/TextArea.jsx';
 import CharCount from '../UI/CharCount.jsx';
 
-export default function CaptureTab({ initialProjectUri }) {
+export default function CaptureTab({ initialProjectUri, isHubView = false }) {
   const [projectUri, setProjectUri] = useState(initialProjectUri || '');
   const [source, setSource] = useState('manual');
   const [tags, setTags] = useState([]);
   const [content, setContent] = useState('');
   const [previewModal, setPreviewModal] = useState(false);
   const [previewData, setPreviewData] = useState(null);
+
+  // If initialProjectUri provided (Hub view), lock it
+  useEffect(() => {
+    if (initialProjectUri) {
+      setProjectUri(initialProjectUri);
+    }
+  }, [initialProjectUri]);
 
   const showToast = (msg) => {
     alert(msg);
@@ -144,11 +151,14 @@ export default function CaptureTab({ initialProjectUri }) {
   return (
     <div className="capture-tab" style={{ padding: 16 }}>
       <div style={{ marginBottom: 16 }}>
-        <label style={{ ...S.label() }}>Project (required)</label>
+        <label style={{ ...S.label() }}>
+          Project {isHubView ? '(locked to this Hub)' : '(required)'}
+        </label>
         <ProjectDropdown
-          includeOrphan={true}
+          includeOrphan={!isHubView}
           value={projectUri}
-          onChange={setProjectUri}
+          onChange={isHubView ? undefined : setProjectUri}
+          disabled={isHubView}
           style={{ width: '100%', marginTop: 4 }}
         />
       </div>

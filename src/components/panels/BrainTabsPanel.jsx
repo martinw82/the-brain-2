@@ -17,6 +17,7 @@ import RelExplorerPanel from '../RelExplorerPanel.jsx';
 import BulkActionBar from '../BulkActionBar.jsx';
 import ProjectGrid from '../ProjectGrid.jsx';
 import SmartDumpPanel from '../SmartDumpPanel.jsx';
+import SynthesisInboxTab from './SynthesisInboxTab.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -147,6 +148,7 @@ export default function BrainTabsPanel({ ctx }) {
     showUndoableToast,
     pendingTrustCount,
     setPendingTrustCount,
+    globalPendingReviewCount,
   } = ctx;
 
   const [showAllTasks, setShowAllTasks] = useState(false);
@@ -354,7 +356,10 @@ export default function BrainTabsPanel({ ctx }) {
               label: `Staging (${staging.filter((s) => s.status === 'in-review').length})`,
             },
             { id: 'review', label: 'Weekly Review' },
-            { id: 'dump', label: 'Smart Dump' },
+            {
+              id: 'synthesis',
+              label: `Synthesis${globalPendingReviewCount > 0 ? ` (${globalPendingReviewCount})` : ''}`,
+            },
           ]}
           activeTab={workInnerTab}
           onTabChange={setWorkInnerTab}
@@ -863,15 +868,15 @@ export default function BrainTabsPanel({ ctx }) {
             />
           )}
 
-          {workInnerTab === 'dump' && (
+          {workInnerTab === 'synthesis' && (
             <Suspense
               fallback={
                 <div style={{ padding: 20, color: C.dim }}>
-                  Loading SmartDump...
+                  Loading Synthesis Inbox...
                 </div>
               }
             >
-              <SmartDumpPanel />
+              <SynthesisInboxTab />
             </Suspense>
           )}
 

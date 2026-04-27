@@ -85,13 +85,19 @@ export default function SmartDumpPanel({
 
       <div style={{ flex: 1, overflow: 'auto', padding: 10 }}>
         {activeTab === 'capture' && (
-          <CaptureTab initialProjectUri={initialProjectUri} />
+          <CaptureTab
+            initialProjectUri={initialProjectUri}
+            isHubView={isHubView}
+          />
         )}
-        {activeTab === 'queued' && <QueuedTab />}
+        {activeTab === 'queued' && (
+          <QueuedTab initialProjectUri={isHubView ? initialProjectUri : null} />
+        )}
         {activeTab === 'review' && (
           <ReviewTab
             isGlobal={isGlobalView}
             initialProject={initialProjectUri}
+            isHubView={isHubView}
           />
         )}
       </div>

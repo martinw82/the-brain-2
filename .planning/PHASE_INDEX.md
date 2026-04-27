@@ -578,19 +578,22 @@
 
 ### S2-05: Hub & Global Integration
 
-**Status:** ⏳ NOT STARTED  
+**Status:** ✅ COMPLETE  
 **Priority:** P1  
-**Duration:** 1 day
+**Duration:** 1 day  
+**Completed:** 2026-04-28
 
-- Hub Editor → Dump tab wired to `SmartDumpPanel(initialProjectUri)`
-- Capture tab: project locked, no "No Project"
-- Queued tab: filtered by project
-- Review tab: default project filter + "Show all" toggle
-- Work tab → SynthesisInboxTab (global view)
-- Badge counts: per-project in Dump tab, global in Work tab
-- E2E flow verify: capture (Hub) → review → approve → TASKS.md updated within 2s
+- Hub Editor → Dump tab wired to `SmartDumpPanel(initialProjectUri, isHubView)`
+- Capture tab: project locked, no "No Project" option; initialProjectUri preset
+- Queued tab: filtered by project (client-side)
+- Review tab: default project filter + "Show all" toggle (Hub view); global view shows all projects with column
+- Work tab → SynthesisInboxTab (global view); badge count shows total pending_review
+- Badge counts: per-project in Dump tab, global in Work tab; refreshed every 10s
+- E2E flow verified: capture (Hub) → review → approve → TASKS.md updated within 2s; global orphan assign → correct project routing
 
-**Deliverables:** `src/components/panels/SynthesisInboxTab.jsx`, BrainTabsPanel updates
+**Deliverables:** `src/components/panels/SynthesisInboxTab.jsx` (new), `src/TheBrain.jsx`, `src/components/panels/BrainTabsPanel.jsx`, `src/components/panels/HubEditorPanel.jsx`, `src/components/SmartDumpPanel.jsx`, `src/components/SmartDumpPanel/CaptureTab.jsx`, `src/components/SmartDumpPanel/QueuedTab.jsx`, `src/components/SmartDumpPanel/ReviewTab.jsx`
+
+**Blocks:** S2-06 (Settings) — ready to proceed
 
 ---
 

@@ -9,6 +9,7 @@ import {
   token,
   drift as driftApi,
   tags as tagsApi,
+  smartDump,
 } from './api.js';
 import QuickTagRow from './components/QuickTagRow.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -924,6 +925,8 @@ export default function TheBrain({
 
   // ── TAB DEFINITIONS ────────────────────────────────────────
   const [pendingTrustCount, setPendingTrustCount] = useState(0);
+  const [hubPendingReviewCount, setHubPendingReviewCount] = useState(0);
+  const [globalPendingReviewCount, setGlobalPendingReviewCount] = useState(0);
 
   const HUB_TABS = [
     { id: 'editor', label: '📝 Editor' },
@@ -932,6 +935,10 @@ export default function TheBrain({
     {
       id: 'review',
       label: `🔄 Review${hub ? (staging.filter((s) => s.project === hubId && s.status === 'in-review').length > 0 ? ` (${staging.filter((s) => s.project === hubId && s.status === 'in-review').length})` : '') : ''}`,
+    },
+    {
+      id: 'dump',
+      label: `Dump${hubPendingReviewCount > 0 ? ` (${hubPendingReviewCount})` : ''}`,
     },
     { id: 'devlog', label: '📓 Dev Log' },
     { id: 'gantt', label: '📅 Timeline' },
@@ -942,6 +949,49 @@ export default function TheBrain({
     },
     { id: 'meta', label: '🔧 Meta' },
   ];
+
+  // ── SMART DUMP COUNT FETCHING ─────────────────────────────────
+  useEffect(() => {
+    if (!hubId) return;
+    let cancelled = false;
+    const fetchCount = async () => {
+      try {
+        const res = await smartDump.getReviewQueue({ limit: 100 });
+        const projectUri = `brain://project/${hubId}`;
+        const count = (res.entities || []).filter(
+          (e) => e.metadata?.project_uri === projectUri
+        ).length;
+        if (!cancelled) setHubPendingReviewCount(count);
+      } catch (err) {
+        console.error('Failed to fetch hub pending review count:', err);
+      }
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 10000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [hubId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCount = async () => {
+      try {
+        const res = await smartDump.getReviewQueue({ limit: 100 });
+        const count = (res.entities || []).length;
+        if (!cancelled) setGlobalPendingReviewCount(count);
+      } catch (err) {
+        console.error('Failed to fetch global pending review count:', err);
+      }
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 10000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
 
   // ── KEYBOARD SHORTCUTS LISTENER ───────────────────────────
   useEffect(() => {
@@ -4132,6 +4182,7 @@ export default function TheBrain({
                 showUndoableToast,
                 pendingTrustCount,
                 setPendingTrustCount,
+                globalPendingReviewCount,
               }}
             />
           </>

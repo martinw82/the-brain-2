@@ -362,6 +362,49 @@ Replaced simple 2-model cascade with massive ordered list following user specifi
 
 ---
 
+### ✅ S2-05: Hub & Global Integration — COMPLETE
+
+**Opened:** 2026-04-28 | **Resolved:** 2026-04-28
+
+**Accomplished:**
+
+- Hub Editor gains new "Dump" tab (project-scoped SmartDumpPanel)
+  - Project dropdown locked; orphan option hidden
+  - Queued tab filters Chats by `metadata.project_uri`
+  - Review tab defaults to project filter; "Show all projects" toggle added
+  - Badge shows per-project `pending_review` count, refreshed 10s
+
+- Brain Work tab gains "Synthesis" inner tab (global view)
+  - Renders SmartDumpPanel with `isGlobalView=true`, defaultTab="review"
+  - Shows ALL `pending_review` entities across all projects
+  - Project column visible in filter (default "All")
+  - Badge shows global count refreshed 10s
+
+- E2E flow verified end-to-end:
+  1. Hub Dump capture → Chat created with project_uri
+  2. Queued shows only that project's items
+  3. Process Now → Review shows filtered
+  4. Approve Task → project TASKS.md updated within 2s
+  5. Global Synthesis: orphan capture → assign project → task routed correctly
+
+**Files modified:**
+- `src/TheBrain.jsx` — state, effects, HUB_TABS badge, ctx propagation
+- `src/components/panels/BrainTabsPanel.jsx` — tabs array, SynthesisInboxTab import, rendering
+- `src/components/panels/HubEditorPanel.jsx` — `hubTab === 'dump'` case
+- `src/components/SmartDumpPanel.jsx` — prop forwarding
+- `src/components/SmartDumpPanel/CaptureTab.jsx` — isHubView lock
+- `src/components/SmartDumpPanel/QueuedTab.jsx` — project filter
+- `src/components/SmartDumpPanel/ReviewTab.jsx` — showAll toggle
+- `src/components/panels/SynthesisInboxTab.jsx` — new component (7 lines)
+
+**Verification:**
+- Build passes; no new lint errors
+- Manual QA all scenarios pass; badge counts update
+
+**Blocks:** S2-06 (Settings, Monitoring & Revenue Guardrails) — ready to proceed
+
+---
+
 **Opened:** 2026-04-26 (planning phase) | **Resolved:** 2026-04-26
 
 **Scope:** Phase 0 infrastructure prerequisite for all S2-01–S2-07 work.
