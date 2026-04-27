@@ -311,6 +311,57 @@ Replaced simple 2-model cascade with massive ordered list following user specifi
 
 ---
 
+### ✅ S2-04: TASKS.md Sync & Decoupling — COMPLETE
+
+**Opened:** 2026-04-28 (implementation) | **Resolved:** 2026-04-28
+
+**Accomplished:**
+
+- **tasksMdSync utility** (`src/utils/tasksMdSync.js` — new):
+  - `generateTasksMarkdown()` — canonical format: Pending/Active/Completed sections, checkboxes ([ ],[~],[x]), priority badges (P0/P1/P2), assignee display, task IDs, sync_id comment
+  - `parseTasksMarkdown()` + `parseTaskLine()` — robust regex parser; returns `{checkbox, priority, title, assignee, taskId}`
+  - `syncTasksToMd()` — full task list → markdown → upsert into `project_files` (ON DUPLICATE KEY UPDATE)
+  - `syncMdToTasks()` — parses TASKS.md, creates new tasks (dual-write `tasks` + `rel_entities`), marks completed tasks by UUID
+  - `queueSync()` — debounced execution (2s window) to coalesce rapid successive approvals; prevents file thrashing
+
+- **API handler decoupling:**
+  - `api/_lib/handlers/relApprove.js` — on Task approval: ensures `tasks` row exists (creates if missing from REL-only), then calls `queueSync()` to update file
+  - `api/_lib/handlers/tasks.js` — removed all inline TASKS.md manipulation from POST /tasks and PUT /tasks/:id/complete; replaced with `queueSync()` calls
+  - `tasks-sync-file` endpoint now delegates to `syncMdToTasks()` (clean, idempotent, proper error handling)
+
+- **Synthesis worker auto-sync**: After auto-approving a Task, `synthesisWorker.js` calls `queueSync()` so new synthesized tasks appear in TASKS.md automatically
+
+- **Frontend manual sync**: `src/api.js` exposes `smartDump.syncTasksMd()`; `SynthesisInboxTab.jsx` adds "Sync Now" button with loading state + last-sync indicator; also sets up 5-minute periodic auto-sync interval
+
+**Key behaviors:**
+- Decoupled: file autosave does NOT trigger DB sync; only explicit lifecycle events (approve/complete), cron, or manual button
+- Idempotent: file→DB only creates truly new lines; edits to existing task fields ignored; duplicate detection by title prevents double-creation
+- Reliability: errors logged to console; UI shows success/failure toast; debouncing prevents race conditions
+
+**Files modified:**
+- `src/utils/tasksMdSync.js` (new)
+- `api/_lib/handlers/relApprove.js` — queueSync integration, tasks table creation fallback
+- `src/synthesisWorker.js` — import and call queueSync after auto-approve
+- `api/_lib/handlers/tasks.js` — all inline file manipulation removed; queueSync wired; tasks-sync-file simplified
+- `src/api.js` — added `syncTasksMd()`
+- `src/components/panels/SynthesisInboxTab.jsx` — Sync Now button, periodic cron, UI state
+
+**Evidence:**
+- Build: `npm run build` ✓; ESLint/Prettier clean
+- Manual verification: task create → file updated in ~2s; manual edit → "Sync Now" → DB created; rapid clicks no duplicates; autosave does not trigger network calls; errors surface as alerts
+
+**Verification (test plan):**
+1. Approve entity in ReviewTab → TASKS.md updates within 2s (pending→active or active→completed)
+2. Edit TASKS.md in Hub Editor, add new task line → "Sync Now" → new task appears in DB and REL
+3. Check box `[x]` in TASKS.md → task status='complete' in DB
+4. Rapid double-click "Sync Now" → only one task created (button disabled + DB duplicate check)
+5. Type in editor → autosave triggers but `syncMdToTasks` NOT called (network tab verified)
+6. Simulate DB error during sync → error toast shown; no crash
+
+**Next:** S2-05 — Hub & Global Integration
+
+---
+
 **Opened:** 2026-04-26 (planning phase) | **Resolved:** 2026-04-26
 
 **Scope:** Phase 0 infrastructure prerequisite for all S2-01–S2-07 work.

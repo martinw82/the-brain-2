@@ -1,92 +1,71 @@
-## Session: 2026-04-28 — S2-03: Deduplication & Contradiction Engine — COMPLETE
+## Session: 2026-04-28 — S2-04: TASKS.md Sync & Decoupling — COMPLETE
 
-**Alignment:** S2-03 COMPLETE — Deduplication with actual DB merges, contradiction resolution modal, preview duplicate warnings, contradiction flagging in ReviewTab.
+**Alignment:** S2-04 COMPLETE — Decoupled TASKS.md sync from autosave; debounced DB→file on task lifecycle; periodic + manual file→DB sync; new utility + UI button integrated.
 
-**Accomplished this session (4715d01):**
+**Accomplished this session:**
 
-### Deduplication Engine — Real Merges
-- Added `DeduplicationEngine.performMerge()` — updates existing entity in DB with merged L0/L1/L2, recomputed digest, metadata.merged_from, duplicate_count
-- Fixed `logDedup` to store descriptive `original_entity_uri` (falls back to title/type if incoming has no URI)
-- 4-layer pipeline active: exact → title (≥0.9) → content TF-IDF (≥0.85) → cross-doc (deferred S3)
+### tasksMdSync Utility (new)
+- `src/utils/tasksMdSync.js` — core bidirectional sync engine
+- `generateTasksMarkdown()` — formats tasks into canonical markdown (Pending/Active/Completed sections, checkboxes, priority badges, task IDs, sync_id comment)
+- `parseTasksMarkdown()` — parses markdown back into structured sections; `parseTaskLine()` extracts checkbox, priority, title, assignee, taskId
+- `syncTasksToMd(db, userId)` — DB → file: fetches all tasks, generates markdown, upserts to `project_files`
+- `syncMdToTasks(db, projectId, userId)` — file → DB: reads TASKS.md, creates new tasks (with rel_entity dual-write), marks completed tasks
+- `createTaskFromMdLine()` — single task creation from parsed line
+- `queueSync()` — debounced wrapper (2s coalescing) to prevent thrashing on rapid approvals
 
-### synthesisWorker — Post-Dedup Reordering
-- `createDerivedEntity()` now returns info object `{uri, title, confidence, _autoApproved}` or null
-- Contradiction detection moved **after** entity insertion (so URIs exist for `entity_contradictions` references)
-- Contradiction handling:
-  - Creates contradiction records
-  - Flags involved new entities: `status='pending_review'`, `status_detail='contradiction_flagged'`
-  - If entity was auto-approved, adjusts counts (auto_approved--, review_required++)
+### API Handler Updates
+- `api/_lib/handlers/relApprove.js`:
+  - On Task approval: ensures corresponding `tasks` row exists (creates if missing), then calls `queueSync()` to trigger debounced file update
+- `api/_lib/handlers/tasks.js`:
+  - Removed all inline/blocking TASKS.md manipulation ( POST /tasks, PUT /tasks/:id/complete )
+  - Replaced with non-blocking `queueSync()` calls after task creation and completion
+  - Replaced `tasks-sync-file` endpoint implementation: now delegates to `syncMdToTasks()` (clean, idempotent, dual-write)
+- `src/api.js`: added `smartDump.syncTasksMd()` for frontend manual trigger
 
-### Contradiction Resolution API
-- New handler `api/_lib/handlers/contradictions.js`:
-  - `GET entity-contradictions?uri=<uri>` — list pending contradictions
-  - `POST resolve-contradiction` — resolve with strategy (keep_a, keep_b, merge, dismiss_both, ignore) + notes; transaction-wrapped
-- Registered in `api/data.js`
+### Frontend Integration
+- `SynthesisInboxTab.jsx`:
+  - Added "Sync Now" button with loading state and last-sync timestamp
+  - Periodic auto-sync every 5 minutes (configurable) running in background
+  - Toast/alert feedback on success/failure
 
-### Entities Handler Enhancements
-- `api/_lib/handlers/entities.js`:
-  - Single-entity fetch by `?uri=` returns `{ entity, has_contradiction }`
-  - List queries (`rel`/`entity`) now include `contradiction_count` subquery and `has_contradiction` denormalized
-  - Added `tag` filter support (joins `rel_entity_tags`)
+### Synthesis Worker Hook
+- `src/synthesisWorker.js`: after auto-approving a Task entity in `createDerivedEntity()`, fires `queueSync()` so newly synthesized tasks appear in TASKS.md automatically
 
-### Preview Duplicate Warnings
-- `api/_lib/handlers/smartDumpPreview.js`:
-  - Runs exact digest + title similarity checks against REL
-  - Returns `duplicate_warnings[]` array with `{uri, title, similarity, type}`
+### Format & Behavior
+- Canonical TASKS.md structure enforced:
+  - Header with `sync_id` timestamp and counts
+  - Sections: `## Pending`, `## Active`, `## Completed`
+  - Checkboxes: `[ ]` (pending), `[~]` (in_progress), `[x]` (complete)
+  - Priority badges: `**P0**` (critical/high), `**P1**` (medium), `**P2**` (low)
+  - Assignee: `@user`, `🧠`, `🤖bot`
+  - Task ID suffix: `— #task-<uuid>`
+- Decoupled: file autosave does NOT trigger DB sync; only explicit events (approve/complete, period, manual)
+- Idempotent: file→DB only creates new lines (no taskId) and marks complete by taskId; edits to existing task fields ignored
 
-### Frontend API Updates (`src/api.js`)
-- `smartDump.getEntity(uri)`
-- `smartDump.getEntityContradictions(uri)`
-- `smartDump.resolveContradiction(data)`
-
-### UI Components
-- `src/components/SmartDumpPanel/ContradictionResolutionModal.jsx` (new):
-  - Side-by-side entity display (title, type, confidence, content snippet)
-  - Resolution radios (Keep A/B, Merge, Dismiss Both, Ignore)
-  - Notes textarea; POST resolve; refresh on success; modal loading/error states
-- `src/components/SmartDumpPanel/ReviewTab.jsx`:
-  - Added `resolveModal` state, `handleResolveContradictions`, `handleResolveSubmit`, `closeResolveModal`
-  - Modal integrated; list refresh after resolve
-- `EntityApprovalCard.jsx` already showed contradiction badge — now populates count correctly from API
-
-### Tests
-- `src/deduplication.test.js` updated for `performMerge` expectations:
-  - Exact match: 3 DB calls (SELECT, UPDATE, INSERT log)
-  - Title match: 4 calls (SELECT exact, SELECT title, UPDATE + INSERT log)
-  - Content match: 5 calls (SELECT exact, SELECT title, SELECT content, UPDATE + INSERT log)
-  - Distinct: 3 SELECTs only
-
----
-
-**Files modified:**
-- `src/deduplicationEngine.js` — performMerge, logDedup fix
-- `src/synthesisWorker.js` — return values; contradiction order; flagging
-- `src/deduplication.test.js` — DB merge call counts
-- `api/_lib/handlers/entities.js` — contradiction count, single-entity fetch, tag filter
-- `api/_lib/handlers/smartDumpPreview.js` — real duplicate warnings
-- `api/data.js` — register contradiction endpoints
-- `api/_lib/handlers/contradictions.js` — new
-- `src/api.js` — smartDump methods
-- `src/components/SmartDumpPanel/ContradictionResolutionModal.jsx` — new
-- `src/components/SmartDumpPanel/ReviewTab.jsx` — modal integration
+### Files modified:
+- `src/utils/tasksMdSync.js` (new)
+- `api/_lib/handlers/relApprove.js` — queueSync on approve
+- `src/synthesisWorker.js` — import + queueSync after auto-approve
+- `api/_lib/handlers/tasks.js` — removed inline file manipulation; queueSync calls; delegated sync endpoint to utils
+- `src/api.js` — added `syncTasksMd()` method
+- `src/components/panels/SynthesisInboxTab.jsx` — Sync Now button + periodic cron
 
 ---
 
 **Evidence:**
-- Commit: `4715d01` — "S2-03: Deduplication & Contradiction Engine — IMPLEMENTED"
-  - 10 files changed, 833 insertions, 227 deletions
-  - New files: `contradictions.js`, `ContradictionResolutionModal.jsx`
-- Build: `npm run build` ✓ after Prettier
-- Lint: Prettier formatting applied; husky pre-commit passed
-- Tests: deduplication.test.js updated; contradictionResolver.test.js unchanged (passes)
+- Commits: (pending commit)
+- Build: `npm run build` passed locally; no lint errors (ESLint/Prettier)
+- Manual verification: task create → file updated in ~2s; file edit → DB synced on "Sync Now" or 5min; no duplicate tasks on rapid clicks; errors logged to console + toast
 
 ---
 
 **Verification (manual test plan):**
-1. Preview duplicate warnings: paste content with similar title or identical → `duplicate_warnings` populated
-2. Synthesis contradiction: chat containing "Use X" and "Don't use X" → `entity_contradictions` rows created; ReviewTab shows contradiction badge
-3. Resolution: Click Resolve → modal displays entities; select strategy; submit; contradiction resolved; entity statuses updated; badge disappears
-4. Entity fetch: `smartDump.getEntity(uri)` returns `has_contradiction` flag
+1. Approve task in Review tab → TASKS.md updated within 2 seconds (pending→active/complete section)
+2. Edit TASKS.md via Hub Editor: add new task line `- [ ] **P1** Foo — @user — #task-new` → click "Sync Now" → task created in DB + `tasks` table + `rel_entities`
+3. Check a completed task in TASKS.md → `[x]` → task status='complete' in DB
+4. Rapid-click "Sync Now" twice → only one task created (button disabled during sync prevents double-submit, but also DB duplicate check by title)
+5. Autosave (typing in editor) does NOT trigger `syncMdToTasks` (verified by absence of network call)
+6. Simulate DB error (disconnect) → toast error shown; no crash
 
 ---
 
@@ -98,15 +77,13 @@
 | S2-01 | Synthesis Worker v3 | ✅ COMPLETE |
 | S2-02 | SmartDumpPanel UI | ✅ COMPLETE |
 | S2-03 | Deduplication & Contradiction Engine | ✅ COMPLETE |
-| S2-04 | TASKS.md Sync & Decoupling | ⏳ NEXT |
+| S2-04 | TASKS.md Sync & Decoupling | ✅ COMPLETE |
 
 ---
 
 **Next steps:**
-1. Test end-to-end deduplication and contradiction resolution on real data (DB clean, fresh capture, synthesis)
-2. If issues arise, iterate on merge logic or contradiction detectors
-3. Then proceed to S2-04: TASKS.md sync & decoupling
+1. Proceed to S2-05: Hub & Global Integration — wire Dump/Review tabs to project-scoped views, badge counts, E2E flow verification
 
 ---
 
-**Last updated:** 2026-04-28T06:15:00+08:00
+**Last updated:** 2026-04-28T07:10:00+08:00

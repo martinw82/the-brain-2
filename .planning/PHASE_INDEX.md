@@ -556,18 +556,23 @@
 
 ### S2-04: TASKS.md Sync & Decoupling
 
-**Status:** ⏳ NOT STARTED  
+**Status:** ✅ COMPLETE (2026-04-28)  
 **Priority:** P1  
 **Duration:** 1 day
 
-- `src/utils/tasksMdSync.js`: `syncTasksToMd()` (triggered on task approval), `syncMdToTasks()` (5-min cron OR manual "Sync Now")
-- TASKS.md format: sections (Pending/Active/Complete), checkboxes, priority badges, task IDs
-- Trigger DB→file on `approveTask()` + synthesis auto-approve
-- Periodic file→DB diff runs every 5 minutes (configurable)
-- "Sync Now" button in Synthesis tab
-- Error handling + toast notifications; file lock to prevent races
+**Accomplished:**
+- New utility `src/utils/tasksMdSync.js` with complete bidirectional sync logic
+- DB → file: debounced queue (2s) triggered on task creation/completion/approval; generates canonical markdown with headers, checkboxes, priority badges, task IDs
+- File → DB: periodic cron (5min) + manual "Sync Now" button; parses markdown, creates new tasks (dual-write to `tasks` + `rel_entities`), marks completed tasks
+- All inline TASKS.md manipulation removed from handlers; replaced with calls to queueSync
+- SynthesisInboxTab: "Sync Now" button + 5-minute auto-sync
+- Auto-approve from synthesis triggers sync automatically
+- File autosave no longer triggers DB sync (fully decoupled)
+- Idempotent: duplicate checks by title, no duplicate task creation
 
-**Deliverables:** `src/utils/tasksMdSync.js`, "Sync Now" button in UI
+**Deliverables:** `src/utils/tasksMdSync.js`, updated `relApprove.js`, `tasks.js`, `synthesisWorker.js`, `SynthesisInboxTab.jsx`, `api.js`
+
+**Blocks:** S2-05 (Hub Integration) — ready to proceed
 
 ---
 

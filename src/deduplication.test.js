@@ -134,18 +134,21 @@ describe('DeduplicationEngine', () => {
       // title: match
       mockDb.execute
         .mockResolvedValueOnce([]) // exact SELECT
-        .mockResolvedValueOnce([ // title matches
-          [{ entity: existing, similarity: 0.95 }]
+        .mockResolvedValueOnce([
+          // title matches
+          [{ entity: existing, similarity: 0.95 }],
         ]) // titleMatches SELECT (returns array with match)
         .mockResolvedValueOnce([]); // content SELECT (won't be called after title match? Actually after title match we continue, so content SELECT not called. But our mock chain order: second call is title, third call would not occur. We have a third mock for content; it will remain uncalled. That's fine; it's there for safety.
 
       const engine = new DeduplicationEngine();
-      const result = await engine.dedupAgainstExisting(mockDb, [{
-        title: 'same title',
-        l0_raw: 'new content',
-        base_type: 'Note',
-        metadata: {}
-      }]);
+      const result = await engine.dedupAgainstExisting(mockDb, [
+        {
+          title: 'same title',
+          l0_raw: 'new content',
+          base_type: 'Note',
+          metadata: {},
+        },
+      ]);
 
       expect(result).toHaveLength(0);
       // Calls: exact SELECT, title SELECT, performMerge UPDATE, logDedup INSERT = 4 calls
@@ -153,21 +156,30 @@ describe('DeduplicationEngine', () => {
     });
 
     it('should skip content fuzzy matches and merge', async () => {
-      const existing = { uri: 'n:3', l0_raw: 'existing content here', title: 'Existing', base_type: 'Note', metadata: {} };
+      const existing = {
+        uri: 'n:3',
+        l0_raw: 'existing content here',
+        title: 'Existing',
+        base_type: 'Note',
+        metadata: {},
+      };
       mockDb.execute
         .mockResolvedValueOnce([]) // exact
         .mockResolvedValueOnce([]) // title
-        .mockResolvedValueOnce([ // content matches
-          [{ entity: existing, similarity: 0.87 }]
+        .mockResolvedValueOnce([
+          // content matches
+          [{ entity: existing, similarity: 0.87 }],
         ]);
 
       const engine = new DeduplicationEngine();
-      const result = await engine.dedupAgainstExisting(mockDb, [{
-        title: 'New',
-        l0_raw: 'new content here similar',
-        base_type: 'Note',
-        metadata: {}
-      }]);
+      const result = await engine.dedupAgainstExisting(mockDb, [
+        {
+          title: 'New',
+          l0_raw: 'new content here similar',
+          base_type: 'Note',
+          metadata: {},
+        },
+      ]);
 
       expect(result).toHaveLength(0);
       // Calls: exact SELECT, title SELECT, content SELECT, performMerge UPDATE, logDedup INSERT = 5
@@ -182,7 +194,12 @@ describe('DeduplicationEngine', () => {
 
       const engine = new DeduplicationEngine();
       const entities = [
-        { title: 'Unique', l0_raw: 'unique content', base_type: 'Note', metadata: {} }
+        {
+          title: 'Unique',
+          l0_raw: 'unique content',
+          base_type: 'Note',
+          metadata: {},
+        },
       ];
       const result = await engine.dedupAgainstExisting(mockDb, entities);
 

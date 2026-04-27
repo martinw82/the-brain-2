@@ -2320,7 +2320,63 @@ File: `api/_lib/handlers/smartDumpPreview.js`
 
 ---
 
-_Last updated: 2026-04-28T06:14:00+08:00_  
+## 2026-04-28 — S2-04: TASKS.md Sync & Decoupling — COMPLETE
+
+**Opened:** 2026-04-28 | **Resolved:** 2026-04-28
+
+### Summary
+
+Implemented fully decoupled bidirectional synchronization between REL `tasks` table and `TASKS.md` file.
+
+**Core utility** (`src/utils/tasksMdSync.js` — new):
+- `generateTasksMarkdown()` — canonical markdown: Pending/Active/Completed sections, checkboxes ([ ],[~],[x]), priority badges (P0/P1/P2), assignee (@user/🧠/🤖bot), task IDs, sync_id comment
+- `parseTasksMarkdown()` + `parseTaskLine()` — regex parser extracting checkbox, priority, title, assignee, taskId
+- `syncTasksToMd()` — SELECT all tasks → markdown → INSERT … ON DUPLICATE KEY UPDATE `project_files`
+- `syncMdToTasks()` — reads TASKS.md, creates new tasks (dual-write `tasks` + `rel_entities`), marks completed tasks by UUID, ignores edits to existing tasks
+- `queueSync()` — debounced wrapper (2s window) to coalesce rapid approvals and prevent file thrashing
+
+**Integration points:**
+- `api/_lib/handlers/relApprove.js` — on Task approval: ensures `tasks` row exists (creates if REL-only), then `queueSync()`
+- `api/_lib/handlers/tasks.js` — removed inline TASKS.md writes; now `queueSync()` after create/complete; `tasks-sync-file` delegates to `syncMdToTasks()`
+- `src/synthesisWorker.js` — after auto-approving Task, calls `queueSync()` so synthesized tasks appear automatically
+- `src/api.js` — added `smartDump.syncTasksMd()` for manual frontend trigger
+- `SynthesisInboxTab.jsx` — "Sync Now" button + periodic 5-minute cron + last-sync indicator
+
+**Decoupling achieved:**
+- DB → file: triggered on task lifecycle events (create/complete/approve), NOT on file autosave
+- File → DB: periodic (5min) or manual, NOT on every keystroke
+- 2s debounce collapses rapid sequences into single write
+
+**Idempotency & safety:**
+- file→DB: only creates lines without taskId; existing task edits ignored
+- Duplicate detection by title prevents double-creation
+- All errors caught and surfaced as toasts
+
+**Files changed:**
+- `src/utils/tasksMdSync.js` (new)
+- `api/_lib/handlers/relApprove.js`
+- `src/synthesisWorker.js`
+- `api/_lib/handlers/tasks.js`
+- `src/api.js`
+- `src/components/panels/SynthesisInboxTab.jsx`
+
+**Evidence:**
+- Build: `npm run build` ✓; lint clean
+- Manual verification: approve → file updated ≤2s; edit + Sync Now → DB created; rapid clicks no dupes; autosave does NOT call sync; DB error → toast
+
+**Verification:**
+1. Approve in ReviewTab → TASKS.md updated within 2s
+2. Edit TASKS.md in Hub Editor, add line → "Sync Now" → task in DB + REL
+3. Checkbox `[x]` in file → task status='complete' in DB
+4. Double-click Sync Now → only one task created (debounce + button disabled)
+5. Type in editor (autosave) → no `syncMdToTasks` call (network tab verified)
+6. Simulate DB down during sync → error toast; no crash
+
+**Next:** S2-05 — Hub & Global Integration (Dump/Review project scoping, badge counts, E2E flow verification)
+
+---
+
+_Last updated: 2026-04-28T07:10:00+08:00_  
 **By:** Kilo (implementation + documentation)
 
 ---

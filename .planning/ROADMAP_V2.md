@@ -222,7 +222,7 @@
 | S1: Intelligent Sort  | 4/4   | ✅ Complete |
 | W1: Working Workflows | 4/4   | ✅ Complete |
 | U1: UI Overhaul       | 5/5   | ✅ Complete |
-| S2: Smart Dump        | 4/8   | ⏳ In Progress (S2-00, S2-01, S2-02, S2-03 complete) |
+| S2: Smart Dump        | 5/8   | ⏳ In Progress (S2-00, S2-01, S2-02, S2-03, S2-04 complete) |
 
 ---
 
@@ -267,4 +267,4 @@ Per REL_INDEX.md v2.1 and S2 spec:
 
 ---
 
-_Last updated: 2026-04-22_
+_Last updated: 2026-04-28T07:10:00+08:00_

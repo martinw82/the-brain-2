@@ -172,98 +172,101 @@ export default class DeduplicationEngine {
     };
   }
 
-   /**
-    * Log a deduplication merge event.
-    * incoming may not have a URI yet, so we use a descriptive identifier.
-    */
-   async logDedup(db, incoming, existing, level, similarity) {
-     const originalId = incoming.uri || incoming.title || `incoming:${incoming.base_type || 'Note'}`;
-     await db.execute(
-       `INSERT INTO deduplication_log (original_entity_uri, merged_into_uri, merge_level, similarity_score, action) VALUES (?, ?, ?, ?, ?)`,
-       [originalId.substring(0, 250), existing.uri, level, similarity, 'merged']
-     );
-   }
+  /**
+   * Log a deduplication merge event.
+   * incoming may not have a URI yet, so we use a descriptive identifier.
+   */
+  async logDedup(db, incoming, existing, level, similarity) {
+    const originalId =
+      incoming.uri ||
+      incoming.title ||
+      `incoming:${incoming.base_type || 'Note'}`;
+    await db.execute(
+      `INSERT INTO deduplication_log (original_entity_uri, merged_into_uri, merge_level, similarity_score, action) VALUES (?, ?, ?, ?, ?)`,
+      [originalId.substring(0, 250), existing.uri, level, similarity, 'merged']
+    );
+  }
 
-   /**
-    * Perform the actual merge: update existing entity in DB with merged data.
-    * Also updates the digest to match the new l0_raw.
-    */
-   async performMerge(db, existing, incoming, level, similarity) {
-     const merged = await this.mergeEntities(existing, incoming, level);
+  /**
+   * Perform the actual merge: update existing entity in DB with merged data.
+   * Also updates the digest to match the new l0_raw.
+   */
+  async performMerge(db, existing, incoming, level, similarity) {
+    const merged = await this.mergeEntities(existing, incoming, level);
 
-     // Recompute digest of merged content
-     const newDigest = crypto
-       .createHash('sha256')
-       .update(merged.l0_raw || '')
-       .digest('hex');
+    // Recompute digest of merged content
+    const newDigest = crypto
+      .createHash('sha256')
+      .update(merged.l0_raw || '')
+      .digest('hex');
 
-     // Update metadata with new digest and merged_from info (already in merged.metadata)
-     const metadataJson = JSON.stringify(merged.metadata);
+    // Update metadata with new digest and merged_from info (already in merged.metadata)
+    const metadataJson = JSON.stringify(merged.metadata);
 
-     await db.execute(
-       `UPDATE rel_entities 
+    await db.execute(
+      `UPDATE rel_entities 
         SET l0_raw = ?, l1_summary = ?, l2_insight = ?, confidence = ?, metadata = ?, updated_at = NOW()
         WHERE uri = ?`,
-       [
-         merged.l0_raw,
-         merged.l1_summary,
-         merged.l2_insight,
-         merged.confidence,
-         metadataJson,
-         merged.uri,
-       ]
-     );
+      [
+        merged.l0_raw,
+        merged.l1_summary,
+        merged.l2_insight,
+        merged.confidence,
+        metadataJson,
+        merged.uri,
+      ]
+    );
 
-     // Also log the merge
-     await this.logDedup(db, incoming, existing, level, similarity);
-   }
+    // Also log the merge
+    await this.logDedup(db, incoming, existing, level, similarity);
+  }
 
-   /**
-    * Full dedup pipeline: exact → title → content.
-    * Logs each merge into deduplication_log and performs DB merge.
-    * @param {object} db
-    * @param {Array} entities - incoming extracted entities
-    * @returns {Promise<Array>} deduped entities ready for creation
-    */
-   async dedupAgainstExisting(db, entities) {
-     const deduped = [];
-     for (const ent of entities) {
-       // Layer 1: exact digest match
-       const exactDups = await this.findExactDuplicates(db, ent);
-       if (exactDups.length > 0) {
-         await this.performMerge(db, exactDups[0], ent, 'exact', 1.0);
-         continue;
-       }
+  /**
+   * Full dedup pipeline: exact → title → content.
+   * Logs each merge into deduplication_log and performs DB merge.
+   * @param {object} db
+   * @param {Array} entities - incoming extracted entities
+   * @returns {Promise<Array>} deduped entities ready for creation
+   */
+  async dedupAgainstExisting(db, entities) {
+    const deduped = [];
+    for (const ent of entities) {
+      // Layer 1: exact digest match
+      const exactDups = await this.findExactDuplicates(db, ent);
+      if (exactDups.length > 0) {
+        await this.performMerge(db, exactDups[0], ent, 'exact', 1.0);
+        continue;
+      }
 
-       // Layer 2: title similarity
-       const titleMatches = await this.findTitleMatches(db, ent, 0.9);
-       if (titleMatches.length > 0) {
-         await this.performMerge(
-           db,
-           titleMatches[0].entity,
-           ent,
-           'semantic',
-           titleMatches[0].similarity
-         );
-         continue;
-       }
+      // Layer 2: title similarity
+      const titleMatches = await this.findTitleMatches(db, ent, 0.9);
+      if (titleMatches.length > 0) {
+        await this.performMerge(
+          db,
+          titleMatches[0].entity,
+          ent,
+          'semantic',
+          titleMatches[0].similarity
+        );
+        continue;
+      }
 
-       // Layer 3: content fuzzy (TF-IDF)
-       const contentMatches = await this.findContentSimilar(db, ent, 0.85);
-       if (contentMatches.length > 0) {
-         await this.performMerge(
-           db,
-           contentMatches[0].entity,
-           ent,
-           'fuzzy',
-           contentMatches[0].similarity
-         );
-         continue;
-       }
+      // Layer 3: content fuzzy (TF-IDF)
+      const contentMatches = await this.findContentSimilar(db, ent, 0.85);
+      if (contentMatches.length > 0) {
+        await this.performMerge(
+          db,
+          contentMatches[0].entity,
+          ent,
+          'fuzzy',
+          contentMatches[0].similarity
+        );
+        continue;
+      }
 
-       // No duplicates — keep as new
-       deduped.push(ent);
-     }
-     return deduped;
-   }
+      // No duplicates — keep as new
+      deduped.push(ent);
+    }
+    return deduped;
+  }
 }

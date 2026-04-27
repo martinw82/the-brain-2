@@ -21,6 +21,7 @@ import { fileURLToPath } from 'url';
 import DeduplicationEngine from './deduplicationEngine.js';
 import { logSynthesisAttempt } from './utils/synthesisLogger.js';
 import ContradictionResolver from './contradictionResolver.js';
+import { queueSync } from './utils/tasksMdSync.js';
 // Use the central provider registry to ensure cascade consistency with agent-execute
 import { AI_PROVIDERS } from '../api/_lib/providers.js';
 
@@ -454,7 +455,8 @@ async function createDerivedEntity(db, chat, ent, options, results) {
     const priorityMap = { P0: 'high', P1: 'medium', P2: 'low', P3: 'lowest' };
     const dbPriority = priorityMap[ent.metadata?.priority] || 'medium';
     await db.execute(
-      `INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', NOW())`,
+      `INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, assignee_type, assignee_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'pending', 'human', 'user', NOW())`,
       [taskId, userId, project.projectId, ent.title, ent.content, dbPriority]
     );
     results.auto_approved++;
@@ -817,8 +819,25 @@ export async function runSynthesisWorker(db, options = {}) {
       // --- Create derived entities first (so they have URIs) ---
       const createdEntityInfos = [];
       for (const ent of deduped) {
-        const info = await createDerivedEntity(db, entity, ent, options, results);
-        if (info) createdEntityInfos.push(info);
+        const info = await createDerivedEntity(
+          db,
+          entity,
+          ent,
+          options,
+          results
+        );
+        if (info) {
+          createdEntityInfos.push(info);
+          // If this is an auto-approved Task, trigger a debounced sync to TASKS.md
+          if (info._autoApproved && info.base_type === 'Task') {
+            const syncUserId =
+              entity.user_id || entity.metadata?.user_id || 'system';
+            // Fire-and-forget; errors logged in queueSync
+            queueSync(db, syncUserId).catch((err) => {
+              console.error('Auto-sync after task auto-approve failed:', err);
+            });
+          }
+        }
       }
 
       // --- Contradiction detection (now that entities have URIs) ---
@@ -839,7 +858,7 @@ export async function runSynthesisWorker(db, options = {}) {
       );
 
       // --- Create contradiction records and flag affected new entities ---
-      const newEntityUris = new Set(createdEntityInfos.map(e => e.uri));
+      const newEntityUris = new Set(createdEntityInfos.map((e) => e.uri));
       const affectedNewUris = new Set();
 
       for (const contra of contradictions) {
@@ -852,7 +871,7 @@ export async function runSynthesisWorker(db, options = {}) {
       // Flag affected new entities: set status='pending_review', status_detail='contradiction_flagged'
       // Adjust auto_approved count if a task was auto-approved but now contradicted
       for (const uri of affectedNewUris) {
-        const entInfo = createdEntityInfos.find(e => e.uri === uri);
+        const entInfo = createdEntityInfos.find((e) => e.uri === uri);
         if (!entInfo) continue;
         if (entInfo._autoApproved) {
           results.auto_approved--;
