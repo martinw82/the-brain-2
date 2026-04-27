@@ -122,7 +122,7 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
         ? config.buildUrl(config.baseUrl, entry.model, apiKey)
         : config.baseUrl;
 
-      const res = await fetch(requestUrl, {
+      let res = await fetch(requestUrl, {
         method: 'POST',
         headers: config.headers(apiKey),
         body: JSON.stringify(requestBody),
