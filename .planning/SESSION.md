@@ -1,25 +1,31 @@
-## Session: 2026-04-27 — S2-02: Synthesis Parse Error — Root Cause Identified & Fixed
+## Session: 2026-04-27 — S2-02: Synthesis Parse Error — Diagnostics Enhanced
 
-**Alignment:** COMPLETE — S2-00, S2-01, S2-02 all complete.
+**Alignment:** IN PROGRESS — S2-00, S2-01 complete. S2-02 active.
 
-**Initial problem:** Smart dump Chats failing with `status_detail='parse_error'`. Error details existed in DB (`metadata.llm_raw`, `metadata.parse_error`, `synthesis_audit`) but **synthesis logs not visible** in UI because fetch to `/api/data?resource=synthesis-logs` was missing Authorization header (401).
+**Problem:** Smart dump Chats failing with `status_detail='parse_error'`. LLM returns truncated JSON.
 
-**Infrastructure fixes completed this session:**
+**Infrastructure fixes completed:**
+1. PendingChatCard.jsx & ProviderDiagnostics.jsx — Authorization header for synthesis-logs fetch; inline parse error display
+2. synthesisWorker.js — Enhanced `logPhase()` logging; added chunk purge before re-insert to allow re-synthesis of reset chats
+3. TiDB LIMIT bind incompatibility — fixed in 5+ endpoints
+4. SmartDump preview crash — fixed signature
+5. Rate limit raised 100→200/60s
 
-1. **PendingChatCard.jsx & ProviderDiagnostics.jsx** — Added Authorization header to synthesis-logs fetch; parse error now displayed inline on card
-2. **synthesisWorker.js** — Enhanced `logPhase()` logging; added chunk purge before re-insert to allow re-synthesis of reset chats
-3. **TiDB LIMIT bind incompatibility** — Fixed `ER_WRONG_ARGUMENTS` by replacing `LIMIT ?` with embedded integer literals in 5+ endpoints
-4. **SmartDump preview crash** — Fixed `smartDump.preview` signature mismatch
-5. **Rate limit flooding** — Raised limit from 100 → 200 per 60s; added logging on exceed
+**Diagnostic phase:**
+- Collected parse_error samples (3 failures, 2883–3043 chars). All truncated mid-JSON.
+- Initial suspicion: chunk size (2000) might exceed some providers' output limits
+- Quality constraint: chunk size must remain ≥2000 for synthesis quality
+- **Action:** Enhanced `cascadeLLMCall()` with detailed logging:
+  - Provider and model that succeeded
+  - Response length (chars)
+  - Token usage (input/output tokens) from API response
+  - Stop reason
+  - Chunk index and chat URI
+- This will identify which cascade provider is truncating and why
 
-**Diagnostic & Fix:**
-- Collected parse_error samples from DB (3+ failures). Identified pattern: **LLM output truncation** — responses ~2900-3000 chars were incomplete, missing closing brackets/braces.
-- Root cause: Chunk size `max_chunk_size=2000` chars led to LLM responses exceeding output token limits. Truncation caused `JSON.parse` failures.
-- **Fix applied:** Reduced `max_chunk_size` to 1000 in `src/lib/chunking.js`; added logging of `llm_raw` response length in `src/synthesisWorker.js`; retained existing JSON recovery (fence stripping, trailing comma repair).
+**Current status:** Diagnostics deployed. Awaiting synthesis run to collect provider usage logs. Will adjust cascade order or add high-output providers (NVIDIA, Mistral large, etc.) based on findings. Chunk size restored to 2000 after brief test revert.
 
-**Current status:** All fixes applied and committed. S2-02 is **resolved**. Synthesis should now succeed on previously failed chats after reset. Monitoring: watch for zero new parse_errors on retries.
-
-**Verification pending:** Manual reset of a failed chat and re-synthesis to confirm recovery.
+**Next:** Monitor synthesis logs; identify truncating provider; modify cascade accordingly. S2-02 remains active until truncation eliminated.
 
 ---
 
@@ -31,7 +37,7 @@ Replaced original single-ticket S2 plan (S2-01 only) with comprehensive merged s
 - `.planning/phases/S2-smart-dump-reconciliation/` — created 8 PLAN files (S2-00 through S2-07)
 - `.planning/PHASE_INDEX.md` — expanded S2 section with full sub-phase details; updated S2 status to 8/8 planned
 - `.planning/ROADMAP_V2.md` — added detailed S2 breakdown, new REL types/tables/fields, updated progress table (S2 3/8 complete)
-- `.planning/STATE.md` — updated current position to S2-02 complete
+- `.planning/STATE.md` — updated current position to S2-02 (in progress)
 
 **Key specification changes from original S2:**
 - Phase 0 added (pre-sprint tidy up: schema lock, brain-capture fix, notes-extract deprecation, migration, API wrapper, TASKS.md decoupling)
@@ -62,10 +68,10 @@ All new code passes `npm run build` and lint.
 
 ## Next Steps
 
-- Begin S2-03 (deduplication UI integration & contradiction resolution modal)
-- Polish ReviewTab project/tag editing inline
-- Add export/import for review queue
-- Update .planning/CHRONOLOGICAL.md and .planning/STATE.md after S2-03 completion
+- Monitor synthesis logs to identify truncating provider
+- Adjust cascade order or add high-output providers (NVIDIA, Mistral large)
+- Re-test with failed chats after cascade change
+- Then proceed to S2-03 (deduplication UI integration & contradiction resolution modal)
 
 ---
 

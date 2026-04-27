@@ -146,33 +146,48 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ## 🔴 OPEN ITEMS
 
-### ✅ S2-02: Synthesis parse error — RESOLVED
+### 🔴 S2-02: Synthesis parse errors — investigating (2026-04-27)
 
-**Opened:** 2026-04-27 | **Resolved:** 2026-04-27
+**Opened:** 2026-04-27 | **Status:** ACTIVE (diagnostics enhanced, provider identification pending)
 
-**Root cause:**
-LLM output truncation during synthesis. Chunk size `max_chunk_size=2000` chars produced content that caused the LLM to generate responses exceeding its output token limit (~3000 chars). The LLM response was truncated mid-JSON, causing `JSON.parse` to fail with errors like "Expected ',' or ']' after array element".
+**Problem:**
+- Smart dump chats (status=pending_synthesis) fail during LLM synthesis with `status_detail='parse_error'`
+- User reports multiple chats returning "error_parsing"/"parse_error"
+- Diagnostic data captured: `metadata.llm_raw` (full LLM response), `metadata.parse_error`, `synthesis_audit`, `synthesis_logs`
 
-**Diagnostic evidence:**
-- Queried `parse_error` chats; retrieved full `llm_raw` from DB.
-- Sampled 3 failures (2883–3043 chars). All were incomplete: `rel_entities` or `relationships` arrays not closed.
-- Error patterns: `Unexpected end of JSON input`, `Unterminated string`, `Expected double-quoted property name`.
+**Infrastructure fixes completed earlier:**
+- Synthesis logs visible in Info modal (auth header fixed)
+- Parse errors shown inline on PendingChatCard
+- TiDB LIMIT bind issues fixed across endpoints
+- SmartDump preview crash fixed
+- Duplicate chunk on re-synthesis fixed
+- Rate limit raised to 200/60s
 
-**Fix applied:**
-1. Reduced chunk size from 2000 → 1000 characters in `src/lib/chunking.js` (`CHUNK_CONFIG.text.max_chunk_size`). Smaller input chunks yield smaller LLM responses that fit within token limits.
-2. Added diagnostic logging of `llm_raw` response length in `src/synthesisWorker.js` to monitor response sizes for future regressions.
-3. Existing JSON recovery (markdown fence stripping, trailing comma repair) retained.
+**Diagnostic work:**
+- Collected parse_error samples (3+ failures, lengths 2883–3043 chars)
+- Identified pattern: **LLM output truncation** — JSON incomplete, missing closing brackets
+- Initial hypothesis: chunk size (2000 chars) may exceed some providers' output limits
+- **Quality constraint:** Chunk size must remain ≥2000 chars for synthesis quality
 
-**Files modified:**
-- `src/lib/chunking.js`
-- `src/synthesisWorker.js`
+**Enhanced diagnostics deployed:**
+- Added detailed logging to `cascadeLLMCall()` in `src/synthesisWorker.js`:
+  - Provider and model that succeeded
+  - Response length (characters)
+  - Token usage (input_tokens, output_tokens) from API response
+  - Stop reason
+  - Chunk index and chat URI
+- This will identify which provider in the cascade is truncating and why
 
-**Verification plan:**
-- Reset a failed chat: `UPDATE rel_entities SET status='pending_synthesis', status_detail='captured', metadata=JSON_REMOVE(metadata, '$.parse_error') WHERE uri='chat:...';`
-- Trigger synthesis via UI "Process Now" or API.
-- Confirm entities extracted successfully; `synthesis_audit` shows success outcomes; `parse_error` no longer occurs for retried chats.
+**Next:**
+1. Monitor logs after next synthesis run to see which provider produced the response
+2. Check output token count vs provider's advertised limits
+3. If provider-specific output cap is the bottleneck:
+   - Either increase required output tokens in request (some respect `max_tokens`)
+   - Or reorder cascade to prioritize providers with larger output windows
+   - Or add new high-output providers (NVIDIA, Mistral large, etc.)
+4. Re-test with failed chats after cascade adjustment
 
-**Evidence:** Code changes committed; manual verification recommended.
+**Blocks:** None — instrumentation in place, awaiting runtime data.
 
 ---
 

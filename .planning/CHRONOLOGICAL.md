@@ -2070,14 +2070,14 @@ During testing, two additional blockers discovered and resolved:
 - ✅ **Synthesis logs** visible in Info modal (auth header fixed)
 - ✅ **Re-synthesis** of manually reset chats works (chunk duplicate cleared)
 - ✅ **TiDB LIMIT** compatibility fixed across all affected endpoints
-- ✅ **Parse error root cause identified:** LLM output truncation due to oversized input chunks (2000 chars)
-- ✅ **Fix applied:** Reduced chunk size to 1000 chars in `src/lib/chunking.js`; added llm_raw length logging in `src/synthesisWorker.js`; existing JSON recovery retained
-- ✅ **S2-02 resolved.** All work for S2-02 complete. Ready to begin S2-03.
+- ⏳ **Parse error root cause** — identified as LLM output truncation, but exact provider/cause not yet confirmed
+- 🔧 **Diagnostics enhanced** — Added detailed logging to `cascadeLLMCall()` to capture provider, model, response length, token usage, and stop reason. This will identify which cascade provider is truncating and why.
+- Chunk size remains at **2000 chars** (quality constraint). No degradation without confirmed provider limit evidence.
 
 **Total files modified this session:** 11
 - `src/components/SmartDumpPanel/PendingChatCard.jsx`
 - `src/components/ProviderDiagnostics.jsx`
-- `src/synthesisWorker.js`
+- `src/synthesisWorker.js` (2x: logging enhancement + cascade diagnostics)
 - `src/api.js`
 - `api/_lib/handlers/smartDumpPreview.js`
 - `api/_lib/handlers/synthesisLogs.js`
@@ -2085,10 +2085,10 @@ During testing, two additional blockers discovered and resolved:
 - `api/projects.js`
 - `api/_lib/handlers/sessions.js`
 - `api/_lib/trustLadder.js`
-- `src/lib/chunking.js`
+- `src/lib/chunking.js` (no change — restored to 2000 after test)
 
 **Build & Lint:** All changes pass `npm run build`. Lint errors are pre-existing and unrelated.
 
-**Next:** Manual verification — reset a failed chat and re-synthesize to confirm parse_error eliminated. Then proceed to S2-03 (deduplication UI integration & contradiction resolution modal).
+**Next:** Monitor synthesis logs after next run to see which provider succeeded, its output token count, and stop reason. Use that data to adjust cascade order or add high-output providers (NVIDIA, Mistral large, etc.). S2-02 remains active until truncation eliminated.
 
-_Last updated: 2026-04-27 (resolved — fix applied)_
+_Last updated: 2026-04-27 (diagnostics deployed, awaiting runtime data)_

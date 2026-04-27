@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-27T23:55:00+08:00'
-  last_activity: 2026-04-27 — S2-02 debugging complete. Root cause: LLM output truncation due to chunk size. Fix applied: reduced chunk size (2000→1000) and added logging. S2-02 resolved. Moving to S2-03.
+last_updated: '2026-04-28T00:30:00+08:00'
+  last_activity: 2026-04-27 — S2-02 diagnostics enhanced with provider-level logging. Truncation root cause not yet confirmed; awaiting runtime data to identify which cascade provider is limiting output. Chunk size maintained at 2000. S2-02 still IN PROGRESS.
 
 ## Current Position
 
-Phase: S2-02 — SmartDumpPanel UI ✅ COMPLETE
-Status: S2-00, S2-01, S2-02 all complete. S2-02 debugging finished — parse errors caused by truncation fixed by reducing chunk size. See `.planning/phases/S2-smart-dump-reconciliation/` for details.
+Phase: S2-02 — SmartDumpPanel UI ▶️ DEBUGGING PARSE_ERROR
+Status: S2-00 and S2-01 complete. S2-02 infrastructure complete. **Current focus:** Identify which provider is truncating LLM output. Enhanced cascade logging deployed to capture provider, model, token usage, and response length. Awaiting runtime data to adjust cascade. See `.planning/phases/S2-smart-dump-reconciliation/S2-02-debug-parse_error.md` for full plan.
 
 ### Completed Phases
 
@@ -30,7 +30,7 @@ Status: S2-00, S2-01, S2-02 all complete. S2-02 debugging finished — parse err
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
 **Started:** S2-02 implementation begun (2026-04-26)
-**Next:** Begin S2-03 — Deduplication & Contradiction Engine
+**Next:** Continue S2-02 — identify truncating provider via enhanced cascade logs; adjust cascade order or add high-output providers; validate fix on failed chats.
 
 #### S2 Phase Plan Summary
 
@@ -38,7 +38,7 @@ Status: S2-00, S2-01, S2-02 all complete. S2-02 debugging finished — parse err
 | --------- | ---------------------------------------------------------- | ------------ |
 | S2-00     | Phase 0: Pre-Sprint Tidy Up — Schema Lock & Intake Unification | ✅ COMPLETE |
 | S2-01     | Synthesis Worker v3 — The Engine                                 | ✅ COMPLETE |
-| S2-02     | SmartDumpPanel UI                                                 | ✅ COMPLETE |
+| S2-02     | SmartDumpPanel UI                                                 | ▶️ IN PROGRESS |
 | S2-03     | Deduplication & Contradiction Engine                       | ⏳ Pending   |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ⏳ Pending   |
 | S2-05     | Hub & Global Integration                                   | ⏳ Pending   |
