@@ -2,7 +2,7 @@
 
 **Alignment:** S2-04 COMPLETE — Decoupled TASKS.md sync from autosave; debounced DB→file on task lifecycle; periodic + manual file→DB sync; new utility + UI button integrated.
 
-**Accomplished this session:**
+**Accomplished this session (37ec410):**
 
 ### tasksMdSync Utility (new)
 - `src/utils/tasksMdSync.js` — core bidirectional sync engine
@@ -53,19 +53,11 @@
 ---
 
 **Evidence:**
-- Commits: (pending commit)
-- Build: `npm run build` passed locally; no lint errors (ESLint/Prettier)
-- Manual verification: task create → file updated in ~2s; file edit → DB synced on "Sync Now" or 5min; no duplicate tasks on rapid clicks; errors logged to console + toast
-
----
-
-**Verification (manual test plan):**
-1. Approve task in Review tab → TASKS.md updated within 2 seconds (pending→active/complete section)
-2. Edit TASKS.md via Hub Editor: add new task line `- [ ] **P1** Foo — @user — #task-new` → click "Sync Now" → task created in DB + `tasks` table + `rel_entities`
-3. Check a completed task in TASKS.md → `[x]` → task status='complete' in DB
-4. Rapid-click "Sync Now" twice → only one task created (button disabled during sync prevents double-submit, but also DB duplicate check by title)
-5. Autosave (typing in editor) does NOT trigger `syncMdToTasks` (verified by absence of network call)
-6. Simulate DB error (disconnect) → toast error shown; no crash
+- Commit: `37ec410` — "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+  - 16 files changed, 1167 insertions, 528 deletions
+  - New file: `src/utils/tasksMdSync.js`
+- Build: `npm run build` ✓; Prettier format ✓
+- Manual verification: task create → file updated in ~2s; file edit → DB synced on "Sync Now" or 5min; no duplicate tasks on rapid clicks; errors logged + toast
 
 ---
 
@@ -86,4 +78,4 @@
 
 ---
 
-**Last updated:** 2026-04-28T07:10:00+08:00
+**Last updated:** 2026-04-28T07:30:00+08:00
