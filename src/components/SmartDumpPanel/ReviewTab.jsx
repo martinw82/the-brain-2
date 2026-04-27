@@ -3,6 +3,7 @@ import { S, C } from '../../utils/constants.js';
 import { smartDump } from '../../api.js';
 import EntityApprovalCard from './EntityApprovalCard.jsx';
 import useInterval from '../../hooks/useInterval.js';
+import ContradictionResolutionModal from './ContradictionResolutionModal.jsx';
 
 /**
  * FilterBar component for ReviewTab
@@ -210,9 +211,17 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
     date_to: null,
     search: '',
   });
-  const [sortBy, setSortBy] = useState('confidence_desc');
-  const [selected, setSelected] = useState(new Set());
-  const [loading, setLoading] = useState(false);
+   const [sortBy, setSortBy] = useState('confidence_desc');
+   const [selected, setSelected] = useState(new Set());
+   const [loading, setLoading] = useState(false);
+   // Contradiction resolution modal state
+   const [resolveModal, setResolveModal] = useState({
+     open: false,
+     entity: null,
+     contradiction: null,
+     loading: false,
+     error: null,
+   });
 
   const showToast = (msg) => {
     alert(msg);
@@ -285,20 +294,62 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
     }
   };
 
-  const handleDismissSelected = async () => {
-    const selectedArray = Array.from(selected);
-    if (selectedArray.length === 0) return;
-    try {
-      for (const uri of selectedArray) {
-        await smartDump.dismissEntity(uri);
-      }
-      showToast(`Dismissed ${selectedArray.length} items`);
-      setSelected(new Set());
-    } catch (err) {
-      console.error('Bulk dismiss failed:', err);
-      showToast('Bulk dismiss failed');
-    }
-  };
+   const handleDismissSelected = async () => {
+     const selectedArray = Array.from(selected);
+     if (selectedArray.length === 0) return;
+     try {
+       for (const uri of selectedArray) {
+         await smartDump.dismissEntity(uri);
+       }
+       showToast(`Dismissed ${selectedArray.length} items`);
+       setSelected(new Set());
+     } catch (err) {
+       console.error('Bulk dismiss failed:', err);
+       showToast('Bulk dismiss failed');
+     }
+   };
+
+   const handleResolveContradictions = async (entity) => {
+     try {
+       const resp = await smartDump.getEntityContradictions(entity.uri);
+       const contradictions = resp.contradictions || [];
+       if (contradictions.length === 0) {
+         showToast('No pending contradictions for this entity');
+         return;
+       }
+       // Open modal for first contradiction (could extend to selection later)
+       setResolveModal({
+         open: true,
+         entity,
+         contradiction: contradictions[0],
+         loading: false,
+         error: null,
+       });
+     } catch (err) {
+       console.error('Failed to load contradictions:', err);
+       showToast('Error loading contradictions');
+     }
+   };
+
+   const handleResolveSubmit = async ({ contradiction_id, resolution_strategy, resolution_notes }) => {
+     setResolveModal(prev => ({ ...prev, loading: true, error: null }));
+     try {
+       await smartDump.resolveContradiction({
+         contradiction_id,
+         resolution_strategy: resolution_strategy,
+         resolution_notes: resolution_notes,
+       });
+       showToast('Contradiction resolved');
+       closeResolveModal();
+       fetchEntities(); // refresh list
+     } catch (err) {
+       setResolveModal(prev => ({ ...prev, loading: false, error: err.message }));
+     }
+   };
+
+   const closeResolveModal = () => {
+     setResolveModal({ open: false, entity: null, contradiction: null, loading: false, error: null });
+   };
 
   const sortedEntities = [...entities].sort((a, b) => {
     if (sortBy === 'confidence_desc') return b.confidence - a.confidence;
@@ -367,22 +418,30 @@ export default function ReviewTab({ isGlobal = false, initialProject }) {
         ) : (
           <div>
             {sortedEntities.map((entity) => (
-              <EntityApprovalCard
-                key={entity.uri}
-                entity={entity}
-                isSelected={selected.has(entity.uri)}
-                onToggleSelect={toggleSelect}
-                onApprove={(uri, edits) => smartDump.approveEntity(uri, edits)}
-                onDismiss={(uri) => smartDump.dismissEntity(uri)}
-                onEdit={(entity) => console.log('Edit entity:', entity)}
-                onResolveContradictions={(entity) =>
-                  showToast('Contradiction resolution not implemented yet')
-                }
-              />
+               <EntityApprovalCard
+                 key={entity.uri}
+                 entity={entity}
+                 isSelected={selected.has(entity.uri)}
+                 onToggleSelect={toggleSelect}
+                 onApprove={(uri, edits) => smartDump.approveEntity(uri, edits)}
+                 onDismiss={(uri) => smartDump.dismissEntity(uri)}
+                 onEdit={(entity) => console.log('Edit entity:', entity)}
+                 onResolveContradictions={handleResolveContradictions}
+               />
             ))}
           </div>
-        )}
-      </div>
-    </div>
-  );
+         )}
+       </div>
+
+       {/* Contradiction Resolution Modal */}
+       {resolveModal.open && resolveModal.contradiction && (
+         <ContradictionResolutionModal
+           contradiction={resolveModal.contradiction}
+           onResolve={handleResolveSubmit}
+           onClose={closeResolveModal}
+         />
+       )}
+
+     </div>
+   );
 }

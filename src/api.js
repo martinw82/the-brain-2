@@ -428,13 +428,20 @@ export const smartDump = {
   dismissEntity: (uri) =>
     post(`${BASE}/api/data?resource=rel-approve`, { action: 'dismiss', uri }),
 
-  // Preview extraction without creating entities
-  preview: (body) => post(`${BASE}/api/data?resource=smart-dump-preview`, body),
+   // Preview extraction without creating entities
+   preview: (body) => post(`${BASE}/api/data?resource=smart-dump-preview`, body),
 
-  // Check for duplicates before finalizing
-  runDedupCheck: (entity) =>
-    post(`${BASE}/api/data?resource=dedup-check`, { entity }),
-};
+   // Get full entity details by URI
+   getEntity: (uri) => get(`${BASE}/api/data?resource=entity&uri=${encodeURIComponent(uri)}`),
+
+   // Get pending contradictions for an entity
+   getEntityContradictions: (uri) =>
+     get(`${BASE}/api/data?resource=entity-contradictions&uri=${encodeURIComponent(uri)}`),
+
+   // Resolve a contradiction
+   resolveContradiction: (data) =>
+     post(`${BASE}/api/data?resource=resolve-contradiction`, data),
+ };
 
 // ── LINKS ─────────────────────────────────────────────────────
 export const links = {

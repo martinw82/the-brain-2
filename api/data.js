@@ -66,10 +66,11 @@ import handleIntegrations from './_lib/handlers/integrations.js';
 import handleNotes from './_lib/handlers/notes.js';
 import handleSynthesisLogs from './_lib/handlers/synthesisLogs.js';
 import handleRelApprove from './_lib/handlers/relApprove.js';
-import handleSmartDumpPreview from './_lib/handlers/smartDumpPreview.js';
-import handleRunSynthesis from './_lib/handlers/runSynthesis.js';
-import handleProviders from './provider-diagnostics.js';
-import { initStartup } from './_lib/startup.js';
+ import handleSmartDumpPreview from './_lib/handlers/smartDumpPreview.js';
+ import handleRunSynthesis from './_lib/handlers/runSynthesis.js';
+ import handleProviders from './provider-diagnostics.js';
+ import { handleEntityContradictions, handleResolveContradiction } from './_lib/handlers/contradictions.js';
+ import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
@@ -245,10 +246,14 @@ const HANDLERS = {
   // rel actions
   'rel-approve': handleRelApprove,
 
-  // smart dump
-  'smart-dump-preview': handleSmartDumpPreview,
+   // smart dump
+   'smart-dump-preview': handleSmartDumpPreview,
 
-  // sessions group
+   // contradictions
+   'entity-contradictions': handleEntityContradictions,
+   'resolve-contradiction': handleResolveContradiction,
+
+   // sessions group
   sessions: handleSessions,
   comments: handleSessions,
   'daily-checkins': handleSessions,

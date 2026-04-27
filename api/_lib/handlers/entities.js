@@ -768,62 +768,123 @@ export default async function handleEntities(
       );
     }
 
-     // GET: Query rel entities
-     if (req.method === 'GET') {
-       const { status, type, tag, q, limit = 50 } = req.query;
-       let query = 'SELECT * FROM rel_entities WHERE 1=1';
-       const params = [];
+      // GET: Query rel entities
+      if (req.method === 'GET') {
+        const { status, type, tag, q, limit = 50, uri } = req.query;
+        // Single entity fetch by URI
+        if (uri) {
+          const [[entity]] = await db.execute(
+            `SELECT r.*,
+              (SELECT COUNT(*) FROM entity_contradictions 
+                WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                  AND resolution_status = 'pending') AS contradiction_count
+             FROM rel_entities r WHERE r.uri = ?`,
+            [uri]
+          );
+          if (!entity) return err(res, 'Entity not found', 404);
+          entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+          return ok(res, { entity });
+        }
 
-       if (status) {
-         query += ' AND status = ?';
-         params.push(status);
-       }
-       if (type && type !== 'all') {
-         query += ' AND type = ?';
-         params.push(type);
-       }
-       if (q) {
-         query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
-         params.push(`%${q}%`, `%${q}%`);
-       }
+        let query = `
+          SELECT 
+            r.*,
+            (SELECT COUNT(*) FROM entity_contradictions 
+              WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                AND resolution_status = 'pending') AS contradiction_count
+          FROM rel_entities r
+          WHERE 1=1`;
+        const params = [];
 
-      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-      query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
+        if (status) {
+          query += ' AND r.status = ?';
+          params.push(status);
+        }
+        if (type && type !== 'all') {
+          query += ' AND r.type = ?';
+          params.push(type);
+        }
+        if (tag) {
+          query += ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
+          params.push(tag);
+        }
+        if (q) {
+          query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
+          params.push(`%${q}%`, `%${q}%`);
+        }
 
-      const [rows] = await db.execute(query, params);
+        const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
+        query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
 
-      return ok(res, { entities: rows, count: rows.length });
-    }
+        const [rows] = await db.execute(query, params);
+
+        // Add has_contradiction flag for UI convenience
+        for (const r of rows) {
+          r.has_contradiction = (r.contradiction_count || 0) > 0;
+        }
+
+        return ok(res, { entities: rows, count: rows.length });
+      }
   }
 
-   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-   if (resource === 'entity') {
-     if (req.method === 'GET') {
-       const { status, type, tag, q, limit = 50 } = req.query;
-       let query = 'SELECT * FROM rel_entities WHERE 1=1';
-       const params = [];
+    // ── ENTITY (alias for rel_entities) ─────────────────────────────────
+    if (resource === 'entity') {
+      if (req.method === 'GET') {
+        const { status, type, tag, q, limit = 50, uri } = req.query;
+        // Single entity by URI
+        if (uri) {
+          const [[entity]] = await db.execute(
+            `SELECT r.*,
+              (SELECT COUNT(*) FROM entity_contradictions 
+                WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                  AND resolution_status = 'pending') AS contradiction_count
+             FROM rel_entities r WHERE r.uri = ?`,
+            [uri]
+          );
+          if (!entity) return err(res, 'Entity not found', 404);
+          entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+          return ok(res, { entity });
+        }
 
-       if (status) {
-         query += ' AND status = ?';
-         params.push(status);
+        let query = `
+          SELECT 
+            r.*,
+            (SELECT COUNT(*) FROM entity_contradictions 
+              WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                AND resolution_status = 'pending') AS contradiction_count
+          FROM rel_entities r
+          WHERE 1=1`;
+        const params = [];
+
+        if (status) {
+          query += ' AND r.status = ?';
+          params.push(status);
+        }
+        if (type && type !== 'all') {
+          query += ' AND r.type = ?';
+          params.push(type);
+        }
+        if (tag) {
+          query += ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
+          params.push(tag);
+        }
+        if (q) {
+          query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
+          params.push(`%${q}%`, `%${q}%`);
+        }
+
+       const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
+       query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
+
+       const [rows] = await db.execute(query, params);
+
+       for (const r of rows) {
+         r.has_contradiction = (r.contradiction_count || 0) > 0;
        }
-       if (type && type !== 'all') {
-         query += ' AND type = ?';
-         params.push(type);
-       }
-       if (q) {
-         query += ' AND (l1_summary LIKE ? OR metadata LIKE ?)';
-         params.push(`%${q}%`, `%${q}%`);
-       }
 
-      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-      query += ` ORDER BY created_at DESC LIMIT ${limitVal}`;
-
-      const [rows] = await db.execute(query, params);
-
-      return ok(res, { entities: rows, count: rows.length });
-    }
-  }
+       return ok(res, { entities: rows, count: rows.length });
+     }
+   }
 
   // ── SMART DUMP ─────────────────────────────────────────────────
   if (resource === 'smart-dump') {

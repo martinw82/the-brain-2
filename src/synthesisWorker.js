@@ -433,7 +433,7 @@ async function createDerivedEntity(db, chat, ent, options, results) {
   // Ensure required fields exist; skip entity if title missing
   if (!ent.title || ent.title.trim().length === 0) {
     console.warn(`[Synthesis] Entity missing title, skipping:`, ent);
-    return;
+    return null;
   }
   const confidence = ent.confidence || 0.5;
   const baseType = ent.base_type || 'Note';
@@ -520,6 +520,21 @@ async function createDerivedEntity(db, chat, ent, options, results) {
       [entUri, project.projectUri]
     );
   }
+
+  // Return info for contradiction handling
+  return {
+    uri: entUri,
+    title: ent.title,
+    content: ent.content,
+    base_type: baseType,
+    domain: ent.domain || project.domain || 'general',
+    confidence,
+    metadata: {
+      project_uri: project.projectUri,
+      priority: ent.metadata?.priority,
+    },
+    _autoApproved: autoApprove,
+  };
 }
 
 async function createContradictionEntity(db, chat, contra) {
@@ -799,10 +814,17 @@ export async function runSynthesisWorker(db, options = {}) {
         }
       );
 
-      // Contradiction detection
+      // --- Create derived entities first (so they have URIs) ---
+      const createdEntityInfos = [];
+      for (const ent of deduped) {
+        const info = await createDerivedEntity(db, entity, ent, options, results);
+        if (info) createdEntityInfos.push(info);
+      }
+
+      // --- Contradiction detection (now that entities have URIs) ---
       const contradictions = await contradictionResolver.detectContradictions(
         db,
-        deduped,
+        createdEntityInfos,
         entity
       );
       results.contradictions_detected += contradictions.length;
@@ -813,12 +835,36 @@ export async function runSynthesisWorker(db, options = {}) {
         'contradiction',
         `Detected ${contradictions.length} contradictions`,
         Date.now() - entityStart,
-        {
-          contradictionCount: contradictions.length,
-        }
+        { contradictionCount: contradictions.length }
       );
 
-      // Finalize Chat
+      // --- Create contradiction records and flag affected new entities ---
+      const newEntityUris = new Set(createdEntityInfos.map(e => e.uri));
+      const affectedNewUris = new Set();
+
+      for (const contra of contradictions) {
+        await createContradictionEntity(db, entity, contra);
+        const { entity_a_uri: aUri, entity_b_uri: bUri } = contra;
+        if (newEntityUris.has(aUri)) affectedNewUris.add(aUri);
+        if (newEntityUris.has(bUri)) affectedNewUris.add(bUri);
+      }
+
+      // Flag affected new entities: set status='pending_review', status_detail='contradiction_flagged'
+      // Adjust auto_approved count if a task was auto-approved but now contradicted
+      for (const uri of affectedNewUris) {
+        const entInfo = createdEntityInfos.find(e => e.uri === uri);
+        if (!entInfo) continue;
+        if (entInfo._autoApproved) {
+          results.auto_approved--;
+          results.review_required++;
+        }
+        await db.execute(
+          `UPDATE rel_entities SET status = 'pending_review', status_detail = 'contradiction_flagged' WHERE uri = ?`,
+          [uri]
+        );
+      }
+
+      // --- Finalize Chat status and summaries (include contradiction insights) ---
       const finalL1 = generateL1FromChunkSummaries(chunkSummaries);
       const finalL2 = generateL2Insights(chunkInsights, contradictions);
 
@@ -826,16 +872,6 @@ export async function runSynthesisWorker(db, options = {}) {
         `UPDATE rel_entities SET status = 'complete', status_detail = 'llm_synthesis', l1_summary = ?, l2_insight = ?, confidence = 1.0 WHERE uri = ?`,
         [finalL1, finalL2, entity.uri]
       );
-
-      // Create derived entities
-      for (const ent of deduped) {
-        await createDerivedEntity(db, entity, ent, options, results);
-      }
-
-      // Create contradiction records
-      for (const contra of contradictions) {
-        await createContradictionEntity(db, entity, contra);
-      }
 
       await logPhase(
         db,
