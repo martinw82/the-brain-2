@@ -17,7 +17,9 @@ import { chunkText } from './lib/chunking.js';
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import DeduplicationEngine from './deduplicationEngine.js';
+import { logSynthesisAttempt } from './utils/synthesisLogger.js';
 import ContradictionResolver from './contradictionResolver.js';
 // Use the central provider registry to ensure cascade consistency with agent-execute
 import { AI_PROVIDERS } from '../api/_lib/providers.js';
@@ -134,42 +136,92 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
         body: JSON.stringify(requestBody),
       });
 
-      if (!res.ok) throw new Error(`${entry.provider} ${res.status}`);
+      if (!res.ok) {
+        logSynthesisAttempt({
+          phase: 'attempt',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          error: `HTTP ${res.status}`,
+          isValid: false,
+        });
+        throw new Error(`${entry.provider} ${res.status}`);
+      }
 
       const data = await res.json();
       const parsed = config.parseResponse(data);
 
       if (!parsed.content || parsed.content.trim().length === 0) {
+        logSynthesisAttempt({
+          phase: 'attempt',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          error: 'Empty content',
+          isValid: false,
+        });
         throw new Error('Empty content in response');
       }
 
-      // Validate: attempt to parse as JSON before accepting.
-      // If invalid, continue to next provider in cascade.
+      // Attempt JSON validation before accepting
       let jsonObj;
       try {
         jsonObj = JSON.parse(parsed.content);
       } catch (e) {
+        const snippet = parsed.content.slice(0, 100);
+        logSynthesisAttempt({
+          phase: 'invalid_json',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          responseLength: parsed.content.length,
+          inputTokens: parsed.usage?.input_tokens,
+          outputTokens: parsed.usage?.output_tokens,
+          stopReason: parsed.stopReason,
+          snippet,
+          error: 'JSON parse failed',
+          isValid: false,
+        });
         console.log(
           `[Synthesis] ⚠️ ${entry.provider}/${entry.model} returned invalid JSON — trying next provider.`
         );
-        // Log a snippet for debugging
-        console.log(`[Synthesis]   snippet: ${parsed.content.slice(0, 80)}...`);
+        console.log(`[Synthesis]   snippet: ${snippet}...`);
         throw new Error('Invalid JSON from provider');
       }
 
-      // Optional: sanity-check required keys exist (defensive)
+      // Sanity-check required fields
       if (
         !jsonObj.l1_summary ||
         !jsonObj.rel_entities ||
         !jsonObj.relationships
       ) {
+        logSynthesisAttempt({
+          phase: 'invalid_json',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          responseLength: parsed.content.length,
+          inputTokens: parsed.usage?.input_tokens,
+          outputTokens: parsed.usage?.output_tokens,
+          stopReason: parsed.stopReason,
+          error: 'Missing required fields',
+          isValid: false,
+        });
         console.log(
-          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} JSON missing fields — trying next provider.`
+          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} JSON missing required fields — trying next provider.`
         );
         throw new Error('JSON missing required fields');
       }
 
-      // Success: valid JSON with required structure
+      // Success — valid JSON
       const usageInfo = parsed.usage
         ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
         : 'no-usage';
@@ -183,13 +235,42 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
             : '')
       );
 
+      logSynthesisAttempt({
+        phase: 'success',
+        chatUri:
+          typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+        chunkIndex,
+        provider: entry.provider,
+        model: entry.model,
+        responseLength: responseLen,
+        inputTokens: parsed.usage?.input_tokens,
+        outputTokens: parsed.usage?.output_tokens,
+        stopReason,
+        isValid: true,
+      });
+
       return parsed.content;
     } catch (e) {
+      // Log attempt failure (already logged above per failure type; avoid double-piling for HTTP/empty/invalid)
+      // Just log to console for provider errors not already logged
+      const errorMsg = e.message;
+      // Only console-log here; file logging already done at point of failure above
       console.log(
-        `[Synthesis] ${entry.provider} (${entry.model}) error: ${e.message}`
+        `[Synthesis] ${entry.provider} (${entry.model}) error: ${errorMsg}`
       );
     }
   }
+
+  // All providers failed — log final failure
+  logSynthesisAttempt({
+    phase: 'all_failed',
+    chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+    chunkIndex,
+    provider: 'cascade',
+    model: 'all',
+    error: 'All LLM providers failed for this chunk',
+    isValid: false,
+  });
 
   throw new Error('All LLM providers failed');
 }
