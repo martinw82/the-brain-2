@@ -91,7 +91,7 @@ const FREE_CASCADE = [
   { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
 ];
 
-async function cascadeLLMCall(prompt) {
+async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
   const settings = { model: null, max_tokens: 4000, temperature: 0.1 };
 
@@ -137,8 +137,25 @@ async function cascadeLLMCall(prompt) {
       const data = await res.json();
       const parsed = config.parseResponse(data);
 
-      if (parsed.content) return parsed.content;
-      throw new Error('Empty content in response');
+      if (!parsed.content || parsed.content.trim().length === 0) {
+        throw new Error('Empty content in response');
+      }
+
+      // Diagnostic: log provider, model, token usage, response length
+      const usageInfo = parsed.usage
+        ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
+        : 'no-usage';
+      const stopReason = parsed.stopReason || 'unknown';
+      const responseLen = parsed.content.length;
+      console.log(
+        `[Synthesis] LLM ${entry.provider}/${entry.model} ` +
+          `→ ${responseLen} chars, ${usageInfo}, stop=${stopReason}` +
+          (chatUri !== undefined
+            ? ` | chat=${chatUri.substr(0, 12)} chunk=${chunkIndex}`
+            : '')
+      );
+
+      return parsed.content;
     } catch (e) {
       console.log(
         `[Synthesis] ${entry.provider} (${entry.model}) error: ${e.message}`
@@ -481,7 +498,7 @@ export async function runSynthesisWorker(db, options = {}) {
 
         let llmResult;
         try {
-          llmResult = await aiCall(prompt);
+          llmResult = await aiCall(prompt, entity.uri, i);
           console.log(
             `[Synthesis] LLM response received for chunk ${i}, length: ${llmResult.length} chars`
           );
