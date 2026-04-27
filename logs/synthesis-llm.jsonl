@@ -2,3 +2,18 @@
 {"ts":"2026-04-27T15:33:44.509Z","phase":"success","chatUri":"chat:capture-1777239","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","responseLength":4527,"inputTokens":1247,"outputTokens":1406,"stopReason":"unknown","isValid":true}
 {"ts":"2026-04-27T15:33:58.322Z","phase":"success","chatUri":"chat:capture-1777239","chunkIndex":2,"provider":"kilocode","model":"kilo-auto/free","responseLength":4441,"inputTokens":1080,"outputTokens":1587,"stopReason":"unknown","isValid":true}
 {"ts":"2026-04-27T15:34:08.022Z","phase":"success","chatUri":"chat:capture-1777239","chunkIndex":3,"provider":"kilocode","model":"kilo-auto/free","responseLength":3974,"inputTokens":790,"outputTokens":1087,"stopReason":"unknown","isValid":true}
+{"ts":"2026-04-27T17:44:33.682Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"kilocode","model":"bytedance-seed/dola-seed-2.0-pro:free","error":"HTTP 404","isValid":false}
+{"ts":"2026-04-27T17:44:33.746Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:44:33.959Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:44:34.163Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"kilocode","model":"elephant-alpha","error":"HTTP 401","isValid":false}
+{"ts":"2026-04-27T17:44:35.051Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","error":"HTTP 429","isValid":false}
+{"ts":"2026-04-27T17:44:35.392Z","phase":"attempt","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"openrouter","model":"meta-llama/llama-3.3-70b-instruct:free","error":"HTTP 401","isValid":false}
+{"ts":"2026-04-27T17:44:35.392Z","phase":"all_failed","chatUri":"chat:capture-1777311","chunkIndex":0,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}
+{"ts":"2026-04-27T17:49:25.977Z","phase":"success","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","responseLength":6177,"inputTokens":1191,"outputTokens":2014,"stopReason":"unknown","isValid":true}
+{"ts":"2026-04-27T17:49:27.207Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","error":"HTTP 429","isValid":false}
+{"ts":"2026-04-27T17:49:27.208Z","phase":"all_failed","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}
+{"ts":"2026-04-27T17:51:01.578Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:51:23.265Z","phase":"success","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","responseLength":8455,"inputTokens":1191,"outputTokens":2854,"stopReason":"unknown","isValid":true}
+{"ts":"2026-04-27T17:51:23.979Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:51:24.520Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","error":"HTTP 429","isValid":false}
+{"ts":"2026-04-27T17:51:24.520Z","phase":"all_failed","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}

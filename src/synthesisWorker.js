@@ -77,32 +77,19 @@ const AUTO_APPROVE_THRESHOLDS = {
 };
 
 // ── LLM CASCADE ─────────────────────────────────────────────────────────────
-// Optimized ordering by output capacity and reliability.
-// See S2-02 planning docs for full analysis.
-// Request max_tokens: 16000 (well within all these models' output windows).
+// Production synthesis cascade — prioritize reliable, high-output providers.
+// max_tokens set to 8000 (safe for Gemini 8192; others have higher capacity).
+// Order: try Google first (generous rate limits, stable), fall back to Kilocode.
 const FREE_CASCADE = [
-  // Tier 1: Massive output (128K) + strong reasoning
-  { provider: 'kilocode', model: 'bytedance-seed/dola-seed-2.0-pro:free' },
-
-  // Tier 2: High output (64K) + generous rate limits
   { provider: 'google', model: 'gemini-2.5-flash-lite' },
-  { provider: 'google', model: 'gemini-2.5-flash' },
-
-  // Tier 3: Solid output (32K)
-  { provider: 'kilocode', model: 'elephant-alpha' },
-
-  // Tier 4: Router (variable output ~32K, but quality varies)
   { provider: 'kilocode', model: 'kilo-auto/free' },
-
-  // Tier 5: Marginal 16K output — only used if all above fail
-  { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
 ];
 
 async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
-  // Request generous output: synthesis JSON typically needs 5K–8K tokens.
-  // 16000 provides margin for large chunks; all cascade models support ≥16K output.
-  const settings = { model: null, max_tokens: 16000, temperature: 0.1 };
+  // Safe max_tokens: 8000 fits within Gemini Flash 8192 limit, plenty for synthesis.
+  // Kilocode models support much higher, so no truncation risk.
+  const settings = { model: null, max_tokens: 8000, temperature: 0.1 };
 
   for (const entry of FREE_CASCADE) {
     const config = AI_PROVIDERS[entry.provider];
