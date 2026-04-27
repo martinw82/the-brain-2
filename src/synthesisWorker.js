@@ -128,6 +128,21 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
         body: JSON.stringify(requestBody),
       });
 
+      // Retry once on 429 (rate limit) after brief delay
+      if (res.status === 429) {
+        const retryAfter =
+          parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
+        console.log(
+          `[Synthesis] rate limited (429) by ${entry.provider}, retrying after ${retryAfter}ms...`
+        );
+        await new Promise((r) => setTimeout(r, retryAfter));
+        res = await fetch(requestUrl, {
+          method: 'POST',
+          headers: config.headers(apiKey),
+          body: JSON.stringify(requestBody),
+        });
+      }
+
       if (!res.ok) {
         logSynthesisAttempt({
           phase: 'attempt',
