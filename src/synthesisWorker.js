@@ -93,7 +93,9 @@ const FREE_CASCADE = [
 
 async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
-  const settings = { model: null, max_tokens: 4000, temperature: 0.1 };
+  // Request generous output limit — most models support 8k–128k output.
+  // Using 16000 covers all synthesis responses comfortably.
+  const settings = { model: null, max_tokens: 16000, temperature: 0.1 };
 
   for (const entry of FREE_CASCADE) {
     const config = AI_PROVIDERS[entry.provider];
@@ -141,14 +143,40 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
         throw new Error('Empty content in response');
       }
 
-      // Diagnostic: log provider, model, token usage, response length
+      // Validate: attempt to parse as JSON before accepting.
+      // If invalid, continue to next provider in cascade.
+      let jsonObj;
+      try {
+        jsonObj = JSON.parse(parsed.content);
+      } catch (e) {
+        console.log(
+          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} returned invalid JSON — trying next provider.`
+        );
+        // Log a snippet for debugging
+        console.log(`[Synthesis]   snippet: ${parsed.content.slice(0, 80)}...`);
+        throw new Error('Invalid JSON from provider');
+      }
+
+      // Optional: sanity-check required keys exist (defensive)
+      if (
+        !jsonObj.l1_summary ||
+        !jsonObj.rel_entities ||
+        !jsonObj.relationships
+      ) {
+        console.log(
+          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} JSON missing fields — trying next provider.`
+        );
+        throw new Error('JSON missing required fields');
+      }
+
+      // Success: valid JSON with required structure
       const usageInfo = parsed.usage
         ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
         : 'no-usage';
       const stopReason = parsed.stopReason || 'unknown';
       const responseLen = parsed.content.length;
       console.log(
-        `[Synthesis] LLM ${entry.provider}/${entry.model} ` +
+        `[Synthesis] ✅ ${entry.provider}/${entry.model} ` +
           `→ ${responseLen} chars, ${usageInfo}, stop=${stopReason}` +
           (chatUri !== undefined
             ? ` | chat=${chatUri.substr(0, 12)} chunk=${chunkIndex}`
