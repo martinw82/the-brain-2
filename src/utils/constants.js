@@ -8,7 +8,7 @@ export const BREAKPOINTS = {
   tablet: 1024,
 };
 
-export const THAILAND_TARGET = 3000;
+export const REVENUE_TARGET = 3000;
 
 export const BUIDL_PHASES = [
   'BOOTSTRAP',

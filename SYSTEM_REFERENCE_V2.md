@@ -491,7 +491,7 @@ _Last updated: 2026-04-13_
 - **Pattern:** Task sync across UI, REL, and file
 - **Code:** `api/_lib/handlers/tasks.js` - tasks, tasks-sync-file
 - **UI:** "↻ File" button triggers reverse sync
-- **Files:** `brain:/the-brain-2026/TASKS.md` synced on create/complete
+- **Files:** `brain:/default-tasks-project/TASKS.md` synced on create/complete
 
 ---
 
@@ -555,7 +555,7 @@ manual capture → Chat(pending_synthesis/captured)
 
 ### TASKS.md Sync (Decoupled)
 
-**DB → file:** Debounced queue triggered on task create/complete/approve. Generates canonical markdown with headers, checkboxes, priority badges, and task IDs. File written to `brain:/the-brain-2026/TASKS.md`.
+**DB → file:** Debounced queue triggered on task create/complete/approve. Generates canonical markdown with headers, checkboxes, priority badges, and task IDs. File written to `brain:/default-tasks-project/TASKS.md`.
 
 **File → DB:** Periodic cron (every 5 min) + manual "Sync Now" button parses markdown, creates new tasks (dual-write to `tasks` + `rel_entities`), and marks completed tasks.
 

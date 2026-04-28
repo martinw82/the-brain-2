@@ -186,7 +186,7 @@ These represent the 10 base types from REL v2. They use colon-delimited URIs. Do
 |----------|-------------|---------|
 | `part_of` | Entity belongs to a parent | `task:001` part_of `review:weekly:001` |
 | `child_of` | Explicit hierarchy | `note:subproject-001` child_of `project:the-brain` |
-| `owns` | Ownership | `person:martin` owns `project:the-brain` |
+| `owns` | Ownership | `person:user` owns `project:the-brain` |
 | `uses` | Dependency | `project:the-brain` uses `workflow:b2b` |
 | `depends_on` | Blocking | `task:002` depends_on `task:001` |
 | `generates` | Output production | `campaign:outreach:001` generates `person:lead:001` |

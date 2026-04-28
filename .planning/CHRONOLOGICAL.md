@@ -137,7 +137,7 @@ preview: { extracted: extractedEntitiesFromLLM, diagnostics: syncDiag }
 
 ### Root Anchors (Phase 2)
 
-- Created: identity:martin, project:the-brain-2026
+- Created: identity:user, project:the-project
 - Created: area:health, area:business, area:relationships, area:creative, area:admin
 - Created links between identity and project
 
@@ -1827,7 +1827,7 @@ Cleaned up unused imports from `src/TheBrain.jsx` as part of U1-04-14. Removed d
 
 - `BREAKPOINTS` (replaced by `useBreakpoint` hook)
 - `BUIDL_VERSION`
-- `THAILAND_TARGET`
+- `REVENUE_TARGET`
 - `BUIDL_PHASES`
 - `STANDARD_FOLDER_IDS`
 - `ITEM_TAGS`

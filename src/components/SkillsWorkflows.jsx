@@ -42,14 +42,14 @@ const SKILLS = {
     description: 'Planning, revenue, prioritisation',
     sop: [
       'Ground every rec in revenue vs effort',
-      'Thailand £3000/mo is north star',
+      'Income target is north star',
       'No new projects until P1–P3 have revenue',
       'Output structured action items',
     ],
     permissions: ['read:all', 'write:project-artifacts'],
     ignore: ['code-modules/', 'staging/'],
     prompt_prefix:
-      'Strategic advisor. Every recommendation maps to £3000/mo Thailand goal. Prioritise ruthlessly. No fluff.',
+      'Strategic advisor. Every recommendation maps to revenue target. Prioritise ruthlessly. No fluff.',
   },
   design: {
     id: 'design',
@@ -58,8 +58,8 @@ const SKILLS = {
     description: 'UI/UX, branding, visual',
     sop: [
       'Reference brand guide first',
-      'Bob style: dark #0a0a0f, blue #1a4fd6, mono',
-      'BUIDL logo locked — do not modify',
+      'Style: dark #0a0a0f, blue #1a4fd6, monospace',
+      'Brand logo locked — do not modify',
       'All assets → /staging with SKETCH_ prefix',
     ],
     permissions: ['read:all', 'write:design-assets', 'write:staging'],

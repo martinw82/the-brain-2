@@ -7,8 +7,8 @@
 
 import crypto from 'crypto';
 
-// The brain project that stores the canonical TASKS.md file
-export const TASKS_PROJECT_ID = 'the-brain-2026';
+// The project that stores the canonical TASKS.md file
+export const TASKS_PROJECT_ID = 'default-tasks-project';
 
 // Priority mapping
 const PRIORITY_TO_DB = { P0: 'high', P1: 'medium', P2: 'low', P3: 'low' }; // P3 treated as low (no 'lowest' in schema)

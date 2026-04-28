@@ -88,7 +88,7 @@ ADD COLUMN external_platform VARCHAR(50) DEFAULT NULL;
 | Entity | URI Format | Example |
 |--------|-----------|---------|
 | File | `brain://project/filename.md` | `brain://myproj/research.md` |
-| Project | `project:project-id` | `project:the-brain-2026` |
+| Project | `project:project-id` | `project:the-project` |
 | Person | `person:domain:id` | `person:lead:electrician-001` |
 | Organisation | `org:domain:name` | `org:plumbing-co` |
 | Asset | `asset:domain:name` | `asset:website:bham-elec` |

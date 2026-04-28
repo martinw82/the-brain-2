@@ -16,7 +16,7 @@ async function main() {
   const tasks = data.entities || [];
 
   // Build markdown
-  let md = `# TASKS - The Brain 2026
+  let md = `# TASKS - Project
 
 > Auto-generated from REL - Do not edit manually
 
@@ -62,7 +62,7 @@ async function main() {
 `;
 
   // Write to brain folder (disk)
-  const tasksPath = join(__dirname, '..', 'brain://the-brain-2026', 'TASKS.md');
+   const tasksPath = join(__dirname, '..', 'brain://default-tasks-project', 'TASKS.md');
   const folder = dirname(tasksPath);
   if (!existsSync(folder)) mkdirSync(folder, { recursive: true });
 
@@ -72,7 +72,7 @@ async function main() {
   // Also sync to hub.files in database (for Editor view)
   try {
     const saveRes = await fetch(
-      `${API_URL}?action=save-file&id=the-brain-2026`,
+      `${API_URL}?action=save-file&id=default-tasks-project`,
       {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

@@ -3035,7 +3035,7 @@ export default function TheBrain({
                 color: C.muted,
               }}
             >
-              Preview: THE BRAIN v6 · Wired Edition · Bootstrap → Thailand
+              Preview: THE BRAIN v6 · Wired Edition
             </div>
 
             {/* Assistance Mode */}
@@ -4196,8 +4196,7 @@ export default function TheBrain({
             textAlign: 'center',
           }}
         >
-          THE BRAIN v6 · WIRED EDITION · {user?.email || ''} · BOOTSTRAP →
-          THAILAND 🇹🇭
+          THE BRAIN v6 · WIRED EDITION
         </div>
       </div>
     </div>

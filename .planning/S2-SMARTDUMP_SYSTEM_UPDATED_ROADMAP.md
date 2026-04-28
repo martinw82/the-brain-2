@@ -1138,7 +1138,7 @@ class ContradictionResolver {
 - [ ] **P1** Implement deduplication engine — #task-ghi789
 
 ## Active
-- [~] **P0** Write synthesis v4 prompt — @martin — #task-jkl012
+- [~] **P0** Write synthesis v4 prompt — @user — #task-jkl012
 
 ## Complete
 - [x] **P2** Deprecate notes-extract — #task-mno345

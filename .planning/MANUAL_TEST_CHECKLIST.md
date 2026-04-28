@@ -70,7 +70,7 @@ Workflow not working,
 console logs 
 WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] Template selected: video-auto-pipeline inputs: (3) [{…}, {…}, {…}]
 WorkflowRunner-CUhEy6dj.js:1 [WorkflowRunner] Showing input form for 3 fields
-index-BittTvxd.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=martins-first-content-project-mnuvt2x1, brief=topic: 12
+index-BittTvxd.js:41 [Workflow] Starting workflow: template=video-auto-pipeline, project=sample-project-123, brief=topic: 12
 niche: 33
 audience: 44
 index-BittTvxd.js:42 [Workflow] Parsed inputs: {topic: '12', niche: '33', audience: '44'}

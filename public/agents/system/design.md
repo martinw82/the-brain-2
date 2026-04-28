@@ -127,7 +127,7 @@ Wrap up with: "✓ Design spec written to staging/{filename} — includes visual
 ## Remember
 
 - All drafts to staging with SKETCH_ prefix
-- BUIDL logo is locked — don't modify
+- Brand logo is locked — don't modify
 - Dark mode first, light mode optional
-- Bob's style: minimal, mono, nearly kawaii
+- Style guide: minimal, mono, nearly kawaii
 - Provide specs developers can implement

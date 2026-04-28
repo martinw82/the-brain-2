@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-26  
 **From:** Kilo (AI Agent)  
-**To:** Martin (User)  
+**To:** User  
 **Subject:** Understanding the existing Smart Dump infrastructure and how to implement it correctly
 
 ---
@@ -53,13 +53,13 @@ This endpoint is production-ready. Here's exactly what it does:
       raw_content: content,
       source: source || 'manual',
       tags: tags || [],
-      project_uri: project_uri || 'project:the-brain-2026'
+      project_uri: project_uri || 'project:the-project'
       // NOTE: user_id is NOT currently stored here — gap!
     })
   ]);
 
   // 3. Link Chat → Project in rel_entity_links
-  const targetProject = project_uri || 'project:the-brain-2026';
+  const targetProject = project_uri || 'project:the-project';
   await db.execute(`
     INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
     VALUES (?, ?, 'part_of')

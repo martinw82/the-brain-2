@@ -1708,7 +1708,7 @@ User tested U1-03 UI; found 7 actionable issues:
 **Actions taken:**
 
 - Removed dead imports from constants, UI components, modals, and utility modules:
-  - Constants: `BREAKPOINTS`, `BUIDL_VERSION`, `THAILAND_TARGET`, `BUIDL_PHASES`, `STANDARD_FOLDER_IDS`, `ITEM_TAGS`, `REVIEW_STATUSES`, `STATUS_MAP`
+   - Constants: `BREAKPOINTS`, `BUIDL_VERSION`, `REVENUE_TARGET`, `BUIDL_PHASES`, `STANDARD_FOLDER_IDS`, `ITEM_TAGS`, `REVIEW_STATUSES`, `STATUS_MAP`
   - UI: `AreaPill`, `TagPill`, `Dots`, `HealthBar`, `BadgeStatus`
   - Modals: `SHORTCUTS` (named export)
   - Utils: `sync` function from `./sync.js`

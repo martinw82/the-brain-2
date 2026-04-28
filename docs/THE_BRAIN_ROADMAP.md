@@ -17,8 +17,8 @@
 - Cost guards and provider fallbacks operational
 
 ### Phase 2 — Root Anchors
-- Core identity & area entities created (identity:martin, areas: health/business/relationships/creative/admin)
-- Project: the-brain-2026 linked to identity
+- Core identity & area entities created (identity:user, areas: health/business/relationships/creative/admin)
+- Project: the-project linked to identity
 
 ### Phase 3 — Memory Loop
 - `brain-context` endpoint (GET) returns session briefing

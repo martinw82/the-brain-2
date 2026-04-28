@@ -84,7 +84,7 @@ The AI has its own tools. No external AI provider required.
 
 1. **Download Worker Script**
    ```bash
-   curl -O https://raw.githubusercontent.com/martinw82/the-brain-2/main/docs/openclaw-worker.js
+   curl -O https://raw.githubusercontent.com/ORG/REPO/main/docs/openclaw-worker.js
    ```
 
 2. **Register Worker in Brain UI** (same as Type A)

@@ -60,12 +60,12 @@ describe('URI Utilities', () => {
     });
 
     it('should parse goal URI', () => {
-      const result = parseURI('brain://goal/thailand-fund');
+      const result = parseURI('brain://goal/sample-goal');
       expect(result).toEqual({
         type: 'goal',
         projectId: null,
         path: null,
-        id: 'thailand-fund',
+        id: 'sample-goal',
       });
     });
 

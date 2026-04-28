@@ -126,7 +126,7 @@ When a phase completes:
 
 ## Session Start Ritual (mandatory)
 
-Every new session — whether you're a human developer, a coding agent, or Martin starting a fresh conversation — must begin with:
+Every new session — whether you're a human developer, a coding agent, or a developer starting a fresh conversation — must begin with:
 
 1. Read `.planning/SESSION.md` — last session summary
 2. Check `.planning/PAIN_LOG.md` for any unresolved issues
@@ -244,7 +244,7 @@ During the cleanup of `src/TheBrain.jsx` under ticket U1-04-14, the following im
 
 - `BREAKPOINTS` — replaced by `useBreakpoint` hook responsive values
 - `BUIDL_VERSION` — version constant no longer referenced
-- `THAILAND_TARGET` — deprecated target constant
+- `REVENUE_TARGET` — income target constant (default 3000)
 - `BUIDL_PHASES` — phases data moved to `workflows.js`
 - `STANDARD_FOLDER_IDS` — replaced by `STANDARD_FOLDERS` array of folder objects
 - `ITEM_TAGS` — old tag category constants

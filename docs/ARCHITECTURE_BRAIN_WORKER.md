@@ -5,8 +5,8 @@
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                                                                 │
-│   👤 YOU (Martin)                                               │
-│   ├── Laptop with Kimi CLI (code development)                   │
+│   👤 YOU (User)                                               │
+│   ├── Laptop with Code Assistant (code development)                   │
 │   └── Web Browser (Brain UI)                                    │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
@@ -22,11 +22,11 @@
 └──────────────┘    └─────────────────┘    └──────────────┘
 
 NOT THIS:
-❌ Brain → Worker → Kimi CLI (wrong!)
+❌ Brain → Worker → Code Assistant (wrong!)
 
 CORRECT:
-✅ Brain ↔ Worker (independent of Kimi CLI)
-✅ You use Kimi CLI to code/fix Brain
+✅ Brain ↔ Worker (independent of Code Assistant)
+✅ You use Code Assistant to code/fix Brain
 ✅ Worker runs separately and uses Kilo AI
 ```
 
@@ -35,16 +35,16 @@ CORRECT:
 ### Brain (Vercel)
 - **Purpose**: Orchestrates workflows, manages state, serves UI
 - **Technology**: Node.js, React, MySQL (TiDB)
-- **URL**: https://the-brain-2.vercel.app
+- **URL**: https://your-project.vercel.app
 - **Your role**: Manage via UI, deploy code changes
 
 ### Worker (Fly.io)
 - **Purpose**: Execute workflow steps that need local resources
 - **Technology**: Node.js, runs on Fly.io machine
-- **URL**: https://bibliography-tiffany...trycloudflare.com (via tunnel)
+- **URL**: https://your-worker.example.com (via tunnel)
 - **Your role**: Keep it running, restart if needed
 
-### Kimi CLI (Your Laptop)
+### Code Assistant (Your Laptop)
 - **Purpose**: Code development, debugging
 - **Technology**: AI-powered CLI assistant
 - **Your role**: Use it to write/fix Brain code
@@ -77,14 +77,14 @@ CORRECT:
 
 ## Common Confusions
 
-### ❌ WRONG: "Kimi CLI should process worker jobs"
-Kimi CLI is for **code development**, not job execution. The worker is a separate process.
+### ❌ WRONG: "Code Assistant should process worker jobs"
+Code Assistant is for **code development**, not job execution. The worker is a separate process.
 
-### ❌ WRONG: "Worker should poll through Kimi CLI"
-Worker polls Brain **directly** via HTTP. It doesn't go through Kimi CLI.
+### ❌ WRONG: "Worker should poll through Code Assistant"
+Worker polls Brain **directly** via HTTP. It doesn't go through Code Assistant.
 
-### ✅ CORRECT: "I use Kimi CLI to fix Brain code"
-When jobs fail, you use Kimi CLI to:
+### ✅ CORRECT: "I use Code Assistant to fix Brain code"
+When jobs fail, you use Code Assistant to:
 1. Read error logs
 2. Fix Brain code (api/worker.js, api/workflow-job.js)
 3. Deploy to Vercel
@@ -122,12 +122,12 @@ JWT_SECRET
 ```
 KILO_API_KEY=xxx
 WORKER_ID=fly-worker
-BRAIN_URL=https://the-brain-2.vercel.app
+BRAIN_URL=https://your-project.vercel.app
 WORKER_TOKEN=xxx  # Get from Brain UI
 PORT=3000
 ```
 
-### Kimi CLI (Your laptop - for coding)
+### Code Assistant (Your laptop - for coding)
 ```
 None needed - just runs locally
 ```
@@ -183,5 +183,5 @@ Check Brain UI → Worker status?
         ↓
     Worker polling but no job? → Check job_queue table
         ↓
-Still broken? → Use Kimi CLI to check/fix Brain code
+Still broken? → Use Code Assistant to check/fix Brain code
 ```

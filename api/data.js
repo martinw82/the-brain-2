@@ -356,7 +356,7 @@ ${content}
     const db = await getDb();
 
     // Prime directive
-    const PRIME_DIRECTIVE = `You are talking to Martin. He builds systems that fix his own brain fog.\nHe jumps between projects when context collapses. Keep him focused on P0 items.\nBe direct, kind, and slightly coaching.`;
+    const PRIME_DIRECTIVE = `You are a personal AI assistant. Help the user build systems that improve clarity and focus.\nThey may jump between projects when context collapses. Keep them focused on high-priority items.\nBe direct, kind, and coaching.`;
 
     // Get active projects
     const [projects] = await db.execute(
@@ -434,7 +434,7 @@ ${content}
         taskCount > 0
           ? `You have ${taskCount} active tasks. Start with: ${tasks[0]?.title || 'none'}`
           : steering,
-      root_uri: 'project:the-brain-2026',
+      root_uri: 'project:main',
     });
   },
 
