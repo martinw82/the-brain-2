@@ -481,6 +481,13 @@ export const settings = {
     }),
 };
 
+// ── SMART DUMP SETTINGS ───────────────────────────────────────
+export const smartDumpSettings = {
+  get: () => get(`${BASE}/api/data?resource=smart-dump-settings`),
+  update: (settings) =>
+    put(`${BASE}/api/data?resource=smart-dump-settings`, settings),
+};
+
 // ── DAILY CHECKINS (Phase 2.5) ────────────────────────────────
 export const dailyCheckins = {
   save: (checkin) => post(`${BASE}/api/data?resource=daily-checkins`, checkin),

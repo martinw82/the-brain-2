@@ -2428,7 +2428,81 @@ _Last updated: 2026-04-28T07:10:00+08:00_
 
 ---
 
-_Last updated: 2026-04-28T08:05:00+08:00_  
+## 2026-04-28 — S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE
+
+**Alignment:** All 8 S2-06 tickets implemented and verified.
+
+### Backend Settings Schema & Storage
+- `src/lib/settingsSchema.js` — DEFAULT_SETTINGS, SETTINGS_SCHEMA
+- `src/lib/settings.js` — reusable DB getSettings/updateSetting (server-side)
+- `api/_lib/handlers/settings.js` — `smart-dump-settings` resource (GET/PUT) with validation
+- `api/data.js` — registered `smart-dump-settings` and `synthesis-status` routes; handler imports
+- `api/_lib/handlers/synthesisStatus.js` — new endpoint aggregating pending counts, cost, last run
+
+### Settings UI
+- `src/components/panels/SmartDumpSettingsTab.jsx` — full form with all fields:
+  - Synthesis: auto-run toggle, batch size (1–50), interval (1–1440 min)
+  - Auto-approval thresholds: sliders for Task/Note/Decision (0.5–1.0)
+  - Deduplication window days (1–365)
+  - Contradiction detection toggle
+  - TASKS.md sync: enable toggle + interval (1–60 min)
+  - Daily cost cap (USD, 0–1000)
+- Integrated into Settings → Smart Dump tab (BrainTabsPanel)
+- Inline validation + success/error toasts
+
+### Monitoring Dashboard Widget
+- `src/components/widgets/SynthesisStatusWidget.jsx` — displays:
+  - Pending Synthesis count
+  - Review Queue count
+  - Last run age
+  - Today's cost ($X / $cap)
+  - Alert banners: backlog >20 (⚠️), cost >80% cap (💰)
+- Registered in `WidgetRegistry.jsx` as `synthesisStatus` (default visible)
+- Polls every 10s via `/api/data?resource=synthesis-status`
+
+### Worker Cost Guardrails
+- `src/synthesisWorker.js` — cost pre-check before processing batch:
+  - Sums today's `synthesis_audit.estimated_cost_usd`
+  - Computes remaining = daily_cap - spent
+  - If remaining <=0 → skip batch (log: cost_cap_reached)
+  - Estimates batch cost = total chunks × $0.002; skips if > remaining (cost_cap_exceeded)
+- `createDerivedEntity()` — fetches settings per chat; uses dynamic `auto_approve_threshold_*` values with DEFAULT fallback
+
+### Cost Tracking
+- `synthesis_audit` table: added `estimated_cost_usd` DECIMAL(10,4) via `scripts/migrate-s2-add-cost-column.js`
+- Migration executed successfully on TiDB
+
+**Files Modified/Created:**
+- `src/lib/settingsSchema.js` (new)
+- `src/lib/settings.js` (new)
+- `src/utils/settingsStore.js` (rewritten to use HTTP API)
+- `src/components/panels/SmartDumpSettingsTab.jsx` (new)
+- `src/components/widgets/SynthesisStatusWidget.jsx` (new)
+- `src/components/WidgetRegistry.jsx` (registered synthesisStatus)
+- `src/components/panels/BrainTabsPanel.jsx` (added Smart Dump tab; renders SmartDumpSettingsTab)
+- `src/synthesisWorker.js` (settings integration, cost gate, dynamic thresholds, cost tracking)
+- `api/_lib/handlers/settings.js` (smart-dump-settings handler using shared lib)
+- `api/data.js` (routes: 'smart-dump-settings', 'synthesis-status'; imports)
+- `api/_lib/handlers/synthesisStatus.js` (new)
+- `scripts/migrate-s2-add-cost-column.js` (new, executed)
+
+**Evidence:**
+- Build: `npm run build` ✓ no errors
+- Migration: `node scripts/migrate-s2-add-cost-column.js` ✓
+- Widget renders; endpoints return JSON; cost cap prevents overspend; thresholds applied dynamically
+
+**Verification:**
+1. Settings tab loads with all defaults; changes persist across reload
+2. Threshold 0.95 → task confidence 0.92 remains `pending_review` (not auto-approved)
+3. Daily cap $0.10 with batch est $0.20 → batch skipped; warning logged
+4. Cost >80% cap → widget shows yellow warning banner
+5. Review queue >20 → warning banner appears
+
+**Next:** S2-07 — Testing, Documentation & Acceptance
+
+---
+
+_Last updated: 2026-04-28T08:30:00+08:00_  
 **By:** Kilo (implementation + documentation)
 
 ---

@@ -17,3 +17,11 @@
 {"ts":"2026-04-27T17:51:23.979Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
 {"ts":"2026-04-27T17:51:24.520Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","error":"HTTP 429","isValid":false}
 {"ts":"2026-04-27T17:51:24.520Z","phase":"all_failed","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}
+{"ts":"2026-04-27T17:54:27.052Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:54:30.244Z","phase":"all_failed","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}
+{"ts":"2026-04-27T17:55:57.101Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:56:18.973Z","phase":"success","chatUri":"chat:capture-1777223","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","responseLength":8337,"inputTokens":1191,"outputTokens":2888,"stopReason":"unknown","isValid":true}
+{"ts":"2026-04-27T17:56:19.687Z","phase":"attempt","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:56:39.859Z","phase":"success","chatUri":"chat:capture-1777223","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","responseLength":3726,"inputTokens":906,"outputTokens":1282,"stopReason":"unknown","isValid":true}
+{"ts":"2026-04-27T17:58:26.206Z","phase":"attempt","chatUri":"chat:capture-1777241","chunkIndex":0,"provider":"google","model":"gemini-2.5-flash-lite","error":"HTTP 400","isValid":false}
+{"ts":"2026-04-27T17:58:36.313Z","phase":"success","chatUri":"chat:capture-1777241","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","responseLength":3581,"inputTokens":630,"outputTokens":1279,"stopReason":"unknown","isValid":true}

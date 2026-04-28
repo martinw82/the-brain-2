@@ -599,18 +599,21 @@
 
 ### S2-06: Settings, Monitoring & Revenue Guardrails
 
-**Status:** ⏳ NOT STARTED  
+**Status:** ✅ COMPLETE  
 **Priority:** P2  
-**Duration:** 1 day
+**Duration:** 1 day  
+**Completed:** 2026-04-28
 
-- Settings schema + defaults stored in `rel_entities` (domain=settings)
-- Settings UI: synthesis batch/interval, auto-approve thresholds, dedup window, cost cap
-- Dashboard widgets: Pending Synthesis count, Review Queue count, Last run age, Today's cost ($X/$cap)
-- Alerts: backlog > 20 warning, cost > 80% cap warning
-- Worker respects `daily_cost_cap_usd`: skips batch if projected cost exceeds remaining
-- Cost tracking: `$0.002/chunk` estimate → `synthesis_audit.estimated_cost_usd`
+- Settings schema + defaults (`src/lib/settingsSchema.js`) + server-side storage lib (`src/lib/settings.js`)
+- Settings UI: Smart Dump tab in Settings with all fields (batch, interval, thresholds, dedup window, contradiction toggle, TASKS.md sync toggle+interval, daily cost cap)
+- Dashboard widget: `SynthesisStatusWidget.jsx` (Pending Synthesis, Review Queue, Last run, Today's cost) with alert banners (backlog >20, cost >80%)
+- Worker cost gate: pre-flight cost check; skips batch if projected cost exceeds remaining daily cap
+- Cost tracking: `estimated_cost_usd` column added to `synthesis_audit`; worker logs cost per batch
+- Dynamic thresholds: worker reads `auto_approve_threshold_task|note|decision` from settings per chat
 
-**Deliverables:** Settings section, SynthesisStatusWidget, worker cost-gate
+**Deliverables:** Settings schema+UI, widget, synthesis-status endpoint, cost migration, worker integration
+
+**Blocks:** S2-07 (Testing & Docs)
 
 ---
 

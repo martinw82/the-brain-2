@@ -70,6 +70,7 @@ import handleRelApprove from './_lib/handlers/relApprove.js';
  import handleRunSynthesis from './_lib/handlers/runSynthesis.js';
  import handleProviders from './provider-diagnostics.js';
  import { handleEntityContradictions, handleResolveContradiction } from './_lib/handlers/contradictions.js';
+ import handleSynthesisStatus from './_lib/handlers/synthesisStatus.js';
  import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -240,8 +241,9 @@ const HANDLERS = {
   'rel-relationships': handleEntities,
   'workflow-entity': handleEntities,
 
-  // synthesis logs
-  'synthesis-logs': handleSynthesisLogs,
+// synthesis logs
+   'synthesis-logs': handleSynthesisLogs,
+   'synthesis-status': handleSynthesisStatus,
 
   // rel actions
   'rel-approve': handleRelApprove,
@@ -438,6 +440,7 @@ ${content}
 
   // settings
   settings: handleSettings,
+  'smart-dump-settings': handleSettings,
   'outreach-log': handleSettings,
   'ai-metadata-suggestions': handleSettings,
 

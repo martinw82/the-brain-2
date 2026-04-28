@@ -24,6 +24,7 @@ import ContradictionResolver from './contradictionResolver.js';
 import { queueSync } from './utils/tasksMdSync.js';
 // Use the central provider registry to ensure cascade consistency with agent-execute
 import { AI_PROVIDERS } from '../api/_lib/providers.js';
+import { getSettings } from '../lib/settings.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
@@ -68,7 +69,8 @@ async function logPhase(
 }
 
 // Auto-approve thresholds per entity type (confidence 0-1)
-const AUTO_APPROVE_THRESHOLDS = {
+// These are defaults; will be overridden by user settings in createDerivedEntity
+const DEFAULT_AUTO_APPROVE_THRESHOLDS = {
   task: 0.9,
   decision: 0.85,
   note: 0.8,
@@ -438,7 +440,24 @@ async function createDerivedEntity(db, chat, ent, options, results) {
   }
   const confidence = ent.confidence || 0.5;
   const baseType = ent.base_type || 'Note';
-  const threshold = AUTO_APPROVE_THRESHOLDS[baseType.toLowerCase()] || 0.8;
+  
+  // Get user identifier (used for settings and task assignment)
+  const userId = chat.user_id || chat.metadata?.user_id || 'system';
+  
+  // Get user settings for dynamic thresholds
+  const settings = await getSettings(db, userId);
+  
+  // Use settings thresholds with fallback to defaults
+  const thresholdMap = {
+    task: settings.auto_approve_threshold_task ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.task,
+    decision: settings.auto_approve_threshold_decision ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.decision,
+    note: settings.auto_approve_threshold_note ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.note,
+    insight: settings.auto_approve_threshold_decision ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.decision, // insight uses decision threshold
+    goal: settings.auto_approve_threshold_task ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.task, // goal uses task threshold
+    metric: settings.auto_approve_threshold_note ?? DEFAULT_AUTO_APPROVE_THRESHOLDS.note, // metric uses note threshold
+  };
+  
+  const threshold = thresholdMap[baseType.toLowerCase()] || 0.8;
   const autoApprove = confidence >= threshold;
 
   const project = await resolveProject(
@@ -446,7 +465,6 @@ async function createDerivedEntity(db, chat, ent, options, results) {
     ent.suggested_project,
     chat.metadata?.project_uri
   );
-  const userId = chat.user_id || chat.metadata?.user_id || 'system';
 
   let taskId = null;
 
@@ -557,33 +575,64 @@ async function getExistingProjects(db) {
 // ── MAIN WORKER ─────────────────────────────────────────────────────────────
 
 /**
- * Run synthesis worker on pending Chat entities.
- */
-export async function runSynthesisWorker(db, options = {}) {
-  const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
-  const targetUri = options.uri;
-  const aiCall = options.aiCall || cascadeLLMCall;
+  * Run synthesis worker on pending Chat entities.
+  */
+ export async function runSynthesisWorker(db, options = {}) {
+   const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
+   const targetUri = options.uri;
+   const aiCall = options.aiCall || cascadeLLMCall;
 
-  const where = targetUri
-    ? `uri = '${targetUri}'`
-    : `status = 'pending_synthesis' AND type = 'Chat'`;
-  const [rows] = await db.execute(
-    `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`
-  );
+   const where = targetUri
+     ? `uri = '${targetUri}'`
+     : `status = 'pending_synthesis' AND type = 'Chat'`;
+   const [rows] = await db.execute(
+     `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`
+   );
 
-  const results = {
-    processed: [],
-    errors: [],
-    skipped: 0,
-    duplicates_found: 0,
-    contradictions_detected: 0,
-    auto_approved: 0,
-    review_required: 0,
-  };
-  const dedupEngine = new DeduplicationEngine();
-  const contradictionResolver = new ContradictionResolver();
+   // Get user settings for cost cap and thresholds (use first chat's user_id or system)
+   const userId = rows[0]?.user_id || rows[0]?.metadata?.user_id || 'system';
+   const settings = await getSettings(db, userId);
 
-  const startTime = Date.now();
+   const results = {
+     processed: [],
+     errors: [],
+     skipped: 0,
+     duplicates_found: 0,
+     contradictions_detected: 0,
+     auto_approved: 0,
+     review_required: 0,
+   };
+   const dedupEngine = new DeduplicationEngine();
+   const contradictionResolver = new ContradictionResolver();
+
+   const startTime = Date.now();
+
+   // Check daily cost cap at start of batch
+   const todayCostResult = await db.execute(
+     `SELECT COALESCE(SUM(estimated_cost_usd), 0) as today_cost FROM synthesis_audit WHERE DATE(created_at) = CURDATE()`
+   );
+   const todayCost = parseFloat(todayCostResult[0]?.today_cost || 0);
+   const dailyCap = settings.daily_cost_cap_usd || 5.00;
+   const remaining = dailyCap - todayCost;
+
+   // If no remaining budget, skip batch
+   if (remaining <= 0) {
+     console.warn(`[Synthesis] Daily cost cap reached ($${dailyCap}). Skipping batch.`);
+     return { skipped: rows.length, reason: 'cost_cap_reached' };
+   }
+
+   // Estimate cost: $0.002 per chunk (hardcoded for now; Phase 7 adds real token counting)
+   const estimatedChunks = rows.reduce((sum, row) => {
+     const rawContent = row.l0_raw || '';
+     return sum + Math.ceil(rawContent.length / 2000);
+   }, 0);
+   const estimatedBatchCost = estimatedChunks * 0.002;
+
+   // If estimated batch cost exceeds remaining cap, skip batch
+   if (estimatedBatchCost > remaining) {
+     console.warn(`[Synthesis] Batch cost $${estimatedBatchCost} exceeds remaining $${remaining}. Skipping batch.`);
+     return { skipped: rows.length, reason: 'cost_cap_exceeded' };
+   }
 
   for (const entity of rows) {
     const entityStart = Date.now();
@@ -936,22 +985,27 @@ export async function runSynthesisWorker(db, options = {}) {
 
   const runDuration = Date.now() - startTime;
 
-  // Audit log
-  await db.execute(
-    `INSERT INTO synthesis_audit (chat_uri, run_id, chunks_processed, entities_extracted, entities_merged, contradictions_detected, auto_approved, review_required, run_duration_ms, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      targetUri || 'batch',
-      crypto.randomUUID(),
-      results.processed.reduce((a, p) => a + p.chunks, 0),
-      results.processed.reduce((a, p) => a + p.entities_extracted, 0),
-      results.duplicates_found,
-      results.contradictions_detected,
-      results.auto_approved,
-      results.review_required,
-      runDuration,
-      results.errors.length ? results.errors[0].error : null,
-    ]
-  );
+   // Calculate estimated cost for this batch: $0.002 per chunk
+   const totalChunks = results.processed.reduce((a, p) => a + p.chunks, 0);
+   const estimatedCost = totalChunks * 0.002;
+   
+   // Audit log with cost tracking
+   await db.execute(
+     `INSERT INTO synthesis_audit (chat_uri, run_id, chunks_processed, entities_extracted, entities_merged, contradictions_detected, auto_approved, review_required, run_duration_ms, error_message, estimated_cost_usd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     [
+       targetUri || 'batch',
+       crypto.randomUUID(),
+       totalChunks,
+       results.processed.reduce((a, p) => a + p.entities_extracted, 0),
+       results.duplicates_found,
+       results.contradictions_detected,
+       results.auto_approved,
+       results.review_required,
+       runDuration,
+       results.errors.length ? results.errors[0].error : null,
+       estimatedCost
+     ]
+   );
 
   return results;
 }

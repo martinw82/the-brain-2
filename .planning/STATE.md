@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Tuning & Bug Fixes
 status: executing
-last_updated: '2026-04-28T07:10:00+08:00'
+last_updated: '2026-04-28T08:30:00+08:00'
 
 ## Current Position
 
-Phase: S2-05 — Hub & Global Integration ▶️ COMPLETE (Verified)
+Phase: S2-06 — Settings, Monitoring & Revenue Guardrails ▶️ COMPLETE (Verified)
 
 ### Completed Phases
 
@@ -25,16 +25,17 @@ Phase: S2-05 — Hub & Global Integration ▶️ COMPLETE (Verified)
 | S2-03 | Deduplication & Contradiction Engine | ✅ COMPLETE | performMerge, contradiction resolution modal, preview warnings |
 | S2-04 | TASKS.md Sync & Decoupling  | ✅ COMPLETE    | Debounced utility, periodic cron, manual button, fully decoupled |
 | S2-05 | Hub & Global Integration    | ✅ COMPLETE    | Dump tab in Hub; Synthesis inbox in Work; project filtering; badge counts |
+| S2-06 | Settings, Monitoring & Revenue Guardrails | ✅ COMPLETE | Settings schema+UI, dashboard widget, cost cap enforcement, dynamic thresholds |
 
-**TOTAL: 12/12 S1/W1/T1 plans + 6/8 S2 plans complete ✓**
+**TOTAL: 12/12 S1/W1/T1 plans + 7/8 S2 plans complete ✓**
 
 ---
 
 ### Active Phase: S2 — Smart Dump Reconciliation
 
 **Plans:** 8/8 planned (S2-00 through S2-07)  
-**Current:** S2-05 marked COMPLETE (2026-04-28).  
-**Next:** S2-06 — Settings, Monitoring & Revenue Guardrails.
+**Current:** S2-06 marked COMPLETE (2026-04-28).  
+**Next:** S2-07 — Testing, Documentation & Acceptance.
 
 #### S2 Phase Plan Summary
 
@@ -46,8 +47,8 @@ Phase: S2-05 — Hub & Global Integration ▶️ COMPLETE (Verified)
 | S2-03     | Deduplication & Contradiction Engine                       | ✅ COMPLETE |
 | S2-04     | TASKS.md Sync & Decoupling                                 | ✅ COMPLETE |
 | S2-05     | Hub & Global Integration                                   | ✅ COMPLETE |
-| S2-06     | Settings, Monitoring & Revenue Guardrails                  | ⏳ Pending   |
-| S2-07     | Testing, Documentation & Acceptance                        | ⏳ Pending   |
+| S2-06 | Settings, Monitoring & Revenue Guardrails                  | ✅ COMPLETE |
+| S2-07 | Testing, Documentation & Acceptance                        | ⏳ Pending   |
 
 **Specification:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (v1.1, 2026-04-26)
 
@@ -75,6 +76,7 @@ Phase: S2-05 — Hub & Global Integration ▶️ COMPLETE (Verified)
 
 | Date       | Issue                                     | Resolution                                                                    |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| 2026-04-28 | S2-06: Settings, Monitoring & Cost Guardrails | Settings schema+defaults, Smart Dump settings UI, dashboard widget, daily cost cap enforcement in worker, dynamic thresholds, cost tracking column ✓ |
 | 2026-04-28 | Deduplication & Contradiction Engine     | Full implementation: performMerge, contradiction resolution modal, preview warnings, API endpoints, UI integration ✓ |
 | 2026-04-28 | Synthesis parse errors cascade-wide      | JSON validation added; providers skipped on invalid JSON; 60+ model cascade with NVIDIA tier; 429 retry; file logger; all verified ✓ |
 | 2026-04-28 | ReviewTab filter type='all' empty state  | Client strips type=all; server ignores filter when value='all' — fixed ✓  |

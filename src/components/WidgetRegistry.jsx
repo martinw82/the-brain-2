@@ -15,6 +15,7 @@
 import NotificationWidget from './widgets/NotificationWidget.jsx';
 import TodoSummaryWidget from './widgets/TodoSummaryWidget.jsx';
 import QuickActionsWidget from './widgets/QuickActionsWidget.jsx';
+import SynthesisStatusWidget from './widgets/SynthesisStatusWidget.jsx';
 
 export const WIDGET_REGISTRY = {
   notifications: {
@@ -33,6 +34,12 @@ export const WIDGET_REGISTRY = {
     component: QuickActionsWidget,
     label: 'Quick Actions',
     icon: '⚡',
+    defaultVisible: true,
+  },
+  synthesisStatus: {
+    component: SynthesisStatusWidget,
+    label: 'Synthesis Status',
+    icon: '⚙️',
     defaultVisible: true,
   },
 };

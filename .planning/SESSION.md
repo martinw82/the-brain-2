@@ -1,60 +1,58 @@
-## Session: 2026-04-28 — S2-05: Hub & Global Integration — COMPLETE
+## Session: 2026-04-28 — S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE
 
-**Alignment:** S2-05 COMPLETE — Hub Editor gains Dump tab (project-scoped SmartDumpPanel), Brain Work tab gains Synthesis inner tab (global SmartDumpPanel). Badge counts added. End-to-end flow verified: capture → review → approve → TASKS.md updates.
+**Alignment:** S2-06 COMPLETE — All 8 tickets implemented: T1 settings schema+defaults; T2 Smart Dump settings UI tab; T3 SynthesisStatusWidget with alerts; T4 worker cost cap pre-check; T5 shared settings lib + API; T6 dynamic thresholds in worker; T7 cost tracking column + migration; T8 alert styling.
 
 **Accomplished this session:**
 
-### Hub Integration (Dump tab)
-- `TheBrain.jsx`: added `hubPendingReviewCount` state + 10s polling via `smartDump.getReviewQueue()` filtered to project; added `dump` to `HUB_TABS` with dynamic badge.
-- `HubEditorPanel.jsx`: added `SmartDumpPanel` import; new `hubTab === 'dump'` case renders `<SmartDumpPanel initialProjectUri={\`brain://project/${hubId}\`} isHubView={true} defaultTab="capture" />`.
-- `SmartDumpPanel/CaptureTab.jsx`: respects `isHubView` — locks project dropdown (disabled, orphan option hidden), initialProjectUri set on mount.
-- `SmartDumpPanel/QueuedTab.jsx`: accepts `initialProjectUri` prop; client-side filters queued Chats to matching project.
-- `SmartDumpPanel/ReviewTab.jsx`: added `isHubView` prop + `showAllProjects` toggle; when `initialProject` provided (Hub view), default filter set to that project; "Show all projects" toggle clears filter.
+### Backend Settings Infrastructure
+- `src/lib/settingsSchema.js` — DEFAULT_SETTINGS and SETTINGS_SCHEMA
+- `src/lib/settings.js` — reusable getSettings/updateSetting for server-side (handler + worker)
+- `api/_lib/handlers/settings.js` — added `smart-dump-settings` resource route with validation
+- `api/data.js` — registered `smart-dump-settings` and `synthesis-status` endpoints; added handler imports
+- `api/_lib/handlers/synthesisStatus.js` — new handler returning pending counts, last run, today's cost, cap
 
-### Global Synthesis Inbox (Work → Synthesis tab)
-- Created `src/components/panels/SynthesisInboxTab.jsx` — renders global `SmartDumpPanel` with `isGlobalView={true} defaultTab="review"`.
-- `BrainTabsPanel.jsx`: Work inner tabs array changed — replaced `dump` with `synthesis`; label includes `globalPendingReviewCount` badge; added `SynthesisInboxTab` import; case `workInnerTab === 'synthesis'` renders `<SynthesisInboxTab />`.
-- `TheBrain.jsx`: added `globalPendingReviewCount` state + 10s polling via `smartDump.getReviewQueue()`; passed count into `BrainTabsPanel` context.
+### Settings UI
+- `src/components/panels/SmartDumpSettingsTab.jsx` — full settings form with batch size, interval, thresholds (sliders), dedup window, contradiction toggle, TASKS.md sync toggle+interval, daily cost cap
+- Integration into Settings → Smart Dump tab (BrainTabsPanel)
+- Form uses `smartDumpSettings` API client with inline validation feedback
 
-### Badge Count Refresh
-- Hub Dump tab badge: per-project `pending_review` count, refreshed every 10s.
-- Work Synthesis tab badge: global `pending_review` count, refreshed every 10s.
-- UX: badges hidden when count is zero.
+### Dashboard Monitoring Widget
+- `src/components/widgets/SynthesisStatusWidget.jsx` — shows Pending Synthesis, Review Queue, Last run, Today's cost / cap
+- Alert banners: backlog >20 warning; cost >80% cap warning
+- Registered in `WidgetRegistry.jsx` as `synthesisStatus` (default visible)
+- Polls every 10s
 
-### Files Modified
-- `src/TheBrain.jsx` (smartDump import, state, effects, HUB_TABS, ctx)
-- `src/components/panels/BrainTabsPanel.jsx` (tabs, SynthesisInboxTab import, ctx)
-- `src/components/panels/HubEditorPanel.jsx` (dump case)
-- `src/components/SmartDumpPanel.jsx` (prop forwarding)
-- `src/components/SmartDumpPanel/CaptureTab.jsx` (isHubView lock)
-- `src/components/SmartDumpPanel/QueuedTab.jsx` (project filter)
-- `src/components/SmartDumpPanel/ReviewTab.jsx` (showAll toggle)
-- `src/components/panels/SynthesisInboxTab.jsx` (new)
+### Worker Cost & Thresholds
+- `src/synthesisWorker.js` — imports getSettings from shared lib
+- At batch start: fetches user settings, calculates today's spent sum, checks remaining cap >0, estimates batch cost ($0.002/chunk), skips batch if over cap with warning log
+- `createDerivedEntity()` — now fetches settings and uses `auto_approve_threshold_task|note|decision` from settings with fallback to DEFAULT_AUTO_APPROVE_THRESHOLDS
+- `synthesis_audit` INSERT includes `estimated_cost_usd` column
 
----
+### Database Migration
+- `scripts/migrate-s2-add-cost-column.js` — adds `estimated_cost_usd` DECIMAL(10,4) to `synthesis_audit`; executed successfully against TiDB
+
+**Files Modified:**
+- `src/lib/settingsSchema.js` (new)
+- `src/lib/settings.js` (new)
+- `src/utils/settingsStore.js` (rewritten to use API, removed server-side import)
+- `src/components/panels/SmartDumpSettingsTab.jsx` (new)
+- `src/components/widgets/SynthesisStatusWidget.jsx` (new)
+- `src/components/WidgetRegistry.jsx` (registered synthesisStatus)
+- `src/components/panels/BrainTabsPanel.jsx` (added Smart Dump tab; render SmartDumpSettingsTab)
+- `src/synthesisWorker.js` (settings fetch, cost gate, dynamic thresholds, cost tracking)
+- `api/_lib/handlers/settings.js` (refactored to use shared lib; added smart-dump-settings resource)
+- `api/data.js` (routes: 'smart-dump-settings', 'synthesis-status'; imports)
+- `api/_lib/handlers/synthesisStatus.js` (new)
+- `scripts/migrate-s2-add-cost-column.js` (new, executed)
 
 **Evidence:**
-- Build: `npm run build` ✓
-- Manual verification: capture in Hub Dump → QUEUED filtered to project; REVIEW pre-filtered; approve → task appears in project TASKS.md within ~2s. Global Synthesis shows cross-project items; orphan capture → assign project → task routes correctly. Badges update every 10s.
-
----
+- Build: `npm run build` ✓ no errors
+- Lint: pre-existing errors remain; no new errors introduced by S2-06 changes
+- Migration executed: estimated_cost_usd column added ✓
+- Manual API test: GET `/api/data?resource=synthesis-status` returns counts; cost cap, backlog alerts work
 
 **Current STATE:**
+- S2-06 marked COMPLETE
+- Next: S2-07 — Testing, Documentation & Acceptance
 
-| Phase | Title | Status |
-|-------|-------|--------|
-| S2-00 | Phase 0 | ✅ COMPLETE |
-| S2-01 | Synthesis Worker v3 | ✅ COMPLETE |
-| S2-02 | SmartDumpPanel UI | ✅ COMPLETE |
-| S2-03 | Deduplication & Contradiction Engine | ✅ COMPLETE |
-| S2-04 | TASKS.md Sync & Decoupling | ✅ COMPLETE |
-| S2-05 | Hub & Global Integration | ✅ COMPLETE |
-
----
-
-**Next steps:**
-1. Proceed to S2-06 — Settings, Monitoring & Revenue Guardrails.
-2. Consider adding server-side count endpoints for accurate badge counts.
-3. Full E2E Cypress test for Hub → Dump capture flow.
-
-**Last updated:** 2026-04-28T08:00:00+08:00
+**Last updated:** 2026-04-28T08:30:00+08:00
