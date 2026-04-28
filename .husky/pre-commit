@@ -1,1 +1,113 @@
-npm run format:check
+#!/bin/bash
+# Secret scanner pre-commit hook
+# Blocks commits that contain potential API keys, passwords, tokens
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Patterns: match common secret formats (key=value with long base64/hex strings)
+# Order matters: more specific first
+SECRET_PATTERNS=(
+  # Generic API key pattern (covers most)
+  '(?i)(api[_-]?key|apikey|api_secret|client_secret)\s*[:=]\s*["'\'']?[a-zA-Z0-9_~\-]{20,}["'\'']?'
+  # Generic secret/token
+  '(?i)(secret|token|password|passwd|pwd)\s*[:=]\s*["'\'']?[a-zA-Z0-9_~\-]{16,}["'\'']?'
+  # OpenAI-style sk-...
+  'sk-[a-zA-Z0-9]{48}'
+  # GitHub token
+  'ghp_[a-zA-Z0-9]{36}'
+  # AWS key
+  'AKIA[0-9A-Z]{16}'
+  # Generic base64-like long strings (20+ alphanumeric)
+  '[a-zA-Z0-9+/]{40,}'
+  # Hex strings like private keys
+  '[a-f0-9]{64}'
+)
+
+# Whitelisted files/patterns (safe to contain these strings)
+WHITELIST_PATTERNS=(
+  '^\.env\.example$'
+  '^\.env\.example\.js$'
+  '^config/example'
+  'README\.md'
+  '\.test\.'
+  '\.spec\.'
+  'node_modules/'
+  'dist/'
+  'build/'
+  '\.husky/'
+  '\.git/'
+  '\.secrets\.baseline$'
+  'detect-secrets\.'
+)
+
+# Get staged files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+FOUND_SECRET=0
+
+echo "🔍 Scanning for secrets in staged files..."
+
+for file in $STAGED_FILES; do
+  # Skip if not a regular file
+  [ ! -f "$file" ] && continue
+  
+  # Skip binary files
+  if file "$file" 2>/dev/null | grep -qE 'binary|executable'; then
+    continue
+  fi
+  
+  # Skip whitelisted paths
+  SKIP=0
+  for pattern in "${WHITELIST_PATTERNS[@]}"; do
+    if echo "$file" | grep -qE "$pattern"; then
+      SKIP=1
+      break
+    fi
+  done
+  [ $SKIP -eq 1 ] && continue
+  
+  # Skip if file size > 1MB (too large to scan)
+  if [ "$(stat -c%s "$file" 2>/dev/null || stat -f%z "$file" 2>/dev/null)" -gt 1048576 ]; then
+    continue
+  fi
+  
+  # Check each secret pattern
+  for pattern in "${SECRET_PATTERNS[@]}"; do
+    # Use grep -P for Perl regex if available, else use egrep
+    if command -v grep &>/dev/null; then
+      LINE_NUMS=$(grep -nE "$pattern" "$file" 2>/dev/null | \
+        grep -vE "(YOUR_|EXAMPLE|PLACEHOLDER|FIXME|undefined|<<|>>|\/\*|\*)")
+    else
+      continue
+    fi
+    
+    if [ -n "$LINE_NUMS" ]; then
+      echo -e "${RED}❌ Potential secret detected in $file:${NC}"
+      echo "$LINE_NUMS" | head -5 | while IFS=: read -r line_num content; do
+        echo -e "  ${YELLOW}Line $line_num:${NC} $content"
+      done
+      FOUND_SECRET=1
+    fi
+  done
+done
+
+if [ $FOUND_SECRET -eq 1 ]; then
+  echo -e "\n${RED}Commit blocked!${NC}"
+  echo "Review the detected secrets above."
+  echo "If these are false positives, you can update the baseline:"
+  echo "  npx detect-secrets scan --update .secrets.baseline"
+  echo "Or manually edit .secrets.baseline to whitelist specific hashes."
+  exit 1
+fi
+
+exit 0

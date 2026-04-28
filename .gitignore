@@ -13,5 +13,8 @@ node_modules/
 .env.example
 .env.keys.backup
 
+# Detect-secrets baseline (track this file in git)
+# .secrets.baseline contains hashes only, no secrets
+
 # Ctxo local cache (never committed)
 .ctxo/.cache/
