@@ -831,7 +831,7 @@ CREATE TABLE sync_file_state (
 ## Life Management Tables
 
 ### 38. `goals`
-**Purpose:** Financial and personal goals with target amounts and timeframes
+**Purpose:** User's financial and personal goals with target amounts, descriptions, and hierarchical sub-goals
 **Rows:** 1 (ACTIVE)
 ```sql
 CREATE TABLE goals (
@@ -843,9 +843,14 @@ CREATE TABLE goals (
   currency VARCHAR(8) DEFAULT 'GBP',
   timeframe VARCHAR(32) DEFAULT 'monthly',  -- 'daily','weekly','monthly','yearly'
   category VARCHAR(32) DEFAULT 'income',
+  description TEXT DEFAULT NULL,            -- rich context for the goal
+  parent_goal_id VARCHAR(36) DEFAULT NULL,  -- FK → goals.id (hierarchy)
   status VARCHAR(32) DEFAULT 'active',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (parent_goal_id) REFERENCES goals(id) ON DELETE CASCADE,
+  INDEX idx_user_goals (user_id, status)
 );
 ```
 

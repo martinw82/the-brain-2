@@ -223,12 +223,15 @@ CREATE TABLE IF NOT EXISTS goals (
   target_amount   INT           NOT NULL,
   current_amount  INT           DEFAULT 0,
   currency        VARCHAR(8)    DEFAULT 'GBP',
-  timeframe       VARCHAR(32)   DEFAULT 'monthly', -- monthly/yearly/total
-  category        VARCHAR(32)   DEFAULT 'income',  -- income/savings/debt/custom
-  status          VARCHAR(32)   DEFAULT 'active',  -- active/achieved/paused
+  timeframe       VARCHAR(32)   DEFAULT 'monthly',
+  category        VARCHAR(32)   DEFAULT 'income',
+  description     TEXT          DEFAULT NULL,
+  parent_goal_id  VARCHAR(36)   DEFAULT NULL,
+  status          VARCHAR(32)   DEFAULT 'active',
   created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (parent_goal_id) REFERENCES goals(id) ON DELETE CASCADE,
   INDEX idx_user_goals (user_id, status)
 );
 

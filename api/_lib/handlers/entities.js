@@ -155,13 +155,16 @@ export default async function handleEntities(
         currency,
         timeframe,
         category,
+        description,
+        parent_goal_id,
         status,
       } = req.body || {};
       if (!title || target_amount === undefined)
         return err(res, 'title and target_amount required');
       const newId = id || crypto.randomUUID();
       await db.execute(
-        'INSERT INTO goals (id, user_id, title, target_amount, current_amount, currency, timeframe, category, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        `INSERT INTO goals (id, user_id, title, target_amount, current_amount, currency, timeframe, category, description, parent_goal_id, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           newId,
           userId,
@@ -171,6 +174,8 @@ export default async function handleEntities(
           currency || 'GBP',
           timeframe || 'monthly',
           category || 'income',
+          description || null,
+          parent_goal_id || null,
           status || 'active',
         ]
       );
@@ -186,7 +191,11 @@ export default async function handleEntities(
           title,
           title,
           title?.substring(0, 180) || '',
-          JSON.stringify({ source_table: 'goals' }),
+          JSON.stringify({
+            source_table: 'goals',
+            description: description || null,
+            parent_goal_id: parent_goal_id || null,
+          }),
         ]
       );
 
@@ -203,6 +212,8 @@ export default async function handleEntities(
         currency: 'currency',
         timeframe: 'timeframe',
         category: 'category',
+        description: 'description',
+        parent_goal_id: 'parent_goal_id',
         status: 'status',
       };
       for (const [k, col] of Object.entries(map)) {
@@ -219,9 +230,73 @@ export default async function handleEntities(
         );
       }
 
+      // Update REL entity metadata if title or description changed
+      if (data.title !== undefined || data.description !== undefined) {
+        const [goalRows] = await db.execute(
+          'SELECT title, description FROM goals WHERE id = ?',
+          [resourceId]
+        );
+        const goal = goalRows[0];
+        if (goal) {
+          const goalUri = `brain://goal/${resourceId}`;
+          await db.execute(
+            `UPDATE rel_entities SET name = ?, l1_summary = ?, metadata = ? WHERE uri = ?`,
+            [
+              goal.title,
+              goal.title?.substring(0, 180) || '',
+              JSON.stringify({
+                source_table: 'goals',
+                description: goal.description || null,
+                parent_goal_id: goal.parent_goal_id || null,
+              }),
+              goalUri,
+            ]
+          );
+        }
+      }
+
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
+      const goalUri = `brain://goal/${resourceId}`;
+
+      // Recursively collect all descendant goal IDs (including the root)
+      let allGoalIds = [resourceId];
+      let queue = [resourceId];
+      while (queue.length > 0) {
+        const placeholders = queue.map(() => '?').join(',');
+        const [childRows] = await db.execute(
+          `SELECT id FROM goals WHERE parent_goal_id IN (${placeholders}) AND user_id = ?`,
+          [...queue, userId]
+        );
+        const childIds = childRows.map((r) => r.id);
+        allGoalIds = allGoalIds.concat(childIds);
+        queue = childIds; // Recurse into next generation
+      }
+
+      // Build brain://goal URIs for all affected goals
+      const allUris = allGoalIds.map((id) => `brain://goal/${id}`);
+
+      // Delete REL links where goal is source or target (covers entire subtree)
+      if (allUris.length > 0) {
+        const linkPlaceholders = allUris.map(() => '?').join(',');
+        await db.execute(
+          `DELETE FROM rel_entity_links WHERE source_uri IN (${linkPlaceholders}) OR target_uri IN (${linkPlaceholders})`,
+          [...allUris, ...allUris]
+        );
+        // Delete REL tags for all affected goals
+        await db.execute(
+          `DELETE FROM rel_entity_tags WHERE entity_uri IN (${linkPlaceholders})`,
+          [allUris]
+        );
+        // Delete REL entities for all affected goals
+        await db.execute(
+          `DELETE FROM rel_entities WHERE uri IN (${linkPlaceholders})`,
+          [allUris]
+        );
+      }
+
+      // Finally delete the goal(s) — DB ON DELETE CASCADE will remove child goal rows
       await db.execute('DELETE FROM goals WHERE id = ? AND user_id = ?', [
         resourceId,
         userId,

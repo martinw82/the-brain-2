@@ -729,12 +729,22 @@ const migrations = [
     name: 'add_filed_at_to_staging',
     sql: `ALTER TABLE staging ADD COLUMN IF NOT EXISTS filed_at DATETIME NULL AFTER status;`,
   },
-  {
-    version: 45,
-    name: 'backfill_filed_at_in_staging',
-    sql: `UPDATE staging SET filed_at = updated_at WHERE status != 'in-review' AND filed_at IS NULL;`,
-  },
-];
+   {
+     version: 45,
+     name: 'backfill_filed_at_in_staging',
+     sql: `UPDATE staging SET filed_at = updated_at WHERE status != 'in-review' AND filed_at IS NULL;`,
+   },
+   {
+     version: 46,
+     name: 'add_description_to_goals',
+     sql: `ALTER TABLE goals ADD COLUMN IF NOT EXISTS description TEXT NULL;`,
+   },
+   {
+     version: 47,
+     name: 'add_parent_goal_id_to_goals',
+     sql: `ALTER TABLE goals ADD COLUMN IF NOT EXISTS parent_goal_id VARCHAR(36) NULL;`,
+   },
+ ];
 
 async function runMigrations() {
   let connection;

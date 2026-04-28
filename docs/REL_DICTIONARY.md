@@ -21,9 +21,44 @@ Document type definitions and tag taxonomy for the Relational Entity Graph.
 | **Revenue_Event** | Payments, invoices, spend, subscriptions | `sale`, `ad_spend`, `subscription`, `refund` | `revenue:sale:249-gbp-2026-04-18` |
 | **Task** | Any actionable item | `outreach_task`, `build_task`, `review_task` | `task:review-week-2026-04-18` |
 | **Review** | Weekly reviews, retros, audits | `weekly`, `monthly`, `project_retro` | `review:weekly:2026-04-18` |
-| **Goal** | Targets, objectives, milestones | `revenue`, `fitness`, `learning`, `client_acquisition` | `goal:revenue:1k-gbp-apr-2026` |
+| **Goal** | Targets, objectives, milestones, OKRs | `revenue`, `fitness`, `learning`, `client_acquisition`, `project` | `goal:revenue:1k-gbp-apr-2026` |
 | **Metric** | Any performance data point | `workflow`, `ad_performance`, `energy`, `conversion` | `metric:workflow:outreach-run-001` |
 | **Note** | Captures, ideas, chats, decisions | `idea`, `decision`, `chat_dump`, `blocker`, `insight` | `note:idea:fitness-app-concept` |
+
+### Goal Entity Structure
+
+Goals are user-level targets stored in the `goals` table and fully integrated with the REL system.
+
+**Schema:**
+```sql
+CREATE TABLE goals (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  target_amount INT NOT NULL,
+  current_amount INT DEFAULT 0,
+  currency VARCHAR(8) DEFAULT 'GBP',
+  timeframe VARCHAR(32) DEFAULT 'monthly',
+  category VARCHAR(32) DEFAULT 'income',
+  description TEXT DEFAULT NULL,           -- Rich context, why this goal matters
+  parent_goal_id VARCHAR(36) DEFAULT NULL, -- FK to goals.id for hierarchies
+  status VARCHAR(32) DEFAULT 'active',
+  ...
+  FOREIGN KEY (parent_goal_id) REFERENCES goals(id) ON DELETE CASCADE
+);
+```
+
+**REL Entity:** Each goal auto-creates a `rel_entities` row with URI `brain://goal/{id}`, storing:
+- `name` = goal title
+- `l0_raw` = goal title
+- `l1_summary` = truncated title
+- `metadata` = `{ source_table: 'goals', description, parent_goal_id }`
+
+**Hierarchy:** Goals support arbitrary-depth parent-child trees via `parent_goal_id`. Deleting a parent cascades to all descendants. UI renders nested indentation.
+
+**Contributions:** `goal_contributions` table tracks progress — each entry links a project to a goal with `amount`, `date`, `notes`. Goal's `current_amount` is the sum of its contributions (and inherited from children if aggregating roll-ups — future enhancement).
+
+**UI:** Managed via Settings → Goals & Targets or dashboard widget (TheBrain.jsx lines 2855–3330). Inline editing, description textarea, parent selection with cycle prevention.
 
 ### Domain Column
 

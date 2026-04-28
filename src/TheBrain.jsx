@@ -64,6 +64,244 @@ import TourTooltip from './components/TourTooltip.jsx';
 
 /* eslint-disable react/prop-types, no-undef, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions, jsx-a11y/no-autofocus, jsx-a11y/label-has-associated-control, react/no-unescaped-entities, no-unused-vars, no-empty */
 
+function getDescendantIds(goalId, goals) {
+  const children = goals.filter((g) => g.parent_goal_id === goalId);
+  const ids = children.map((c) => c.id);
+  children.forEach((child) => {
+    ids.push(...getDescendantIds(child.id, goals));
+  });
+  return ids;
+}
+
+// ══════════════════════════════════════════════════════════════
+// GOAL ROW COMPONENT — inline editable goal row
+// ══════════════════════════════════════════════════════════════
+function GoalRow({
+  goal,
+  isEditing,
+  editForm,
+  onEditStart,
+  onEditSave,
+  onEditCancel,
+  onEditChange,
+  onDelete,
+  activeGoalId,
+  onSetActive,
+  getAllGoals,
+  showToast,
+  isChild = false,
+}) {
+  const isActive = activeGoalId === goal.id;
+
+  if (isEditing) {
+    return (
+      <div
+        style={{
+          padding: 8,
+          marginBottom: 6,
+          background: C.bg,
+          border: `1px solid ${C.blue}`,
+          borderRadius: 4,
+        }}
+      >
+        <input
+          style={{ ...S.input, marginBottom: 6 }}
+          value={editForm.title}
+          onChange={(e) => onEditChange({ ...editForm, title: e.target.value })}
+          placeholder="Goal title"
+        />
+        <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+          <input
+            style={{ ...S.input, flex: 1 }}
+            type="number"
+            value={editForm.target_amount}
+            onChange={(e) =>
+              onEditChange({
+                ...editForm,
+                target_amount: parseInt(e.target.value),
+              })
+            }
+          />
+          <select
+            style={S.sel}
+            value={editForm.currency}
+            onChange={(e) =>
+              onEditChange({ ...editForm, currency: e.target.value })
+            }
+          >
+            <option value="GBP">GBP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+        <textarea
+          style={{
+            ...S.input,
+            minHeight: 40,
+            marginBottom: 6,
+            resize: 'vertical',
+          }}
+          value={editForm.description || ''}
+          onChange={(e) =>
+            onEditChange({ ...editForm, description: e.target.value })
+          }
+          placeholder="Description (optional)"
+        />
+        <select
+          style={{ ...S.sel, marginBottom: 8 }}
+          value={editForm.parent_goal_id || ''}
+          onChange={(e) =>
+            onEditChange({
+              ...editForm,
+              parent_goal_id: e.target.value || null,
+            })
+          }
+        >
+          <option value="">No parent (top-level)</option>
+          {(() => {
+            const exclude = [
+              goal.id,
+              ...getDescendantIds(goal.id, getAllGoals),
+            ];
+            return getAllGoals
+              .filter((g) => !exclude.includes(g.id))
+              .map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ));
+          })()}
+        </select>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            style={{ ...S.btn('primary'), flex: 1, fontSize: 9 }}
+            onClick={async () => {
+              if (!editForm.title) return showToast('Title required');
+              await onEditSave(editForm);
+              showToast('✓ Goal updated');
+            }}
+          >
+            ✓ Save
+          </button>
+          <button
+            style={{ ...S.btn('ghost'), fontSize: 9 }}
+            onClick={onEditCancel}
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ position: 'relative' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: isChild ? 'flex-start' : 'center',
+          gap: 8,
+        }}
+      >
+        <div style={{ flex: 1 }}>
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: isActive ? 700 : 400,
+              color: isActive ? C.blue : C.text,
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              textDecorationStyle: 'dotted',
+            }}
+            onClick={() => onEditStart()}
+            title={
+              goal.description ||
+              `Target: ${goal.currency} ${goal.target_amount}`
+            }
+          >
+            {goal.title}
+          </div>
+          <div style={{ fontSize: 9, color: C.dim, marginTop: 2 }}>
+            {goal.currency} {goal.current_amount} / {goal.target_amount}
+            {' · '}
+            {Math.round((goal.current_amount / goal.target_amount) * 100)}%
+            {' · '}
+            <span style={{ textTransform: 'capitalize' }}>{goal.category}</span>
+            {goal.timeframe !== 'monthly' && ` · ${goal.timeframe}`}
+          </div>
+          {goal.description && (
+            <div
+              style={{
+                fontSize: 8,
+                color: C.muted,
+                marginTop: 4,
+                fontStyle: 'italic',
+                opacity: 0.8,
+              }}
+            >
+              {goal.description.substring(0, 120)}
+              {goal.description.length > 120 ? '…' : ''}
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          {!isActive ? (
+            <button
+              style={{ ...S.btn('ghost'), padding: '2px 6px', fontSize: 8 }}
+              onClick={() => onSetActive(goal.id)}
+              title="Set as active"
+            >
+              Use
+            </button>
+          ) : (
+            <span style={{ fontSize: 8, color: C.green, fontWeight: 600 }}>
+              Active
+            </span>
+          )}
+          <button
+            style={{
+              ...S.btn('ghost'),
+              padding: '2px 6px',
+              fontSize: 8,
+              color: C.blue,
+            }}
+            onClick={onEditStart}
+            title="Edit goal"
+          >
+            ✎
+          </button>
+          <button
+            style={{
+              ...S.btn('danger'),
+              padding: '2px 6px',
+              fontSize: 8,
+            }}
+            onClick={() => onDelete()}
+            title="Delete goal"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+      {isChild && (
+        <div
+          style={{
+            fontSize: 7,
+            color: C.muted,
+            marginTop: 2,
+            fontStyle: 'italic',
+          }}
+        >
+          Sub-goal of{' '}
+          {getAllGoals.find((g) => g.id === goal.parent_goal_id)?.title ||
+            'unknown'}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════
 // MAIN COMPONENT — accepts props from App.jsx (auth gate)
 // ══════════════════════════════════════════════════════════════
@@ -175,7 +413,11 @@ export default function TheBrain({
     currency: 'GBP',
     timeframe: 'monthly',
     category: 'income',
+    description: '',
+    parent_goal_id: null,
   });
+  const [editingGoalId, setEditingGoalId] = useState(null);
+  const [editGoalForm, setEditGoalForm] = useState({});
   const [activeGoalId, setActiveGoalId] = useState(
     initialGoals?.[0]?.id || null
   );
@@ -2858,8 +3100,10 @@ export default function TheBrain({
           onClose={() => {
             setModal(null);
             setShowGoalModal(false);
+            setEditingGoalId(null);
+            setEditGoalForm({});
           }}
-          width={500}
+          width={560}
         >
           <div style={{ marginBottom: 16 }}>
             <span style={S.label()}>Active Goal</span>
@@ -2868,11 +3112,17 @@ export default function TheBrain({
               value={activeGoalId || ''}
               onChange={(e) => setActiveGoalId(e.target.value)}
             >
-              {goals.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title} ({g.currency})
-                </option>
-              ))}
+              {goals.map((g) => {
+                const parent = g.parent_goal_id
+                  ? goals.find((p) => p.id === g.parent_goal_id)?.title
+                  : null;
+                return (
+                  <option key={g.id} value={g.id}>
+                    {parent ? `↳ ${g.title} (under ${parent})` : g.title} (
+                    {g.currency})
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -2917,6 +3167,54 @@ export default function TheBrain({
                 <option value="EUR">EUR (€)</option>
               </select>
             </div>
+            <div style={{ marginBottom: 8 }}>
+              <label style={{ fontSize: 10, color: C.muted, fontWeight: 600 }}>
+                Description (optional)
+              </label>
+              <textarea
+                style={{
+                  ...S.input,
+                  minHeight: 60,
+                  resize: 'vertical',
+                  fontFamily: C.mono,
+                  fontSize: 11,
+                }}
+                placeholder="What does this goal mean to you? How will you know when it's achieved?"
+                value={newGoalForm.description}
+                onChange={(e) =>
+                  setNewGoalForm({
+                    ...newGoalForm,
+                    description: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ fontSize: 10, color: C.muted, fontWeight: 600 }}>
+                Parent Goal (optional)
+              </label>
+              <select
+                style={S.sel}
+                value={newGoalForm.parent_goal_id || ''}
+                onChange={(e) =>
+                  setNewGoalForm({
+                    ...newGoalForm,
+                    parent_goal_id: e.target.value || null,
+                  })
+                }
+              >
+                <option value="">None (top-level goal)</option>
+                {goals.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+              <div style={{ fontSize: 8, color: C.muted, marginTop: 4 }}>
+                Create a sub-goal under an existing goal to break large targets
+                into milestones.
+              </div>
+            </div>
             <button
               style={S.btn('primary')}
               onClick={async () => {
@@ -2932,6 +3230,8 @@ export default function TheBrain({
                     currency: 'GBP',
                     timeframe: 'monthly',
                     category: 'income',
+                    description: '',
+                    parent_goal_id: null,
                   });
                 } catch (e) {
                   showToast('Failed to create goal');
@@ -2943,46 +3243,84 @@ export default function TheBrain({
           </div>
 
           <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 16 }}>
-            <span style={S.label()}>Existing Goals</span>
-            {goals.map((g) => (
-              <div
-                key={g.id}
-                style={{
-                  padding: '8px 0',
-                  borderBottom: `1px solid ${C.border}`,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 4,
-                  }}
-                >
-                  <div style={{ fontSize: 11 }}>
-                    {g.title} ({g.currency}
-                    {g.current_amount}/{g.target_amount})
-                  </div>
-                  <button
+            <span style={S.label()}>Existing Goals ({goals.length})</span>
+            {(() => {
+              const topLevel = goals.filter((g) => !g.parent_goal_id);
+
+              const renderGoal = (goal, level = 0) => {
+                const children = goals.filter(
+                  (g) => g.parent_goal_id === goal.id
+                );
+
+                // Build editForm values for this goal
+                const buildEditForm = () => ({
+                  title: goal.title,
+                  target_amount: goal.target_amount,
+                  currency: goal.currency,
+                  timeframe: goal.timeframe,
+                  category: goal.category,
+                  description: goal.description || '',
+                  parent_goal_id: goal.parent_goal_id || null,
+                });
+
+                return (
+                  <div
+                    key={goal.id}
                     style={{
-                      ...S.btn('danger'),
-                      padding: '2px 6px',
-                      fontSize: 8,
-                    }}
-                    onClick={async () => {
-                      if (!confirm('Delete this goal?')) return;
-                      await goalsApi.delete(g.id);
-                      const updated = await goalsApi.list();
-                      setGoals(updated.goals || []);
+                      padding: level === 0 ? '8px 0' : '6px 0',
+                      borderBottom:
+                        level === 0
+                          ? `1px solid ${C.border}`
+                          : `1px dashed ${C.border}`,
+                      background:
+                        editingGoalId === goal.id ? `${C.blue}08` : undefined,
+                      marginLeft: level * 24,
                     }}
                   >
-                    Delete
-                  </button>
-                </div>
-                <QuickTagRow entityType="goal" entityId={g.id} />
-              </div>
-            ))}
+                    <GoalRow
+                      goal={goal}
+                      isEditing={editingGoalId === goal.id}
+                      editForm={editGoalForm}
+                      onEditStart={() => {
+                        setEditingGoalId(goal.id);
+                        setEditGoalForm(buildEditForm());
+                      }}
+                      onEditSave={async (data) => {
+                        await goalsApi.update(goal.id, data);
+                        const updated = await goalsApi.list();
+                        setGoals(updated.goals || []);
+                        setEditingGoalId(null);
+                        setEditGoalForm({});
+                      }}
+                      onEditCancel={() => {
+                        setEditingGoalId(null);
+                        setEditGoalForm({});
+                      }}
+                      onEditChange={setEditGoalForm}
+                      onDelete={async () => {
+                        if (
+                          !confirm(
+                            `Delete this ${level > 0 ? 'sub-goal' : 'goal'}${children.length > 0 ? ' and all its sub-goals?' : '?'}`
+                          )
+                        )
+                          return;
+                        await goalsApi.delete(goal.id);
+                        const updated = await goalsApi.list();
+                        setGoals(updated.goals || []);
+                      }}
+                      activeGoalId={activeGoalId}
+                      onSetActive={setActiveGoalId}
+                      getAllGoals={goals}
+                      showToast={showToast}
+                      isChild={level > 0}
+                    />
+                    {children.map((child) => renderGoal(child, level + 1))}
+                  </div>
+                );
+              };
+
+              return topLevel.map((parent) => renderGoal(parent, 0));
+            })()}
           </div>
         </Modal>
       )}
@@ -3069,6 +3407,38 @@ export default function TheBrain({
               <div style={{ fontSize: 9, color: C.muted, padding: '4px 0' }}>
                 {MODE_INFO[settingsForm.assistance_mode || 'coach'].description}
               </div>
+            </div>
+
+            {/* Goals & Targets */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={{ fontSize: 10, color: C.muted, fontWeight: 600 }}>
+                User Goals & Targets
+              </label>
+              <div style={{ fontSize: 9, color: C.muted, marginBottom: 8 }}>
+                Active: {activeGoal?.title || 'None'} ({activeGoal?.currency}{' '}
+                {activeGoal?.target_amount})
+                {activeGoal &&
+                  ` · ${Math.round((activeGoal.current_amount / activeGoal.target_amount) * 100)}% complete`}
+                <br />
+                <span style={{ opacity: 0.7 }}>
+                  Goals are personal; projects contribute income toward them.
+                </span>
+              </div>
+              <button
+                style={{
+                  ...S.btn('ghost'),
+                  fontSize: 9,
+                  alignSelf: 'flex-start',
+                  borderColor: C.blue,
+                  color: C.blue,
+                }}
+                onClick={() => {
+                  setModal(null);
+                  setShowGoalModal(true);
+                }}
+              >
+                Manage Goals
+              </button>
             </div>
 
             {/* AI Provider Settings */}
