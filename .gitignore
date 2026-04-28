@@ -4,37 +4,14 @@ dist/
 # Dependencies
 node_modules/
 
-# Environment variables
+# Environment variables (all variants)
 .env
 .env.local
 .env.*.local
-
-# Logs
-*.log
-npm-debug.log*
-dev_server.log
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Large media/projects
-video-projects/
-workers/*.js
-!workers/README.md
-
-# Local development
-run-local.js
-start.cjs
-scripts/start-local.sh
-
 .env.keys
+.env.backup
+.env.example
+.env.keys.backup
 
 # Ctxo local cache (never committed)
 .ctxo/.cache/
