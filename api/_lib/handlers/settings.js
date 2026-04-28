@@ -1,7 +1,7 @@
 // AI Provider Settings Handler
 import { encryptApiKey } from '../crypto.js';
-import { DEFAULT_SETTINGS, SETTINGS_SCHEMA } from '../../lib/settingsSchema.js';
-import { getSettings as dbGetSettings, updateSetting as dbUpdateSetting } from '../../lib/settings.js';
+import { DEFAULT_SETTINGS, SETTINGS_SCHEMA } from '../../../src/lib/settingsSchema.js';
+import { getSettings as dbGetSettings, updateSetting as dbUpdateSetting } from '../../../src/lib/settings.js';
 
 export default async function handleSettings(
   req,

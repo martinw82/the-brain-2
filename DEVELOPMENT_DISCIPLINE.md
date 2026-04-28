@@ -49,11 +49,21 @@ npm run dev:all   # if available; otherwise use two terminals
 ```bash
 curl http://localhost:3100/api/health
 # Expected: {"status":"ok","mode":"local",...}
-```
 
 ---
 
-## Mandatory Discovery Rule (Critical Anti-Drift Guard)
+## Pre-commit Hooks
+
+Husky enforces two checks on every `git commit`:
+
+1. **Format check** — Runs `npm run format:check` (Prettier). Commit is rejected if code is not formatted. Fix with `npm run format`.
+2. **Secret scanning** — `detect-secrets` scans staged files against the baseline (`.secrets.baseline`). False positives can be audited via `npx detect-secrets audit .secrets.baseline`.
+
+Baseline whitelists safe files (`.env.example`, test fixtures, logs). CI/CD runs these same checks; commits that pass locally will not fail remotely.
+
+---
+
+## Read Before Every Session (continued)
 
 During **any** coding, debugging, or exploration session:
 

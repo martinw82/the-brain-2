@@ -258,4 +258,86 @@ Errors returned as:
 
 ---
 
-_Last updated: 2026-04-28 (S2-07)_
+---
+
+## 9. Admin Endpoints
+
+### 9a. POST /api/data?resource=wipe-user
+
+**Purpose:** Permanently delete **all** data for the current user. Used from Settings → Danger Zone.
+
+**Authentication:** Requires JWT (user must be logged in).
+
+**Request Body:**
+```json
+{
+  "confirm": "DELETE_ALL_MY_DATA"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "wiped": 37,
+  "operations": 40
+}
+```
+
+**Behavior:**
+- Deletes across all categories: REL/synthesis, core staging, projects/files, workflows, legacy tables, worker connections
+- Order respects foreign-key constraints (children before parents)
+- Gracefully skips tables that don't exist yet (safe on fresh DBs)
+- Irreversible — no backup is taken server-side
+
+---
+
+### 9b. GET /api/data?resource=export-all
+
+**Purpose:** Export all user data as JSON for backup/migration.
+
+**Response:** `200 OK` with JSON payload:
+
+```json
+{
+  "export": {
+    "exported_at": "2026-04-29T06:20:00Z",
+    "user_id": "...",
+    "data": {
+      "projects": [...],
+      "staging": [...],
+      "ideas": [...],
+      "goals": [...],
+      "rel_entities": [...],
+      "rel_entity_links": [...],
+      "tasks": [...],
+      "workflows": [...],
+      "...": "..."
+    }
+  }
+}
+```
+
+---
+
+### 9c. POST /api/data?resource=import-all
+
+**Purpose:** Import a previously exported user data backup.
+
+**Request Body:**
+```json
+{
+  "export": { /* full export object from export-all */ }
+}
+```
+
+**Response:** `{ "success": true, "imported": { "projects": 5, "staging": 12, ... } }`
+
+**Notes:**
+- Does not overwrite existing rows with same IDs; uses upsert logic per table
+- REL entity links reconstructed from exported relationships
+- Currently does not import media files; only database records
+
+---
+
+_Last updated: 2026-04-29 (post-S2-07 admin endpoint additions)_

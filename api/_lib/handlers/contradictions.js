@@ -1,7 +1,7 @@
 // Contradiction endpoints: GET entity contradictions, POST resolve
 
 import crypto from 'crypto';
-import DeduplicationEngine from '../../src/deduplicationEngine.js';
+import DeduplicationEngine from '../../../src/deduplicationEngine.js';
 
 // GET /api/data?resource=entity-contradictions&uri=<> (list pending contradictions for an entity)
 export async function handleEntityContradictions(req, res, { db, ok, err }) {

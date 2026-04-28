@@ -348,6 +348,78 @@ Base REL types (Note, Person, Organisation, etc.) continue to use colon-delimite
 
 ---
 
+## Local Development
+
+### Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Start backend API server (port 3100)
+./run-server.sh
+
+# In another terminal, start frontend dev server (port 5173)
+npm run dev
+```
+
+The frontend automatically proxies `/api/*` calls to the backend during development.
+
+---
+
+### Environment Variables
+
+Copy `.env.example` to `.env` and fill in required keys:
+
+| Variable | Purpose | Required? |
+|----------|---------|-----------|
+| `JWT_SECRET` | Sign session tokens | ✅ yes |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | TiDB/MySQL connection | ✅ yes |
+| `DB_SSL` | TLS for DB connection (true/false) | optional |
+| `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, etc. | LLM provider credentials | optional (free cascade works without) |
+
+`.env` is gitignored. Never commit real secrets.
+
+---
+
+### run-server.sh
+
+Convenience wrapper that:
+- CD's to project root
+- Sources `.env` (and `.env.keys` if present)
+- Exports `LOCAL_MODE=true`
+- Executes `node scripts/local-server.js`
+
+This starts an Express server on `http://localhost:3100` that wraps all Vercel-style API handlers for local use.
+
+---
+
+### Pre-commit Hooks
+
+Husky runs on every `git commit`:
+
+1. **Format check** — `npm run format:check` (starts with Prettier). Commit blocked if code is not formatted.
+2. **Secret scanning** — `detect-secrets` scans staged files against `.secrets.baseline`. False positives can be audited via `npx detect-secrets audit .secrets.baseline`.
+
+Baseline file (`.secrets.baseline`) whitelists files safely containing API keys (`.env.example`, fixtures, logs).
+
+---
+
+### Database Reset (Local Development)
+
+From the frontend Settings → Danger Zone → "Delete all my data", or via curl:
+
+```bash
+curl -X POST http://localhost:3100/api/data?resource=wipe-user \
+  -H "Content-Type: application/json" \
+  -b "SESSION=<jwt-token>" \
+  -d '{"confirm": "DELETE_ALL_MY_DATA"}'
+```
+
+This drops **all** user-scoped data across every table (REL, projects, files, tasks, workflows, etc.). Safe to run on local DB; the target DB is fully determined by the JWT's `user_id`.
+
+---
+
 ## Appendix: File Origins
 
 | Current Location                  | Former Location | Contents                  |
@@ -538,5 +610,5 @@ Access via `GET/PUT /api/data?resource=smart-dump-settings`.
 
 ---
 
-_Last updated: 2026-04-28 (S2-07)_
+_Last updated: 2026-04-29 (post-S2-07: devtools, admin endpoints, reliability)_
 

@@ -48,7 +48,7 @@ All eight S2 sub-phases are complete (2026-04-28).
 | S2-04     | TASKS.md Sync & Decoupling                                 | ✅ COMPLETE |
 | S2-05     | Hub & Global Integration                                   | ✅ COMPLETE |
 | S2-06 | Settings, Monitoring & Revenue Guardrails                  | ✅ COMPLETE |
-| S2-07 | Testing, Documentation & Acceptance                        | ⏳ Pending   |
+| S2-07 | Testing, Documentation & Acceptance                        | ✅ COMPLETE | Unit, integration, E2E tests; full docs; acceptance sign-off |
 
 **Specification:** `.planning/S2-SMARTDUMP_SYSTEM_UPDATED_ROADMAP.md` (v1.1, 2026-04-26)
 

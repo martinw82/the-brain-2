@@ -102,41 +102,4 @@ export default async function handleRelApprove(req, res, { db, userId, ok, err }
   } catch (e) {
     throw e;
   }
-
-    // For Task entities on approval: ensure a row in tasks table (if missing), then sync TASKS.md
-    if (entity.type === 'Task' && action === 'approve') {
-      const sourceId = meta?.source_id;
-      if (!sourceId) {
-        // Create a new task entry linked to this rel_entity (starts as pending)
-        const taskId = crypto.randomUUID();
-        const priorityMap = { P0: 'high', P1: 'medium', P2: 'low', P3: 'lowest' };
-        const priority = priorityMap[(meta?.priority || 'P2').toUpperCase()] || 'medium';
-        const projectId = entity.domain || null;
-        const title = entity.name || entity.l1_summary || '';
-        await db.execute(
-          `INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, assignee_type, assignee_id, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, 'pending', 'human', 'user', NOW())`,
-          [taskId, userId, projectId, title, '', priority]
-        );
-        // Link back to rel_entity
-        const newMeta = { ...meta, source_table: 'tasks', source_id: taskId };
-        await db.execute(
-          `UPDATE rel_entities SET metadata = ? WHERE uri = ?`,
-          [JSON.stringify(newMeta), uri]
-        );
-      }
-      // If task already exists, its status remains as-is (pending → stays pending until separately completed)
-    }
-
-    // Trigger debounced sync of tasks to TASKS.md
-    try {
-      await queueSync(db, userId);
-    } catch (syncErr) {
-      console.error('TASKS.md sync after approval failed:', syncErr);
-    }
-
-    return ok(res, { success: true, uri, action });
-  } catch (e) {
-    throw e;
-  }
 }

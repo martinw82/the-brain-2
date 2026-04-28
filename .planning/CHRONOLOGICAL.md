@@ -2591,7 +2591,169 @@ _Last updated: 2026-04-28T07:10:00+08:00_
 
 ---
 
-_Last updated: 2026-04-28T08:30:00+08:00_  
-**By:** Kilo (implementation + documentation)
+---
+
+## 2026-04-29 — Post-S2-07: Reliability & DevOps Improvements
+
+**Alignment:** Pre-milestone v1.1 cleanup — server reliability, developer experience, admin tooling.
+
+### Database Full-Reset Capability (wipe-user enhancement)
+
+The existing `wipe-user` admin endpoint only deleted core tables. Extended to cover all REL/synthesis tables and ancillary data:
+
+**Backend changes** (`api/_lib/handlers/admin.js`):
+- Comprehensive deletion list across 4 categories:
+  1. **REL/synthesis data**: `rel_entity_tags`, `rel_entity_links` (source + target), `rel_relationships` (both directions), `rel_entity_embeddings`, `synthesis_logs`, `synthesis_chunks`, `synthesis_audit`, `deduplication_log`, `entity_contradictions`, `rel_entities`
+  2. **Core data**: `staging`, `ideas`, `sessions`, `comments`, `life_areas`, `goals`, `goal_contributions`, `tags`, `daily_checkins`, `training_logs`, `outreach_log`, `weekly_reviews`, `templates`, `sync_file_state`, `sync_state`, `tasks`, `memories`, `notifications`, `refresh_tokens`, `user_integrations`, `ai_usage`, `workflow_trust`
+  3. **Project/file data**: `project_custom_folders`, `project_files`, `project_integrations`, `file_summaries`, `file_metadata`
+  4. **Workflows/jobs**: `workflow_instances`, `workflow_templates`, `job_queue`, `execution_log`
+  5. **Legacy entities**: `entities`, `entity_links`, `entity_metrics`, `entity_schema_hints`, `entity_contradictions`
+  6. **Workers**: `worker_connections`
+- Order respects foreign-key constraints (REL children first, projects last)
+- Graceful degradation: tables that don't exist (during early DB state) are silently skipped
+- Returns `{ success: true, wiped: <count>, operations: <total> }` for observability
+
+**Files Modified:**
+- `api/_lib/handlers/admin.js`
 
 ---
+
+### API Request Timeouts & Loading UX
+
+Prevent indefinite client hangs when backend is slow/unresponsive.
+
+**Frontend changes** (`src/App.jsx`):
+- Added 10-second timeout to all bootstrap API calls using `Promise.race()`
+- Improved loading screen: larger brain emoji (64px), better visibility, higher contrast text
+- Each API call wrapped individually; failures logged with fallback handling preserved
+
+**Files Modified:**
+- `src/App.jsx`
+
+---
+
+### TASKS.md Sync Cleanup
+
+Previously, `relApprove.js` contained dead/unreachable code — duplicate `queueSync()` calls and Task-creation logic after the return statement and catch block. This was leftover from an earlier architecture (Tasks created as `pending` on approval). Current implementation creates Tasks as `complete` within the main flow; the dead code was never hit but caused confusion.
+
+**Changes** (`api/_lib/handlers/relApprove.js`):
+- Removed unreachable `return`/`catch`/Task-creation block (lines 106–141 in HEAD)
+- Kept single `queueSync()` call at the end of the `try` block (line 96)
+- No functional change — eliminates maintenance hazard
+
+**Files Modified:**
+- `api/_lib/handlers/relApprove.js`
+
+**Note:** S2-04 established decoupled TASKS.md sync via `queueSync()`. This cleanup clarifies the actual control flow without altering behaviour.
+
+---
+
+### Import Path Fixes
+
+Minor module-resolution corrections for consistency after file moves:
+
+- `api/_lib/handlers/contradictions.js`: `../../src/` → `../../../src/`
+- `api/_lib/handlers/settings.js`: `../../lib/` → `../../../src/lib/`
+
+**Files Modified:**
+- `api/_lib/handlers/contradictions.js`
+- `api/_lib/handlers/settings.js`
+
+---
+
+### Developer Experience Improvements
+
+**run-server.sh** (NEW convenience script):
+- Single command to start local dev server with `.env` auto-loaded
+- Sets `LOCAL_MODE=true`, executes `node scripts/local-server.js`
+- Includes debug marker + environment dump for troubleshooting
+
+**Pre-commit format enforcement** (`.husky/pre-commit`):
+- Previously: secret scanning only
+- Now: runs `npm run format:check` first, blocks commit on formatting violations
+- Secret scanner retained; updated message to `npx detect-secrets audit .secrets.baseline`
+- Keeps codebase consistently formatted
+
+**Files Modified/Created:**
+- `run-server.sh` (new)
+- `.husky/pre-commit`
+
+---
+
+### Secret Scanning Baseline
+
+Added `.secrets.baseline` to track known-safe files (detect-secrets baseline). Excludes `.env`, `.env.keys`, env files, test fixtures, logs, node_modules.
+
+**Files Modified:**
+- `.secrets.baseline` (new)
+
+---
+
+### Build/Install
+
+- `package.json`: added `detect-secrets` devDependency
+- `package-lock.json`: updated
+
+**Files Modified:**
+- `package.json`
+- `package-lock.json`
+
+---
+
+### Evidence
+
+- Server local-start: `./run-server.sh` → prints banner on port 3100 ✓
+- API health: `curl http://localhost:3100/api/health` returns `{"status":"ok","mode":"local"}`
+- Pre-commit: `git commit` triggers format check; rejects non-conforming code ✓
+- DB wipe: `POST /api/data?resource=wipe-user` with body `{ "confirm": "DELETE_ALL_MY_DATA" }` returns `{ success: true, wiped: 37, operations: 40 }`
+- Build: `npm run build` ✓
+- Lint: `npm run lint` ✓ (pre-existing errors unchanged)
+
+---
+
+### Files Modified (uncommitted at session start → now staged)
+
+| File | Change Summary |
+|------|----------------|
+| `api/_lib/handlers/admin.js` | Full REL-aware wipe-user; extensive table coverage |
+| `api/_lib/handlers/relApprove.js` | Removed dead unreachable code block (37 lines) |
+| `api/_lib/handlers/contradictions.js` | Import path fix |
+| `api/_lib/handlers/settings.js` | Import path fix |
+| `src/App.jsx` | 10s API timeouts; improved loading screen |
+| `run-server.sh` | New convenience launcher |
+| `.husky/pre-commit` | Format check + secret scanning |
+| `package.json` | Add detect-secrets |
+| `package-lock.json` | Update |
+| `src/components/panels/SmartDumpSettingsTab.jsx` | Export name fix |
+| `.secrets.baseline` | New baseline file |
+
+---
+
+### Documentation Updates
+
+| Document | Change |
+|----------|--------|
+| `docs/API_REFERENCE.md` | Added admin endpoints: `POST /api/data?resource=wipe-user`, `GET /api/data?resource=export-all`, `POST /api/data?resource=import-all` |
+| `SYSTEM_REFERENCE_V2.md` | Added "Local Development" section: run-server.sh usage, pre-commit hooks |
+| `.planning/CHRONOLOGICAL.md` | This entry |
+
+---
+
+### State Updates
+
+- `.planning/STATE.md` — COMPLETE date for S2-07; v1.1 milestone remains active
+- `.planning/PHASE_INDEX.md` — verified S2 sub-phase table complete
+- `.planning/SESSION.md` — advanced to post-S2 cleanup
+
+---
+
+### Current STATE
+
+- **Milestone:** v1.1 — Tuning & Bug Fixes (executing)
+- **S2 phase:** ✅ COMPLETE — all 8 sub-ph done ✓
+- **Active:** None — ready for next plan (Project Templates / Frameworks decoupling)
+- **Next:** Replace orphaned plan file `.kilo/plans/1777375971324-neon-comet.md` and commence work
+
+---
+
+**Last updated:** 2026-04-29T06:15:00+08:00

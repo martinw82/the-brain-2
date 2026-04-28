@@ -338,4 +338,4 @@ const SmartDumpSettingsTab = () => {
   );
 };
 
-export default SmartDumpSettingsSection;
+export default SmartDumpSettingsTab;
