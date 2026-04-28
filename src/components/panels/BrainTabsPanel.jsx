@@ -2069,7 +2069,7 @@ export default function BrainTabsPanel({ ctx }) {
                     {[
                       'What should I work on today?',
                       'Where am I looping?',
-                      'Thailand income path?',
+                      'Revenue path?',
                       'Triage staging',
                       'Rank by revenue potential',
                       'Which project is dying?',
