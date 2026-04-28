@@ -8,14 +8,14 @@ const SmartDumpSettingsTab = () => {
     synthesis_auto_run: false,
     synthesis_batch_size: 10,
     synthesis_interval_minutes: 5,
-    auto_approve_threshold_task: 0.90,
-    auto_approve_threshold_note: 0.80,
+    auto_approve_threshold_task: 0.9,
+    auto_approve_threshold_note: 0.8,
     auto_approve_threshold_decision: 0.85,
     deduplication_window_days: 30,
     contradiction_detection: true,
     tasks_md_sync_enabled: true,
     tasks_md_sync_interval_minutes: 5,
-    daily_cost_cap_usd: 5.00,
+    daily_cost_cap_usd: 5.0,
   });
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -77,7 +77,13 @@ const SmartDumpSettingsTab = () => {
 
   const renderSlider = (key, label, min, max, step = 0.01) => (
     <div key={key}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: 2,
+        }}
+      >
         <span style={{ fontSize: 8 }}>{label}</span>
         <span style={{ fontSize: 8, color: C.dim, fontFamily: 'monospace' }}>
           {(settings[key] * 100).toFixed(0)}%
@@ -96,10 +102,20 @@ const SmartDumpSettingsTab = () => {
   );
 
   const renderToggle = (key, label, help) => (
-    <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+    <div
+      key={key}
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 10,
+      }}
+    >
       <div>
         <div style={{ fontSize: 9, fontWeight: 500 }}>{label}</div>
-        {help && <div style={{ fontSize: 7, color: C.dim, marginTop: 2 }}>{help}</div>}
+        {help && (
+          <div style={{ fontSize: 7, color: C.dim, marginTop: 2 }}>{help}</div>
+        )}
       </div>
       <button
         style={{
@@ -118,22 +134,50 @@ const SmartDumpSettingsTab = () => {
   return (
     <div style={{ padding: 16 }}>
       <div style={{ marginBottom: 16 }}>
-        <h3 style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+        <h3
+          style={{
+            fontSize: 12,
+            fontWeight: 700,
+            color: C.text,
+            marginBottom: 4,
+          }}
+        >
           ⚙️ Smart Dump Synthesis Settings
         </h3>
         <p style={{ fontSize: 9, color: C.dim, margin: 0 }}>
-          Configure automatic synthesis, approval thresholds, cost caps, and monitoring.
+          Configure automatic synthesis, approval thresholds, cost caps, and
+          monitoring.
         </p>
       </div>
 
       {error && (
-        <div style={{ padding: 8, background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 4, marginBottom: 12, fontSize: 9, color: '#dc2626' }}>
+        <div
+          style={{
+            padding: 8,
+            background: '#fef2f2',
+            border: '1px solid #fca5a5',
+            borderRadius: 4,
+            marginBottom: 12,
+            fontSize: 9,
+            color: '#dc2626',
+          }}
+        >
           ⚠️ {error}
         </div>
       )}
 
       {saved && (
-        <div style={{ padding: 8, background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 4, marginBottom: 12, fontSize: 9, color: '#16a34a' }}>
+        <div
+          style={{
+            padding: 8,
+            background: '#f0fdf4',
+            border: '1px solid #86efac',
+            borderRadius: 4,
+            marginBottom: 12,
+            fontSize: 9,
+            color: '#16a34a',
+          }}
+        >
           ✓ Settings saved successfully
         </div>
       )}
@@ -142,41 +186,116 @@ const SmartDumpSettingsTab = () => {
         {/* Synthesis Behavior */}
         <div style={S.card(false)}>
           <span style={S.label(C.blue)}>Synthesis Behavior</span>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 8 }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 12,
+              marginTop: 8,
+            }}
+          >
             {renderNumberField('synthesis_batch_size', 'Batch Size', 1, 50, 1)}
-            {renderNumberField('synthesis_interval_minutes', 'Run Interval (min)', 1, 1440, 1)}
+            {renderNumberField(
+              'synthesis_interval_minutes',
+              'Run Interval (min)',
+              1,
+              1440,
+              1
+            )}
           </div>
-          {renderToggle('synthesis_auto_run', 'Auto-run synthesis worker', 'When enabled, worker runs automatically every N minutes')}
+          {renderToggle(
+            'synthesis_auto_run',
+            'Auto-run synthesis worker',
+            'When enabled, worker runs automatically every N minutes'
+          )}
         </div>
 
         {/* Auto-Approval Thresholds */}
         <div style={S.card(false)}>
           <span style={S.label(C.blue)}>Auto-Approval Thresholds</span>
           <div style={{ fontSize: 8, color: C.dim, marginBottom: 8 }}>
-            Entities with confidence ≥ threshold are auto-approved; others require review.
+            Entities with confidence ≥ threshold are auto-approved; others
+            require review.
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
-            {renderSlider('auto_approve_threshold_task', 'Tasks', 0.5, 1.0, 0.01)}
-            {renderSlider('auto_approve_threshold_note', 'Notes', 0.0, 1.0, 0.01)}
-            {renderSlider('auto_approve_threshold_decision', 'Decisions', 0.0, 1.0, 0.01)}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              marginTop: 8,
+            }}
+          >
+            {renderSlider(
+              'auto_approve_threshold_task',
+              'Tasks',
+              0.5,
+              1.0,
+              0.01
+            )}
+            {renderSlider(
+              'auto_approve_threshold_note',
+              'Notes',
+              0.0,
+              1.0,
+              0.01
+            )}
+            {renderSlider(
+              'auto_approve_threshold_decision',
+              'Decisions',
+              0.0,
+              1.0,
+              0.01
+            )}
           </div>
         </div>
 
         {/* Deduplication & Contradiction */}
         <div style={S.card(false)}>
           <span style={S.label(C.blue)}>Deduplication & Contradiction</span>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 8 }}>
-            {renderNumberField('deduplication_window_days', 'Dedup Window (days)', 1, 365, 1)}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 12,
+              marginTop: 8,
+            }}
+          >
+            {renderNumberField(
+              'deduplication_window_days',
+              'Dedup Window (days)',
+              1,
+              365,
+              1
+            )}
           </div>
-          {renderToggle('contradiction_detection', 'Enable contradiction detection', 'Flag conflicting entities for manual review')}
+          {renderToggle(
+            'contradiction_detection',
+            'Enable contradiction detection',
+            'Flag conflicting entities for manual review'
+          )}
         </div>
 
         {/* TASKS.md Sync */}
         <div style={S.card(false)}>
           <span style={S.label(C.blue)}>TASKS.md Sync</span>
-          {renderToggle('tasks_md_sync_enabled', 'Enable TASKS.md sync', 'Automatically update project TASKS.md files')}
-          <div style={{ opacity: settings.tasks_md_sync_enabled ? 1 : 0.5, marginTop: 8 }}>
-            {renderNumberField('tasks_md_sync_interval_minutes', 'Sync interval (minutes)', 1, 60, 1)}
+          {renderToggle(
+            'tasks_md_sync_enabled',
+            'Enable TASKS.md sync',
+            'Automatically update project TASKS.md files'
+          )}
+          <div
+            style={{
+              opacity: settings.tasks_md_sync_enabled ? 1 : 0.5,
+              marginTop: 8,
+            }}
+          >
+            {renderNumberField(
+              'tasks_md_sync_interval_minutes',
+              'Sync interval (minutes)',
+              1,
+              60,
+              1
+            )}
           </div>
         </div>
 
@@ -184,9 +303,17 @@ const SmartDumpSettingsTab = () => {
         <div style={S.card(false)}>
           <span style={S.label(C.blue)}>Cost Guardrails</span>
           <div style={{ fontSize: 8, color: C.dim, marginBottom: 8 }}>
-            Daily spending limit for synthesis operations. Estimated cost: $0.002 per chunk.
+            Daily spending limit for synthesis operations. Estimated cost:
+            $0.002 per chunk.
           </div>
-          {renderNumberField('daily_cost_cap_usd', 'Daily Cost Cap (USD)', 0, 1000, 0.01, 'USD/day')}
+          {renderNumberField(
+            'daily_cost_cap_usd',
+            'Daily Cost Cap (USD)',
+            0,
+            1000,
+            0.01,
+            'USD/day'
+          )}
         </div>
 
         {/* Save Button */}

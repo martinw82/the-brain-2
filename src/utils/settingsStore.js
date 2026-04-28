@@ -31,7 +31,9 @@ export const settingsStore = {
         cache.set(SETTINGS_CACHE_KEY, result.settings);
         // Notify any listeners
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('settings-updated', { detail: result.settings }));
+          window.dispatchEvent(
+            new CustomEvent('settings-updated', { detail: result.settings })
+          );
         }
         return result.settings;
       }

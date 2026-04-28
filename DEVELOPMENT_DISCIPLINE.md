@@ -262,3 +262,63 @@ During the cleanup of `src/TheBrain.jsx` under ticket U1-04-14, the following im
 - `BootstrapWizard` component — replaced by `OnboardingWizard`
 
 These imports may be reinstated if future features require them. Any re-addition should be preceded by a review of current codebase patterns.
+
+---
+
+## Smart Dump Operations (S2)
+
+### Running the Synthesis Worker Manually
+
+Process all pending Chats:
+
+```bash
+node -e "require('./src/synthesisWorker').runSynthesisWorker(require('./src/db').getDb())"
+```
+
+Process a specific Chat:
+
+```bash
+node scripts/run-synthesis.js --uri=chat:uuid
+```
+
+The worker respects per-user settings and daily cost caps. Check `logs/synthesis.log` for detailed output.
+
+### Schema Migration (S2-00)
+
+The S2 Phase 0 migration adds required columns and tables. Run once (idempotent):
+
+```bash
+node scripts/migrate-s2-phase0.js
+```
+
+This creates:
+- `estimated_cost_usd` on `synthesis_audit`
+- Indexes on `rel_entities` (`confidence`, `user_id`)
+- Tables: `synthesis_chunks`, `synthesis_audit`, `deduplication_log`, `entity_contradictions`
+
+### Cost Cap Tuning
+
+Each user can set daily spend limit via Smart Dump Settings (`smart-dump-settings` endpoint or UI). System-wide default is $5.00. When the day's accumulated `estimated_cost_usd` from `synthesis_audit` reaches the cap, the worker skips further batches until next day.
+
+To adjust: edit user settings, or change `DEFAULT_SETTINGS.daily_cost_cap_usd` in `src/lib/settingsSchema.js`.
+
+### Observability
+
+- **Dashboard widget:** `SynthesisStatusWidget` shows pending count, review queue, last run, today's cost.
+- **Logs:** `logs/synthesis-llm.jsonl` (LLM I/O), console logs for phases.
+- **Database:** Query `synthesis_audit` for runs; `synthesis_logs` for per-Chat debug.
+
+### Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+|---------|--------------|-----|
+| Chat stuck in `processing` for >5 min | Worker crashed or network issue | Check logs; restart worker process; ensure LLM provider keys present |
+| No entities extracted | LLM parse error → `parse_error` status; check `synthesis_llm.jsonl` for raw output | Adjust prompt or provider; verify JSON format |
+| Duplicate entities appear | Dedup thresholds too high or data mismatch | Verify `deduplication_log`; adjust `dedup_window_days` or similarity thresholds in code |
+| Cost cap exceeded unexpectedly | `estimated_cost_usd` per chunk $0.002 but actual provider cost higher | Lower batch size; reassess provider choice; update cost model |
+| Contradictions not flagged | Contradiction detection disabled in settings | Toggle `enable_contradiction_detection` |
+
+---
+
+_End of DEVELOPMENT_DISCIPLINE.md additions (S2-07)_
+

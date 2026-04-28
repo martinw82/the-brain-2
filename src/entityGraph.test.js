@@ -18,13 +18,11 @@ import {
   createNode,
   realizeNode,
   linkNodes,
-  getDependencies,
-  getDependents,
-  propagateTags,
-  getLineage,
-  pruneOrphans,
-  queryGraph,
-} from '../entityGraph.js';
+  getConnected,
+  getPath,
+  pruneGraph,
+  findBestPath,
+} from './entityGraph.js';
 
 // ── Mock DB ─────────────────────────────────────────────────────
 // In-memory store that simulates mysql2 execute() responses

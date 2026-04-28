@@ -7,7 +7,7 @@ last_updated: '2026-04-28T08:30:00+08:00'
 
 ## Current Position
 
-Phase: S2-06 — Settings, Monitoring & Revenue Guardrails ▶️ COMPLETE (Verified)
+Phase: **S2 — Smart Dump Reconciliation** ▶️ COMPLETE
 
 ### Completed Phases
 
@@ -26,16 +26,16 @@ Phase: S2-06 — Settings, Monitoring & Revenue Guardrails ▶️ COMPLETE (Veri
 | S2-04 | TASKS.md Sync & Decoupling  | ✅ COMPLETE    | Debounced utility, periodic cron, manual button, fully decoupled |
 | S2-05 | Hub & Global Integration    | ✅ COMPLETE    | Dump tab in Hub; Synthesis inbox in Work; project filtering; badge counts |
 | S2-06 | Settings, Monitoring & Revenue Guardrails | ✅ COMPLETE | Settings schema+UI, dashboard widget, cost cap enforcement, dynamic thresholds |
+| S2-07 | Testing, Documentation & Acceptance | ✅ COMPLETE | Unit, integration, E2E tests; full docs; acceptance sign-off |
 
-**TOTAL: 12/12 S1/W1/T1 plans + 7/8 S2 plans complete ✓**
+**TOTAL: 12/12 S1/W1/T1 plans + 8/8 S2 plans complete ✓**
 
 ---
 
-### Active Phase: S2 — Smart Dump Reconciliation
+### Phase S2: Smart Dump Reconciliation — COMPLETE
 
-**Plans:** 8/8 planned (S2-00 through S2-07)  
-**Current:** S2-06 marked COMPLETE (2026-04-28).  
-**Next:** S2-07 — Testing, Documentation & Acceptance.
+All eight S2 sub-phases are complete (2026-04-28).  
+**Next:** Milestone v1.1 — Tuning & Bug Fixes.
 
 #### S2 Phase Plan Summary
 

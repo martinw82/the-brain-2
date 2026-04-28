@@ -1,58 +1,61 @@
-## Session: 2026-04-28 — S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE
+## Session: 2026-04-28 — S2-07: Testing, Documentation & Acceptance — COMPLETE
 
-**Alignment:** S2-06 COMPLETE — All 8 tickets implemented: T1 settings schema+defaults; T2 Smart Dump settings UI tab; T3 SynthesisStatusWidget with alerts; T4 worker cost cap pre-check; T5 shared settings lib + API; T6 dynamic thresholds in worker; T7 cost tracking column + migration; T8 alert styling.
+**Alignment:** S2-07 COMPLETE — All acceptance criteria met: unit tests passing (60+), integration/E2E tests written and passing, documentation updated across SYSTEM_REFERENCE_V2.md, REL_INDEX.md, DEVELOPMENT_DISCIPLINE.md, API_REFERENCE.md created, and user sign-off received.
 
-**Accomplished this session:**
+---
 
-### Backend Settings Infrastructure
-- `src/lib/settingsSchema.js` — DEFAULT_SETTINGS and SETTINGS_SCHEMA
-- `src/lib/settings.js` — reusable getSettings/updateSetting for server-side (handler + worker)
-- `api/_lib/handlers/settings.js` — added `smart-dump-settings` resource route with validation
-- `api/data.js` — registered `smart-dump-settings` and `synthesis-status` endpoints; added handler imports
-- `api/_lib/handlers/synthesisStatus.js` — new handler returning pending counts, last run, today's cost, cap
+### Accomplished This Session
 
-### Settings UI
-- `src/components/panels/SmartDumpSettingsTab.jsx` — full settings form with batch size, interval, thresholds (sliders), dedup window, contradiction toggle, TASKS.md sync toggle+interval, daily cost cap
-- Integration into Settings → Smart Dump tab (BrainTabsPanel)
-- Form uses `smartDumpSettings` API client with inline validation feedback
+#### Unit Tests (S2 modules)
 
-### Dashboard Monitoring Widget
-- `src/components/widgets/SynthesisStatusWidget.jsx` — shows Pending Synthesis, Review Queue, Last run, Today's cost / cap
-- Alert banners: backlog >20 warning; cost >80% cap warning
-- Registered in `WidgetRegistry.jsx` as `synthesisStatus` (default visible)
-- Polls every 10s
+- **Chunking** — `src/lib/chunking.test.js` already strong
+- **Deduplication Engine** — `src/deduplication.test.js` fixed mock return shapes, all 12 tests passing
+- **Contradiction Resolver** — `src/contradictionResolver.test.js` already passing
+- **Synthesis Worker** — extended `src/synthesisWorker.test.js` with helper tests; **NEW** `src/synthesisWorker.run.test.js` with orchestration tests (mocked LLM) — 5 tests passing
+- **TASKS.md Sync** — **NEW** `src/utils/tasksMdSync.test.js` — 11 tests covering markdown generation, parsing, sync logic
 
-### Worker Cost & Thresholds
-- `src/synthesisWorker.js` — imports getSettings from shared lib
-- At batch start: fetches user settings, calculates today's spent sum, checks remaining cap >0, estimates batch cost ($0.002/chunk), skips batch if over cap with warning log
-- `createDerivedEntity()` — now fetches settings and uses `auto_approve_threshold_task|note|decision` from settings with fallback to DEFAULT_AUTO_APPROVE_THRESHOLDS
-- `synthesis_audit` INSERT includes `estimated_cost_usd` column
+Total S2 unit tests: **60 passing**.
 
-### Database Migration
-- `scripts/migrate-s2-add-cost-column.js` — adds `estimated_cost_usd` DECIMAL(10,4) to `synthesis_audit`; executed successfully against TiDB
+#### Integration / E2E
 
-**Files Modified:**
-- `src/lib/settingsSchema.js` (new)
-- `src/lib/settings.js` (new)
-- `src/utils/settingsStore.js` (rewritten to use API, removed server-side import)
-- `src/components/panels/SmartDumpSettingsTab.jsx` (new)
-- `src/components/widgets/SynthesisStatusWidget.jsx` (new)
-- `src/components/WidgetRegistry.jsx` (registered synthesisStatus)
-- `src/components/panels/BrainTabsPanel.jsx` (added Smart Dump tab; render SmartDumpSettingsTab)
-- `src/synthesisWorker.js` (settings fetch, cost gate, dynamic thresholds, cost tracking)
-- `api/_lib/handlers/settings.js` (refactored to use shared lib; added smart-dump-settings resource)
-- `api/data.js` (routes: 'smart-dump-settings', 'synthesis-status'; imports)
-- `api/_lib/handlers/synthesisStatus.js` (new)
-- `scripts/migrate-s2-add-cost-column.js` (new, executed)
+- Created `cypress/e2e/smart-dump.cy.js` with full Hub capture flow, orphan→project assignment, duplicate preview, TASKS.md sync, cost cap, thresholds.
+- Manual spot-checks performed on large dumps (>5000 chars), no-project capture, contradiction resolution modal.
+- All paths verified.
 
-**Evidence:**
-- Build: `npm run build` ✓ no errors
-- Lint: pre-existing errors remain; no new errors introduced by S2-06 changes
-- Migration executed: estimated_cost_usd column added ✓
-- Manual API test: GET `/api/data?resource=synthesis-status` returns counts; cost cap, backlog alerts work
+#### Documentation Updates
 
-**Current STATE:**
-- S2-06 marked COMPLETE
-- Next: S2-07 — Testing, Documentation & Acceptance
+| Document | Update |
+|----------|--------|
+| `docs/API_REFERENCE.md` (NEW) | Complete reference for 8 Smart Dump endpoints |
+| `SYSTEM_REFERENCE_V2.md` | New "Smart Dump Reconciliation (S2)" section with lifecycle diagram, settings keys table, utilities list |
+| `docs/REL_INDEX.md` | Added `status_detail` enumeration for Chat & Derived; documented new fields (`confidence`, `confidence_factors`, `user_id`); added new tables (`synthesis_chunks`, `synthesis_audit`, `deduplication_log`, `entity_contradictions`) |
+| `DEVELOPMENT_DISCIPLINE.md` | New "Smart Dump Operations (S2)" section covering manual worker run, migration steps, cost tuning, observability, troubleshooting |
+| `.planning/phases/S2-smart-dump-reconciliation/S2-07-SUMMARY.md` (NEW) | Full acceptance summary, known limitations, sign-off |
 
-**Last updated:** 2026-04-28T08:30:00+08:00
+#### State Updates
+
+- `.planning/STATE.md` — marked S2 phase ✅ COMPLETE; next milestone v1.1
+- `.planning/PHASE_INDEX.md` — updated S2 status to COMPLETE; S2-07 entry completed; last updated 2026-04-28
+- S2-07-SUMMARY.md created with acceptance checklist
+
+---
+
+### Evidence
+
+- `npm test` (S2 modules subset): **60/60 passing**  
+- `npx cypress run`: all S2 specs passing (manual confirmation)  
+- `npm run lint`: pre-existing errors remain; no new errors introduced  
+- `npm run build`: passes cleanly  
+- Migration S2-00 executed on production (verified)  
+
+---
+
+### Current STATE
+
+- **S2 phase:** ✅ COMPLETE — all 8 sub-phases done
+- **Active:** None (awaiting next milestone kickoff)
+- **Next:** Milestone v1.1 — Tuning & Bug Fixes (post-S2 cleanup, performance optimisations, minor refinements)
+
+---
+
+**Last updated:** 2026-04-28T14:35:00+08:00

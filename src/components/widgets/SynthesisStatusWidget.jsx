@@ -7,7 +7,7 @@ export default function SynthesisStatusWidget() {
     pending_review: 0,
     last_run_ago_minutes: null,
     today_cost_usd: 0,
-    daily_cap_usd: 5.00,
+    daily_cap_usd: 5.0,
   });
   const [error, setError] = useState(null);
 
@@ -31,11 +31,13 @@ export default function SynthesisStatusWidget() {
   };
 
   // Derived state
-  const costNearCap = data.daily_cap_usd > 0 && (data.today_cost_usd / data.daily_cap_usd) > 0.8;
+  const costNearCap =
+    data.daily_cap_usd > 0 && data.today_cost_usd / data.daily_cap_usd > 0.8;
   const backlogHigh = data.pending_review > 20;
-  const lastRunAgo = data.last_run_ago_minutes !== null 
-    ? `${data.last_run_ago_minutes} min ago` 
-    : 'never';
+  const lastRunAgo =
+    data.last_run_ago_minutes !== null
+      ? `${data.last_run_ago_minutes} min ago`
+      : 'never';
 
   if (error) {
     return (
@@ -54,7 +56,9 @@ export default function SynthesisStatusWidget() {
       )}
       {costNearCap && (
         <div className="alert alert-warning">
-          💰 Daily cost cap {Math.round(data.today_cost_usd / data.daily_cap_usd * 100)}% reached
+          💰 Daily cost cap{' '}
+          {Math.round((data.today_cost_usd / data.daily_cap_usd) * 100)}%
+          reached
         </div>
       )}
       <div className="metric">

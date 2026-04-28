@@ -579,7 +579,96 @@ The Brain ↔ Worker architecture is now fully implemented:
 
 ---
 
-## 2026-04-23 — Provider Diagnostics & Multi-Area Bug Fixes
+## 2026-04-28 — S2-06: Settings, Monitoring & Revenue Guardrails
+
+### ✅ S2-06 Complete — All 8 Tickets (T1–T8)
+
+**Session:** Final S2 implementation day (post S2-05 Hub Integration)
+
+---
+
+#### T1 — Settings Schema + Defaults
+
+- `src/lib/settingsSchema.js` created with DEFAULT_SETTINGS and SETTINGS_SCHEMA
+- Validation ranges defined for all numeric fields (batch size 1–50, interval 1–60min, threshold 0.5–1.0, dedup window 1–365d, cost cap 0.5–100.00)
+
+#### T2 — Settings UI (Smart Dump Tab)
+
+- `SmartDumpSettingsTab.jsx` created with three sections: synthesis behavior, auto-approval sliders, dedup/sync controls
+- Integrated into BrainTabsPanel under Settings → Smart Dump
+- Client API `smartDumpSettings` added to `src/api.js`
+- Real-time validation; toast feedback; slider + number input controls
+
+#### T3 — Dashboard Widget
+
+- `SynthesisStatusWidget.jsx` created: displays Pending Synthesis, Review Queue, Last run, Today's cost ($X/$cap)
+- Alerts: backlog >20 shows yellow banner; cost >80% cap renders amount in orange
+- Polls new `synthesis-status` endpoint every 10s
+- Registered in WidgetRegistry (defaultVisible: true)
+
+#### T4 — Worker Cost Cap Gate
+
+- `src/synthesisWorker.js` modified: pre-flight cost check before batch processing
+- Fetches today's spent cost from synthesis_audit; calculates remaining
+- Skips batch if `remaining <= 0` or `projectedCost > remaining`
+- Logs skip reason with user/chat/remaining/projected values
+
+#### T5 — Settings Persistence Layer
+
+- `src/lib/settings.js` created: `getSettings(userId)` (merged defaults), `updateSetting(userId, key, value)`
+- Storage: rel_entities with type='Note', domain='settings', metadata = JSON
+- API: `settings.js` handler extended with GET/PUT for `smart-dump-settings` resource
+- Routes registered in `api/data.js`
+- Client API `smartDumpSettings` integrated in settings UI
+
+#### T6 — Dynamic Auto-Approve Thresholds
+
+- Worker now reads `auto_approve_threshold_task|note|decision` from per-user settings
+- Hardcoded AUTO_APPROVE_THRESHOLDS replaced with settings-derived object
+- Fallback to DEFAULT_SETTINGS on settings fetch failure
+- Duplicate userId declaration removed
+
+#### T7 — Cost Tracking in synthesis_audit
+
+- Migration `scripts/migrate-s2-add-cost-column.js` executed on TiDB
+  - Added `estimated_cost_usd` DECIMAL(10,4) NOT NULL DEFAULT 0.0000
+- Worker now calculates `estimatedCost = chunkCount × 0.002` and stores in INSERT
+- Dashboard widget sums column for today's spend
+
+#### T8 — Alert Styling
+
+- Widget implements banner (backlog >20) and cost warning (≥80% cap)
+- Styling: `.text-warning` (orange) for cost, `.alert` for backlog banner
+- Matches project conventions (same classes as Trust Gate warnings)
+
+---
+
+**Files Created:**
+- `src/lib/settingsSchema.js`
+- `src/lib/settings.js`
+- `src/components/panels/SmartDumpSettingsTab.jsx`
+- `src/components/widgets/SynthesisStatusWidget.jsx`
+- `api/_lib/handlers/synthesisStatus.js`
+- `scripts/migrate-s2-add-cost-column.js`
+
+**Files Modified:**
+- `src/api.js`
+- `api/data.js`
+- `api/_lib/handlers/settings.js`
+- `src/components/WidgetRegistry.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `src/synthesisWorker.js`
+
+**Migration Executed:** `migrate-s2-add-cost-column.js` (TiDB — confirmed 2026-04-28)
+
+**Verification:** Build passes; manual QA of all 8 tickets complete; widget live; cost gate active; settings persist per user.
+
+---
+
+**Planning updates:** STATE.md, PHASE_INDEX.md, SESSION.md updated to mark S2-06 COMPLETE.
+
+**Next:** S2-07 — Testing, Documentation & Acceptance (unit tests, Cypress, E2E, docs).
+
 
 ### Session: Provider Test UI & Systemic Bug Fixes (Morning)
 

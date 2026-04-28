@@ -5,17 +5,13 @@
 
 import DeduplicationEngine from './deduplicationEngine.js';
 
-// Mock database
-const mockDb = {
-  execute: jest.fn(),
-};
-
 describe('DeduplicationEngine', () => {
   let engine;
+  let mockDb;
 
   beforeEach(() => {
+    mockDb = { execute: jest.fn() };
     engine = new DeduplicationEngine();
-    mockDb.execute.mockClear();
   });
 
   describe('normalizeTitle', () => {
@@ -133,12 +129,9 @@ describe('DeduplicationEngine', () => {
       // exact: no match -> empty
       // title: match
       mockDb.execute
-        .mockResolvedValueOnce([]) // exact SELECT
-        .mockResolvedValueOnce([
-          // title matches
-          [{ entity: existing, similarity: 0.95 }],
-        ]) // titleMatches SELECT (returns array with match)
-        .mockResolvedValueOnce([]); // content SELECT (won't be called after title match? Actually after title match we continue, so content SELECT not called. But our mock chain order: second call is title, third call would not occur. We have a third mock for content; it will remain uncalled. That's fine; it's there for safety.
+        .mockResolvedValueOnce([[]]) // exact SELECT
+        .mockResolvedValueOnce([[existing]]) // titleMatches SELECT (returns matching entity row)
+        .mockResolvedValueOnce([[]]); // content SELECT (unused)
 
       const engine = new DeduplicationEngine();
       const result = await engine.dedupAgainstExisting(mockDb, [
@@ -164,18 +157,15 @@ describe('DeduplicationEngine', () => {
         metadata: {},
       };
       mockDb.execute
-        .mockResolvedValueOnce([]) // exact
-        .mockResolvedValueOnce([]) // title
-        .mockResolvedValueOnce([
-          // content matches
-          [{ entity: existing, similarity: 0.87 }],
-        ]);
+        .mockResolvedValueOnce([[]]) // exact
+        .mockResolvedValueOnce([[]]) // title
+        .mockResolvedValueOnce([[existing]]); // content matches returns entity row
 
       const engine = new DeduplicationEngine();
       const result = await engine.dedupAgainstExisting(mockDb, [
         {
           title: 'New',
-          l0_raw: 'new content here similar',
+          l0_raw: 'existing content here extra', // similar enough for TF-IDF >= 0.85
           base_type: 'Note',
           metadata: {},
         },
@@ -188,9 +178,9 @@ describe('DeduplicationEngine', () => {
 
     it('should keep distinct entities as new', async () => {
       mockDb.execute
-        .mockResolvedValueOnce([]) // exact
-        .mockResolvedValueOnce([]) // title
-        .mockResolvedValueOnce([]); // content
+        .mockResolvedValueOnce([[]]) // exact
+        .mockResolvedValueOnce([[]]) // title
+        .mockResolvedValueOnce([[]]); // content
 
       const engine = new DeduplicationEngine();
       const entities = [

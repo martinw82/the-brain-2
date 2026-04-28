@@ -61,13 +61,16 @@ ADD COLUMN external_platform VARCHAR(50) DEFAULT NULL;
 
 | Field | Description | Max Length |
 |-------|-------------|------------|
-| `l1_summary` | One-line factual recap | 200 chars |
-| `l2_insight` | Key insight, decision, blocker, or 'aha' moment | 500 chars |
-| `l0_raw` | Original raw content (no truncation) | Unlimited |
-| `domain` | Business area (see above) | 50 chars |
+| `l0_raw` | Original raw content (unlimited) | TEXT |
+| `l1_summary` | One-sentence recap after synthesis | VARCHAR(200) |
+| `l2_insight` | Key takeaway or decision | VARCHAR(500) |
+| `confidence` | LLM confidence score 0.00–1.00 | DECIMAL(3,2) |
+| `confidence_factors` | JSON breakdown of confidence components | JSON |
+| `user_id` | User who captured the source (for task assignment & settings) | VARCHAR(36) |
+| `domain` | Business area (see above) | VARCHAR(50) |
 | `metadata` | JSON blob for type-specific fields | JSON |
 | `status` | pending, active, complete, failed, orphaned | - |
-| `status_detail` | Synthesis state: pending_synthesis, llm_synthesis, light_extraction, auto_captured | - |
+| `status_detail` | Granular state; varies by base type (see below) | - |
 
 ### What Goes in Each Field by Type
 
@@ -83,6 +86,30 @@ ADD COLUMN external_platform VARCHAR(50) DEFAULT NULL;
 | **Goal** | Goal statement | Progress + target date + blockers |
 | **Metric** | Metric name + value | Trend + context |
 | **Note** | First 200 chars | Key point + context |
+
+#### `status_detail` Values
+
+**Chat entities:**
+
+| Value | Meaning |
+|-------|---------|
+| `captured` | Raw content captured, awaiting synthesis |
+| `processing` | Worker is currently processing |
+| `llm_synthesis` | LLM extraction completed |
+| `light_extraction` | Legacy simple extraction (deprecated) |
+| `parse_error` | LLM returned invalid JSON |
+
+**Derived entities (extracted from Chat):**
+
+| Value | Meaning |
+|-------|---------|
+| `llm_extracted` | Extracted by LLM, awaiting review |
+| `auto_approved` | Confidence ≥ threshold, automatically approved |
+| `approved` | Human approved |
+| `approved_edited` | Approved after manual edits |
+| `dismissed` | Rejected by human |
+| `low_confidence` | Confidence < 0.5, needs attention |
+| `contradiction_flagged` | Conflict detected, requires resolution |
 
 ---
 
@@ -263,6 +290,21 @@ INSERT INTO entity_schema_hints (type, domain, expected_metadata, description) V
 | `/api/data?resource=brain-capture` | POST | Capture chat session |
 | `/api/data?resource=brain-context` | GET | Session start context |
 | `/api/data?resource=rel-relationships` | POST/GET | Manage relationships |
+
+---
+
+## Smart Dump Schema (S2)
+
+Introduced in Phase S2 to support intake, synthesis observability, and reconciliation.
+
+### New Tables
+
+| Table | Purpose | Key Columns |
+|-------|---------|-------------|
+| `synthesis_chunks` | Stores each chunk from a Chat for audit/replay | `id`, `chat_uri`, `chunk_index`, `content`, `digest` |
+| `synthesis_audit` | Aggregate statistics per worker run | `id`, `chat_uri`, `run_id`, `chunks_processed`, `entities_extracted`, `duplicates_found`, `contradictions_detected`, `auto_approved`, `review_required`, `run_duration_ms`, `estimated_cost_usd` |
+| `deduplication_log` | Log every duplicate merge event | `id`, `incoming_uri`, `existing_uri`, `level`, `similarity`, `merged` |
+| `entity_contradictions` | Contradiction records between entities | `id`, `entity_a_uri`, `entity_b_uri`, `type`, `severity`, `description`, `resolution`, `resolved_at` |
 
 ---
 

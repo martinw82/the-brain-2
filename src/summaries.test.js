@@ -8,12 +8,12 @@ import {
   buildSummaryContext,
   L0_PROMPT,
   L1_PROMPT,
-} from '../summaries.js';
-import { contentHash } from '../uri.js';
-import { fileSummaries } from '../api.js';
+} from './summaries.js';
+import { contentHash } from './uri.js';
+import { fileSummaries } from './api.js';
 
 // Mock API
-jest.mock('../api.js', () => ({
+jest.mock('./api.js', () => ({
   fileSummaries: {
     get: jest.fn(),
     store: jest.fn(),

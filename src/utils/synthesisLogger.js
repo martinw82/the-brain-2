@@ -7,12 +7,9 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-// Place log file at project root: logs/synthesis-llm.jsonl
-const projectRoot = path.resolve(__dirname, '../..'); // src/utils/ -> src/ -> project root
+// Compute project root: process.cwd() works in both ESM and CommonJS contexts
+const projectRoot = process.cwd();
 const LOG_FILE = path.join(projectRoot, 'logs', 'synthesis-llm.jsonl');
 
 // Ensure logs directory exists

@@ -2154,18 +2154,18 @@ export default function BrainTabsPanel({ ctx }) {
         </InnerTabContainer>
       )}
 
-       {mainTab === 'settings' && (
-         <InnerTabContainer
-           tabs={[
-             { id: 'integrations', label: 'Integrations' },
-             { id: 'diagnostics', label: 'Diagnostics' },
-             { id: 'provider-test', label: 'Provider Test' },
-             { id: 'smart-dump', label: 'Smart Dump' },
-             { id: 'export', label: 'Export' },
-           ]}
-           activeTab={settingsInnerTab}
-           onTabChange={setSettingsInnerTab}
-         >
+      {mainTab === 'settings' && (
+        <InnerTabContainer
+          tabs={[
+            { id: 'integrations', label: 'Integrations' },
+            { id: 'diagnostics', label: 'Diagnostics' },
+            { id: 'provider-test', label: 'Provider Test' },
+            { id: 'smart-dump', label: 'Smart Dump' },
+            { id: 'export', label: 'Export' },
+          ]}
+          activeTab={settingsInnerTab}
+          onTabChange={setSettingsInnerTab}
+        >
           {settingsInnerTab === 'integrations' && (
             <Suspense
               fallback={
@@ -2190,30 +2190,28 @@ export default function BrainTabsPanel({ ctx }) {
             </Suspense>
           )}
 
-           {settingsInnerTab === 'provider-test' && (
-             <Suspense
-               fallback={
-                 <div style={{ padding: 20, color: '#64748b' }}>
-                   Loading provider test...
-                 </div>
-               }
-             >
-               <ProviderTest />
-             </Suspense>
-           )}
+          {settingsInnerTab === 'provider-test' && (
+            <Suspense
+              fallback={
+                <div style={{ padding: 20, color: '#64748b' }}>
+                  Loading provider test...
+                </div>
+              }
+            >
+              <ProviderTest />
+            </Suspense>
+          )}
 
-           {settingsInnerTab === 'smart-dump' && (
-             <SmartDumpSettingsTab />
-           )}
+          {settingsInnerTab === 'smart-dump' && <SmartDumpSettingsTab />}
 
-           {settingsInnerTab === 'export' && (
-             <div>
-               <div style={S.card(true)}>
-                 <span style={S.label()}>📤 Agent Context + Exports</span>
-                 ... (rest of export block) ...
-               </div>
-             </div>
-           )}
+          {settingsInnerTab === 'export' && (
+            <div>
+              <div style={S.card(true)}>
+                <span style={S.label()}>📤 Agent Context + Exports</span>
+                ... (rest of export block) ...
+              </div>
+            </div>
+          )}
         </InnerTabContainer>
       )}
     </>

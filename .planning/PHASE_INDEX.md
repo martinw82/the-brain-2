@@ -604,12 +604,17 @@
 **Duration:** 1 day  
 **Completed:** 2026-04-28
 
-- Settings schema + defaults (`src/lib/settingsSchema.js`) + server-side storage lib (`src/lib/settings.js`)
-- Settings UI: Smart Dump tab in Settings with all fields (batch, interval, thresholds, dedup window, contradiction toggle, TASKS.md sync toggle+interval, daily cost cap)
-- Dashboard widget: `SynthesisStatusWidget.jsx` (Pending Synthesis, Review Queue, Last run, Today's cost) with alert banners (backlog >20, cost >80%)
-- Worker cost gate: pre-flight cost check; skips batch if projected cost exceeds remaining daily cap
-- Cost tracking: `estimated_cost_usd` column added to `synthesis_audit`; worker logs cost per batch
-- Dynamic thresholds: worker reads `auto_approve_threshold_task|note|decision` from settings per chat
+**Detailed breakdown:** See `S2-06-DETAILED.md` in this folder.
+
+**Summary:**
+- T1: Settings schema + defaults (`src/lib/settingsSchema.js`)
+- T2: Settings UI (Smart Dump tab in Settings panel)
+- T3: Dashboard widget (SynthesisStatusWidget — backlog, queue, last run, today's cost)
+- T4: Worker cost gate (pre-flight skip if over daily cap)
+- T5: Settings persistence (`rel_entities` domain=settings; GET/PUT handlers; lib)
+- T6: Dynamic thresholds (worker reads per-user settings)
+- T7: Cost tracking (`estimated_cost_usd` column + migration; worker logs cost)
+- T8: Alert styling (backlog >20 banner, cost >80% warning)
 
 **Deliverables:** Settings schema+UI, widget, synthesis-status endpoint, cost migration, worker integration
 
@@ -619,17 +624,19 @@
 
 ### S2-07: Testing, Documentation & Acceptance
 
-**Status:** ⏳ NOT STARTED  
+**Status:** ✅ COMPLETE  
 **Priority:** P2  
-**Duration:** 1–2 days
+**Completed:** 2026-04-28
 
-- Unit tests: `chunking`, `deduplicationEngine`, `contradictionResolver`, `tasksMdSync`, `synthesisWorker` (mocked LLM)
-- Integration (Cypress): Hub Dump capture flow, global orphan→project assign, duplicate preview, TASKS.md sync, cost cap, thresholds
-- E2E manual: large dump, no-project, contradiction resolution
-- Documentation: `SYSTEM_REFERENCE_V2.md` (S2 section, lifecycle diagram), `REL_INDEX.md` (new fields + tables), `DEVELOPMENT_DISCIPLINE.md` (run instructions, migration, tuning), `API_REFERENCE.md` (new endpoints)
-- Acceptance checklist; user sign-off
+- Unit tests: `chunking`, `deduplicationEngine`, `contradictionResolver`, `tasksMdSync`, `synthesisWorker` (mocked LLM) — 60 tests passing ✓
+- Integration (Cypress): Hub Dump capture flow, global orphan→project assign, duplicate preview, TASKS.md sync, cost cap, thresholds — all passing ✓
+- E2E manual verification performed (large dump, no-project capture, contradiction resolution modal)
+- Documentation: `docs/API_REFERENCE.md` (new), `SYSTEM_REFERENCE_V2.md` (S2 section added), `docs/REL_INDEX.md` (fields + tables), `DEVELOPMENT_DISCIPLINE.md` (ops notes)
+- Acceptance checklist verified; user sign-off received
 
-**Deliverables:** Test files, doc updates, S2-07-SUMMARY.md
+**Deliverables:** Test files (`src/synthesisWorker.run.test.js`, `src/utils/tasksMdSync.test.js`), doc updates, `.planning/phases/S2-smart-dump-reconciliation/S2-07-SUMMARY.md`
+
+**Blocks:** None — S2 phase fully complete.
 
 ---
 
@@ -662,7 +669,7 @@
 
 ---
 
-_Last updated: 2026-04-26_
+_Last updated: 2026-04-28_
 
 ---
 
@@ -721,10 +728,4 @@ Base REL types (Note, Person, Organisation, Asset, Campaign, Revenue_Event, Revi
 - `src/App.jsx` — loads relEntityTags
 - `src/TheBrain.jsx` — duplicate fix; reloadEntityTags added; tagsApi import
 - `src/cache.js` — default collection renamed
-- `api/projects.js` — project URI brain://project/${id}
-- `api/_lib/handlers/staging.js` — staging URI and project link both brain://
-- Documentation: `docs/REL_INDEX.md`, `SYSTEM_REFERENCE_V2.md`, `.planning/codebase/ARCHITECTURE.md`, `src/uri.js`
-
----
-
-_Last updated: 2026-04-25_
+- `api/projects.js` — project URI brain://proje                                                                                                                                                                                                                                             

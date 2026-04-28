@@ -9,7 +9,7 @@ import {
   shouldShow,
   MODE_INFO,
   MODE_MATRIX,
-} from '../../modeHelper.js';
+} from '../modeHelper.js';
 
 describe('Mode Helper', () => {
   describe('getMode', () => {

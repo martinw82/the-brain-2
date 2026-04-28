@@ -11,11 +11,11 @@ import {
   clearAgentCache,
   cloneAgent,
   buildAgentPrompt,
-} from '../agents.js';
-import { agents as agentsApi } from '../api.js';
+} from './agents.js';
+import { agents as agentsApi } from './api.js';
 
 // Mock fetch and API
-jest.mock('../api.js', () => ({
+jest.mock('./api.js', () => ({
   agents: {
     getStats: jest.fn(),
     getAllStats: jest.fn(),

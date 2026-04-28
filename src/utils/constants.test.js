@@ -9,7 +9,7 @@ import {
   BREAKPOINTS,
   THAILAND_TARGET,
   BUIDL_VERSION,
-} from '../../utils/constants.js';
+} from './constants.js';
 
 describe('Constants', () => {
   describe('Colors (C)', () => {

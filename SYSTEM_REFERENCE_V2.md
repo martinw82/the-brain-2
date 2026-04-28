@@ -420,3 +420,123 @@ _Last updated: 2026-04-13_
 - **Code:** `api/_lib/handlers/tasks.js` - tasks, tasks-sync-file
 - **UI:** "↻ File" button triggers reverse sync
 - **Files:** `brain:/the-brain-2026/TASKS.md` synced on create/complete
+
+---
+
+## Smart Dump Reconciliation (S2)
+
+### Overview
+
+Smart Dump is the unified intake system for The Brain. It allows users to capture unstructured content (chat logs, meeting notes, emails) and have the system automatically extract structured REL entities (Tasks, Notes, Decisions, etc.) via LLM synthesis. Key components:
+
+- **Capture API** (`brain-capture`) stores raw content as `Chat` entities.
+- **Synthesis Worker** (`runSynthesisWorker`) processes pending Chats in background.
+- **Deduplication Engine** prevents duplicate entity creation across chunks and existing REL.
+- **Contradiction Resolver** flags conflicting entities for human review.
+- **Hub & Global Views** integrate capture, review, and approval flows.
+- **Settings** control cost caps, thresholds, and behavior.
+
+**Textual lifecycle diagram:**
+
+```
+manual capture → Chat(pending_synthesis/captured)
+               → worker processes → Chat(complete/llm_synthesis)
+               → LLM extracts → Derived(pending_review/llm_extracted)
+               ↓
+          auto-approve? ──Yes→ Derived(complete/auto_approved) → create Task/Note/...
+               ↓ No
+          human review → Derived(complete/approved | orphaned/dismissed | pending/contradiction_flagged)
+```
+
+### Entity Lifecycle
+
+| Entity Type | Status | Status Detail | Transitions |
+|-------------|--------|---------------|-------------|
+| **Chat** (source) | `pending_synthesis` | `captured` | → `processing` → `complete`/`failed` |
+| | | `llm_synthesis` | after chunks processed |
+| | | `parse_error` | on JSON failure |
+| **Derived** (extracted) | `pending_review` | `llm_extracted` | → `complete/auto_approved` or `complete/approved` |
+| | | `low_confidence` | if confidence < 0.5 |
+| | | `contradiction_flagged` | if conflict detected |
+| | `complete` | `auto_approved` | confidence ≥ threshold |
+| | | `approved` | human approved |
+| | | `dismissed` | human discarded |
+| | `orphaned` | `dismissed` | no project assigned |
+
+### Core Fields (S2 additions)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `l0_raw` | TEXT | Full raw source content (unlimited) |
+| `l1_summary` | VARCHAR(200) | One-sentence recap after synthesis |
+| `l2_insight` | VARCHAR(500) | Key takeaway, decision, or blocker |
+| `confidence` | DECIMAL(3,2) | LLM confidence 0.00–1.00 |
+| `confidence_factors` | JSON | Breakdown of confidence scoring |
+| `user_id` | VARCHAR(36) | User who captured the Chat (for task assignment and settings) |
+
+### Project Routing
+
+- If `project_uri` provided on capture, Chat is linked to that project.
+- If omitted, Chat goes to global orphan pool (`status='pending_synthesis'`, `domain='general'`).
+- During entity creation, `resolveProject()` attempts to match `suggested_project` from LLM; if none, falls back to Chat's `metadata.project_uri`; if still none, entities domain is `general`.
+- In Review tab, user can assign orphan entities to a project; then the derived Task/Note is linked accordingly and TASKS.md updated.
+
+### TASKS.md Sync (Decoupled)
+
+**DB → file:** Debounced queue triggered on task create/complete/approve. Generates canonical markdown with headers, checkboxes, priority badges, and task IDs. File written to `brain:/the-brain-2026/TASKS.md`.
+
+**File → DB:** Periodic cron (every 5 min) + manual "Sync Now" button parses markdown, creates new tasks (dual-write to `tasks` + `rel_entities`), and marks completed tasks.
+
+Both directions are idempotent; duplicate detection by title prevents double-creation.
+
+### Settings Keys
+
+Settings are stored in `rel_entities` with `domain='settings'`. Smart Dump keys:
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `synthesis_batch_size` | integer | 10 | Max pending chats processed per run |
+| `synthesis_interval_minutes` | integer | 30 | How often worker runs automatically |
+| `auto_approve_threshold_task` | decimal (0-1) | 0.9 | Confidence required to auto-approve Tasks |
+| `auto_approve_threshold_note` | decimal | 0.8 | Auto-approve Notes |
+| `auto_approve_threshold_decision` | decimal | 0.85 | Auto-approve Decisions |
+| `dedup_window_days` | integer | 30 | Only consider REL entities created in last N days for fuzzy dedup |
+| `enable_contradiction_detection` | boolean | true | Toggle contradiction flagging |
+| `daily_cost_cap_usd` | decimal | 5.00 | Maximum daily spend on LLM synthesis |
+
+Access via `GET/PUT /api/data?resource=smart-dump-settings`.
+
+### New Database Tables
+
+- `synthesis_chunks` — stores each chunk's text and digest for audit/replay
+- `synthesis_audit` — aggregated run statistics (cost, duration, counts)
+- `deduplication_log` — every merge event with details
+- `entity_contradictions` — contradiction records awaiting resolution
+
+---
+
+## 13. Quick Reference (continued)
+
+### Smart Dump Utilities
+
+| Utility | Purpose |
+|---------|---------|
+| `src/lib/chunking.js` | Split large text into overlapping chunks with line tracking |
+| `src/deduplicationEngine.js` | 4-layer dedup: exact digest → title similarity → TF-IDF content |
+| `src/contradictionResolver.js` | Detect direct, priority, temporal, assumption conflicts |
+| `src/synthesisWorker.js` | Main orchestration worker |
+| `src/utils/tasksMdSync.js` | Bidirectional sync between REL tasks and TASKS.md |
+| `src/components/SmartDumpPanel/` | UI: Capture, Queued, Review tabs |
+| `src/components/widgets/SynthesisStatusWidget.jsx` | Dashboard widget |
+
+### Important Notes
+
+- Cost estimation: $0.002 per chunk (approx). Actual varies by provider.
+- Worker respects per-user `daily_cost_cap_usd` and will skip batch if over.
+- Settings are per-user; system uses first Chat's user_id in batch or `system`.
+- Contradictions only flagged between newly extracted entities; cross-check with existing REL not performed (deferred to S3).
+
+---
+
+_Last updated: 2026-04-28 (S2-07)_
+

@@ -15,7 +15,7 @@ import {
   uriToNavigation,
   resolveLabel,
   contentHash,
-} from '../../uri.js';
+} from '../uri.js';
 
 describe('URI Utilities', () => {
   describe('parseURI', () => {
