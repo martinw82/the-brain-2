@@ -179,8 +179,49 @@ function inferAutoTags(filePath) {
 }
 
 /**
+ * Parse YAML-like frontmatter from file content.
+ * Supports simple key: value pairs and simple list values in brackets.
+ */
+function parseRelFrontmatter(content) {
+  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  if (!match) return {};
+  const lines = match[1].split('\n');
+  const meta = {};
+  for (const line of lines) {
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = line.substring(0, colonIdx).trim();
+    const rawVal = line.substring(colonIdx + 1).trim();
+    if (!key) continue;
+    // Try to parse as JSON (handles lists and objects)
+    try {
+      meta[key] = JSON.parse(rawVal);
+    } catch {
+      meta[key] = rawVal;
+    }
+  }
+  return meta;
+}
+
+/**
+ * Extract [[relation]]::uri style relationships from content.
+ * Looks for lines like: - **part_of**::brain://project/xyz
+ */
+function extractRelations(content) {
+  const relations = [];
+  const re = /-\s*\*\*([a-z_]+)\*\*::(brain:\/\/[^\s]+)/g;
+  let m;
+  while ((m = re.exec(content)) !== null) {
+    relations.push({ relation: m[1], target_uri: m[2] });
+  }
+  return relations;
+}
+
+/**
  * Register a file in the REL entity graph.
  * Called by files.js, staging.js, and projects.js when files are created.
+ * Now parses YAML frontmatter for rel.type, rel.domain, rel.tags, rel.status.
+ * Also extracts Relationships section and creates entity_links.
  *
  * @param {object} db - Database connection
  * @param {object} params
@@ -199,19 +240,43 @@ export async function ensureFileEntity(
   const uri = `brain://${projectId}/${filePath}`;
   const projectUri = `brain://project/${projectId}`;
 
-  const resolvedMemoryType = inferMemoryType(filePath, memoryType);
+  const resolvedMemoryType = memoryType || inferMemoryType(filePath);
   const autoTags = inferAutoTags(filePath);
 
-  // Upsert entity — ON DUPLICATE KEY so re-calling is always safe
+  // Fetch file content to extract frontmatter + relationships
+  let fileContent = '';
+  try {
+    const [rows] = await db.execute(
+      'SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL',
+      [projectId, filePath]
+    );
+    if (rows.length) fileContent = rows[0].content || '';
+  } catch (e) {
+    console.warn('[REL] Could not fetch file content for parsing:', e.message);
+  }
+
+  // Parse frontmatter
+  const frontmatter = fileContent ? parseRelFrontmatter(fileContent) : {};
+
+  // Determine entity type and domain from frontmatter
+  const entityType = frontmatter['rel.type'] || type;
+  const entityDomain = frontmatter['rel.domain'] || null;
+  const entityStatus = frontmatter['rel.status'] || 'active';
+  const frontmatterTags = Array.isArray(frontmatter['rel.tags']) ? frontmatter['rel.tags'] : [];
+
+  // Merge auto-tags + frontmatter tags (dedup)
+  const allTags = new Set([...autoTags, ...frontmatterTags]);
+
+  // Upsert entity — include domain and status from frontmatter
   await db.execute(
     `INSERT INTO rel_entities (uri, type, status, scope, memory_type, metadata)
-     VALUES (?, ?, 'complete', 'project', ?, ?)
+     VALUES (?, ?, ?, 'project', ?, ?)
      ON DUPLICATE KEY UPDATE
-       status = 'complete',
-       memory_type = COALESCE(memory_type, VALUES(memory_type)),
-       metadata = VALUES(metadata),
-       updated_at = NOW()`,
-    [uri, type, resolvedMemoryType, JSON.stringify(metadata)]
+       type = VALUES(type),
+       status = VALUES(status),
+       memory_type = VALUES(memory_type),
+       metadata = VALUES(metadata)`,
+    [uri, entityType, entityStatus, resolvedMemoryType, JSON.stringify(metadata)]
   );
 
   // Create part_of link to project entity
@@ -222,8 +287,23 @@ export async function ensureFileEntity(
     [uri, projectUri]
   );
 
-  // Apply auto-tags to rel_entity_tags
-  for (const tag of autoTags) {
+  // Extract Relationships section (markdown list items with **relation**::uri)
+  const relations = fileContent ? extractRelations(fileContent) : [];
+  for (const rel of relations) {
+    try {
+      await db.execute(
+        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type, confidence)
+         VALUES (?, ?, ?, 1.0)
+         ON DUPLICATE KEY UPDATE confidence = 1.0`,
+        [uri, rel.target_uri, rel.relation]
+      );
+    } catch (e) {
+      console.warn(`[REL] Failed to create link ${rel.relation} from ${uri} to ${rel.target_uri}:`, e.message);
+    }
+  }
+
+  // Apply tags to rel_entity_tags
+  for (const tag of allTags) {
     await db.execute(
       `INSERT INTO rel_entity_tags (uri, tag, inherited)
        VALUES (?, ?, FALSE)

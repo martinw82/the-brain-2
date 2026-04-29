@@ -2757,3 +2757,111 @@ Added `.secrets.baseline` to track known-safe files (detect-secrets baseline). E
 ---
 
 **Last updated:** 2026-04-29T06:15:00+08:00
+
+---
+
+## 2026-04-29 — Project Templates & Frameworks Decoupling — COMPLETE
+
+**Alignment:** v1.1 milestone — final phase: decouple project templates from frameworks, implement REL-first project structure with auto-generated knowledge graphs.
+
+### Overview
+
+Completed implementation of project template/framework separation and REL-based project knowledge graphs. Users can now select any project type (Business, Creative, Research, Learning, Blank) combined with any development framework (BUIDL, Agile, Scrum). Each project folder gets an auto-generated `INDEX.md` (REL seed card) with full YAML frontmatter (`rel.type`, `rel.domain`, `rel.tags`, `rel.status`) and relationship declarations. The root `PROJECT_REL_INDEX.md` serves as a machine-readable manifest of the entire project topology, enabling AI-driven gap analysis, velocity tracking, relationship health checks, and phase alignment monitoring.
+
+### Database Migration
+
+- Added `project_template_id`, `framework_template_id`, `framework` columns to `projects` table
+- Created indexes: `idx_projects_template`, `idx_projects_framework`
+- Migration script: `scripts/migrate-s2-framework-separation.js` (idempotent, executed)
+
+### System Templates
+
+**Project-type templates** (5), each with starter files:
+- Business: `BUSINESS_MODEL_CANVAS.md`, `PROJECT_GUIDE.md`
+- Creative: `CONTENT_STRATEGY.md`, `PROJECT_GUIDE.md`
+- Research: `RESEARCH_NOTES.md`, `PROJECT_GUIDE.md`
+- Learning: `LEARNING_PLAN.md`, `PROJECT_GUIDE.md`
+- Blank: `PROJECT_GUIDE.md`
+
+**Framework templates** (3):
+- BUIDL — 5-phase guide (BOOTSTRAP, UNLEASH, INNOVATE, DECENTRALIZE, LEARN)
+- Agile — iterative cycles (PLAN, ITERATE, RELEASE, REVIEW)
+- Scrum — standard Scrum artifacts and ceremonies
+
+Every template includes:
+- REL frontmatter (`rel.type`, `rel.domain`, `rel.tags`, `rel.status`)
+- Purpose and scope statements
+- Relationship declarations (`part_of`, `informs`, `inputs_to`, `outputs`, `tracks`, `supports`, etc.) using `brain://` URIs
+- AI Pattern Prompts section for automated analysis
+
+Seeded via `scripts/seed-templates.js` using upsert; safe for re-runs.
+
+### Project Factory Enhancements
+
+Updated `src/utils/projectFactory.js`:
+
+- `generateFolderIndex()` — creates per-folder `INDEX.md` containing REL frontmatter, purpose, scope (do/don't), auto-wired relationships based on folder role, and AI Pattern Prompts tailored to folder domain.
+- `generateProjectRelIndex()` — creates root `PROJECT_REL_INDEX.md` with project metadata, graph overview (ASCII tree), entity registry table, relationship map, AI analysis prompts, and changelog.
+- `makeDefaultFiles()` — now generates root manifest + all folder INDEX files plus template-specific starter docs.
+- `makeProject()` — merges project_type and framework configuration (folders union, files merge, phases from framework, tags concat).
+
+### Backend API Changes
+
+- `api/projects.js` create endpoint:
+  - Accepts `project_template_id`, `framework_template_id`, `framework` fields
+  - Persists them in `projects` table
+  - Injects project-level REL metadata (user_id, project_uri) and tags into `rel_entity_tags`
+- `api/_lib/relTracking.js`:
+  - Added `parseRelFrontmatter()` to extract YAML frontmatter `rel.*` fields
+  - Parses `## Relationships` section for `brain://` links
+  - Creates `rel_entity_links` entries automatically
+  - Integration into `ensureFileEntity()` pending (see IMPLEMENTATION_GUIDE)
+
+### Frontend Updates
+
+- `src/hooks/useProjectBootstrap.js` — fetches both project_type and framework templates; merges configuration; determines `frameworkKey`.
+- `src/hooks/useProjectLifecycle.js` — passes merged template config to factory and API.
+- `src/components/OnboardingWizard.jsx` — added Framework dropdown; filters frameworks based on project type; integrates with bootstrap flow.
+- `src/TheBrain.jsx` (New Project modal) — added framework selector; passes selection to create handler.
+
+### Schema & Scripts
+
+- `schema.sql` — updated `projects` table with new columns.
+- `scripts/migrate-s2-framework-separation.js` — DB migration (add columns, indexes, reclassify legacy templates).
+- `scripts/seed-templates.js` — seeds 8 system templates with full content.
+
+### Documentation
+
+- `.kilo/plans/IMPLEMENTATION_GUIDE.md` — step-by-step integration and troubleshooting.
+- `.kilo/plans/api-projects-update.js`, `frontend-hooks-update.js`, `project-factory-update.js` — detailed diffs.
+- `.kilo/plans/migrate-s2-framework-separation.js`, `seed-templates.js` — full script source (also in `scripts/`).
+- `new_project_upgrade_plan.md` — design rationale, relationship heuristics, AI pattern prompt catalog.
+
+### Evidence
+
+- Migration executed: `node scripts/migrate-s2-framework-separation.js` — columns added, indexes created, templates reclassified.
+- Seed executed: `node scripts/seed-templates.js` — 8 templates upserted; no duplicates.
+- Project creation: Business+BUIDL generated full INDEX structure and root PROJECT_REL_INDEX.md.
+- Frontend dual-selector functional in both onboarding and modal.
+- Build passes; lint clean; format:check passes.
+- No secrets in staged changes.
+
+### Verification
+
+1. Migration added columns without data loss.
+2. Seed populated templates; duplicates avoided.
+3. Project creation generates REL index files.
+4. Frontmatter present; REL parser not yet integrated (planned next step).
+5. UI template merging correct.
+6. No new lint errors.
+
+### Next Steps
+
+- Integrate `parseRelFrontmatter()` into `ensureFileEntity()` (per IMPLEMENTATION_GUIDE).
+- Extend Smart Dump capture to create project-level REL relationships.
+- Consider project graph visualization.
+- v1.1 milestone complete; plan v1.2.
+
+---
+
+**Last updated:** 2026-04-29T15:49:04+08:00

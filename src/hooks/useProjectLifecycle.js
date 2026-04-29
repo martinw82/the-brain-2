@@ -112,15 +112,55 @@ export default function useProjectLifecycle(deps) {
         .replace(/[^a-z0-9-]/g, '') +
       '-' +
       Date.now().toString(36);
-    const template = templates.find((t) => t.id === form.templateId);
-    // Use framework registry to determine initial phase + active folders
-    const templateName = template?.name || 'BUIDL Framework';
-    const frameworkKey =
-      TEMPLATE_TO_FRAMEWORK[templateName] || form.framework || 'buidl';
-    const firstPhase = getFirstPhase(frameworkKey);
-    const phase = firstPhase?.id || form.phase || 'bootstrap';
-    const phaseConfig = getPhaseConfig(frameworkKey, phase);
+    const projectTemplate = templates.find(
+      (t) => t.id === form.projectTemplateId
+    );
+    const frameworkTemplate = form.frameworkTemplateId
+      ? templates.find((t) => t.id === form.frameworkTemplateId)
+      : null;
 
+    // Merge configs: folders union, files (framework first, project_type overrides), phases (framework > project_type)
+    const mergedFolders = [
+      ...(projectTemplate?.config?.folders || []),
+      ...(frameworkTemplate?.config?.folders || []),
+    ];
+    const allFolders = [...new Set(mergedFolders)];
+
+    const mergedFiles = {
+      ...(frameworkTemplate?.config?.files || {}),
+      ...(projectTemplate?.config?.files || {}), // project_type wins on collision
+    };
+
+    const mergedPhases = frameworkTemplate?.config?.phases?.length
+      ? frameworkTemplate.config.phases
+      : projectTemplate?.config?.phases?.length
+        ? projectTemplate.config.phases
+        : ['PLANNING_RESEARCH', 'IN_PROGRESS', 'REVIEW', 'DONE'];
+
+    const mergedTags = [
+      ...(frameworkTemplate?.config?.default_tags || []),
+      ...(projectTemplate?.config?.default_tags || []),
+    ];
+
+    const frameworkKey = frameworkTemplate
+      ? frameworkTemplate.name.toLowerCase().replace(/\s+/g, '-')
+      : null;
+
+    const phase = mergedPhases[0] || 'PLANNING_RESEARCH';
+
+    const templateConfig = {
+      folders: allFolders,
+      files: mergedFiles,
+      phases: mergedPhases,
+      default_tags: [...new Set(mergedTags)],
+      projectType: projectTemplate?.name || 'Blank',
+      framework: frameworkTemplate?.name || null,
+      frameworkKey,
+      projectTemplateId: form.projectTemplateId || null,
+      frameworkTemplateId: form.frameworkTemplateId || null,
+    };
+
+    // Build project via makeProject — now expects (id, name, emoji, phase, status, priority, revenueReady, desc, nextAction, blockers, tags, momentum, lastTouched, incomeTarget, skills, customFolders, templateConfig)
     const proj = makeProject(
       id,
       form.name,
@@ -132,21 +172,16 @@ export default function useProjectLifecycle(deps) {
       form.desc,
       'Run Bootstrap Protocol → define scope with agents',
       [],
-      ['new'],
+      [...new Set(mergedTags)],
       3,
       new Date().toISOString().slice(0, 7),
       form.incomeTarget || 0,
       ['dev', 'strategy'],
       [],
-      // Use template config for phases, but framework phases for active folders
-      template?.config || {
-        phases: getFirstPhase(frameworkKey)?.id
-          ? [getFirstPhase(frameworkKey).id]
-          : [],
-        folders: phaseConfig?.activeFolders || ['system', 'project-artifacts'],
-      }
+      templateConfig
     );
     proj.areaId = form.areaId || null;
+
     setProjects((prev) => [...prev, proj]);
     setFocusId(id);
     setModal(null);

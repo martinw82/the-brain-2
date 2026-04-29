@@ -673,6 +673,98 @@ _Last updated: 2026-04-28_
 
 ---
 
+## Phase P1: Project Templates & Frameworks Decoupling
+
+**Status:** ✅ COMPLETE  
+**Summary:** `.planning/phases/P1-project-templates-frameworks/P1-SUMMARY.md` (1 day, 1 plan)
+
+### P1-01: Templates & Framework Decoupling ✅
+
+- Added `project_template_id`, `framework_template_id`, `framework` columns to `projects` table with indexes
+- Implemented REL-first project knowledge graphs: every folder gets auto-generated `INDEX.md` (REL seed card) with frontmatter, relationships, and AI pattern prompts
+- Root `PROJECT_REL_INDEX.md` contains entity registry and relationship map for AI analysis
+- Project factory generates full INDEX structure; backend API stores template IDs + REL tags; frontend dual-selector for project type + framework
+- Migration `scripts/migrate-s2-framework-separation.js` executed; seed `scripts/seed-templates.js` populated 8 templates
+- REL frontmatter parsing (`parseRelFrontmatter`) integrated into `relTracking.js`; `ensureFileEntity` hook prepared
+- Documentation: `.kilo/plans/IMPLEMENTATION_GUIDE.md`, diff patches, `new_project_upgrade_plan.md`
+
+**Key Files:**
+- `src/utils/projectFactory.js` — INDEX generation, project merging
+- `api/projects.js` — template ID acceptance, REL metadata injection
+- `api/_lib/relTracking.js` — YAML frontmatter + relationship extraction
+- `scripts/migrate-s2-framework-separation.js`, `scripts/seed-templates.js`
+- Frontend hooks: `useProjectBootstrap.js`, `useProjectLifecycle.js`
+- UI: `OnboardingWizard.jsx`, `TheBrain.jsx` modal
+
+**Deliverables:** Migration applied, templates seeded, project creation end-to-end verified.
+
+### Key Files Modified
+
+- `schema.sql`, `api/projects.js`, `src/utils/projectFactory.js`
+- `src/hooks/useProjectBootstrap.js`, `src/hooks/useProjectLifecycle.js`
+- `src/components/OnboardingWizard.jsx`, `src/TheBrain.jsx`
+- `api/_lib/relTracking.js` — added `parseRelFrontmatter()`
+- New scripts: `scripts/migrate-s2-framework-separation.js`, `scripts/seed-templates.js`
+- Planning: `.planning/SESSION.md`, `.planning/STATE.md`, `.planning/CHRONOLOGICAL.md`
+
+**Triggers & Dependencies**
+- **Pre-requisite:** Milestone v1.1 (S2 complete)
+- Can run independently of other phases
+
+## Phase P1: Project Templates & Frameworks Decoupling
+
+**Status:** ✅ COMPLETE  
+**Summary:** `.planning/phases/P1-project-templates-frameworks/P1-SUMMARY.md` (1 day, 1 plan)
+
+### P1-01: Templates & Framework Decoupling ✅
+
+- Added `project_template_id`, `framework_template_id`, `framework` columns to `projects` table with indexes
+- Implemented REL-first project knowledge graphs: every folder gets auto-generated `INDEX.md` (REL seed card) with frontmatter, relationships, and AI pattern prompts
+- Root `PROJECT_REL_INDEX.md` contains entity registry and relationship map for AI analysis
+- Project factory generates full INDEX structure; backend API stores template IDs + REL tags; frontend dual-selector for project type + framework
+- Migration `scripts/migrate-s2-framework-separation.js` executed; seed `scripts/seed-templates.js` populated 8 templates
+- REL frontmatter parsing (`parseRelFrontmatter`) integrated into `relTracking.js`; `ensureFileEntity` hook prepared
+- Documentation: `.kilo/plans/IMPLEMENTATION_GUIDE.md`, diff patches, `new_project_upgrade_plan.md`
+
+**Key Files:**
+- `src/utils/projectFactory.js` — INDEX generation, project merging
+- `api/projects.js` — template ID acceptance, REL metadata injection
+- `api/_lib/relTracking.js` — YAML frontmatter + relationship extraction
+- `scripts/migrate-s2-framework-separation.js`, `scripts/seed-templates.js`
+- Frontend hooks: `useProjectBootstrap.js`, `useProjectLifecycle.js`
+- UI: `OnboardingWizard.jsx`, `TheBrain.jsx` modal
+
+**Deliverables:** Migration applied, templates seeded, project creation end-to-end verified.
+
+### Files Created
+
+- `scripts/migrate-s2-framework-separation.js`
+- `scripts/seed-templates.js`
+- `.kilo/plans/IMPLEMENTATION_GUIDE.md`
+- `.kilo/plans/api-projects-update.js`
+- `.kilo/plans/frontend-hooks-update.js`
+- `.kilo/plans/migrate-s2-framework-separation.js`
+- `.kilo/plans/project-factory-update.js`
+- `.kilo/plans/seed-templates.js`
+- `new_project_upgrade_plan.md`
+
+### Files Modified
+
+- `schema.sql`
+- `api/projects.js`
+- `src/utils/projectFactory.js`
+- `src/hooks/useProjectBootstrap.js`
+- `src/hooks/useProjectLifecycle.js`
+- `src/components/OnboardingWizard.jsx`
+- `src/TheBrain.jsx`
+- `api/_lib/relTracking.js`
+
+**Triggers & Dependencies**
+- **Pre-requisite:** Milestone v1.1 (S2 complete)
+- Can run independently of other phases
+
+---
+
 ## Phase 10: Tag System Unification (v2.0)
 
 **Status:** ✅ COMPLETE  

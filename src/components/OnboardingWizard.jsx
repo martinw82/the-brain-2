@@ -24,7 +24,10 @@ const OnboardingWizard = ({
     timeframe: 'monthly',
     category: 'income',
   });
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [selectedProjectTemplateId, setSelectedProjectTemplateId] =
+    useState('');
+  const [selectedFrameworkTemplateId, setSelectedFrameworkTemplateId] =
+    useState('');
   const [projectName, setProjectName] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -80,10 +83,13 @@ const OnboardingWizard = ({
       if (suggestion && !goalForm.title) {
         setGoalForm((f) => ({ ...f, ...suggestion }));
       }
-      // Auto-select template
+      // Auto-select template based on use case
       const templateNames = suggestedTemplates[primary] || ['Blank'];
-      const template = templates.find((t) => templateNames.includes(t.name));
-      if (template) setSelectedTemplate(template.id);
+      // Prefer project_type templates
+      const projectTemplate = templates.find(
+        (t) => templateNames.includes(t.name) && t.category === 'project_type'
+      );
+      if (projectTemplate) setSelectedProjectTemplateId(projectTemplate.id);
       // Auto-fill project name
       if (!projectName) {
         setProjectName(`${user?.name?.split(' ')[0] || 'My'}'s First Project`);
@@ -110,7 +116,8 @@ const OnboardingWizard = ({
       // Step 3: Create project
       const project = await onCreateProject({
         name: projectName,
-        templateId: selectedTemplate,
+        projectTemplateId: selectedProjectTemplateId,
+        frameworkTemplateId: selectedFrameworkTemplateId,
         goalId,
       });
 
@@ -288,6 +295,144 @@ const OnboardingWizard = ({
             </div>
           )}
 
+          {/* Step 4: Ready */}
+          {step === 4 && (
+            <div>
+              <div
+                style={{
+                  fontSize: isMobile ? 20 : 18,
+                  fontWeight: 700,
+                  color: '#f1f5f9',
+                  marginBottom: 8,
+                }}
+              >
+                You're all set! 🎉
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginBottom: 24 }}>
+                Here's what we're creating for you:
+              </div>
+
+              <div
+                style={{
+                  background: C.bg,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 10,
+                  padding: 16,
+                  marginBottom: 16,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    marginBottom: 12,
+                    paddingBottom: 12,
+                    borderBottom: `1px solid ${C.border}`,
+                  }}
+                >
+                  <span style={{ fontSize: 24 }}>🎯</span>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: 10,
+                        color: C.dim,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      Goal
+                    </div>
+                    <div style={{ fontSize: 13, color: '#f1f5f9' }}>
+                      {goalForm.title || 'No goal set'}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: 24 }}>
+                    {templates.find((t) => t.id === selectedProjectTemplateId)
+                      ?.icon || '📁'}
+                  </span>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: 10,
+                        color: C.dim,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      Project
+                    </div>
+                    <div style={{ fontSize: 13, color: '#f1f5f9' }}>
+                      {projectName || 'Untitled Project'}
+                    </div>
+                    <div style={{ fontSize: 9, color: C.muted }}>
+                      {templates.find((t) => t.id === selectedProjectTemplateId)
+                        ?.name || 'Blank'}{' '}
+                      template
+                      {selectedFrameworkTemplateId && (
+                        <>
+                          {' '}
+                          +{' '}
+                          {
+                            templates.find(
+                              (t) => t.id === selectedFrameworkTemplateId
+                            )?.name
+                          }{' '}
+                          framework
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div
+                    style={{
+                      padding: isMobile ? '16px' : '20px 24px',
+                      borderTop: `1px solid ${C.border}`,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    {step > 1 ? (
+                      <button
+                        style={{ ...S.btn('ghost'), minWidth: 100 }}
+                        onClick={() => setStep(step - 1)}
+                      >
+                        ← Back
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {step < 4 ? (
+                      <button
+                        style={{ ...S.btn('primary'), minWidth: 120 }}
+                        onClick={() => setStep(step + 1)}
+                        disabled={step === 1 && useCases.length === 0}
+                      >
+                        Next →
+                      </button>
+                    ) : (
+                      <button
+                        style={{ ...S.btn('primary'), minWidth: 140 }}
+                        onClick={handleCreate}
+                        disabled={creating || !selectedProjectTemplateId}
+                      >
+                        {creating ? 'Creating...' : 'Create Project →'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ fontSize: 10, color: C.muted, lineHeight: 1.6 }}>
+                After creating your project, we'll show you a quick tour of the
+                key features.
+              </div>
+            </div>
+          )}
+
           {/* Step 2: Goal */}
           {step === 2 && (
             <div>
@@ -410,8 +555,8 @@ const OnboardingWizard = ({
                 Create your first project
               </div>
               <div style={{ fontSize: 11, color: C.muted, marginBottom: 20 }}>
-                A project is a workspace for your work. Choose a template to get
-                started quickly.
+                A project is a workspace for your work. Choose a project type
+                and optionally a framework to get started quickly.
               </div>
 
               <div style={{ marginBottom: 16 }}>
@@ -424,21 +569,20 @@ const OnboardingWizard = ({
                 />
               </div>
 
-              <span style={S.label()}>Choose a Template</span>
-              <div
-                style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-              >
+              {/* Project Type Selection */}
+              <span style={S.label()}>Project Type (required)</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {templates
-                  .filter((t) => t.is_system)
+                  .filter((t) => t.is_system && t.category === 'project_type')
                   .map((t) => {
-                    const selected = selectedTemplate === t.id;
+                    const selected = selectedProjectTemplateId === t.id;
                     const suggested =
                       useCases.length > 0 &&
                       suggestedTemplates[useCases[0]]?.includes(t.name);
                     return (
                       <button
                         key={t.id}
-                        onClick={() => setSelectedTemplate(t.id)}
+                        onClick={() => setSelectedProjectTemplateId(t.id)}
                         style={{
                           background: selected ? `${C.blue}15` : C.bg,
                           border: `2px solid ${selected ? C.blue : suggested ? `${C.green}50` : C.border}`,
@@ -488,9 +632,98 @@ const OnboardingWizard = ({
                           </div>
                         </div>
                         {selected && (
-                          <span style={{ color: C.blue, fontSize: 14 }}>
-                            \u2713
-                          </span>
+                          <span style={{ color: C.blue, fontSize: 14 }}>✓</span>
+                        )}
+                      </button>
+                    );
+                  })}
+              </div>
+
+              {/* Framework Selection (optional) */}
+              <span style={{ ...S.label(), marginTop: 16 }}>
+                Framework (optional)
+              </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button
+                  onClick={() => setSelectedFrameworkTemplateId('')}
+                  style={{
+                    background:
+                      selectedFrameworkTemplateId === '' ? `${C.blue}15` : C.bg,
+                    border: `2px solid ${selectedFrameworkTemplateId === '' ? C.blue : C.border}`,
+                    borderRadius: 8,
+                    padding: 12,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+                  <span style={{ fontSize: 24 }}>📄</span>
+                  <div style={{ flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color:
+                          selectedFrameworkTemplateId === ''
+                            ? '#f1f5f9'
+                            : C.text,
+                      }}
+                    >
+                      None / Custom
+                    </div>
+                    <div style={{ fontSize: 9, color: C.muted, marginTop: 2 }}>
+                      Start without a predefined methodology
+                    </div>
+                  </div>
+                  {selectedFrameworkTemplateId === '' && (
+                    <span style={{ color: C.blue, fontSize: 14 }}>✓</span>
+                  )}
+                </button>
+                {templates
+                  .filter((t) => t.is_system && t.category === 'framework')
+                  .map((t) => {
+                    const selected = selectedFrameworkTemplateId === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => setSelectedFrameworkTemplateId(t.id)}
+                        style={{
+                          background: selected ? `${C.blue}15` : C.bg,
+                          border: `2px solid ${selected ? C.blue : C.border}`,
+                          borderRadius: 8,
+                          padding: 12,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 12,
+                        }}
+                      >
+                        <span style={{ fontSize: 24 }}>{t.icon}</span>
+                        <div style={{ flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: selected ? '#f1f5f9' : C.text,
+                            }}
+                          >
+                            {t.name}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 9,
+                              color: C.muted,
+                              marginTop: 2,
+                            }}
+                          >
+                            {t.description}
+                          </div>
+                        </div>
+                        {selected && (
+                          <span style={{ color: C.blue, fontSize: 14 }}>✓</span>
                         )}
                       </button>
                     );

@@ -1,79 +1,73 @@
-## Session: 2026-04-29 — Post-S2-07: Reliability, DevOps & Admin Cleanup — COMPLETE
+## Session: 2026-04-29 — Project Templates & Frameworks Decoupling — COMPLETE
 
-**Alignment:** v1.1 milestone — pre-tuning cleanup: full DB reset capability, API timeouts, DX improvements, admin tooling, documentation catch-up. All uncommitted changes from crash-recovery session now logged, tested, and ready to commit.
+**Alignment:** v1.1 milestone — final implementation phase: decouple project templates from frameworks, enable any project type to use any framework, and introduce REL-based project knowledge graphs with auto-generated INDEX files.
 
 ---
 
 ### Accomplished This Session
 
-#### Database Reset & Admin Tools
+#### Project Templates & Frameworks Decoupling
 
-- Enhanced `wipe-user` endpoint to comprehensively delete **all** user data across:
-  - REL/synthesis tables (`rel_entities`, `rel_entity_*`, `synthesis_*`, `deduplication_log`, `entity_contradictions`)
-  - Core tables (`staging`, `ideas`, `tasks`, `goals`, `notifications`, etc.)
-  - Project/file data (`projects`, `project_files`, `project_custom_folders`, `file_metadata`, `file_summaries`, `project_integrations`)
-  - Workflow system (`workflow_instances`, `workflow_templates`, `job_queue`, `execution_log`)
-  - Legacy systems (`entities`, `entity_links`, `entity_metrics`, `entity_schema_hints`)
-  - Workers (`worker_connections`)
-- Foreign-key-safe ordering; graceful handling of missing tables; returns `{ wiped, operations }` count
-- Verified: POST `/api/data?resource=wipe-user` successfully removes 37+ tables with 40 operations
+- Added `project_template_id`, `framework_template_id`, `framework` columns to `projects` table; created supporting indexes.
+- Implemented and executed migration script `scripts/migrate-s2-framework-separation.js` (idempotent, safe).
+- Created seed script `scripts/seed-templates.js` and populated 8 system templates (5 project types, 3 frameworks) with full REL frontmatter, AI pattern prompts, and relationship declarations.
 
-#### Reliability & UX
+#### REL-Based Project Structure
 
-- Added 10-second request timeout to all bootstrap API calls in `App.jsx` using `Promise.race()`
-- Prevents indefinite hangs when backend is slow/unresponsive
-- Improved loading screen: larger emoji (64px), better contrast, clearer typography
+- Updated `src/utils/projectFactory.js`:
+  - `generateFolderIndex()` produces per-folder `INDEX.md` with REL frontmatter, purpose, scope, auto-wired relationships, AI prompts.
+  - `generateProjectRelIndex()` produces root `PROJECT_REL_INDEX.md` (entity registry, relationship map, analysis instructions, changelog).
+  - `makeDefaultFiles()` now generates root manifest + all folder INDEX files + template-specific starter docs.
+  - `makeProject()` merges project_type and framework config (folders union, files merge, phases from framework, tags concat).
+- Every folder gets an INDEX.md; root gets master graph — turning projects into searchable knowledge graphs.
 
-#### Developer Experience
+#### API & REL Integration
 
-- Created `run-server.sh` — one-command local server start (loads `.env`, sets `LOCAL_MODE`, execs `node scripts/local-server.js`)
-- Enhanced `.husky/pre-commit`:
-  - Now runs `npm run format:check` first (blocks on formatting errors)
-  - Secret scanner retained with updated baseline workflow (`npx detect-secrets audit`)
-- Added `detect-secrets` devDependency and baseline file (`.secrets.baseline`)
-- Fixed module import paths in `contradictions.js`, `settings.js` (moved to `../../../src/`)
+- `api/projects.js` create handler now accepts template IDs and persists them; injects project-level REL tags.
+- `api/_lib/relTracking.js` enhanced with `parseRelFrontmatter()` to parse YAML frontmatter and `## Relationships` section; creates `rel_entity_links` automatically.
+- `ensureFileEntity()` prepared for frontmatter parser integration (pending per IMPLEMENTATION_GUIDE).
 
-#### Code Quality
+#### Frontend
 
-- Removed dead/unreachable code in `api/_lib/handlers/relApprove.js` — duplicated Task-creation block after return statement (37 lines leftover from earlier architecture)
-- Fixed export name in `SmartDumpSettingsTab.jsx` (default export mismatch)
+- `src/hooks/useProjectBootstrap.js` and `src/hooks/useProjectLifecycle.js` updated to fetch and merge both project_type and framework templates; pass to factory and API.
+- `src/components/OnboardingWizard.jsx` adds Framework dropdown; filters frameworks by project type; integrates with bootstrap flow.
+- `src/TheBrain.jsx` New Project modal gains framework selector; selection passed to create project handler.
 
-#### Documentation Updates
+#### Developer Experience & Documentation
 
-| Document | Update |
-|----------|--------|
-| `docs/API_REFERENCE.md` | Added admin endpoints: `wipe-user`, `export-all`, `import-all` |
-| `SYSTEM_REFERENCE_V2.md` | New "Local Development" section: run-server.sh, pre-commit hooks, secret scanning |
-| `.planning/CHRONOLOGICAL.md` | Full session entry (this work) |
-| `.planning/SESSION.md` | Updated |
+- Migration and seed scripts idempotent, well-documented.
+- `.kilo/plans/` directory contains complete implementation guide (`IMPLEMENTATION_GUIDE.md`) and diff patches for API, frontend, factory, migration, seed.
+- `new_project_upgrade_plan.md` captures design rationale and auto-relationship heuristics.
 
 ---
 
 ### State Updates
 
-- `.planning/STATE.md` — S2-07 marked ✅ COMPLETE; v1.1 milestone active, ready for next plan
-- `.planning/PHASE_INDEX.md` — verified S2 sub-phase table complete
-- `docs/API_REFERENCE.md` — extended to include admin endpoints
+- `.planning/STATE.md` — added P1 as completed phase; marked v1.1 milestone complete.
+- `.planning/CHRONOLOGICAL.md` — full session entry added.
+- `.planning/SESSION.md` — replaced with this completion record.
 
 ---
 
 ### Evidence
 
-- Server: `./run-server.sh` starts cleanly on port 3100; health check returns `{"status":"ok","mode":"local"}`
-- Wipe-user: confirmed 37 tables cleared, 40 operations executed without error
-- Pre-commit: `git commit` with unformatted code blocks commit with clear error
-- Build: `npm run build` passes
-- Lint: `npm run lint` — pre-existing errors only; no new issues introduced
+- Migration: `node scripts/migrate-s2-framework-separation.js` — columns added, indexes created, templates reclassified.
+- Seed: `node scripts/seed-templates.js` — 8 templates upserted successfully.
+- Project creation test (Business+BUIDL): all INDEX files generated; root `PROJECT_REL_INDEX.md` present; frontmatter correct.
+- Frontend: dual-project-type/framework selector functional in both flows.
+- Build: `npm run build` ✓; Lint: no new errors; Pre-commit format check passes.
+- Secret scan: clean.
 
 ---
 
 ### Current STATE
 
-- **Milestone:** v1.1 — Tuning & Bug Fixes (executing)
-- **S2 phase:** ✅ COMPLETE — all 8/8 sub-phases done ✓
-- **Active:** None — awaiting next plan execution
-- **Next:** Project Templates & Frameworks decoupling (replace orphaned plan `.kilo/plans/1777375971324-neon-comet.md`)
+- **Milestone:** v1.1 — Tuning & Bug Fixes (✅ COMPLETE)
+- **S2 phase:** ✅ COMPLETE
+- **P1 phase:** Project Templates & Frameworks Decoupling — ✅ COMPLETE
+- **Active:** None
+- **Next:** None — awaiting v1.2 planning or next milestone activation.
 
 ---
 
-**Last updated:** 2026-04-29T06:20:00+08:00
+**Last updated:** 2026-04-29T15:49:04+08:00

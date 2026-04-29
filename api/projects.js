@@ -273,30 +273,33 @@ export default async function handler(req, res) {
 
     // ── POST create ──────────────────────────────────────────
     if (req.method === 'POST' && action === 'create') {
-      const data = req.body || {};
-      const {
-        id,
-        areaId,
-        name,
-        emoji,
-        phase,
-        status,
-        priority,
-        revenueReady,
-        incomeTarget,
-        momentum,
-        lastTouched,
-        desc,
-        nextAction,
-        blockers,
-        tags,
-        skills,
-        integrations,
-        files,
-        customFolders,
-        health,
-        activeFile,
-      } = data;
+       const data = req.body || {};
+       const {
+         id,
+         areaId,
+         name,
+         emoji,
+         phase,
+         status,
+         priority,
+         revenueReady,
+         incomeTarget,
+         momentum,
+         lastTouched,
+         desc,
+         nextAction,
+         blockers,
+         tags,
+         skills,
+         integrations,
+         files,
+         customFolders,
+         health,
+         activeFile,
+         project_template_id,
+         framework_template_id,
+         framework,
+       } = data;
       if (!id || !name) return err(res, 'id and name required');
 
       const [existing] = await db.execute(
@@ -305,88 +308,76 @@ export default async function handler(req, res) {
       );
       if (existing.length) return err(res, 'Project ID exists', 409);
 
-      // Support for life_area_id if column exists
-      const columns = [
-        'id',
-        'user_id',
-        'name',
-        'emoji',
-        'phase',
-        'status',
-        'priority',
-        'revenue_ready',
-        'income_target',
-        'momentum',
-        'last_touched',
-        'description',
-        'next_action',
-        'blockers',
-        'tags',
-        'skills',
-        'integrations',
-        'active_file',
-        'health',
-      ];
-      const values = [
-        id,
-        auth.userId,
-        name,
-        emoji || '📁',
-        phase || 'BOOTSTRAP',
-        status || 'active',
-        priority || 99,
-        revenueReady ? 1 : 0,
-        incomeTarget || 0,
-        momentum || 3,
-        lastTouched || null,
-        desc || '',
-        nextAction || '',
-        JSON.stringify(blockers || []),
-        JSON.stringify(tags || []),
-        JSON.stringify(skills || []),
-        JSON.stringify(integrations || {}),
-        activeFile || 'PROJECT_OVERVIEW.md',
-        health || 100,
-      ];
+       // Support for life_area_id if column exists
+       const fields = [
+         'id',
+         'user_id',
+         'life_area_id',
+         'name',
+         'emoji',
+         'phase',
+         'status',
+         'priority',
+         'revenue_ready',
+         'income_target',
+         'momentum',
+         'last_touched',
+         'description',
+         'next_action',
+         'blockers',
+         'tags',
+         'skills',
+         'integrations',
+         'active_file',
+         'health',
+         'project_template_id',
+         'framework_template_id',
+         'framework',
+       ];
+       const values = [
+         id,
+         auth.userId,
+         areaId || null,
+         name,
+         emoji || '📁',
+         phase || 'BOOTSTRAP',
+         status || 'active',
+         priority || 99,
+         revenueReady ? 1 : 0,
+         incomeTarget || 0,
+         momentum || 3,
+         lastTouched || null,
+         desc || '',
+         nextAction || '',
+         JSON.stringify(blockers || []),
+         JSON.stringify(tags || []),
+         JSON.stringify(skills || []),
+         JSON.stringify(integrations || {}),
+         activeFile || 'PROJECT_OVERVIEW.md',
+         health || 100,
+         data.project_template_id || null,
+         data.framework_template_id || null,
+         data.framework || null,
+       ];
 
-      try {
-        await db.execute(
-          `INSERT INTO projects (id, user_id, life_area_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            id,
-            auth.userId,
-            areaId || null,
-            name,
-            emoji || '📁',
-            phase || 'BOOTSTRAP',
-            status || 'active',
-            priority || 99,
-            revenueReady ? 1 : 0,
-            incomeTarget || 0,
-            momentum || 3,
-            lastTouched || null,
-            desc || '',
-            nextAction || '',
-            JSON.stringify(blockers || []),
-            JSON.stringify(tags || []),
-            JSON.stringify(skills || []),
-            JSON.stringify(integrations || {}),
-            activeFile || 'PROJECT_OVERVIEW.md',
-            health || 100,
-          ]
-        );
-      } catch (e) {
-        if (e.message.includes("Unknown column 'life_area_id'")) {
-          await db.execute(
-            `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            values
-          );
-        } else {
-          throw e;
-        }
-      }
+       try {
+         await db.execute(
+           `INSERT INTO projects (id, user_id, life_area_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health, project_template_id, framework_template_id, framework)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           values
+         );
+       } catch (e) {
+         if (e.message.includes("Unknown column 'life_area_id'") || e.message.includes("Unknown column 'project_template_id'")) {
+           // Fallback for very old schema — omit new columns
+           await db.execute(
+             `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             values.slice(0, 19)
+           );
+         } else {
+           throw e;
+         }
+       }
 
       if (files) {
         for (const [path, content] of Object.entries(files)) {
@@ -415,28 +406,48 @@ export default async function handler(req, res) {
         }
       }
 
-      // ── Also write to REL (shadow copy) ───────────────────────────────
-      const relUri = `brain://project/${id}`;
-      await db.execute(
-        `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n         VALUES (?, ?, 'Project', 'complete', ?, ?, ?) \n         ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = 'complete'`,
-        [
-          relUri,
-          name,
-          desc || '',
-          desc?.substring(0, 180) || '',
-          JSON.stringify({
-            phase,
-            framework: 'buidl',
-            owner: auth.userId,
-            from_ui: true,
-          }),
-        ]
-      );
-      // Link project owner
-      await db.execute(
-        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) \n         VALUES (?, ?, 'owns') \n         ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
-        [`identity:${auth.userId}`, relUri]
-      );
+       // ── Also write to REL (shadow copy) ───────────────────────────────
+       const relUri = `brain://project/${id}`;
+       const relMetadata = JSON.stringify({
+         phase,
+         framework: data.framework || null,
+         owner: auth.userId,
+         from_ui: true,
+         project_template: data.project_template_id || null,
+         framework_template: data.framework_template_id || null,
+       });
+       await db.execute(
+         `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
+          VALUES (?, ?, 'Project', 'complete', ?, ?, ?)
+          ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = 'complete', metadata = VALUES(metadata)`,
+         [
+           relUri,
+           name,
+           desc || '',
+           desc?.substring(0, 180) || '',
+           relMetadata,
+         ]
+       );
+
+       // Link project owner
+       await db.execute(
+         `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+          VALUES (?, ?, 'owns')
+          ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
+         [`identity:${auth.userId}`, relUri]
+       );
+
+       // Add tags from framework + project_type to REL entity
+       const allRelTags = new Set();
+       if (data.framework) allRelTags.add(data.framework.toLowerCase());
+       if (tags && Array.isArray(tags)) tags.forEach(t => allRelTags.add(t.toLowerCase()));
+       for (const tag of allRelTags) {
+         await db.execute(
+           `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+            ON DUPLICATE KEY UPDATE inherited = FALSE`,
+           [relUri, tag]
+         );
+       }
 
       return ok(res, { success: true, id }, 201);
     }

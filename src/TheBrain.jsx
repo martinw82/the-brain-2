@@ -448,7 +448,8 @@ export default function TheBrain({
     desc: '',
     areaId: '',
     incomeTarget: 0,
-    templateId: '',
+    projectTemplateId: '',
+    frameworkTemplateId: '',
   });
   const [newFileName, setNewFileName] = useState('');
   const [newFileFolder, setNewFileFolder] = useState('staging');
@@ -2720,58 +2721,92 @@ export default function TheBrain({
               autoFocus
             />
           </div>
-          <select
-            style={{ ...S.sel, marginBottom: 8 }}
-            value={newProjForm.templateId}
-            onChange={(e) =>
-              setNewProjForm((f) => ({ ...f, templateId: e.target.value }))
-            }
-          >
-            <option value="">Select Template...</option>
-            {templates.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.icon} {t.name}
-              </option>
-            ))}
-          </select>
-          {/* Framework selection */}
-          <select
-            style={{ ...S.sel, marginBottom: 8 }}
-            value={newProjForm.framework}
-            onChange={(e) =>
-              setNewProjForm((f) => ({
-                ...f,
-                framework: e.target.value,
-                phase: e.target.value === 'buidl' ? 'BOOTSTRAP' : 'TODO',
-              }))
-            }
-          >
-            <option value="buidl">BUIDL (Business)</option>
-            <option value="life">Life / Relocation</option>
-            <option value="content">Content Production</option>
-            <option value="admin">Simple Admin</option>
-            <option value="learning">Learning</option>
-          </select>
-          {(!newProjForm.templateId ||
-            templates.find((t) => t.id === newProjForm.templateId)?.config
-              ?.phases?.length > 0) && (
+
+          {/* Project Type (required) */}
+          <span style={S.label()}>Project Type</span>
+          <div style={{ marginBottom: 12 }}>
             <select
-              style={{ ...S.sel, marginBottom: 8 }}
-              value={newProjForm.phase}
+              style={{ ...S.sel, width: '100%' }}
+              value={newProjForm.projectTemplateId}
               onChange={(e) =>
-                setNewProjForm((f) => ({ ...f, phase: e.target.value }))
+                setNewProjForm((f) => ({
+                  ...f,
+                  projectTemplateId: e.target.value,
+                  // Reset framework if project template changes
+                  frameworkTemplateId: '',
+                }))
               }
             >
-              {newProjForm.templateId
-                ? templates
-                    .find((t) => t.id === newProjForm.templateId)
-                    .config.phases.map((p) => <option key={p}>{p}</option>)
-                : (
-                    FRAMEWORKS[newProjForm.framework]?.phases ||
-                    FRAMEWORKS.buidl.phases
-                  ).map((p) => <option key={p}>{p}</option>)}
+              <option value="">Select Project Type...</option>
+              {templates
+                .filter((t) => t.is_system && t.category === 'project_type')
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.icon} {t.name}
+                  </option>
+                ))}
             </select>
-          )}
+          </div>
+
+          {/* Framework (optional) */}
+          <span style={S.label()}>Framework (optional)</span>
+          <div style={{ marginBottom: 12 }}>
+            <select
+              style={{ ...S.sel, width: '100%' }}
+              value={newProjForm.frameworkTemplateId}
+              onChange={(e) =>
+                setNewProjForm((f) => ({
+                  ...f,
+                  frameworkTemplateId: e.target.value,
+                }))
+              }
+            >
+              <option value="">None / Custom</option>
+              {templates
+                .filter((t) => t.is_system && t.category === 'framework')
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.icon} {t.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          {/* Phase selector */}
+          {(() => {
+            const projTmpl = templates.find(
+              (t) => t.id === newProjForm.projectTemplateId
+            );
+            const fwTmpl = templates.find(
+              (t) => t.id === newProjForm.frameworkTemplateId
+            );
+            const phases = fwTmpl?.config?.phases ||
+              projTmpl?.config?.phases || [
+                'BOOTSTRAP',
+                'IN_PROGRESS',
+                'REVIEW',
+                'DONE',
+              ];
+            return (
+              <div style={{ marginBottom: 12 }}>
+                <span style={S.label()}>Phase</span>
+                <select
+                  style={{ ...S.sel, width: '100%' }}
+                  value={newProjForm.phase}
+                  onChange={(e) =>
+                    setNewProjForm((f) => ({ ...f, phase: e.target.value }))
+                  }
+                >
+                  {phases.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            );
+          })()}
+
           <textarea
             style={{
               ...S.input,
@@ -2803,7 +2838,9 @@ export default function TheBrain({
             <button
               style={S.btn('primary')}
               onClick={() =>
-                newProjForm.name.trim() && createProject(newProjForm)
+                newProjForm.name.trim() &&
+                newProjForm.projectTemplateId &&
+                createProject(newProjForm)
               }
             >
               Create + Save to DB

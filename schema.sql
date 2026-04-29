@@ -45,10 +45,15 @@ CREATE TABLE IF NOT EXISTS projects (
   integrations    JSON,                        -- key/value pairs
   active_file     VARCHAR(512)  DEFAULT 'PROJECT_OVERVIEW.md',
   health          INT           DEFAULT 100,
+  project_template_id VARCHAR(36) DEFAULT NULL,
+  framework_template_id VARCHAR(36) DEFAULT NULL,
+  framework       VARCHAR(64)   DEFAULT NULL,
   created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX idx_user_projects (user_id, priority)
+  INDEX idx_user_projects (user_id, priority),
+  INDEX idx_project_template (project_template_id),
+  INDEX idx_framework (framework)
 );
 
 -- ── PROJECT CUSTOM FOLDERS ───────────────────────────────────
