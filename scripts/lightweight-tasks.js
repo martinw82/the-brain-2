@@ -42,37 +42,37 @@ rel.status: active
 
 ## Sprint 1.5 Legacy (Target: Sprint 2/3)
 
-- [ ] X1-01 — Pre-flight provider health check [spec](${TICKETS_REF}#x1-01)
-- [ ] X1-02 — Video render step — Remotion pipeline [spec](${TICKETS_REF}#x1-02)
-- [ ] X1-03 — Dumb Worker validation [spec](${TICKETS_REF}#x1-03)
+- [ ] X1-01 — Pre-flight provider health check
+- [ ] X1-02 — Video render step — Remotion pipeline
+- [ ] X1-03 — Dumb Worker validation
 
 ## Sprint 2 Planned
 
-- [ ] X1-07 — Trust Ladder T2/T3 escalation [spec](${TICKETS_REF}#x1-07)
-- [ ] X1-08 — TrustApprovalPanel full UI test [spec](${TICKETS_REF}#x1-08)
-- [ ] X1-09 — Competition Hunter → generic format [spec](${TICKETS_REF}#x1-09)
-- [ ] X1-10 — Orphan pruning UI [spec](${TICKETS_REF}#x1-10)
+- [ ] X1-07 — Trust Ladder T2/T3 escalation
+- [ ] X1-08 — TrustApprovalPanel full UI test
+- [ ] X1-09 — Competition Hunter → generic format
+- [ ] X1-10 — Orphan pruning UI
 
 ## Sprint 3 Planned
 
-- [ ] X1-04 — Workflow Builder visual editor [spec](${TICKETS_REF}#x1-04)
-- [ ] X1-05 — Stable worker access [spec](${TICKETS_REF}#x1-05)
-- [ ] X1-06 — Worker callback retry [spec](${TICKETS_REF}#x1-06)
+- [ ] X1-04 — Workflow Builder visual editor
+- [ ] X1-05 — Stable worker access
+- [ ] X1-06 — Worker callback retry
 
 ## Provider Additions
 
-- [ ] X1-11 — Moonshot AI provider [spec](${TICKETS_REF}#x1-11)
-- [ ] X1-12 — Together AI provider [spec](${TICKETS_REF}#x1-12)
+- [ ] X1-11 — Moonshot AI provider
+- [ ] X1-12 — Together AI provider
 
 ## UX Enhancements
 
-- [ ] X1-13 — Brain Dump limits + multi-entity [spec](${TICKETS_REF}#x1-13)
-- [ ] X1-14 — New Project dialog simplification [spec](${TICKETS_REF}#x1-14)
-- [ ] X1-15 — Graph Explorer UX polish [spec](${TICKETS_REF}#x1-15)
+- [ ] X1-13 — Brain Dump limits + multi-entity
+- [ ] X1-14 — New Project dialog simplification
+- [ ] X1-15 — Graph Explorer UX polish
 
 ## Cleanup
 
-- [ ] X1-16 — Remove AICoach.jsx [spec](${TICKETS_REF}#x1-16)
+- [ ] X1-16 — Remove AICoach.jsx
 
 ---
 
