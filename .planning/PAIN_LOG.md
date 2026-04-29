@@ -969,55 +969,64 @@ Replaced simple 2-model cascade with massive ordered list following user specifi
 
 ### 📋 No pre-flight provider health check before workflow start
 
-**Deferred:** From Sprint 1.5 pain log
+**Deferred:** From Sprint 1.5 pain log  
+**Deferred to:** X1-01 (Pre-flight provider health check)  
 **Context:** Workflow fails silently mid-run when providers are exhausted. User has no warning before starting.
 **Sprint:** Sprint 2 — provider health UI panel and pre-flight check in `executeWorkflow()`
 
 ### 📋 Video render step missing from pipeline (workflow stops at upload prep)
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-02 (Video render step — Remotion pipeline)  
 **Context:** 12-step YouTube workflow generates storyboard but no actual rendered video. Remotion PoC scaffolding exists but not executed. GPU worker or Smart Worker with render capability needed.
 **Sprint:** Sprint 3 or when Remotion PoC is validated
 
 ### 📋 Dumb Worker unproven in production
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-03 (Dumb Worker architecture validation)  
 **Context:** Smart Worker (OpenClaw) proven. Dumb Worker architecture documented but never tested end-to-end. Will be needed for GPU nodes and specialised hardware.
 **Sprint:** Sprint 3
 
 ### 📋 Workflow Builder UI missing
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-04 (Workflow Builder UI — visual editor)  
 **Context:** All workflow step configuration requires direct JSON editing. No UI for assigning steps to Brain vs Worker, setting gates, or editing SOPs. Accepted constraint for Sprint 2.
 **Sprint:** Sprint 3
 
 ### 📋 Localtunnel not suitable for production worker access
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-05 (Stable worker access — Cloudflare/static IP)  
 **Context:** Tunnel dies after ~30 min inactivity. Production needs static IP, proper worker registry, or Cloudflare tunnel with stable subdomain.
 **Sprint:** Sprint 2 (confirm Cloudflare tunnel is stable) or Sprint 3
 
 ### 📋 Callback reliability — no retry if Brain is down when worker POSTs
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-06 (Worker callback retry mechanism)  
 **Context:** If Vercel is redeploying or cold-starting when worker tries to POST its result, the job result is lost. No retry queue.
 **Sprint:** Sprint 3
 
 ### 📋 Trust Ladder T2/T3 escalation untested
 
-**Deferred:** Sprint 2 planning
+**Deferred:** Sprint 2 planning  
+**Deferred to:** X1-07 (Trust Ladder T2/T3 escalation validation)  
 **Context:** Trust Ladder code exists and T1 gates work. T1→T2 promotion logic (20 runs, 90% approval) has not been validated with real runs. T3 not implemented yet.
 **Sprint:** Sprint 2 (validate T1→T2 only, as part of pipeline testing)
 
 ### 📋 TrustApprovalPanel full UI integration untested
 
-**Deferred:** From Sprint 1.5
+**Deferred:** From Sprint 1.5  
+**Deferred to:** X1-08 (TrustApprovalPanel full UI integration test)  
 **Context:** Code exists for gate pause → UI surface → user approve → resume flow. Was not fully tested in real gate flow during Sprint 1.5 (only unit-test simulated). S1-04 dry-run auto-approved gates.
 **Sprint:** Sprint 2 — first real pipeline test will validate this
 
 ### 📋 Competition Hunter and B2B Outreach pipelines not ported to generic lego format
 
-**Deferred:** Pipeline Expansion to Sprint 2
+**Deferred:** Pipeline Expansion to Sprint 2  
+**Deferred to:** X1-09 (Competition Hunter pipeline → generic format)  
 **Context:** Both pipelines exist as original JSON format. Need converting to generic format with `execution_location`, `relational_constraints`, `gates`, `success_criteria` per step. Neither has been run through the generic runner.
 **Sprint:** Sprint 2 — E-01, E-02
 
@@ -1045,7 +1054,8 @@ Replaced simple 2-model cascade with massive ordered list following user specifi
 
 ### 📋 Moonshot AI (Kimi) — no implementation in providers.js
 
-**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)
+**Deferred:** 2026-04-06 (found during 1.6-01 baseline test)  
+**Deferred to:** X1-11 (Moonshot AI provider implementation)  
 **Context:** Moonshot was listed in `api/data.js` provider catalog but has no entry in `api/_lib/providers.js` (AI_PROVIDERS). Removed from data.js advertised list. To add Moonshot support: add an OpenAI-compatible config block to providers.js (it uses the same API format). Moonshot API key env var: `MOONSHOT_API_KEY`.
 **Sprint:** Post Sprint 2, if Moonshot access is needed
 

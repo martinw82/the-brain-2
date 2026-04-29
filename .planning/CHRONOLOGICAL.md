@@ -2865,3 +2865,45 @@ Updated `src/utils/projectFactory.js`:
 ---
 
 **Last updated:** 2026-04-29T15:49:04+08:00
+
+
+---
+
+## 2026-04-29 — Deferred Work Consolidation — X1 Cleanup Phase Created
+
+**Alignment:** Post-milestone v1.1 cleanup — aggregate all scattered deferred tickets into single tracked phase.
+
+### Action Taken
+
+Created new phase `X1-cleanup-deferred-work` with 16 consolidated tickets:
+
+| Tier | Count | Tickets |
+|------|-------|---------|
+| Sprint 1.5 legacy | 3 | X1-01 (provider health check), X1-02 (video render), X1-03 (Dumb Worker validation) |
+| Sprint 2 planned | 5 | X1-07–X1-10 (Trust Ladder, TrustApprovalPanel, Competition Hunter, orphan pruning) |
+| Sprint 3 planned | 3 | X1-04 (Workflow Builder UI), X1-05 (stable worker access), X1-06 (callback retry) |
+| Provider additions | 2 | X1-11 (Moonshot), X1-12 (Together AI) |
+| U1-04 deferred | 3 | X1-13 (Brain Dump limits), X1-14 (New Project simplification), X1-15 (Graph UX) |
+| Cleanup | 1 | X1-16 (AICoach.jsx removal) |
+
+All original deferred references in `PAIN_LOG.md` and `U1-04-DEBUG_UPDATE.md` updated with `Deferred to: X1-XX` cross-references.
+
+### Files Created
+
+- `.planning/phases/X1-cleanup-deferred-work/X1-CLEANUP_PLAN.md` — master index
+- `.planning/phases/X1-cleanup-deferred-work/X1-01.md` through `X1-16.md` — individual tickets
+- `PHASE_INDEX.md` — X1 phase entry added (does not block anything; informational backlog)
+
+### Rationale
+
+Previously, deferred work was scattered across 6+ files with no ticket IDs or tracking. X1 phase provides:
+- Single source of truth for all deferred items
+- Proper ticket numbering and acceptance criteria
+- Estimates and dependency graphs
+- Clear cross-references from original locations
+
+**Next:** Review X1 tickets during v1.2 planning; prioritize and slot into sprints.
+
+---
+
+**Last updated:** 2026-04-29T16:20:00+08:00

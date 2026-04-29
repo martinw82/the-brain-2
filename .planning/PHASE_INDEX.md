@@ -458,6 +458,37 @@
 
 ---
 
+## Phase X1: Cleanup & Deferred Work Consolidation
+
+**Status:** ⏳ NOT STARTED  
+**Summary:** `.planning/phases/X1-cleanup-deferred-work/X1-CLEANUP_PLAN.md` (16 tickets — Sprint 1.5/2/3 legacy + U1-04 deferred + provider additions)
+
+### Overview
+
+Aggregates all deferred work from Sprint 1.5 through v1.1 into tracked tickets. No work started; documentation consolidation only. Provides backlog for v1.2+ planning.
+
+### Ticket Categories
+
+- **Sprint 1.5 legacy** (X1-01–X1-03): Pre-flight health check, video render, Dumb Worker validation
+- **Sprint 2 planned** (X1-07–X1-10): Trust Ladder, TrustApprovalPanel, Competition Hunter, orphan pruning
+- **Sprint 3 planned** (X1-04–X1-06): Workflow Builder UI, stable worker access, callback retry
+- **Provider additions** (X1-11–X1-12): Moonshot AI, Together AI
+- **U1-04 deferred** (X1-13–X1-15): Brain Dump limits, New Project simplification, Graph UX
+- **Final cleanup** (X1-16): Remove orphaned AICoach.jsx
+
+### Key Files
+
+- `X1-CLEANUP_PLAN.md` — master ticket index with dependency graph
+- `X1-01.md` through `X1-16.md` — individual tickets with acceptance criteria
+- Cross-references added to `PAIN_LOG.md` and `U1-04-DEBUG_UPDATE.md`
+
+**Triggers & Dependencies**
+- **Pre-requisite:** Milestone v1.1 COMPLETE (S2 + P1 done)
+- Does not block any current work; backlog for future sprints
+
+---
+
+
 ## Phase S2: Smart Dump Reconciliation & UI Polish
 
 **Status:** ⏳ PENDING (planned post-U1)  
