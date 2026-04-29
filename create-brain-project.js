@@ -18,7 +18,7 @@ if (!JWT_SECRET) {
   process.exit(1);
 }
 
-const USER_ID = '0b47e0aa-9b06-4ec1-bfa8-e104404ae96c'; // from users table
+const USER_ID = '6dbda56a-0fa5-4e4f-a31e-48db3048a23d'; // morepiemedia@googlemail.com
 const PROJECT_NAME = 'Brain Management System';
 const PROJECT_EMOJI = '🧠';
 const PROJECT_PHASE = 'BOOTSTRAP';
