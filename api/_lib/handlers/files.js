@@ -34,24 +34,35 @@ export default async function handleFiles(
         metadata_json,
       } = req.body || {};
       if (!pid || !fp) return err(res, 'project_id and file_path required');
-      await db.execute(
-        'INSERT INTO file_metadata (project_id, user_id, file_path, category, status, metadata_json) VALUES (?, ?, ?, ?, ?, ?)',
-        [
-          pid,
-          userId,
-          fp,
-          category || null,
-          status || 'draft',
-          metadata_json ? JSON.stringify(metadata_json) : null,
-        ]
-      );
-      // Create REL entity for the file
-      await ensureFileEntity(db, {
-        projectId: pid,
-        filePath: fp,
-        type: 'file',
-        metadata: { category, status, user_id: userId },
-      });
+
+      await db.execute('BEGIN');
+      try {
+        // Insert file_metadata row
+        await db.execute(
+          'INSERT INTO file_metadata (project_id, user_id, file_path, category, status, metadata_json) VALUES (?, ?, ?, ?, ?, ?)',
+          [
+            pid,
+            userId,
+            fp,
+            category || null,
+            status || 'draft',
+            metadata_json ? JSON.stringify(metadata_json) : null,
+          ]
+        );
+
+        // Create/update REL entity for the file atomically
+        await ensureFileEntity(db, {
+          projectId: pid,
+          filePath: fp,
+          type: 'file',
+          metadata: { category, status, user_id: userId },
+        });
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
+      }
       return ok(res, { success: true }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
@@ -71,32 +82,74 @@ export default async function handleFiles(
         values.push(metadata_json ? JSON.stringify(metadata_json) : null);
       }
       if (fields.length > 1) {
-        values.push(resourceId, userId);
-        await db.execute(
-          `UPDATE file_metadata SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
-          values
-        );
-        // Update REL entity metadata
+        // Fetch existing metadata to get project_id and file_path for REL sync
         const [metaRows] = await db.execute(
           'SELECT project_id, file_path FROM file_metadata WHERE id = ? AND user_id = ?',
           [resourceId, userId]
         );
-        if (metaRows.length > 0) {
+        if (metaRows.length === 0) {
+          return err(res, 'Metadata not found', 404);
+        }
+        const { project_id, file_path } = metaRows[0];
+
+        values.push(resourceId, userId);
+        await db.execute('BEGIN');
+        try {
+          // Update file_metadata row
+          await db.execute(
+            `UPDATE file_metadata SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
+            values
+          );
+
+          // Update REL entity metadata atomically
           await ensureFileEntity(db, {
-            projectId: metaRows[0].project_id,
-            filePath: metaRows[0].file_path,
+            projectId: project_id,
+            filePath: file_path,
             type: 'file',
             metadata: { category, status, updated: true },
           });
+
+          await db.execute('COMMIT');
+        } catch (e) {
+          await db.execute('ROLLBACK');
+          throw e;
         }
       }
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      await db.execute(
-        'DELETE FROM file_metadata WHERE id = ? AND user_id = ?',
+      // Get project_id and file_path before deletion for REL cleanup
+      const [metaRows] = await db.execute(
+        'SELECT project_id, file_path FROM file_metadata WHERE id = ? AND user_id = ?',
         [resourceId, userId]
       );
+      if (metaRows.length === 0) {
+        return err(res, 'Metadata not found', 404);
+      }
+      const { project_id, file_path } = metaRows[0];
+
+      await db.execute('BEGIN');
+      try {
+        // Delete file_metadata row
+        await db.execute(
+          'DELETE FROM file_metadata WHERE id = ? AND user_id = ?',
+          [resourceId, userId]
+        );
+        // Delete corresponding REL entity (file brain:// URI)
+        const fileUri = `brain://${project_id}/${file_path}`;
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
+          [fileUri, fileUri]
+        );
+        await db.execute('DELETE FROM rel_entity_tags WHERE uri = ?', [
+          fileUri,
+        ]);
+        await db.execute('DELETE FROM rel_entities WHERE uri = ?', [fileUri]);
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
+      }
       return ok(res, { success: true });
     }
   }

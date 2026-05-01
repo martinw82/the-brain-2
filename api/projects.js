@@ -273,33 +273,33 @@ export default async function handler(req, res) {
 
     // ── POST create ──────────────────────────────────────────
     if (req.method === 'POST' && action === 'create') {
-       const data = req.body || {};
-       const {
-         id,
-         areaId,
-         name,
-         emoji,
-         phase,
-         status,
-         priority,
-         revenueReady,
-         incomeTarget,
-         momentum,
-         lastTouched,
-         desc,
-         nextAction,
-         blockers,
-         tags,
-         skills,
-         integrations,
-         files,
-         customFolders,
-         health,
-         activeFile,
-         project_template_id,
-         framework_template_id,
-         framework,
-       } = data;
+      const data = req.body || {};
+      const {
+        id,
+        areaId,
+        name,
+        emoji,
+        phase,
+        status,
+        priority,
+        revenueReady,
+        incomeTarget,
+        momentum,
+        lastTouched,
+        desc,
+        nextAction,
+        blockers,
+        tags,
+        skills,
+        integrations,
+        files,
+        customFolders,
+        health,
+        activeFile,
+        project_template_id,
+        framework_template_id,
+        framework,
+      } = data;
       if (!id || !name) return err(res, 'id and name required');
 
       const [existing] = await db.execute(
@@ -308,161 +308,165 @@ export default async function handler(req, res) {
       );
       if (existing.length) return err(res, 'Project ID exists', 409);
 
-       // Support for life_area_id if column exists
-       const fields = [
-         'id',
-         'user_id',
-         'life_area_id',
-         'name',
-         'emoji',
-         'phase',
-         'status',
-         'priority',
-         'revenue_ready',
-         'income_target',
-         'momentum',
-         'last_touched',
-         'description',
-         'next_action',
-         'blockers',
-         'tags',
-         'skills',
-         'integrations',
-         'active_file',
-         'health',
-         'project_template_id',
-         'framework_template_id',
-         'framework',
-       ];
-       const values = [
-         id,
-         auth.userId,
-         areaId || null,
-         name,
-         emoji || '📁',
-         phase || 'BOOTSTRAP',
-         status || 'active',
-         priority || 99,
-         revenueReady ? 1 : 0,
-         incomeTarget || 0,
-         momentum || 3,
-         lastTouched || null,
-         desc || '',
-         nextAction || '',
-         JSON.stringify(blockers || []),
-         JSON.stringify(tags || []),
-         JSON.stringify(skills || []),
-         JSON.stringify(integrations || {}),
-         activeFile || 'PROJECT_OVERVIEW.md',
-         health || 100,
-         data.project_template_id || null,
-         data.framework_template_id || null,
-         data.framework || null,
-        ];
+      // Support for life_area_id if column exists
+      const fields = [
+        'id',
+        'user_id',
+        'life_area_id',
+        'name',
+        'emoji',
+        'phase',
+        'status',
+        'priority',
+        'revenue_ready',
+        'income_target',
+        'momentum',
+        'last_touched',
+        'description',
+        'next_action',
+        'blockers',
+        'tags',
+        'skills',
+        'integrations',
+        'active_file',
+        'health',
+        'project_template_id',
+        'framework_template_id',
+        'framework',
+      ];
+      const values = [
+        id,
+        auth.userId,
+        areaId || null,
+        name,
+        emoji || '📁',
+        phase || 'BOOTSTRAP',
+        status || 'active',
+        priority || 99,
+        revenueReady ? 1 : 0,
+        incomeTarget || 0,
+        momentum || 3,
+        lastTouched || null,
+        desc || '',
+        nextAction || '',
+        JSON.stringify(blockers || []),
+        JSON.stringify(tags || []),
+        JSON.stringify(skills || []),
+        JSON.stringify(integrations || {}),
+        activeFile || 'PROJECT_OVERVIEW.md',
+        health || 100,
+        data.project_template_id || null,
+        data.framework_template_id || null,
+        data.framework || null,
+      ];
 
-        // ── Begin transaction for atomic project creation ─────────────────────────
-        await db.execute('BEGIN');
+      // ── Begin transaction for atomic project creation ─────────────────────────
+      await db.execute('BEGIN');
+      try {
+        // Insert project row (with schema fallback for old DBs)
         try {
-          // Insert project row (with schema fallback for old DBs)
-          try {
-            await db.execute(
-              `INSERT INTO projects (id, user_id, life_area_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health, project_template_id, framework_template_id, framework)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-              values
-            );
-          } catch (e) {
-            if (e.message.includes("Unknown column 'life_area_id'") || e.message.includes("Unknown column 'project_template_id'")) {
-              // Fallback for very old schema — omit new columns
-              await db.execute(
-                `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                values.slice(0, 19)
-              );
-            } else {
-              throw e;
-            }
-          }
-
-          // Insert files if provided
-          if (files) {
-            for (const [path, content] of Object.entries(files)) {
-              await db.execute(
-                `INSERT INTO project_files (project_id, user_id, path, content, deleted_at) VALUES (?, ?, ?, ?, NULL) ON DUPLICATE KEY UPDATE content = VALUES(content), deleted_at = NULL, updated_at = CURRENT_TIMESTAMP`,
-                [id, auth.userId, path, content || '']
-              );
-              // Create REL entity for the file
-              const filePath = path.replace(/^\//, '');
-              await ensureFileEntity(db, {
-                projectId: id,
-                filePath: filePath,
-                type: 'file',
-                metadata: { created_via: 'project_creation' },
-              });
-            }
-          }
-
-          // Insert custom folders if provided
-          if (customFolders?.length) {
-            for (let i = 0; i < customFolders.length; i++) {
-              const f = customFolders[i];
-              await db.execute(
-                `INSERT INTO project_custom_folders (project_id, user_id, folder_id, label, icon, description, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE label=VALUES(label)`,
-                [id, auth.userId, f.id, f.label, f.icon || '📁', f.desc || '', i]
-              );
-            }
-          }
-
-          // Write REL entity with correct status='active' and domain set
-          const relUri = `brain://project/${id}`;
-          const relMetadata = JSON.stringify({
-            phase,
-            framework: data.framework || null,
-            owner: auth.userId,
-            from_ui: true,
-            project_template: data.project_template_id || null,
-            framework_template: data.framework_template_id || null,
-          });
           await db.execute(
-            `INSERT INTO rel_entities (uri, name, type, status, domain, l0_raw, l1_summary, metadata)
+            `INSERT INTO projects (id, user_id, life_area_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health, project_template_id, framework_template_id, framework)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            values
+          );
+        } catch (e) {
+          if (
+            e.message.includes("Unknown column 'life_area_id'") ||
+            e.message.includes("Unknown column 'project_template_id'")
+          ) {
+            // Fallback for very old schema — omit new columns
+            await db.execute(
+              `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              values.slice(0, 19)
+            );
+          } else {
+            throw e;
+          }
+        }
+
+        // Insert files if provided
+        if (files) {
+          for (const [path, content] of Object.entries(files)) {
+            await db.execute(
+              `INSERT INTO project_files (project_id, user_id, path, content, deleted_at) VALUES (?, ?, ?, ?, NULL) ON DUPLICATE KEY UPDATE content = VALUES(content), deleted_at = NULL, updated_at = CURRENT_TIMESTAMP`,
+              [id, auth.userId, path, content || '']
+            );
+            // Create REL entity for the file
+            const filePath = path.replace(/^\//, '');
+            await ensureFileEntity(db, {
+              projectId: id,
+              filePath: filePath,
+              type: 'file',
+              metadata: { created_via: 'project_creation' },
+            });
+          }
+        }
+
+        // Insert custom folders if provided
+        if (customFolders?.length) {
+          for (let i = 0; i < customFolders.length; i++) {
+            const f = customFolders[i];
+            await db.execute(
+              `INSERT INTO project_custom_folders (project_id, user_id, folder_id, label, icon, description, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE label=VALUES(label)`,
+              [id, auth.userId, f.id, f.label, f.icon || '📁', f.desc || '', i]
+            );
+          }
+        }
+
+        // Write REL entity with correct status='active' and domain set
+        const relUri = `brain://project/${id}`;
+        const relMetadata = JSON.stringify({
+          phase,
+          framework: data.framework || null,
+          owner: auth.userId,
+          from_ui: true,
+          project_template: data.project_template_id || null,
+          framework_template: data.framework_template_id || null,
+        });
+        await db.execute(
+          `INSERT INTO rel_entities (uri, name, type, status, domain, l0_raw, l1_summary, metadata)
              VALUES (?, ?, 'Project', 'active', ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = 'active', domain = VALUES(domain), metadata = VALUES(metadata)`,
-            [
-              relUri,
-              name,
-              id, // domain = project id
-              desc || '',
-              desc?.substring(0, 180) || '',
-              relMetadata,
-            ]
-          );
+          [
+            relUri,
+            name,
+            id, // domain = project id
+            desc || '',
+            desc?.substring(0, 180) || '',
+            relMetadata,
+          ]
+        );
 
-          // Link project owner
-          await db.execute(
-            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+        // Link project owner
+        await db.execute(
+          `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
              VALUES (?, ?, 'owns')
              ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
-            [`identity:${auth.userId}`, relUri]
-          );
+          [`identity:${auth.userId}`, relUri]
+        );
 
-          // Tag REL entity with framework + project_type tags
-          const allRelTags = new Set();
-          if (data.framework) allRelTags.add(data.framework.toLowerCase());
-          if (tags && Array.isArray(tags)) tags.forEach(t => allRelTags.add(t.toLowerCase()));
-          for (const tag of allRelTags) {
-            await db.execute(
-              `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+        // Tag REL entity with framework + project_type tags
+        const allRelTags = new Set();
+        if (data.framework) allRelTags.add(data.framework.toLowerCase());
+        if (tags && Array.isArray(tags))
+          tags.forEach((t) => allRelTags.add(t.toLowerCase()));
+        for (const tag of allRelTags) {
+          await db.execute(
+            `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
                ON DUPLICATE KEY UPDATE inherited = FALSE`,
-              [relUri, tag]
-            );
-          }
-
-          // Commit transaction
-          await db.execute('COMMIT');
-        } catch (e) {
-          // Rollback on any error
-          await db.execute('ROLLBACK');
-          throw e;
+            [relUri, tag]
+          );
         }
+
+        // Commit transaction
+        await db.execute('COMMIT');
+      } catch (e) {
+        // Rollback on any error
+        await db.execute('ROLLBACK');
+        throw e;
+      }
 
       return ok(res, { success: true, id }, 201);
     }
@@ -557,7 +561,9 @@ export default async function handler(req, res) {
 
         // Sync tags if provided
         if (data.tags !== undefined) {
-          await db.execute(`DELETE FROM rel_entity_tags WHERE uri = ?`, [relUri]);
+          await db.execute(`DELETE FROM rel_entity_tags WHERE uri = ?`, [
+            relUri,
+          ]);
           const tagsArray = Array.isArray(data.tags) ? data.tags : [];
           for (const tag of tagsArray) {
             await db.execute(
@@ -579,10 +585,84 @@ export default async function handler(req, res) {
 
     // ── DELETE project ───────────────────────────────────────
     if (req.method === 'DELETE' && action === 'delete' && projectId) {
-      await db.execute('DELETE FROM projects WHERE id = ? AND user_id = ?', [
-        projectId,
-        auth.userId,
-      ]);
+      await db.execute('BEGIN');
+      try {
+        // Cascade delete core dependent data
+        await db.execute('DELETE FROM file_metadata WHERE project_id = ?', [
+          projectId,
+        ]);
+        await db.execute('DELETE FROM file_summaries WHERE project_id = ?', [
+          projectId,
+        ]);
+        await db.execute(
+          'DELETE FROM project_files WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM project_custom_folders WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM tasks WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM staging WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM sync_state WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM comments WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+        await db.execute(
+          'DELETE FROM project_integrations WHERE project_id = ? AND user_id = ?',
+          [projectId, userId]
+        );
+
+        // Delete project row
+        await db.execute('DELETE FROM projects WHERE id = ? AND user_id = ?', [
+          projectId,
+          userId,
+        ]);
+
+        // Clean up REL graph: delete links, tags, entities for this project
+        const projPrefix = `brain://project/${projectId}%`;
+        // Delete links referencing project or any file under it
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri LIKE ? OR target_uri LIKE ?',
+          [projPrefix, projPrefix]
+        );
+        // Delete tags for those entities
+        await db.execute('DELETE FROM rel_entity_tags WHERE uri LIKE ?', [
+          projPrefix,
+        ]);
+        // Delete file REL entities (brain://project/{id}/...), and the project entity itself
+        await db.execute('DELETE FROM rel_entities WHERE uri LIKE ?', [
+          projPrefix,
+        ]);
+        // Delete task REL entities linked to this project (domain = projectId)
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri IN (SELECT uri FROM rel_entities WHERE type = ? AND domain = ?) OR target_uri IN (SELECT uri FROM rel_entities WHERE type = ? AND domain = ?)',
+          ['Task', projectId, 'Task', projectId]
+        );
+        await db.execute(
+          'DELETE FROM rel_entity_tags WHERE uri IN (SELECT uri FROM rel_entities WHERE type = ? AND domain = ?)',
+          ['Task', projectId]
+        );
+        await db.execute(
+          'DELETE FROM rel_entities WHERE type = ? AND domain = ?',
+          ['Task', projectId]
+        );
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
+      }
       return ok(res, { success: true });
     }
 
@@ -590,29 +670,41 @@ export default async function handler(req, res) {
     if (req.method === 'PUT' && action === 'save-file' && projectId) {
       const { path, content } = req.body || {};
       if (!path) return err(res, 'path required');
+
+      const filePath = path.replace(/^\//, '');
+
+      await db.execute('BEGIN');
       try {
-        await db.execute(
-          `INSERT INTO project_files (project_id, user_id, path, content, deleted_at) VALUES (?, ?, ?, ?, NULL) ON DUPLICATE KEY UPDATE content = VALUES(content), deleted_at = NULL, updated_at = CURRENT_TIMESTAMP`,
-          [projectId, auth.userId, path, content || '']
-        );
-      } catch (e) {
-        if (e.message.includes("Unknown column 'deleted_at'")) {
+        // Upsert project_files row (handle schema variation for deleted_at)
+        try {
           await db.execute(
-            `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = CURRENT_TIMESTAMP`,
+            `INSERT INTO project_files (project_id, user_id, path, content, deleted_at) VALUES (?, ?, ?, ?, NULL) ON DUPLICATE KEY UPDATE content = VALUES(content), deleted_at = NULL, updated_at = CURRENT_TIMESTAMP`,
             [projectId, auth.userId, path, content || '']
           );
-        } else {
-          throw e;
+        } catch (e) {
+          if (e.message.includes("Unknown column 'deleted_at'")) {
+            await db.execute(
+              `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = CURRENT_TIMESTAMP`,
+              [projectId, auth.userId, path, content || '']
+            );
+          } else {
+            throw e;
+          }
         }
+
+        // Ensure REL entity for the file (atomic within same transaction)
+        await ensureFileEntity(db, {
+          projectId: projectId,
+          filePath: filePath,
+          type: 'file',
+          metadata: { created_via: 'save_file' },
+        });
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
       }
-      // Create REL entity for the file
-      const filePath = path.replace(/^\//, '');
-      await ensureFileEntity(db, {
-        projectId: projectId,
-        filePath: filePath,
-        type: 'file',
-        metadata: { created_via: 'save_file' },
-      });
       return ok(res, { success: true });
     }
 
@@ -620,20 +712,54 @@ export default async function handler(req, res) {
     // TODO: Implement hard-delete cleanup for files older than 30 days
     if (req.method === 'DELETE' && action === 'delete-file' && projectId) {
       const { path } = req.body || {};
+      if (!path) return err(res, 'path required');
+
+      const filePath = path.replace(/^\//, '');
+      const fileUri = `brain://project/${projectId}/${filePath}`;
+
+      await db.execute('BEGIN');
       try {
-        await db.execute(
-          'UPDATE project_files SET deleted_at = CURRENT_TIMESTAMP WHERE project_id = ? AND user_id = ? AND path = ?',
-          [projectId, auth.userId, path]
-        );
-      } catch (e) {
-        if (e.message.includes("Unknown column 'deleted_at'")) {
+        // Delete from project_files (soft delete preferred, fallback to hard delete)
+        try {
           await db.execute(
-            'DELETE FROM project_files WHERE project_id = ? AND user_id = ? AND path = ?',
+            'UPDATE project_files SET deleted_at = CURRENT_TIMESTAMP WHERE project_id = ? AND user_id = ? AND path = ?',
             [projectId, auth.userId, path]
           );
-        } else {
-          throw e;
+        } catch (e) {
+          if (e.message.includes("Unknown column 'deleted_at'")) {
+            await db.execute(
+              'DELETE FROM project_files WHERE project_id = ? AND user_id = ? AND path = ?',
+              [projectId, auth.userId, path]
+            );
+          } else {
+            throw e;
+          }
         }
+
+        // Delete associated metadata and summaries
+        await db.execute(
+          'DELETE FROM file_metadata WHERE project_id = ? AND user_id = ? AND file_path = ?',
+          [projectId, auth.userId, filePath]
+        );
+        await db.execute(
+          'DELETE FROM file_summaries WHERE project_id = ? AND user_id = ? AND file_path = ?',
+          [projectId, auth.userId, filePath]
+        );
+
+        // Clean up REL graph: delete links, tags, and entity
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
+          [fileUri, fileUri]
+        );
+        await db.execute('DELETE FROM rel_entity_tags WHERE uri = ?', [
+          fileUri,
+        ]);
+        await db.execute('DELETE FROM rel_entities WHERE uri = ?', [fileUri]);
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
       }
       return ok(res, { success: true });
     }
@@ -757,6 +883,7 @@ export default async function handler(req, res) {
           .json({ error: 'Project exists', code: 'CONFLICT', projectId });
       }
 
+      await db.execute('BEGIN');
       try {
         if (overwrite && existing.length) {
           // Update existing project, keep files that exist, add new files
@@ -769,7 +896,7 @@ export default async function handler(req, res) {
           try {
             await db.execute(
               `INSERT INTO projects (id, user_id, life_area_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
               [
                 projectId,
                 auth.userId,
@@ -797,7 +924,7 @@ export default async function handler(req, res) {
             if (e.message.includes("Unknown column 'life_area_id'")) {
               await db.execute(
                 `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                   projectId,
                   auth.userId,
@@ -826,6 +953,51 @@ export default async function handler(req, res) {
           }
         }
 
+        // Ensure REL entity for project (create if missing, update name/desc)
+        const relUri = `brain://project/${projectId}`;
+        const relMetadata = JSON.stringify({
+          phase: 'BOOTSTRAP',
+          framework: null,
+          owner: auth.userId,
+          from_ui: true,
+          project_template: null,
+          framework_template: null,
+        });
+        // Insert if not exists
+        await db.execute(
+          `INSERT INTO rel_entities (uri, name, type, status, domain, l0_raw, l1_summary, metadata)
+            SELECT ?, ?, 'Project', 'active', ?, ?, ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM rel_entities WHERE uri = ?)`,
+          [
+            relUri,
+            name,
+            projectId,
+            parsedData.description || '',
+            parsedData.description
+              ? parsedData.description.substring(0, 180)
+              : '',
+            relMetadata,
+            relUri,
+          ]
+        );
+        // Update name/desc (preserve metadata)
+        await db.execute(
+          `UPDATE rel_entities SET name = ?, l0_raw = ?, l1_summary = ? WHERE uri = ?`,
+          [
+            name,
+            parsedData.description || '',
+            parsedData.description
+              ? parsedData.description.substring(0, 180)
+              : '',
+            relUri,
+          ]
+        );
+        // Ensure owner link
+        await db.execute(
+          `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'owns') ON DUPLICATE KEY UPDATE relation_type='owns'`,
+          [`identity:${auth.userId}`, relUri]
+        );
+
         // Insert files
         let fileCount = 0;
         for (const file of parsedData.files) {
@@ -844,20 +1016,23 @@ export default async function handler(req, res) {
           fileCount++;
         }
 
-        return ok(
-          res,
-          {
-            success: true,
-            project: { id: projectId, name },
-            filesCreated: fileCount,
-            warnings: [],
-          },
-          201
-        );
+        await db.execute('COMMIT');
       } catch (e) {
+        await db.execute('ROLLBACK');
         console.error('Import error:', e);
         return err(res, `Import failed: ${e.message}`);
       }
+
+      return ok(
+        res,
+        {
+          success: true,
+          project: { id: projectId, name },
+          filesCreated: fileCount,
+          warnings: [],
+        },
+        201
+      );
     }
 
     return err(res, 'Not found', 404);

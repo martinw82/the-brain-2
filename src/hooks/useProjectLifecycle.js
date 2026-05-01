@@ -83,6 +83,7 @@ export default function useProjectLifecycle(deps) {
 
   // ── CUSTOM FOLDERS ────────────────────────────────────────
   const addCustomFolder = async (projId, folder) => {
+    const prevProject = projects.find((p) => p.id === projId);
     setProjects((prev) =>
       prev.map((p) => {
         if (p.id !== projId) return p;
@@ -95,12 +96,20 @@ export default function useProjectLifecycle(deps) {
     );
     setModal(null);
     setCFForm({ id: '', label: '', icon: '📁', desc: '' });
-    await projectsApi
-      .addFolder(projId, folder)
-      .catch((e) => console.error('[sync]', e.message));
-    await projectsApi
-      .saveFile(projId, `${folder.id}/.gitkeep`, '')
-      .catch((e) => console.error('[sync]', e.message));
+    try {
+      await projectsApi.addFolder(projId, folder);
+      await projectsApi.saveFile(projId, `${folder.id}/.gitkeep`, '');
+      showToast('✓ Folder added');
+    } catch (e) {
+      console.error('Add folder failed:', e);
+      showToast('Failed to add folder');
+      // rollback
+      if (prevProject) {
+        setProjects((prev) =>
+          prev.map((p) => (p.id === projId ? prevProject : p))
+        );
+      }
+    }
   };
 
   // ── CREATE PROJECT ─────────────────────────────────────────
@@ -272,20 +281,35 @@ export default function useProjectLifecycle(deps) {
 
   // ── DELETE PROJECT ─────────────────────────────────────────
   const deleteProject = async (projId) => {
+    const prevProjects = projects;
+    const prevStaging = staging;
+    const wasHubOpen = hubId === projId;
+    const wasFocused = focusId === projId;
+
+    // Optimistic removal
     setProjects((prev) => prev.filter((p) => p.id !== projId));
     setStaging((prev) => prev.filter((s) => s.project !== projId));
-    if (hubId === projId) {
-      setView('brain');
-      setHubId(null);
-    }
-    if (focusId === projId) {
-      const rem = projects.filter((p) => p.id !== projId);
-      if (rem.length) setFocusId(rem[0].id);
-    }
     setModal(null);
-    await projectsApi
-      .delete(projId)
-      .catch((e) => console.error('[sync] Project save failed:', e.message));
+
+    try {
+      await projectsApi.delete(projId);
+      showToast('✓ Project deleted');
+      // Post-success navigation cleanup
+      if (wasHubOpen) {
+        setHubId(null);
+        setView('brain');
+      }
+      if (wasFocused) {
+        const remaining = prevProjects.filter((p) => p.id !== projId);
+        if (remaining.length) setFocusId(remaining[0].id);
+      }
+    } catch (e) {
+      console.error('Delete project error:', e);
+      showToast('Failed to delete project');
+      // Rollback optimistic changes
+      setProjects(prevProjects);
+      setStaging(prevStaging);
+    }
   };
 
   // ── IMPORT PROJECT ─────────────────────────────────────────
