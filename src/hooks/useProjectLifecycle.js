@@ -201,6 +201,8 @@ export default function useProjectLifecycle(deps) {
       return id;
     } catch (e) {
       showToast('⚠ Failed to save project to database');
+      // Roll back optimistic addition
+      setProjects((prev) => prev.filter((p) => p.id !== id));
       return null;
     }
   };

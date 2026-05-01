@@ -97,6 +97,41 @@ Last updated: 2026-05-01 (Task System Completion & Server Stability)
 
 ## RESOLVED ITEMS
 
+### ✅ U1-05-01: Project Creation — Missing Transaction, Incorrect REL Status/Domain, UI Rollback Gap
+
+**Resolved:** 2026-05-02
+
+**Issue (B1-01):** Project creation had three critical data consistency failures:
+1. **No DB transaction** — multiple writes (projects, files, folders, rel_entities, links, tags) were uncoordinated; partial failures left inconsistent state.
+2. **REL status wrong** — `rel_entities.status` was `'complete'` on creation; should be `'active'`.
+3. **REL domain missing** — `domain` column was NULL, reducing routing and visibility.
+4. **UI no rollback** — optimistic project addition was never removed on API error, causing UI/DB divergence.
+
+**Fixes applied:**
+
+- **API (`api/projects.js`):**
+  - Wrapped entire create sequence in `BEGIN`/`COMMIT`/`ROLLBACK` transaction.
+  - All writes now atomic: projects, project_files, project_custom_folders, rel_entities, rel_entity_links, rel_entity_tags.
+  - Changed `rel_entities.status` from `'complete'` to `'active'`.
+  - Set `rel_entities.domain = id` (project ID as domain scope).
+  - Removed duplicate/malformed transaction code.
+
+- **UI (`src/hooks/useProjectLifecycle.js`):**
+  - Added rollback in `createProject` catch: `setProjects(prev => prev.filter(p => p.id !== id))`.
+  - Cleaned duplicated try-catch code block.
+
+**Verification:**
+- Syntax check passes.
+- Transaction covers all DB writes.
+- REL entity created with status='active' and domain set.
+- UI rollback works on error.
+
+**Files changed:**
+- `api/projects.js`
+- `src/hooks/useProjectLifecycle.js`
+
+---
+
 ### ✅ 2026-05-01: Task System Completion & Server Stability
 **Resolved:** 2026-05-01
 

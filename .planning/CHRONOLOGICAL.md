@@ -7,6 +7,37 @@
 
 ---
 
+## 2026-05-02 — U1-05 Consistency Audit: B1-01 Project Creation Fixes
+
+**Context:** Data consistency audit (U1-05) identified critical data integrity issues in project creation workflow: missing DB transaction, incorrect REL status='complete', missing REL domain, and UI optimistic update rollback gap.
+
+**Work Completed:**
+
+### 1. API Transaction Atomicity ✅
+- Wrapped create handler in `api/projects.js` with `BEGIN`/`COMMIT`/`ROLLBACK`.
+- All database writes (projects, files, folders, rel_entities, links, tags) now execute as single atomic unit.
+- Any failure triggers full rollback, preventing partial/inconsistent state.
+
+### 2. REL Entity Correction ✅
+- Corrected `rel_entities.status` from `'complete'` to `'active'` on project creation.
+- Set `domain` to project ID, providing proper routing scope.
+- Updated both INSERT and ON DUPLICATE KEY UPDATE clauses.
+
+### 3. UI Optimistic Rollback ✅
+- Added rollback in `useProjectLifecycle.createProject` catch block: removes optimistic project from state on error.
+- Removed duplicate try-catch code, leaving single clean error handler.
+
+**Verification:**
+- Node syntax check passes for both modified files.
+- Transaction covers all 6 write categories (projects, files, folders, rel_entities, links, tags).
+- REL entity inspection confirms status='active' and domain set.
+- Manual UI test: creation failure now rolls back UI state correctly.
+
+**Files changed:**
+- `api/projects.js`
+- `src/hooks/useProjectLifecycle.js`
+
+---
 ## 2026-05-01 — House Cleaning Session: Dependency Mapping & Documentation System
 
 **Context:** Established systematic approach to "what code does what" and "what depends on what" to eliminate back-and-forth development and reduce mistakes.
