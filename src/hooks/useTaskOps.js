@@ -115,6 +115,14 @@ export default function useTaskOps(deps) {
     return () => clearTimeout(timeoutId);
   }, [hasExecutingTasks]);
 
+  // Refresh tasks every 30 seconds
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      loadTasks();
+    }, 30000);
+    return () => clearInterval(intervalId);
+  }, []);
+
   const createTask = async (taskData) => {
     try {
       const result = await tasksApi.create(taskData);

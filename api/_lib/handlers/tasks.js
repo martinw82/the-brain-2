@@ -2,13 +2,14 @@
 // Extracted from api/data.js
 
 import crypto from 'crypto';
-import { queueSync, TASKS_PROJECT_ID, syncMdToTasks } from '../../../src/utils/tasksMdSync.js';
+import { queueSync } from '../../../src/utils/tasksMdSync.js';
 
 export default async function handleTasks(
   req,
   res,
   { db, userId, ok, err, safeJson }
 ) {
+
   const { resource, id: resourceId, action } = req.query;
 
   // ── TASKS (Phase 5.4) ─────────────────────────────────────────
@@ -117,12 +118,12 @@ export default async function handleTasks(
         ]
        );
 
-       // SYNC TO TASKS.md FILE (decoupled)
-       try {
-         await queueSync(db, userId);
-       } catch (syncErr) {
-         console.error('TASKS.md sync error:', syncErr.message);
-       }
+        // SYNC TO TASKS.md FILE (decoupled)
+        try {
+          await queueSync(db, userId);
+        } catch (syncErr) {
+          console.error('TASKS.md sync error:', syncErr.message);
+        }
 
        return ok(res, { success: true, id: newId, rel_uri: relUri }, 201);
     }

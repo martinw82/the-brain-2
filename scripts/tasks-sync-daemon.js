@@ -1,236 +1,218 @@
 /**
  * Two-way Tasks Sync Daemon for a single project
  *
- * Maintains bidirectional synchronization between:
- *   - Database: tasks table + rel_entities (type Task)
- *   - File: TASKS.md (in project root)
+ * Maintains bidirectional sync between DB tasks table + TASKS.md file.
+ * DB → file: every 30s (if changed)
+ * File → DB: poll DB every 5s, debounce 2s, parse and update
  *
- * Direction 1 (DB → file): Every 30s, generate markdown from DB and write if changed
- * Direction 2 (file → DB): Watch TASKS.md for changes (debounced 2s), parse and update DB
+ * Supports both full format:
+ *   - [ ] **P2** Title — @user — #task-uuid
+ *   and lightweight:
+ *   - [ ] X1-01 — Title
  *
- * Format used in TASKS.md:
- *   - [ ] **P2** Title — @assignee — #task-uuid
- *   - [x] **P0** Completed title — 🤖agent123
- *
- * Usage: node scripts/tasks-sync-daemon.js <projectId>
+ * Usage: node tasks-sync-daemon.js <projectId>
  */
 
-import fs from 'fs';
 import { randomUUID } from 'crypto';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const DB_CONFIG = {
-  host: process.env.DB_HOST,
-  port: parseInt(process.env.DB_PORT),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: { rejectUnauthorized: true },
-};
-
-const USER_ID = '6dbda56a-0fa5-4e4f-a31e-48db3048a23d'; // morepiemedia
+const DB_CONFIG = { host: process.env.DB_HOST, port: parseInt(process.env.DB_PORT), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, ssl: { rejectUnauthorized: true } };
+const USER_ID = '6dbda56a-0fa5-4e4f-a31e-48db3048a23d';
 const PROJECT_ID = process.argv[2];
-const POLL_INTERVAL_MS = 30_000; // DB → file every 30s
-const FILE_DEBOUNCE_MS = 2000; // wait after file change before reading
+const POLL_MS = 30000;
+const FILE_POLL_MS = 5000;
+const DEBOUNCE_MS = 2000;
 const TASKS_PATH = 'TASKS.md';
 
-if (!PROJECT_ID) {
-  console.error('Usage: node scripts/tasks-sync-daemon.js <projectId>');
-  process.exit(1);
-}
+if (!PROJECT_ID) { console.error('Usage: node tasks-sync-daemon.js <projectId>'); process.exit(1); }
 
-// In-memory state
-let lastFileHash = null;
-let lastDbTimestamp = null; // tasks.updated_at max
-let fileChangeTimer = null;
-let db = null;
-
-// Map priority from DB enum to P-string
+let db = null, lastFileHash = null, fileChangeScheduled = false;
 const DB_TO_PRIORITY = { critical: 'P0', high: 'P0', medium: 'P1', low: 'P2' };
-// Reverse map
 const PRIORITY_TO_DB = { P0: 'critical', P1: 'medium', P2: 'low' };
 
-// Format a task line for TASKS.md
-function formatTaskLine(task) {
-  const checkbox = task.status === 'complete' ? 'x' : task.status === 'in_progress' ? '~' : ' ';
-  const priDisplay = DB_TO_PRIORITY[task.priority] || 'P2';
-  let line = `- [${checkbox}] **${priDisplay}** ${task.title}`;
-  if (task.assignee_type === 'brain') {
-    line += ' — 🧠';
-  } else if (task.assignee_type === 'agent') {
-    line += ` — 🤖${task.assignee_id}`;
-  } else if (task.assignee_type === 'human' && task.assignee_id) {
-    line += ` — @${task.assignee_id}`;
-  }
-  line += ` — #task-${task.id}`;
+function formatTaskLine(t) {
+  const cb = t.status === 'complete' ? 'x' : t.status === 'in_progress' ? '~' : ' ';
+  const pri = DB_TO_PRIORITY[t.priority] || 'P2';
+  let line = `- [${cb}] **${pri}** ${t.title}`;
+  if (t.assignee_type === 'brain') line += ' — 🧠';
+  else if (t.assignee_type === 'agent') line += ` — 🤖${t.assignee_id}`;
+  else if (t.assignee_type === 'human' && t.assignee_id) line += ` — @${t.assignee_id}`;
+  line += ` — #task-${t.id}`;
   return line;
 }
 
-// Generate full TASKS.md content from current tasks in DB
-async function generateTasksMarkdown(db) {
-  const [rows] = await db.execute(`
-    SELECT id, title, status, priority, assignee_type, assignee_id
-    FROM tasks
-    WHERE project_id = ?
-    ORDER BY FIELD(priority, 'critical','high','medium','low'), created_at DESC
-  `, [PROJECT_ID]);
+// Helper: check if a line is a task (full or lightweight format)
+function isTaskLine(line) {
+  const trimmed = line.trim();
+  const fullRegex = /^- \[([ x~])\]\s+\*\*(P[0-3])\*\*\s+(.+?)\s+(?:--|—)\s+(@\S+|🤖\S+|🧠)\s+(?:--|—)\s+#task-([a-f0-9-]+)$/;
+  if (fullRegex.test(trimmed)) return true;
+  const lightRegex = /^- \[([ x~])\]\s+(.+)$/;
+  return lightRegex.test(trimmed);
+}
 
-  const sections = { pending: [], active: [], complete: [] };
+// Build section arrays from DB rows
+function buildSections(rows) {
+  const sec = { pending: [], active: [], complete: [] };
   for (const t of rows) {
     const line = formatTaskLine(t);
-    if (t.status === 'complete') sections.complete.push(line);
-    else if (t.status === 'in_progress') sections.active.push(line);
-    else sections.pending.push(line);
+    if (t.status === 'complete') sec.complete.push(line);
+    else if (t.status === 'in_progress') sec.active.push(line);
+    else sec.pending.push(line);
   }
+  return sec;
+}
 
+// Parse markdown file structure: prefix, per-section non-task lines, header preservation
+function parseTasksMarkdownStructure(md) {
+  const lines = md.split('\n');
+  const sections = {
+    pending: { header: '## Pending', nonTaskLines: [] },
+    active: { header: '## Active', nonTaskLines: [] },
+    complete: { header: '## Completed', nonTaskLines: [] }
+  };
+  const headerIndices = {};
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed === '## Pending') {
+      headerIndices.pending = i;
+      sections.pending.header = lines[i];
+    } else if (trimmed === '## Active') {
+      headerIndices.active = i;
+      sections.active.header = lines[i];
+    } else if (trimmed === '## Completed' || trimmed === '## Complete') {
+      headerIndices.complete = i;
+      sections.complete.header = lines[i];
+    }
+  }
+  const ordered = Object.entries(headerIndices).sort((a, b) => a[1] - b[1]);
+  const prefixLines = ordered.length ? lines.slice(0, ordered[0][1]) : lines;
+  const prefix = prefixLines.join('\n');
+  for (let i = 0; i < ordered.length; i++) {
+    const [secKey, startIdx] = ordered[i];
+    const nextIdx = ordered[i + 1] ? ordered[i + 1][1] : lines.length;
+    const bodyLines = lines.slice(startIdx + 1, nextIdx);
+    sections[secKey].nonTaskLines = bodyLines.filter(l => !isTaskLine(l));
+  }
+  const orderedKeys = ordered.map(entry => entry[0]);
+  return { prefix, sections, orderedKeys };
+}
+
+async function generateMarkdown() {
+  const [rows] = await db.execute(`SELECT id, title, status, priority, assignee_type, assignee_id FROM tasks WHERE project_id = ? ORDER BY FIELD(priority, 'critical','high','medium','low'), created_at DESC`, [PROJECT_ID]);
+  const sec = buildSections(rows);
   const now = new Date().toISOString();
   return `# Tasks — Auto-synced with Brain database
-<!-- sync_id: ${now} -->
-<!-- pending: ${sections.pending.length} | active: ${sections.active.length} | complete: ${sections.complete.length} -->
 
-> ⚠️ Generated file — edits may be overwritten.
-> Use Tasks panel in UI to manage tasks.
+> ⚠️ Generated — use Tasks panel to manage.
 
 ## Pending
-${sections.pending.length ? sections.pending.join('\n') : ''}
+${sec.pending.join('\n')}
 
 ## Active
-${sections.active.length ? sections.active.join('\n') : ''}
+${sec.active.join('\n')}
 
 ## Completed
-${sections.complete.length ? sections.complete.join('\n') : ''}
+${sec.complete.join('\n')}
 `;
 }
 
-// Compute simple hash of a string
-function hash(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = ((h << 5) - h) + str.charCodeAt(i);
-    h |= 0;
-  }
-  return h;
-}
+function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; return h; }
 
-// Direction: DB → file
-async function syncDbToFile() {
+async function dbToFile() {
   if (!db) return;
   try {
-    const md = await generateTasksMarkdown(db);
-    const currentHash = hash(md);
-    if (currentHash === lastFileHash) {
-      // No change
-      return;
+    // Fetch current file content to preserve manual edits
+    const [files] = await db.execute(`SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL`, [PROJECT_ID, TASKS_PATH]);
+    const currentMd = files[0]?.content || '';
+    const structure = parseTasksMarkdownStructure(currentMd);
+
+    // Fetch fresh task data from DB
+    const [rows] = await db.execute(`SELECT id, title, status, priority, assignee_type, assignee_id FROM tasks WHERE project_id = ? ORDER BY FIELD(priority, 'critical','high','medium','low'), created_at DESC`, [PROJECT_ID]);
+    const newSec = buildSections(rows);
+
+    // Build merged markdown
+    const header = `# Tasks — Auto-synced with Brain database
+
+> ⚠️ Generated — use Tasks panel to manage.
+
+`;
+    let newMd = header;
+
+    // Determine section order from original if present, else default
+    const order = structure.orderedKeys.length ? structure.orderedKeys : ['pending', 'active', 'complete'];
+
+    for (const secName of order) {
+      // Use original header line if available to preserve spelling (Completed vs Complete)
+      const originalHeader = structure.sections[secName]?.header;
+      if (originalHeader) {
+        newMd += originalHeader + '\n';
+      } else {
+        newMd += `## ${secName.charAt(0).toUpperCase() + secName.slice(1)}\n`;
+      }
+      const taskLines = newSec[secName] || [];
+      const manualLines = structure.sections[secName]?.nonTaskLines || [];
+      const combined = [...taskLines, ...manualLines];
+      if (combined.length) {
+        newMd += combined.join('\n') + '\n';
+      }
+      newMd += '\n'; // blank line after section
     }
 
-    // Write file
-    await db.execute(`
-      REPLACE INTO project_files (project_id, user_id, path, content, updated_at)
-      VALUES (?, ?, ?, ?, NOW())
-    `, [PROJECT_ID, USER_ID, TASKS_PATH, md]);
-    lastFileHash = currentHash;
-    console.log(`[DB→File] Updated TASKS.md (${md.split('\n').length} lines)`);
-  } catch (err) {
-    console.error('[DB→File] Error:', err.message);
+    // Trim trailing whitespace and ensure single trailing newline
+    newMd = newMd.trimEnd() + '\n';
+
+    const h = hash(newMd);
+    if (h === lastFileHash) return;
+    await db.execute(`REPLACE INTO project_files (project_id, user_id, path, content, updated_at) VALUES (?, ?, ?, ?, NOW())`, [PROJECT_ID, USER_ID, TASKS_PATH, newMd]);
+    lastFileHash = h;
+    console.log(`[DB→File] TASKS.md updated (${newMd.split('\n').length} lines)`);
+  } catch (e) {
+    console.error('[DB→File]', e.message);
   }
 }
 
-// Parse TASKS.md content into task objects (supports both full and lightweight formats)
-function parseTasksMarkdown(md) {
-  const sections = { pending: [], active: [], complete: [] };
-  let current = null;
-  const lines = md.split('\n');
-  for (let line of lines) {
-    const trimmed = line.trim();
-    if (trimmed === '## Pending') current = 'pending';
-    else if (trimmed === '## Active') current = 'active';
-    else if (trimmed === '## Completed' || trimmed === '## Complete') current = 'complete';
-    else if (current && trimmed.startsWith('- [')) {
-      // Full format: - [ ] **P2** Title — @user — #task-uuid
-      // Accept both -- and — as separators
-      const fullM = trimmed.match(/^- \[([ x~])\]\s+\*\*(P[0-3])\*\*\s+(.+?)(?:\s+(?:--|—)\s+(@|🤖|🧠)?\S+)?\s+(?:--|—)\s+#task-([a-f0-9-]+)$/);
-      if (fullM) {
-        const checkbox = fullM[1];
-        const priority = PRIORITY_TO_DB[fullM[2]] || 'medium';
-        const title = fullM[3].trim();
-        const assignee = fullM[4] || null;
-        const taskId = fullM[5];
-
-        let status;
-        if (checkbox === 'x') status = 'complete';
-        else if (checkbox === '~') status = 'in_progress';
-        else status = 'pending';
-
-        let assignee_type = 'human';
-        let assignee_id = USER_ID;
-        if (assignee) {
-          if (assignee === '🧠') { assignee_type = 'brain'; assignee_id = 'brain'; }
-          else if (assignee === '🤖') { assignee_type = 'agent'; assignee_id = ''; }
-          else if (assignee.startsWith('@')) { assignee_id = assignee.slice(1); }
+function parseMarkdown(md) {
+  const sec = { pending: [], active: [], complete: [] };
+  let cur = null;
+  for (const lineRaw of md.split('\n')) {
+    const line = lineRaw.trim();
+    if (line === '## Pending') cur = 'pending';
+    else if (line === '## Active') cur = 'active';
+    else if (line === '## Completed' || line === '## Complete') cur = 'complete';
+    else if (cur && line.startsWith('- [')) {
+      // Full: - [ ] **P2** Title — @user — #task-uuid
+      const mFull = line.match(/^- \[([ x~])\]\s+\*\*(P[0-3])\*\*\s+(.+?)\s+(?:--|—)\s+(@\S+|🤖\S+|🧠)\s+(?:--|—)\s+#task-([a-f0-9-]+)$/);
+      if (mFull) {
+        const [, cb, pri, title, assigneeToken, taskId] = mFull;
+        let status = cb === 'x' ? 'complete' : cb === '~' ? 'in_progress' : 'pending';
+        let atType = 'human', atId = USER_ID;
+        if (assigneeToken) {
+          if (assigneeToken === '🧠') { atType = 'brain'; atId = 'brain'; }
+          else if (assigneeToken.startsWith('🤖')) { atType = 'agent'; atId = assigneeToken.slice(1); }
+          else if (assigneeToken.startsWith('@')) { atType = 'human'; atId = assigneeToken.slice(1); }
         }
-
-        sections[current].push({ taskId, title, status, priority, assignee_type, assignee_id });
+        sec[cur].push({ taskId, title: title.trim(), status, priority: PRIORITY_TO_DB[pri] || 'medium', assignee_type: atType, assignee_id: atId });
         continue;
       }
+      // Lightweight: - [ ] Title  OR  - [ ] **P1** Title
+      const mLight = line.match(/^- \[([ x~])\]\s+(.+)$/);
+      if (mLight) {
+        const [, cb, rest] = mLight;
+        let title = rest.trim();
+        let priority = 'medium';
 
-      // Lightweight format: - [ ] X1-01 — Title   OR   - [ ] Title
-      // Also accept optional assignee at end after separator
-      const lightM = trimmed.match(/^- \[([ x~])\]\s+(.+)$/);
-      if (lightM) {
-        const checkbox = lightM[1];
-        let rest = lightM[2].trim();
+        // Extract priority from **P1** prefix if present
+        const priMatch = title.match(/^\*\*(P[0-3])\*\*\s+/);
+        if (priMatch) {
+          priority = PRIORITY_TO_DB[priMatch[1]] || 'medium';
+          title = title.substring(priMatch[0].length).trim();
+        }
 
-        // Split off assignee if present after separator (— or --)
+        // Extract assignee from trailing — @user or 🤖... (if present)
         let assignee = null;
-        const parts = rest.split(/ — | -- /);
-        if (parts.length > 1) {
-          const last = parts[parts.length - 1];
-          if (/^@|^🤖|^🧠/.test(last)) {
-            assignee = last;
-            rest = parts.slice(0, -1).join(' — ').trim();
-          }
-        }
-        const title = rest;
-
-        let status;
-        if (checkbox === 'x') status = 'complete';
-        else if (checkbox === '~') status = 'in_progress';
-        else status = 'pending';
-
-        let assignee_type = 'human';
-        let assignee_id = USER_ID;
-        if (assignee) {
-          if (assignee === '🧠') { assignee_type = 'brain'; assignee_id = 'brain'; }
-          else if (assignee.startsWith('🤖')) { assignee_type = 'agent'; assignee_id = assignee.slice(1); }
-          else if (assignee.startsWith('@')) { assignee_id = assignee.slice(1); }
-        }
-
-        sections[current].push({ taskId: null, title, status, priority: 'medium', assignee_type, assignee_id });
-        continue;
-      }
-
-      console.warn(`  [Parser] Skipped unparsable: ${trimmed}`);
-    }
-  }
-  return sections;
-}
-
-        sections[current].push({ taskId, title, status, priority, assignee_type, assignee_id });
-        continue;
-      }
-
-      // Lightweight format: - [ ] X1-01 — Title   OR   - [ ] Title
-      const lightM = trimmed.match(/^- \[([ x~])\]\s+(.+)$/);
-      if (lightM) {
-        const checkbox = lightM[1];
-        const rest = lightM[2].trim();
-
-        // Split off assignee if present at end (e.g., " — @user" or " — 🤖bot")
-        let assignee = null;
-        let title = rest;
-        const parts = rest.split(' — ');
+        const parts = title.split(/ — | -- /);
         if (parts.length > 1) {
           const last = parts[parts.length - 1];
           if (/^@|^🤖|^🧠/.test(last)) {
@@ -239,228 +221,114 @@ function parseTasksMarkdown(md) {
           }
         }
 
-        let status;
-        if (checkbox === 'x') status = 'complete';
-        else if (checkbox === '~') status = 'in_progress';
-        else status = 'pending';
+        // Strip trailing UUID suffix: — #task-xxxx or -- #task-xxxx
+        title = title.replace(/\s+--\s+#task-[a-f0-9-]+$/, '').replace(/\s+—\s+#task-[a-f0-9-]+$/, '').trim();
 
-        let assignee_type = 'human';
-        let assignee_id = USER_ID;
+        let status = cb === 'x' ? 'complete' : cb === '~' ? 'in_progress' : 'pending';
+        let atType = 'human', atId = USER_ID;
         if (assignee) {
-          if (assignee === '🧠') { assignee_type = 'brain'; assignee_id = 'brain'; }
-          else if (assignee.startsWith('🤖')) { assignee_type = 'agent'; assignee_id = assignee.slice(1); }
-          else if (assignee.startsWith('@')) { assignee_id = assignee.slice(1); }
+          if (assignee === '🧠') { atType = 'brain'; atId = 'brain'; }
+          else if (assignee.startsWith('🤖')) { atType = 'agent'; atId = assignee.slice(1); }
+          else if (assignee.startsWith('@')) atId = assignee.slice(1);
         }
-
-        sections[current].push({ taskId: null, title, status, priority: 'medium', assignee_type, assignee_id });
+        sec[cur].push({ taskId: null, title, status, priority, assignee_type: atType, assignee_id: atId });
         continue;
       }
-
-      console.warn(`  [Parser] Skipped unparsable: ${trimmed}`);
+      console.warn(`[Parser] Skipped: ${line}`);
     }
   }
-  return sections;
+  return sec;
 }
 
-// Direction: File → DB (on file change, debounced)
-let fileChangeScheduled = false;
-async function scheduleFileSync() {
-  if (fileChangeScheduled) return;
-  fileChangeScheduled = true;
-  await new Promise(resolve => setTimeout(resolve, FILE_DEBOUNCE_MS));
-  fileChangeScheduled = false;
-  await syncFileToDb();
-}
-
-async function syncFileToDb() {
+async function fileToDb() {
   if (!db) return;
   try {
-    // Read file from DB
-    const [files] = await db.execute(`
-      SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL
-    `, [PROJECT_ID, TASKS_PATH]);
-    if (!files.length) {
-      console.log('[File→DB] TASKS.md not found in DB; will be created by DB→File cycle.');
-      return;
-    }
-    const md = files[0].content;
-    const parsed = parseTasksMarkdown(md);
-    const allTasks = [...parsed.pending, ...parsed.active, ...parsed.complete];
+    const [files] = await db.execute(`SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL`, [PROJECT_ID, TASKS_PATH]);
+    if (!files.length) return;
+    const parsed = parseMarkdown(files[0].content);
+    const all = [...parsed.pending, ...parsed.active, ...parsed.complete];
 
-    // Load existing tasks by ID and by title (for dedup)
-    const [existing] = await db.execute('SELECT id, title FROM tasks WHERE project_id = ?', [PROJECT_ID]);
-    const existingById = new Map(existing.map(t => [t.id, t.title]));
-    const existingByTitle = new Map();
-    existing.forEach(t => existingByTitle.set(t.title.toLowerCase(), t.id));
+    const [existing] = await db.execute(`SELECT id, title FROM tasks WHERE project_id = ?`, [PROJECT_ID]);
+    const byId = new Map(existing.map(t => [t.id, t.title]));
+    const byTitle = new Map();
+    existing.forEach(t => byTitle.set(t.title.toLowerCase().trim(), t.id));
 
-    let updatedCount = 0;
-    let createdCount = 0;
-
-    for (const t of allTasks) {
-      // Determine the canonical task ID: either existing, or generate new for lightweight
+    let updated = 0, created = 0;
+    for (const t of all) {
       let taskId = t.taskId;
       if (!taskId) {
-        // Lightweight entry: generate new task ID, but first check if title already exists (duplicate within file)
-        const titleKey = t.title.toLowerCase();
-        if (existingByTitle.has(titleKey)) {
-          // Duplicate title already in DB or earlier in file — skip
-          continue;
-        }
+        const key = t.title.toLowerCase().trim();
+        if (byTitle.has(key)) continue;
         taskId = randomUUID();
-      } else {
-        // Full format with explicit taskId: check if exists in DB
-        const existingTitle = existingById.get(taskId);
-        if (existingTitle) {
-          // Remove from map so we don't consider it for deletion later
-          existingById.delete(taskId);
-          existingByTitle.delete(existingTitle.toLowerCase());
-        } else {
-          // taskId not in DB -> treat as new even though ID present (could be copy-paste of old ID)
-          // But we should not trust user-provided taskId if it's new? We'll treat as new; might cause duplicates if same ID reused across different tasks. Safer: if ID not in DB, treat as new, but also check title duplicate.
-          const titleKey = t.title.toLowerCase();
-          if (existingByTitle.has(titleKey)) {
-            continue; // duplicate title, skip
-          }
-        }
+      } else if (!byId.has(taskId)) {
+        const key = t.title.toLowerCase().trim();
+        if (byTitle.has(key)) continue;
       }
 
-      // Check if this taskId already exists in DB (from earlier loop iteration with different title)? 
-      // We'll just try insert; if duplicate key, ignore.
       try {
-        if (existingById.has(taskId)) {
-          // Update existing
-          await db.execute(
-            `UPDATE tasks SET title = ?, status = ?, priority = ?, assignee_type = ?, assignee_id = ?, updated_at = NOW() WHERE id = ?`,
-            [t.title, t.status, t.priority, t.assignee_type, t.assignee_id, taskId]
-          );
-          updatedCount++;
-          existingById.delete(taskId);
+        if (byId.has(taskId)) {
+          await db.execute(`UPDATE tasks SET title = ?, status = ?, priority = ?, assignee_type = ?, assignee_id = ? WHERE id = ?`, [t.title, t.status, t.priority, t.assignee_type, t.assignee_id, taskId]);
+          updated++;
+          byId.delete(taskId);
+          byTitle.delete(t.title.toLowerCase().trim());
         } else {
-          // Insert new
-          await db.execute(`
-            INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, assignee_type, assignee_id, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-          `, [taskId, USER_ID, PROJECT_ID, t.title, '', t.priority, t.status, t.assignee_type, t.assignee_id]);
-          createdCount++;
+          await db.execute(`INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, assignee_type, assignee_id, created_at) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, NOW())`, [taskId, USER_ID, PROJECT_ID, t.title, t.priority, t.status, t.assignee_type, t.assignee_id]);
+          created++;
         }
-        // Also update rel_entity (insert or update)
+
         const uri = `task:${taskId}`;
-        await db.execute(`
-          INSERT INTO rel_entities (uri, name, type, status, domain, l0_raw, l1_summary, metadata, created_at, updated_at)
-          VALUES (?, ?, 'Task', ?, ?, ?, ?, ?, ?, ?)
-          ON DUPLICATE KEY UPDATE name = VALUES(name), status = VALUES(status), domain = VALUES(domain), l0_raw = VALUES(l0_raw), l1_summary = VALUES(l1_summary), metadata = VALUES(metadata), updated_at = VALUES(updated_at)
-        `, [
-          uri,
-          t.title,
-          t.status,
-          PROJECT_ID,
-          t.title,
-          t.title,
-          JSON.stringify({
-            source: 'tasks_md_daemon',
-            project_id: PROJECT_ID,
-            priority: t.priority,
-            assignee_type: t.assignee_type,
-            assignee_id: t.assignee_id,
-          }),
-          NOW,
-          NOW,
-        ]);
-        // Link to project if not exists
         try {
           await db.execute(`
-            INSERT IGNORE INTO rel_entity_links (source_uri, target_uri, relation_type, created_at)
-            VALUES (?, ?, ?, NOW())
-          `, [uri, `brain://project/${PROJECT_ID}`, 'part_of']);
-        } catch (e) {}
-      } catch (err) {
-        if (err.message.includes('Duplicate entry')) {
-          // ignore duplicate
-        } else {
-          console.error('  [DB] Error saving task:', err.message);
-        }
-      }
+            INSERT INTO rel_entities (uri, name, type, status, domain, l0_raw, l1_summary, metadata, created_at, updated_at)
+            VALUES (?, ?, 'Task', ?, ?, ?, ?, ?, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE name = VALUES(name), status = VALUES(status), domain = VALUES(domain), l0_raw = VALUES(l0_raw), l1_summary = VALUES(l1_summary), metadata = VALUES(metadata), updated_at = NOW()
+          `, [uri, t.title, t.status, PROJECT_ID, t.title, t.title, JSON.stringify({ source: 'daemon', project_id: PROJECT_ID, priority: t.priority, assignee_type: t.assignee_type, assignee_id: t.assignee_id })]);
+          try { await db.execute(`INSERT IGNORE INTO rel_entity_links (source_uri, target_uri, relation_type, created_at) VALUES (?, ?, ?, NOW())`, [uri, `brain://project/${PROJECT_ID}`, 'part_of']); } catch (e) {}
+        } catch (e) { if (!e.message.includes('Duplicate')) console.error('[DB]', e.message); }
+      } catch (e) { if (!e.message.includes('Duplicate')) console.error('[DB]', e.message); }
     }
 
-    // Any IDs left in existingById were deleted from file; we could mark as cancelled
-    // For now, ignore. They remain in DB but not in file.
-
-    if (updatedCount || createdCount) {
-      console.log(`[File→DB] Synced: ${createdCount} created, ${updatedCount} updated.`);
-      // After DB changes, schedule DB→File to re-sync (to ensure formatting consistency)
-      setTimeout(syncDbToFile, 1000);
+    if (updated || created) {
+      console.log(`[File→DB] Created: ${created}, Updated: ${updated}`);
+      setTimeout(dbToFile, 1000);
     } else {
       console.log(`[File→DB] No changes.`);
     }
-  } catch (err) {
-    console.error('[File→DB] Error:', err.message);
-  }
+  } catch (e) { console.error('[File→DB]', e.message); }
 }
 
-// Watch TASKS.md in database (polling since file is in DB, not filesystem!)
-// We'll poll the file content from DB every few seconds, compare hash.
-async function pollFileForChanges() {
+async function pollFile() {
   if (!db) return;
   try {
-    const [files] = await db.execute(`
-      SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL
-    `, [PROJECT_ID, TASKS_PATH]);
-    if (!files.length) return; // file not present yet
-    const md = files[0].content;
-    const h = hash(md);
-    if (lastFileHash === null) {
-      lastFileHash = h;
-      console.log('[Watcher] Initial TASKS.md loaded from DB.');
-      return;
-    }
+    const [files] = await db.execute(`SELECT content FROM project_files WHERE project_id = ? AND path = ? AND deleted_at IS NULL`, [PROJECT_ID, TASKS_PATH]);
+    if (!files.length) return;
+    const h = hash(files[0].content);
+    if (lastFileHash === null) { lastFileHash = h; console.log('[Watcher] Initial TASKS.md loaded'); return; }
     if (h !== lastFileHash) {
-      console.log('[Watcher] TASKS.md changed in DB (hash diff)');
+      console.log('[Watcher] TASKS.md changed');
       lastFileHash = h;
-      scheduleFileSync();
+      if (!fileChangeScheduled) {
+        fileChangeScheduled = true;
+        setTimeout(async () => { fileChangeScheduled = false; await fileToDb(); }, DEBOUNCE_MS);
+      }
     }
-  } catch (err) {
-    console.error('[Watcher] Error:', err.message);
-  }
+  } catch (e) { console.error('[Watcher]', e.message); }
 }
 
 async function main() {
-  // Connect to DB
   db = await mysql.createConnection(DB_CONFIG);
-  console.log(`🔄 Starting two-way sync for project ${PROJECT_ID}`);
+  console.log(`🔄 Starting tasks sync daemon for project ${PROJECT_ID}`);
+  const [p] = await db.execute(`SELECT name FROM projects WHERE id = ?`, [PROJECT_ID]);
+  if (!p.length) { console.error('❌ Project not found'); process.exit(1); }
+  console.log(`📂 Project: ${p[0].name}`);
 
-  // Ensure project exists
-  const [projects] = await db.execute('SELECT name FROM projects WHERE id = ?', [PROJECT_ID]);
-  if (!projects.length) {
-    console.error('❌ Project not found');
-    process.exit(1);
-  }
-  console.log(`📂 Project: ${projects[0].name}`);
-
-  // Initial: ensure TASKS.md exists from DB side
-  await syncDbToFile();
-
-  // Start polling for file changes (from DB)
-  setInterval(pollFileForChanges, 5000); // every 5s check DB file content
-
-  // Start periodic DB→File sync
-  setInterval(syncDbToFile, POLL_INTERVAL_MS);
-
-  console.log('✅ Sync daemon running... (Ctrl+C to stop)');
+  await dbToFile();
+  setInterval(pollFile, FILE_POLL_MS);
+  setInterval(dbToFile, POLL_MS);
+  console.log('✅ Daemon running... (Ctrl+C to stop)');
 }
 
-main().catch(err => {
-  console.error('Fatal:', err);
-  if (db) db.end();
-  process.exit(1);
-});
+main().catch(e => { console.error('Fatal:', e); if (db) db.end(); process.exit(1); });
 
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('\n🛑 Shutting down...');
-  if (db) await db.end();
-  process.exit(0);
-});
-process.on('SIGTERM', async () => {
-  if (db) await db.end();
-  process.exit(0);
-});
+process.on('SIGINT', async () => { console.log('\n🛑 Stopping...'); if (db) await db.end(); process.exit(0); });
+process.on('SIGTERM', async () => { if (db) await db.end(); process.exit(0); });

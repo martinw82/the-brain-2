@@ -498,14 +498,15 @@ export default async function handler(req, res) {
         // Log AI usage
         const today = new Date().toISOString().split('T')[0];
         await db.execute(
-          `INSERT INTO ai_usage (id, user_id, date, input_tokens, output_tokens, estimated_cost_usd, model)
-           VALUES (UUID(), ?, ?, ?, ?, ?, ?)
+          `INSERT INTO ai_usage (user_id, date, provider, input_tokens, output_tokens, estimated_cost_usd, model)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE input_tokens = input_tokens + VALUES(input_tokens),
            output_tokens = output_tokens + VALUES(output_tokens),
            estimated_cost_usd = estimated_cost_usd + VALUES(estimated_cost_usd)`,
           [
             auth.userId,
             today,
+            provider,
             result.usage.input_tokens,
             result.usage.output_tokens,
             cost,

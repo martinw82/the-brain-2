@@ -108,6 +108,7 @@ export default function BrainTabsPanel({ ctx }) {
     setShowOutreachModal,
     showIdeaModal,
     setShowIdeaModal,
+    setShowTaskModal,
     setSessionOn,
     sessionActive,
     hubId,

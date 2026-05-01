@@ -693,29 +693,30 @@ async function logAIUsage(db, userId, provider, usage, model) {
       (cacheCreateTokens / 1000000) * (pricing.cacheWrite || pricing.input) +
       (cacheReadTokens / 1000000) * (pricing.cacheRead || pricing.input * 0.5);
 
-    await db.execute(
-      `INSERT INTO ai_usage (user_id, date, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens, estimated_cost_usd, model, request_count)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
-       ON DUPLICATE KEY UPDATE
-       input_tokens = input_tokens + VALUES(input_tokens),
-       output_tokens = output_tokens + VALUES(output_tokens),
-       cache_creation_input_tokens = cache_creation_input_tokens + VALUES(cache_creation_input_tokens),
-       cache_read_input_tokens = cache_read_input_tokens + VALUES(cache_read_input_tokens),
-       estimated_cost_usd = estimated_cost_usd + VALUES(estimated_cost_usd),
-       request_count = request_count + 1,
-       model = VALUES(model),
-       updated_at = NOW()`,
-      [
-        userId,
-        today,
-        inputTokens,
-        outputTokens,
-        cacheCreateTokens,
-        cacheReadTokens,
-        costUsd,
-        model,
-      ]
-    );
+     await db.execute(
+       `INSERT INTO ai_usage (user_id, date, provider, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens, estimated_cost_usd, model, request_count)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+        ON DUPLICATE KEY UPDATE
+        input_tokens = input_tokens + VALUES(input_tokens),
+        output_tokens = output_tokens + VALUES(output_tokens),
+        cache_creation_input_tokens = cache_creation_input_tokens + VALUES(cache_creation_input_tokens),
+        cache_read_input_tokens = cache_read_input_tokens + VALUES(cache_read_input_tokens),
+        estimated_cost_usd = estimated_cost_usd + VALUES(estimated_cost_usd),
+        request_count = request_count + 1,
+        model = VALUES(model),
+        updated_at = NOW()`,
+       [
+         userId,
+         today,
+         provider, // the provider key (e.g., 'anthropic', 'openrouter')
+         inputTokens,
+         outputTokens,
+         cacheCreateTokens,
+         cacheReadTokens,
+         costUsd,
+         model,
+       ]
+     );
 
     console.log(`[AI] ${provider} usage: $${costUsd.toFixed(4)}`);
   } catch (e) {

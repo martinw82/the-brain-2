@@ -95,7 +95,8 @@ These are the only living documentation files that matter:
 | `.planning/PHASE_INDEX.md`     | Phase registry with links to all phase plans       |
 | `.planning/phases/{name}/`     | Active phase plans and summaries                   |
 | `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails                    |
-| `BRAIN_WORKER_CONTRACT.md`     | Brain/Worker handshake protocol                    |
+| `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
+| `CODE_ATLAS.md` | Living code dictionary - feature to implementation mapping |
 
 **Everything else is archived.** If you need historical context, check `.planning/temp/old/`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above.
 

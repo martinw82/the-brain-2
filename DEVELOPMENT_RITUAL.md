@@ -46,7 +46,15 @@ ctxo_get_blast_radius --symbolId "src/file.js::functionName"
 
 # Find all importers (reverse dependencies)
 ctxo_find_importers --symbolId "src/file.js::functionName"
+
+# Check if this creates dead code
+ctxo_find_dead_code --includeTests false
+
+# Get context for complex changes
+ctxo_get_context_for_task --symbolId "src/file.js::functionName" --taskType "fix"
 ```
+
+**CODE_ATLAS.md Reference:** Check CODE_ATLAS.md to understand current feature mappings and dependencies.
 
 ### Step 5: Anti-Drift Checklist
 
@@ -56,6 +64,8 @@ ctxo_find_importers --symbolId "src/file.js::functionName"
 [ ] Change is additive (not rewriting)?
 [ ] Passes tests?
 [ ] Ctxo shows no critical breakage?
+[ ] Change documented in CODE_ATLAS.md?
+[ ] No new dead code introduced?
 ```
 
 ---
@@ -89,6 +99,15 @@ ctxo_get_changed_symbols
 # Check for dead code introduced
 ctxo_find_dead_code
 ```
+
+### Step 8: Update CODE_ATLAS.md
+
+If you added/modified/removed features:
+
+- Update CODE_ATLAS.md with new symbols/files/dependencies
+- Include Ctxo query results for verification
+- Delete entries for removed code
+- Commit as: `[INFRA] Update CODE_ATLAS for [feature change]`
 
 ### Step 8: Commit with Format
 

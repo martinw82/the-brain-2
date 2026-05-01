@@ -28,6 +28,7 @@ export default function TasksPanel({ ctx }) {
     setRelEntityTags,
     attachTag,
     detachTag,
+    focusId,
   } = ctx;
 
   const [filterStatus, setFilterStatus] = useState('all');
@@ -61,8 +62,13 @@ export default function TasksPanel({ ctx }) {
       const q = searchQuery.toLowerCase();
       result = result.filter((t) => t.title.toLowerCase().includes(q));
     }
-    // Sorting
+    // Sorting - Critical tasks always first, then by selected criteria
     result.sort((a, b) => {
+      // Critical tasks always come first
+      if (a.priority === 'critical' && b.priority !== 'critical') return -1;
+      if (b.priority === 'critical' && a.priority !== 'critical') return 1;
+
+      // Then apply selected sort criteria
       if (sortBy === 'due_date') {
         return (a.due_date || '').localeCompare(b.due_date || '');
       }
@@ -73,10 +79,9 @@ export default function TasksPanel({ ctx }) {
       if (sortBy === 'created') {
         return new Date(b.created_at) - new Date(a.created_at);
       }
-      if (sortBy === 'alpha') {
-        return a.title.localeCompare(b.title);
-      }
-      return 0;
+
+      // Default: sort by created date desc
+      return new Date(b.created_at) - new Date(a.created_at);
     });
     return result;
   }, [tasks, filterStatus, filterProject, filterAssignee, searchQuery, sortBy]);
@@ -87,7 +92,7 @@ export default function TasksPanel({ ctx }) {
       description: '',
       priority: 'medium',
       due_date: '',
-      project_id: '',
+      project_id: focusId || '',
       assignee_type: 'human',
       assignee_id: 'user',
     });

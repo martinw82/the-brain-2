@@ -818,7 +818,7 @@ function getAvailableProviders() {
 async function handleAISettingsInline(req, res, context) {
   let localDb;
   try {
-    console.log('[AI-Settings] Request:', req.method, req.query);
+    console.log('[AI-Settings] Request:', req.method, JSON.stringify(req.query));
     const { userId, ok, err } = context;
     const { providers: listProviders } = req.query;
 
@@ -1009,7 +1009,7 @@ async function initTables(db) {
 }
 
 export default async function handler(req, res) {
-  console.log('[DATA-API]', req.method, req.url, req.query);
+  console.log('[DATA-API]', req.method, req.url, JSON.stringify(req.query));
   const CORS = getCorsHeaders(req);
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -1049,30 +1049,32 @@ export default async function handler(req, res) {
   let db;
   try {
     db = await getDb();
+  } catch (dbErr) {
+    console.error('Database connection error:', dbErr);
+    return err(res, 'Database connection failed', 500);
+  }
 
-    // Run startup orphan recovery if not yet run (lazy init)
-    // This runs once on first request after cold start
-    if (!startupRan) {
-      startupRan = true;
-      // initStartup is fire-and-forget, don't chain .catch() on it (it returns undefined)
-      initStartup(db);
-    }
+  // Run startup orphan recovery if not yet run (lazy init)
+  // This runs once on first request after cold start
+  // TEMP: Disabled startup routines
+  // if (!startupRan) {
+  //   startupRan = true;
+  //   // initStartup is fire-and-forget, don't chain .catch() on it (it returns undefined)
+  //   initStartup(db);
+  // }
 
-    const context = {
-      db,
-      userId: auth?.userId || null,
-      ok,
-      err,
-      safeJson,
-      addPagination,
-      formatPaginatedResponse,
-      captureToREL,
-    };
-    // Handle user-ai-settings entirely inline (GET, PUT, DELETE)
-    if (resource === 'user-ai-settings') {
-      console.log('[DATA-API] Routing to inline handler for user-ai-settings');
-      return handleAISettingsInline(req, res, context);
-    }
+  const context = {
+    db,
+    userId: auth?.userId || null,
+    ok,
+    err,
+    safeJson,
+    addPagination,
+    formatPaginatedResponse,
+    captureToREL,
+  };
+
+  try {
     const result = await handlerFn(req, res, context);
     // If handler returns null, it didn't handle the request (shouldn't happen with proper routing)
     if (result === null) {

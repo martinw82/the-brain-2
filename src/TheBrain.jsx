@@ -4506,6 +4506,8 @@ export default function TheBrain({
                 setRelEntityTags,
                 setTaskForm,
                 setShowTaskModal,
+                taskAgents,
+                setTaskAgents,
                 createTask,
                 loadTasks,
                 setTasks,

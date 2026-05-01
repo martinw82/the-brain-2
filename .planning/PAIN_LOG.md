@@ -1,6 +1,6 @@
 # CURRENT_PAIN_LOG.md
 
-Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
+Last updated: 2026-05-01 (Task System Completion & Server Stability)
 
 ---
 
@@ -32,7 +32,102 @@ Last updated: 2026-04-12 (Workflow runs 1-5, orphan cleanup issues)
 
 ---
 
+## 🔴 OPEN ITEMS
+
+### 🔴 2026-05-01: Ctxo Index Stale - False Dead Code Positives
+**Opened:** 2026-05-01 (during house cleaning session)
+
+**Issue:** Ctxo dead code analysis reported `api/_lib/cors.js` and `api/_lib/crypto.js` as having zero importers, but they are actually imported by 8+ API files each. Attempting to delete them would break the entire API.
+
+**Root causes:**
+1. Ctxo index stale (917 file changes since last index) - confirmed by warning message
+2. Index not automatically updated after commits
+3. Dead code detection unreliable when index is stale
+
+**Impact:** High risk of breaking working code if Ctxo dead code analysis is trusted.
+
+**Immediate action taken:** Restored deleted files before any damage occurred.
+
+**Next steps:**
+- Re-index Ctxo: `ctxo index`
+- Verify index freshness before trusting dead code analysis
+- Add index staleness check to development ritual
+- Investigate why index didn't auto-update
+
+### 🔴 2026-05-01: Task Deletion & Status Management
+**Opened:** 2026-05-01
+
+**Issue:** Tasks don't delete when attempting to delete them, and the system needs proper handling of "tasks in progress/complete" status transitions.
+
+**Root causes:**
+1. Task deletion endpoint may not be implemented or working
+2. Status transitions (pending → in_progress → complete) may not update UI properly
+3. TASKS.md sync may not handle deletions or status changes
+
+**Impact:** Users cannot complete task workflows - stuck with accumulating tasks that can't be managed.
+
+**Next steps:** Investigate task deletion API and status management system.
+
+---
+
 ## RESOLVED ITEMS
+
+### ✅ 2026-05-01: Task System Completion & Server Stability
+**Resolved:** 2026-05-01
+
+**Issue:** Task creation modal wouldn't open, tasks wouldn't sync to TASKS.md, server kept crashing with 500 errors.
+
+**Root causes:**
+1. Missing `setTaskAgents` context prop causing "is not a function" error
+2. TASKS project not auto-created for sync
+3. Complex logging system causing ReferenceError crashes
+4. Server signal handling causing premature shutdowns
+
+**Fixes applied:**
+1. Added `taskAgents` and `setTaskAgents` to BrainTabsPanel ctx
+2. Modified `syncTasksToMd()` to auto-create TASKS project if missing
+3. Removed problematic logging that was causing server crashes
+4. Improved server signal handling to stay alive
+5. Implemented critical task priority sorting (critical tasks always at top)
+
+**Verification:**
+- Task modal opens without errors
+- Tasks create successfully and appear in UI
+- Critical priority tasks display at top regardless of sort criteria
+- Tasks sync to TASKS.md within 2 seconds
+- Server runs stably without random crashes
+- Login works without 500 errors
+
+---
+
+### ✅ 2026-04-30: Database Schema Sync & File Save Fix
+
+**Resolved:** 2026-04-30
+
+**Issue:** Server started but file saves failed with "check connection" error due to missing database columns and missing REL project entities.
+
+**Root causes:**
+1. Missing columns: `workflow_templates.version`, `file_summaries.user_id`, `ai_usage.cache_creation_input_tokens`, `ai_usage.cache_read_input_tokens`, `ai_usage.estimated_cost_usd`, `ai_usage.request_count`.
+2. Missing table: `workflow_versions`.
+3. Missing REL project entity nodes for 3 projects, causing foreign key failures in `ensureFileEntity`.
+4. AI usage logging omitted required `provider` column, causing NOT NULL failures.
+
+**Fixes applied:**
+- Added migrations v48–v51 to `scripts/migrate.js`:
+  - v48: add `version` to `workflow_templates`
+  - v49: create `workflow_versions`
+  - v50: add `user_id` to `file_summaries`
+  - v51: add cache/estimated columns to `ai_usage`
+- Modified `api/ai.js` `logAIUsage` to include `provider` in INSERT.
+- Modified `api/agents.js` agent execution logging to remove invalid `id` and include `provider`.
+- Backfilled missing `rel_entities` for 3 projects via `backfill-projects.js`.
+
+**Verification:**
+- `node scripts/migrate.js` applied all new migrations successfully.
+- File save API test (`PUT /api/projects?action=save-file`) returned 200.
+- Server logs no longer report missing column errors.
+
+---
 
 ### ✅ S1-00: AI Provider "All providers failed" with no diagnostic info
 

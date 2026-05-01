@@ -9,7 +9,7 @@ import ContradictionResolver from '../../../src/contradictionResolver.js';
    if (req.method !== 'POST') return err(res, 'POST required', 405);
 
    const { content, project_uri } = req.body || {};
-   console.log('[Preview] full req.body:', req.body, '| content type:', typeof content, '| content value:', JSON.stringify(content).substring(0, 200));
+   console.log('[Preview] full req.body:', JSON.stringify(req.body), '| content type:', typeof content, '| content value:', JSON.stringify(content).substring(0, 200));
    if (!content) return err(res, 'content required');
    if (typeof content !== 'string') return err(res, `content must be string, got ${typeof content}`, 400);
 

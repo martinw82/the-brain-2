@@ -742,11 +742,50 @@ const migrations = [
    {
      version: 47,
      name: 'add_parent_goal_id_to_goals',
-     sql: `ALTER TABLE goals ADD COLUMN IF NOT EXISTS parent_goal_id VARCHAR(36) NULL;`,
-   },
- ];
+      sql: `ALTER TABLE goals ADD COLUMN IF NOT EXISTS parent_goal_id VARCHAR(36) NULL;`,
+    },
+    {
+      version: 48,
+      name: 'add_version_to_workflow_templates',
+      sql: `ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS version INT DEFAULT 1`,
+    },
+    {
+      version: 49,
+      name: 'create_workflow_versions_table',
+      sql: `CREATE TABLE IF NOT EXISTS workflow_versions (
+        id VARCHAR(64) PRIMARY KEY,
+        workflow_template_id VARCHAR(64) NOT NULL,
+        version INT NOT NULL,
+        name VARCHAR(255),
+        description TEXT,
+        icon VARCHAR(8),
+        steps JSON,
+        inputs JSON,
+        edges JSON,
+        change_summary TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (workflow_template_id) REFERENCES workflow_templates(id) ON DELETE CASCADE,
+        INDEX idx_workflow_versions_template (workflow_template_id),
+        INDEX idx_workflow_versions_version (version)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+    },
+    {
+      version: 50,
+      name: 'add_user_id_to_file_summaries',
+      sql: `ALTER TABLE file_summaries ADD COLUMN IF NOT EXISTS user_id VARCHAR(36) DEFAULT NULL`,
+    },
+    {
+      version: 51,
+      name: 'add_ai_usage_cache_and_estimated_cost_columns',
+      sql: `ALTER TABLE ai_usage
+        ADD COLUMN IF NOT EXISTS cache_creation_input_tokens INT DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS cache_read_input_tokens INT DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS estimated_cost_usd DECIMAL(10,6) DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS request_count INT DEFAULT 0`,
+    },
+  ];
 
-async function runMigrations() {
+  async function runMigrations() {
   let connection;
   try {
     connection = await mysql.createConnection(config);

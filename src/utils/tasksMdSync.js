@@ -49,7 +49,7 @@ export function generateTasksMarkdown(tasks) {
       checkbox = '[ ]';
       section = 'pending';
     }
-    let line = `${checkbox} **${priDisplay}** ${t.title}`;
+    let line = `- ${checkbox} **${priDisplay}** ${t.title}`;
     const assignee = formatAssignee(t);
     if (assignee) line += ` — ${assignee}`;
     line += ` — #task-${t.id}`;
@@ -81,37 +81,68 @@ ${sections.complete.length ? sections.complete.join('\n') : ''}
 
 export function parseTaskLine(line) {
   // Expected format: "- [|~|x] **P0|P1|P2|P3** Title — [@name|🧠|🤖bot] — #task-uuid
+  // Also supports lightweight: "- [|~|x] Title" (no priority/assignee/UUID)
   // Assignee part is optional.
-  const m = line.match(
-    /^- \[( |~|x)\] \*\*(P[0-3])\*\*(.*) — #task-([a-f0-9-]+)$/
-  );
-  if (!m) return null;
-  const checkbox = m[1];
-  const priority = m[2];
-  const beforeId = m[3]; // includes title and optional assignee, trimmed leading space
-  const taskId = m[4];
 
-  // Extract optional assignee (last segment after ' — ')
-  const lastDash = beforeId.lastIndexOf(' — ');
-  let title,
-    assignee = null;
-  if (lastDash !== -1) {
-    const possibleAssignee = beforeId.slice(lastDash + 3).trim();
-    if (
-      possibleAssignee.startsWith('@') ||
-      possibleAssignee === '🧠' ||
-      possibleAssignee.startsWith('🤖')
-    ) {
-      assignee = possibleAssignee;
-      title = beforeId.slice(0, lastDash).trim();
+  // Try full format with UUID first
+  const fullMatch = line.match(
+    /^- \[( |~|x)\] \*\*(P[0-3])\*\*(.*?) — #task-([a-f0-9-]+)$/
+  );
+  if (fullMatch) {
+    const checkbox = fullMatch[1];
+    const priority = fullMatch[2];
+    const beforeId = fullMatch[3];
+    const taskId = fullMatch[4];
+    const lastDash = beforeId.lastIndexOf(' — ');
+    let title,
+      assignee = null;
+    if (lastDash !== -1) {
+      const possibleAssignee = beforeId.slice(lastDash + 3).trim();
+      if (
+        possibleAssignee.startsWith('@') ||
+        possibleAssignee === '🧠' ||
+        possibleAssignee.startsWith('🤖')
+      ) {
+        assignee = possibleAssignee;
+        title = beforeId.slice(0, lastDash).trim();
+      } else {
+        title = beforeId.trim();
+      }
     } else {
       title = beforeId.trim();
     }
-  } else {
-    title = beforeId.trim();
+    return { checkbox, priority, title, assignee, taskId };
   }
 
-  return { checkbox, priority, title, assignee, taskId };
+  // Lightweight: no UUID, optional priority, optional assignee
+  // Match: "- [ ] **P1** Title — @user"  OR  "- [ ] Title"
+  const lightMatch = line.match(/^- \[( |~|x)\]\s+(.*)$/);
+  if (!lightMatch) return null;
+
+  const checkbox = lightMatch[1];
+  let rest = lightMatch[2].trim(); // everything after checkbox
+
+  // Extract priority from **P1** prefix if present
+  let priority = null;
+  const priMatch = rest.match(/^\*\*(P[0-3])\*\*\s+/);
+  if (priMatch) {
+    priority = priMatch[1];
+    rest = rest.substring(priMatch[0].length).trim();
+  }
+
+  // Extract trailing assignee (— @user / 🧠 / 🤖bot)
+  let assignee = null;
+  const parts = rest.split(/ — | -- /);
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    if (/^@|^🤖|^🧠/.test(last)) {
+      assignee = last;
+      rest = parts.slice(0, -1).join(' — ').trim();
+    }
+  }
+
+  const title = rest;
+  return { checkbox, priority, title, assignee, taskId: null };
 }
 
 export function parseTasksMarkdown(md) {
@@ -137,6 +168,18 @@ export function parseTasksMarkdown(md) {
 // =============================================================================
 
 export async function syncTasksToMd(db, userId = 'system') {
+  // Ensure the TASKS project exists
+  await db.execute(
+    `INSERT IGNORE INTO projects (id, user_id, name, emoji, description) VALUES (?, ?, ?, ?, ?)`,
+    [
+      TASKS_PROJECT_ID,
+      userId,
+      'System Tasks',
+      '📋',
+      'Auto-generated task management',
+    ]
+  );
+
   // Fetch all tasks (any status). Include assignee fields.
   const [rows] = await db.execute(`
     SELECT id, title, description, priority, status, assignee_type, assignee_id, created_at

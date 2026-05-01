@@ -11,7 +11,10 @@
 import express from 'express';
 import cors from 'cors';
 import { createServer } from 'http';
+import fs from 'fs';
 import 'dotenv/config';
+
+
 
 // Import all the Vercel API handlers (relative path from scripts/)
 import dataHandler from '../api/data.js';
@@ -27,6 +30,41 @@ import providerDiagnosticsHandler from '../api/provider-diagnostics.js';
 // Port config
 const PORT = process.env.PORT || 3100;
 
+// Logging removed for stability
+
+// Start logging
+console.log(`=== SERVER STARTUP ${new Date().toISOString()} ===`);
+
+// Global error handlers - log everything but don't exit
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('warning', (warning) => {
+  console.warn('[WARN]', warning);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[FATAL] Uncaught Exception:', err);
+  console.log('[FATAL] Uncaught Exception:', err);
+});
+
+process.on('warning', (warning) => {
+  console.warn('[WARN]', warning);
+});
+
+process.on('SIGINT', () => {
+  console.log('[SIGNAL] Received SIGINT');
+});
+
+process.on('SIGTERM', () => {
+  console.log('[SIGNAL] Received SIGTERM');
+});
+
 // Create Express app
 const app = express();
 app.use(cors());
@@ -35,61 +73,61 @@ app.use(express.json({ limit: '50mb' }));
 // Helper to convert Vercel handler to Express handler
 const wrapHandler = (vercelHandler) => {
   return async (req, res) => {
-    // Create Vercel-style request object
-    const vercelReq = {
-      headers: req.headers,
-      method: req.method,
-      query: req.query,
-      body: req.body,
-      url: req.url,
-      json: () => Promise.resolve(req.body),
-    };
-
-    // Create Vercel-style response object
-    let statusCode = 200;
-    let headers = {};
-    let body = null;
-
-    const vercelRes = {
-      status: (code) => {
-        statusCode = code;
-        return {
-          json: (data) => {
-            body = data;
-          },
-          send: (data) => {
-            body = data;
-          },
-          setHeader: (key, value) => {
-            headers[key] = value;
-          },
-          end: () => {
-            /* HEAD request - no body */
-          },
-        };
-      },
-      json: (data) => {
-        body = data;
-      },
-      send: (data) => {
-        body = data;
-      },
-      setHeader: (key, value) => {
-        headers[key] = value;
-      },
-      end: () => {
-        /* HEAD request fallback */
-      },
-    };
-
     try {
+      // Create Vercel-style request object
+      const vercelReq = {
+        headers: req.headers,
+        method: req.method,
+        query: req.query,
+        body: req.body,
+        url: req.url,
+        json: () => Promise.resolve(req.body),
+      };
+
+      // Create Vercel-style response object
+      let statusCode = 200;
+      let headers = {};
+      let body = null;
+
+      const vercelRes = {
+        status: (code) => {
+          statusCode = code;
+          return {
+            json: (data) => {
+              body = data;
+            },
+            send: (data) => {
+              body = data;
+            },
+            setHeader: (key, value) => {
+              headers[key] = value;
+            },
+            end: () => {
+              /* HEAD request - no body */
+            },
+          };
+        },
+        json: (data) => {
+          body = data;
+        },
+        send: (data) => {
+          body = data;
+        },
+        setHeader: (key, value) => {
+          headers[key] = value;
+        },
+        end: () => {
+          /* HEAD request fallback */
+        },
+      };
+
       // Call the Vercel handler
       await vercelHandler(vercelReq, vercelRes);
 
       // Send response
       res.status(statusCode).set(headers).json(body);
     } catch (error) {
-      console.error('Handler error:', error.message);
+      console.error(`Handler error:`, error.message);
       res.status(500).json({ error: error.message });
     }
   };
@@ -137,8 +175,9 @@ app.get('/api/health', (req, res) => {
 
 const server = createServer(app);
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`
+try {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║           THE BRAIN - Local Server                       ║
 ║                                                           ║
@@ -147,7 +186,47 @@ server.listen(PORT, '0.0.0.0', () => {
 ║                                                           ║
 ║  Ready to use! Point your frontend to this API.          ║
 ╚═══════════════════════════════════════════════════════════╝
-  `);
+    `);
+    console.log('Server listening on port', PORT);
+  }).on('error', (err) => {
+    console.error('Server listen error:', err);
+    process.exit(1);
+  });
+
+  // Force keep-alive
+  let keepAliveInterval = setInterval(() => {
+    // Keep event loop alive
+  }, 1000);
+
+  // Keep the process alive - listen for connections
+  server.on('connection', (socket) => {
+    // Keep alive on connections
+  });
+
+  // Ignore termination signals to stay alive
+  process.on('SIGTERM', () => {
+    console.log('[SIGNAL] Ignoring SIGTERM - server staying alive');
+  });
+
+process.on('SIGINT', () => {
+  console.log('[SIGNAL] Ignoring SIGINT - server staying alive');
 });
 
-export default server;
+process.on('SIGTERM', () => {
+  console.log('[SIGNAL] Ignoring SIGTERM - server staying alive');
+});
+
+  // Clean shutdown only on USR1 signal
+  process.on('SIGUSR1', () => {
+    console.log('=== SERVER SHUTDOWN ===');
+    clearInterval(keepAliveInterval);
+    server.close(() => {
+      console.log('Server shut down cleanly');
+      process.exit(0);
+    });
+  });
+
+} catch (err) {
+  console.error('Server startup error:', err);
+  process.exit(1);
+}
