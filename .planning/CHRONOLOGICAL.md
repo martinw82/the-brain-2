@@ -38,6 +38,38 @@
 - `src/hooks/useProjectLifecycle.js`
 
 ---
+## 2026-05-02 — U1-05 Consistency Audit: B1-02 Project Update Fixes
+
+**Context:** Data consistency audit (U1-05) identified project update failures: missing transaction, missing REL synchronization for name/status/description/phase, tags not synced, and UI optimistic update without rollback.
+
+**Work Completed:**
+
+### 1. API Atomic Update & REL Sync ✅
+- Wrapped update handler in `api/projects.js` within `BEGIN`/`COMMIT`/`ROLLBACK` transaction.
+- Synced `rel_entities` when project fields change:
+  - name → rel_entities.name
+  - status → rel_entities.status
+  - description → l0_raw and l1_summary
+  - phase → metadata.phase via JSON_SET
+- Synced tags: clears and re-inserts `rel_entity_tags` when project tags change.
+
+### 2. UI Optimistic Rollback ✅
+- Added rollback to `updateProject`: captures previous state and restores on error.
+- Replaced `.catch` with try-catch for proper rollback.
+
+**Verification:**
+- Syntax passes.
+- Updates are atomic across projects and REL.
+- REL entity reflects current project data.
+- Tag changes mirrored.
+- UI rolls back on failure.
+
+**Files changed:**
+- `api/projects.js`
+- `src/hooks/useProjectLifecycle.js`
+
+---
+
 ## 2026-05-01 — House Cleaning Session: Dependency Mapping & Documentation System
 
 **Context:** Established systematic approach to "what code does what" and "what depends on what" to eliminate back-and-forth development and reduce mistakes.

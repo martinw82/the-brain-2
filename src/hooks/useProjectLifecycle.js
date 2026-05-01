@@ -209,6 +209,7 @@ export default function useProjectLifecycle(deps) {
 
   // ── UPDATE PROJECT ─────────────────────────────────────────
   const updateProject = async (projId, updates) => {
+    const previous = projects.find((p) => p.id === projId);
     setProjects((prev) =>
       prev.map((p) =>
         p.id === projId
@@ -216,9 +217,18 @@ export default function useProjectLifecycle(deps) {
           : p
       )
     );
-    await projectsApi
-      .update(projId, updates)
-      .catch((e) => console.error('[sync] Project save failed:', e.message));
+    try {
+      await projectsApi.update(projId, updates);
+    } catch (e) {
+      console.error('[sync] Project update failed:', e.message);
+      if (previous) {
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === projId ? { ...previous, health: calcHealth(previous) } : p
+          )
+        );
+      }
+    }
   };
 
   // ── RENAME PROJECT ─────────────────────────────────────────

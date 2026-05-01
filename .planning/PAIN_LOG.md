@@ -132,6 +132,40 @@ Last updated: 2026-05-01 (Task System Completion & Server Stability)
 
 ---
 
+### ✅ U1-05-02: Project Update — Atomic Transaction, REL Sync, UI Rollback
+
+**Resolved:** 2026-05-02
+
+**Issue (B1-02):** Project update had critical data consistency gaps:
+1. **No DB transaction** — multiple writes (projects + REL) were non-atomic.
+2. **Missing REL sync** — changes to project name/status/description/phase not propagated to `rel_entities`.
+3. **Stale tags** — `rel_entity_tags` not updated when project tags changed.
+4. **UI no rollback** — optimistic update not reverted on API error, leaving UI out of sync.
+
+**Fixes applied:**
+
+- **API (`api/projects.js`):**
+  - Wrapped update sequence in atomic transaction.
+  - Synced `rel_entities` fields: name, status, l0_raw/l1_summary, and metadata.phase via JSON_SET.
+  - Synced tags: cleared and re-inserted `rel_entity_tags` on tag changes.
+  - All writes commit or rollback together.
+
+- **UI (`src/hooks/useProjectLifecycle.js`):**
+  - Added optimistic rollback in `updateProject`: captures previous state and restores on error.
+  - Replaced promise `.catch` with try-catch for proper rollback handling.
+
+**Verification:**
+- Syntax check passes.
+- Transaction covers projects + REL updates.
+- REL entity stays consistent with project.
+- UI state rolls back on failure.
+
+**Files changed:**
+- `api/projects.js`
+- `src/hooks/useProjectLifecycle.js`
+
+---
+
 ### ✅ 2026-05-01: Task System Completion & Server Stability
 **Resolved:** 2026-05-01
 

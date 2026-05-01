@@ -470,8 +470,8 @@ export default async function handler(req, res) {
     // ── PUT update ───────────────────────────────────────────
     if (req.method === 'PUT' && action === 'update' && projectId) {
       const data = req.body || {};
-      const fields = [],
-        values = [];
+      const fields = [];
+      const values = [];
       const map = {
         areaId: 'life_area_id',
         name: 'name',
@@ -508,13 +508,72 @@ export default async function handler(req, res) {
         fields.push('revenue_ready = ?');
         values.push(data.revenueReady ? 1 : 0);
       }
-      if (fields.length) {
-        values.push(projectId, auth.userId);
-        await db.execute(
-          `UPDATE projects SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
-          values
-        );
+
+      // Begin transaction for atomic update + REL sync
+      await db.execute('BEGIN');
+      try {
+        if (fields.length) {
+          values.push(projectId, auth.userId);
+          await db.execute(
+            `UPDATE projects SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
+            values
+          );
+        }
+
+        // ── Sync rel_entities ───────────────────────────────
+        const relUri = `brain://project/${projectId}`;
+        const relFields = [];
+        const relValues = [];
+
+        if (data.name !== undefined) {
+          relFields.push('name = ?');
+          relValues.push(data.name);
+        }
+        if (data.status !== undefined) {
+          relFields.push('status = ?');
+          relValues.push(data.status);
+        }
+        if (data.desc !== undefined) {
+          relFields.push('l0_raw = ?');
+          relValues.push(data.desc || '');
+          relFields.push('l1_summary = ?');
+          relValues.push((data.desc || '').substring(0, 180));
+        }
+        if (relFields.length) {
+          relValues.push(relUri);
+          await db.execute(
+            `UPDATE rel_entities SET ${relFields.join(', ')} WHERE uri = ?`,
+            relValues
+          );
+        }
+
+        // Update metadata.phase if changed
+        if (data.phase !== undefined) {
+          await db.execute(
+            `UPDATE rel_entities SET metadata = JSON_SET(metadata, '$.phase', ?) WHERE uri = ?`,
+            [data.phase, relUri]
+          );
+        }
+
+        // Sync tags if provided
+        if (data.tags !== undefined) {
+          await db.execute(`DELETE FROM rel_entity_tags WHERE uri = ?`, [relUri]);
+          const tagsArray = Array.isArray(data.tags) ? data.tags : [];
+          for (const tag of tagsArray) {
+            await db.execute(
+              `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, FALSE)
+               ON DUPLICATE KEY UPDATE inherited = FALSE`,
+              [relUri, tag.toLowerCase()]
+            );
+          }
+        }
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
       }
+
       return ok(res, { success: true });
     }
 
