@@ -510,6 +510,7 @@ export default function TheBrain({
   const [tasksLoading, setTasksLoading] = useState(false);
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [taskForm, setTaskForm] = useState({
+    id: '',
     title: '',
     description: '',
     priority: 'medium',
@@ -1082,15 +1083,16 @@ export default function TheBrain({
   });
 
   // ── TASKS ────────────────────────────────────────────────
-  const { loadTasks, createTask, completeTask, deleteTask } = useTaskOps({
-    tasks,
-    setTasks,
-    setTasksLoading,
-    setShowTaskModal,
-    setTaskForm,
-    setTaskAgents,
-    showToast,
-  });
+  const { loadTasks, createTask, completeTask, deleteTask, updateTask } =
+    useTaskOps({
+      tasks,
+      setTasks,
+      setTasksLoading,
+      setShowTaskModal,
+      setTaskForm,
+      setTaskAgents,
+      showToast,
+    });
 
   // ── SEARCH + CONTEXT + AI ────────────────────────────────
   const { runSearch, buildCtx, buildBrief, copy, askAI } = useAI({
@@ -3632,13 +3634,24 @@ export default function TheBrain({
         />
       )}
 
-      {/* Task Creation Modal (Phase 5.4 + 5.3) */}
+      {/* Task Modal (Create/Edit) */}
       {showTaskModal && (
         <Modal
-          title="✓ New Task"
+          title={taskForm.id ? '✏️ Edit Task' : '✓ New Task'}
           onClose={() => {
             setShowTaskModal(false);
             setTaskAgents([]);
+            // Reset form to default (no id) after closing
+            setTaskForm({
+              id: '',
+              title: '',
+              description: '',
+              priority: 'medium',
+              project_id: '',
+              assignee_type: 'human',
+              assignee_id: 'user',
+              due_date: '',
+            });
           }}
           width={480}
         >
@@ -3942,9 +3955,18 @@ export default function TheBrain({
                   !taskForm.title.trim() ||
                   (taskForm.assignee_type === 'agent' && !taskForm.assignee_id)
                 }
-                onClick={() => createTask(taskForm)}
+                onClick={() => {
+                  if (taskForm.id) {
+                    // Edit mode: call updateTask with id and changed fields
+                    const { id, ...updates } = taskForm;
+                    updateTask(id, updates);
+                  } else {
+                    // Create mode
+                    createTask(taskForm);
+                  }
+                }}
               >
-                Create Task
+                {taskForm.id ? 'Update Task' : 'Create Task'}
               </button>
             </div>
           </div>
@@ -4578,6 +4600,7 @@ export default function TheBrain({
                 askAI,
                 completeTask,
                 deleteTask,
+                updateTask,
                 dismissDriftFlag,
                 QuickTagRow: QuickTagRow,
                 attachTag,

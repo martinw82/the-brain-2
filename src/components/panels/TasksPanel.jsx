@@ -102,6 +102,7 @@ export default function TasksPanel({ ctx }) {
 
   const handleEdit = (task) => {
     setTaskForm({
+      id: task.id,
       title: task.title,
       description: task.description || '',
       priority: task.priority,

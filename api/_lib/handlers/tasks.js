@@ -145,6 +145,19 @@ export default async function handleTasks(
           'UPDATE tasks SET status = ?, started_at = NOW() WHERE id = ? AND user_id = ?',
           ['in_progress', resourceId, userId]
         );
+        // SYNC TO REL: Update task status in knowledge graph
+        const relUri = `task:${resourceId}`;
+        await db.execute(
+          `UPDATE rel_entities SET status = 'in_progress', status_detail = 'started_via_ui', updated_at = NOW()
+           WHERE uri = ?`,
+          [relUri]
+        );
+        // SYNC TO TASKS.md FILE (decoupled)
+        try {
+          await queueSync(db, userId);
+        } catch (syncErr) {
+          console.error('TASKS.md sync error:', syncErr.message);
+        }
         return ok(res, { success: true });
       }
       if (action === 'complete') {
@@ -231,6 +244,9 @@ export default async function handleTasks(
         'status',
         'priority',
         'due_date',
+        'project_id',
+        'assignee_type',
+        'assignee_id',
       ];
       const fields = [],
         values = [];
@@ -247,13 +263,88 @@ export default async function handleTasks(
           values
         );
       }
+
+      // SYNC TO REL: Update corresponding entity
+      const relUri = `task:${resourceId}`;
+
+      // Handle status change with proper status_detail
+      if (updates.status !== undefined) {
+        let statusDetail = null;
+        if (updates.status === 'complete') {
+          statusDetail = 'completed_via_ui';
+        } else if (updates.status === 'in_progress') {
+          statusDetail = 'started_via_ui';
+        } else if (updates.status === 'pending') {
+          statusDetail = 'reset_via_ui';
+        } else {
+          statusDetail = 'updated_via_ui';
+        }
+        if (statusDetail) {
+          await db.execute(
+            `UPDATE rel_entities SET status = ?, status_detail = ?, updated_at = NOW() WHERE uri = ?`,
+            [updates.status, statusDetail, relUri]
+          );
+        } else {
+          await db.execute(`UPDATE rel_entities SET status = ?, updated_at = NOW() WHERE uri = ?`, [updates.status, relUri]);
+        }
+      }
+
+      // Sync metadata fields (priority, due_date, project_id, assignee info) into rel_entities.metadata
+      const relRow = await db.execute('SELECT metadata FROM rel_entities WHERE uri = ?', [relUri]);
+      if (relRow[0].length > 0) {
+        const metadata = JSON.parse(relRow[0][0].metadata || '{}');
+        let changed = false;
+        if (updates.priority !== undefined) {
+          metadata.priority = updates.priority;
+          changed = true;
+        }
+        if (updates.due_date !== undefined) {
+          metadata.due_date = updates.due_date;
+          changed = true;
+        }
+        if (updates.project_id !== undefined) {
+          metadata.project_id = updates.project_id;
+          changed = true;
+          // Also update domain in rel_entities for proper routing
+          await db.execute('UPDATE rel_entities SET domain = ?, updated_at = NOW() WHERE uri = ?', [updates.project_id || 'general', relUri]);
+        }
+        if (updates.assignee_type !== undefined || updates.assignee_id !== undefined) {
+          metadata.assignee_type = updates.assignee_type ?? metadata.assignee_type;
+          metadata.assignee_id = updates.assignee_id ?? metadata.assignee_id;
+          changed = true;
+        }
+        if (changed) {
+          await db.execute('UPDATE rel_entities SET metadata = ?, updated_at = NOW() WHERE uri = ?', [
+            JSON.stringify(metadata),
+            relUri,
+          ]);
+        }
+      }
+
+      // SYNC TO TASKS.md FILE (decoupled)
+      try {
+        await queueSync(db, userId);
+      } catch (syncErr) {
+        console.error('TASKS.md sync error:', syncErr.message);
+      }
+
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
+      // Delete from tasks table
       await db.execute('DELETE FROM tasks WHERE id = ? AND user_id = ?', [
         resourceId,
         userId,
       ]);
+      // Also delete from REL (dual-write: keep graph in sync)
+      const relUri = `task:${resourceId}`;
+      await db.execute('DELETE FROM rel_entities WHERE uri = ?', [relUri]);
+      // SYNC TO TASKS.md FILE (decoupled)
+      try {
+        await queueSync(db, userId);
+      } catch (syncErr) {
+        console.error('TASKS.md sync error:', syncErr.message);
+      }
       return ok(res, { success: true });
     }
 

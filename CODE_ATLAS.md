@@ -26,8 +26,9 @@
 |---------|----------------|-------------|---------------|-----------|------------|
 | **URI Generation** | `src/uri.js` | `generateURI()`, `parseURI()` | Core utility | All entities | **Most critical** (PageRank: 0.007273, 10 importers) |
 | **Framework Registry** | `src/utils/frameworkRegistry.js` | `getFramework()`, `getPhaseConfig()` | Project creation | Projects | **High usage** (4 importers each) |
-| **Task Creation Modal** | `src/components/panels/BrainTabsPanel.jsx` | `openTaskModal()` | UI: BrainTabsPanel | Task | Recent changes (HEAD~10) |
-| **TASKS.md Sync** | `src/utils/tasksMdSync.js` | `syncTasksToMd()`, `syncMdToTasks()` | Task management | Task | Recent changes (HEAD~10) |
+| **Task Modal (Create/Edit)** | `src/components/panels/BrainTabsPanel.jsx` + `TheBrain.jsx` | modal state, `handleEdit`, `updateTask()` | UI: BrainTabsPanel, TheBrain, TasksPanel, useTaskOps | Task | Recent changes (HEAD~10); now supports edit via `updateTask` |
+| **Task CRUD API** | `api/_lib/handlers/tasks.js` | `handleTasks()` — POST/PUT/DELETE | Core task operations | Task (tasks table + rel_entities) | Dual-write: all mutations sync to both `tasks` and `rel_entities`; calls `queueSync()` for TASKS.md |
+| **TASKS.md Sync** | `src/utils/tasksMdSync.js` | `syncTasksToMd()`, `syncMdToTasks()`, `queueSync()` | Task management | Task | Debounced (2s); invoked on create/complete/update/delete |
 | **Synthesis Worker** | `src/synthesisWorker.js` | `runSynthesisWorker()` ⚠️ | Smart Dump engine | Chat, Task, Note, Goal | **Dead export** - investigate usage |
 | **Deduplication Engine** | `src/deduplicationEngine.js` | `checkDuplicates()`, `performMerge()` | Entity processing | All entities | Active in synthesis pipeline |
 | **Contradiction Resolver** | `src/contradictionResolver.js` | `check()`, `resolve()` | Entity conflicts | All entities | Active in synthesis pipeline |

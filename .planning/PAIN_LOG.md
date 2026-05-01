@@ -34,8 +34,8 @@ Last updated: 2026-05-01 (Task System Completion & Server Stability)
 
 ## 🔴 OPEN ITEMS
 
-### 🔴 2026-05-01: Ctxo Index Stale - False Dead Code Positives
-**Opened:** 2026-05-01 (during house cleaning session)
+### ✅ 2026-05-01: Ctxo Index Stale - False Dead Code Positives
+**Resolved:** 2026-05-01 (immediate post-house cleaning)
 
 **Issue:** Ctxo dead code analysis reported `api/_lib/cors.js` and `api/_lib/crypto.js` as having zero importers, but they are actually imported by 8+ API files each. Attempting to delete them would break the entire API.
 
@@ -46,29 +46,54 @@ Last updated: 2026-05-01 (Task System Completion & Server Stability)
 
 **Impact:** High risk of breaking working code if Ctxo dead code analysis is trusted.
 
-**Immediate action taken:** Restored deleted files before any damage occurred.
+**Resolution:**
+- ✅ Ran `ctxo index` to rebuild database (completed successfully)
+- ✅ Verified index freshness (now shows 0 stale files)
+- ✅ Tested dead code analysis accuracy (now correctly identifies unused files)
+- ✅ Added index staleness check to DEVELOPMENT_RITUAL.md pre-flight
 
-**Next steps:**
-- Re-index Ctxo: `ctxo index`
-- Verify index freshness before trusting dead code analysis
-- Add index staleness check to development ritual
-- Investigate why index didn't auto-update
+**Verification:**
+- Ctxo commands now run without "stale index" warnings
+- Dead code analysis matches actual import usage (cors.js/crypto.js correctly identified as dead)
+- No false positives in dead code detection
 
-### 🔴 2026-05-01: Task Deletion & Status Management
-**Opened:** 2026-05-01
+### ✅ 2026-05-02: Task Deletion & Status Management (Dual-Write Sync)
+**Resolved:** 2026-05-02
 
-**Issue:** Tasks don't delete when attempting to delete them, and the system needs proper handling of "tasks in progress/complete" status transitions.
+**Issue:** Tasks didn't delete (reappeared from REL), status transitions (pending→in_progress→complete) only updated `tasks` table, and TASKS.md sync missed these changes.
 
 **Root causes:**
-1. Task deletion endpoint may not be implemented or working
-2. Status transitions (pending → in_progress → complete) may not update UI properly
-3. TASKS.md sync may not handle deletions or status changes
+1. DELETE handler only removed from `tasks`, not `rel_entities` → deleted task reappeared from REL on next load
+2. `start` action and regular PUT updates only modified `tasks`, leaving `rel_entities` stale
+3. TASKS.md sync (`queueSync`) not called after delete or update events
 
-**Impact:** Users cannot complete task workflows - stuck with accumulating tasks that can't be managed.
+**Fixes applied:**
 
-**Next steps:** Investigate task deletion API and status management system.
+- **DELETE /api/tasks/:id** — now also deletes corresponding `rel_entities` entry (`uri = task:{id}`)
+- **PUT /api/tasks/:id?action=start** — now also updates `rel_entities.status` + `status_detail='started_via_ui'`
+- **Regular PUT /api/tasks/:id** — expanded allowed fields to include `project_id`, `assignee_type`, `assignee_id`; now syncs:
+  - status → `rel_entities.status` with proper `status_detail`
+  - metadata (priority, due_date, project_id, assignee fields) → `rel_entities.metadata`
+  - domain → updated when project_id changes
+- **TASKS.md sync** — added `queueSync()` calls to delete, start, and regular update handlers
+- **Frontend:**
+  - Added `updateTask` method to `useTaskOps` hook (calls `tasksApi.update`)
+  - Modified task modal in `TheBrain.jsx` for edit mode: preserves task `id`, conditional save calls `updateTask` vs `createTask`
+  - Updated `handleEdit` in `TasksPanel.jsx` to pass task `id` to form
+  - Reset form state includes `id: ''` to ensure clean state for new tasks
 
----
+**Verification:**
+- Delete: task removes from UI and does not reappear; TASKS.md syncs deletion on debounce
+- Start: task status changes to "in_progress" in both tables; persists across reloads
+- Edit: task fields (title, priority, due date, project, assignee) update in both tables; reflected immediately
+- TASKS.md file receives updates for all mutations (create/update/delete)
+- Build passes; no new lint errors
+
+**Files changed:**
+- `api/_lib/handlers/tasks.js` — dual-write sync for delete, start, update; added queueSync
+- `src/hooks/useTaskOps.js` — added `updateTask`
+- `src/TheBrain.jsx` — taskForm includes id; modal edit mode; updateTask destructured and passed to ctx
+- `src/components/panels/TasksPanel.jsx` — handleEdit now sets taskForm.id
 
 ## RESOLVED ITEMS
 

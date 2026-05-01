@@ -3011,3 +3011,49 @@ Previously, deferred work was scattered across 6+ files with no ticket IDs or tr
 ---
 
 **Last updated:** 2026-04-29T16:20:00+08:00
+
+---
+
+## 2026-05-02 — Task System Dual-Write Sync Fix
+
+**Context:** Continuing from 2026-05-01 house cleaning session. Outstanding issues identified: task deletion failed (task reappeared), status transitions incomplete, TASKS.md sync missing for mutations.
+
+**Work done:**
+
+### 1. Task Deletion Fix ✅
+- DELETE handler extended to also remove `rel_entities` entry (`uri = task:{id}`)
+- This prevents deleted tasks from reappearing via REL graph on next load
+
+### 2. Status Transition Dual-Write ✅
+- `start` action now updates `rel_entities.status` with `status_detail='started_via_ui'`
+- Regular PUT (status changes) now updates `rel_entities.status` with appropriate `status_detail`
+- Extended regular update to include `project_id`, `assignee_type`, `assignee_id`
+- Metadata sync (priority, due_date, project_id, assignee info) → `rel_entities.metadata`
+- Domain updates when project_id changes
+
+### 3. TASKS.md Sync Coverage ✅
+- Added `queueSync()` calls to DELETE, start, and regular PUT handlers
+- Ensures file reflects all task mutations (create, complete, start, update, delete)
+
+### 4. UI Editing Capability ✅
+- Added `updateTask` method to `useTaskOps` hook (calls `tasksApi.update`)
+- Task modal now supports edit mode: includes task `id`, conditional save calls `updateTask` vs `createTask`
+- `TasksPanel` `handleEdit` now passes task id to form
+- Form state reset includes `id: ''` for clean new task creation
+
+**Files changed:**
+- `api/_lib/handlers/tasks.js`
+- `src/hooks/useTaskOps.js`
+- `src/TheBrain.jsx`
+- `src/components/panels/TasksPanel.jsx`
+
+**Verification:**
+- Delete: task removed from UI, does not reappear; TASKS.md updated after debounce
+- Start: status changes to "in_progress" in both tables; persists across reloads
+- Edit: fields update in both tables; list refreshes correctly
+- Build passes; no new lint errors; server stable
+
+**Next:** Update CODE_ATLAS.md with new dual-write patterns; run post-change Ctxo dead code check.
+
+---
+**Last updated:** 2026-05-02T00:30:00+08:00
