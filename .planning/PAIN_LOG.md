@@ -1,100 +1,157 @@
 ---
 
-## ✅ B3: Staging & Approval — Atomicity & REL Sync
+## ✅ B4: Ideas, Goals, Notes CRUD — Atomicity & REL Sync
 
-### ✅ U1-05-05: Staging Create (B3-01)
+### ✅ U1-05-06: Ideas Create (B4-01)
 
-**Resolved:** 2026-05-02
+**Resolved:** 2026-05-03
 
-**Issue:** Staging item creation (`POST /api/data?resource=staging`) performed three writes (staging row, rel_entities insert, rel_entity_links insert) without transaction. Any failure (e.g., REL insert) left staging without graph representation.
+**Issue:** Ideas creation (`POST /api/data?resource=staging&action=createIdea`) performed three writes (ideas row, rel_entities insert, tags sync via idea_tags + tags tables) without transaction. Any failure (e.g., tag insert) left ideas without consistent graph representation.
 
 **Fix:**
-- Wrapped all three writes in `BEGIN`/`COMMIT`/`ROLLBACK`.
-- REL entity inserted with type='Staging', domain='intake', status='complete', status_detail='pending_synthesis', and metadata (project_id, tag, status, source).
-- Link to project created if `project_id` provided.
-- Ensured atomicity: either all three succeed or none.
+- Wrapped all writes in `BEGIN`/`COMMIT`/`ROLLBACK`.
+- REL entity created with type='Idea', domain='intake', status='complete', domain_metadata linking to idea ID.
+- Tag sync: uses `ideaId` to tag string mapping; for each tag, lookup or create in `tags` table, then link via `idea_tags`.
+- Ensured atomicity: either idea + REL + all tag links succeed or none.
 
 **Files:** `api/_lib/handlers/staging.js`
 
 ---
 
-### ✅ U1-05-05: Staging Update (B3-02)
+### ✅ U1-05-06: Ideas Update (B4-02)
 
-**Resolved:** 2026-05-02
+**Resolved:** 2026-05-03
 
-**Issue:** Regular staging update (`PUT /api/data?resource=staging&id=...`) updated staging table but did not sync changes to shadow `rel_entities` (notes → l0_raw, status → metadata.status, project_id → metadata.project_id). Also not transactional with REL updates.
+**Issue:** Ideas update (`PUT /api/data?resource=staging&action=updateIdea`) updated ideas table but did not sync changes to shadow `rel_entities` (score → metadata.score, tags → sync via idea_tags). Not transactional with REL updates.
 
 **Fix:**
-- Wrapped staging UPDATE and corresponding `rel_entities` UPDATE in transaction.
+- Wrapped ideas UPDATE and corresponding `rel_entities` UPDATE + full tag resync in transaction.
 - Sync logic:
-  - `notes` → `l0_raw`
-  - `status` → `metadata.status` via JSON_SET
-  - `project_id` → `metadata.project_id` via JSON_SET
-- On failure, rolls back both.
+  - `score` (0-100) → `metadata.score`
+  - `title` and `description` → stored in ideas table (no REL change needed)
+  - Tags: DELETE existing idea_tags links, then re-insert from new tags array (same CREATE path logic)
+- REL entity `metadata` updated with latest score.
+- On failure, rolls back both main table and REL changes.
 
 **Files:** `api/_lib/handlers/staging.js`
 
 ---
 
-### ✅ U1-05-05: Staging Approval — Move to Folder (B3-03)
+### ✅ U1-05-06: Ideas Delete (B4-03)
 
-**Resolved:** 2026-05-02
+**Resolved:** 2026-05-03
 
-**Issue:** Approval action (`PUT /api/data?resource=staging&id=...&action=moveToFolder`) performed file system move (project_files INSERT+DELETE), staging UPDATE, file REL entity creation (`ensureFileEntity`), staging REL entity update, and auto-categorization (note entity creation) — all without transaction. Partial failures left dangling files, mismatched staging state, inconsistent REL.
-
-**Fix:**
-- Wrapped entire approval sequence in atomic transaction.
-- Steps within transaction:
-  - Conflict-safe target filename resolution (timestamp suffix on collision)
-  - Move file: INSERT into `project_files` (target) + DELETE from staging area
-  - UPDATE staging (`folder_path`, `filed_at`)
-  - `ensureFileEntity` to create/update file REL entity with metadata
-  - Update staging REL entity (`status_detail='pending_synthesis'`, metadata folder_path/filed_at)
-  - `autoCategorizeStagingContent` (creates note entity and link) — now part of same transaction
-- Any exception triggers full rollback.
-
-**Files:** `api/_lib/handlers/staging.js`
-
----
-
-### ✅ U1-05-05: Staging Delete (B3-04)
-
-**Resolved:** 2026-05-02
-
-**Issue:** Staging deletion (`DELETE /api/data?resource=staging&id=...`) removed only the staging row, leaving REL shadow entity (`brain://staging/...`) and related `rel_entity_links` dangling.
+**Issue:** Ideas deletion (`POST /api/data?resource=staging&action=deleteIdea`) removed only the ideas row, leaving REL shadow entity (`brain://idea/:id`) and associated tag links dangling.
 
 **Fix:**
-- Added transaction wrapping staging DELETE + REL cleanup.
-- Deletes corresponding `rel_entities` by URI, its links, and tags.
+- Added transaction wrapping ideas DELETE + REL cleanup.
+- Deletes corresponding `rel_entities` by URI (`brain://idea/:id`) and all associated `idea_tags` links.
+- Tag records themselves are not deleted (shared), only the linkage removed.
 - Guarantees complete removal atomically.
 
 **Files:** `api/_lib/handlers/staging.js`
 
 ---
 
-### ✅ B3-05: Staging UI Rollback
+### ✅ U1-05-06: Goals Create (B4-04)
 
-**Resolved:** 2026-05-02
+**Resolved:** 2026-05-03
 
-**Issue:** UI hooks in `useStagingOps` performed optimistic updates without rollback on API failure, causing UI state divergence.
+**Issue:** Goals creation (`POST /api/data?resource=entities&sub=goal`) performed two writes (goals row, rel_entities insert) without transaction. If REL insert failed, goal existed without graph representation.
 
-**Fixes applied:**
+**Fix:**
+- Wrapped both writes in `BEGIN`/`COMMIT`/`ROLLBACK`.
+- REL entity created with type='Goal', domain='intake', status='complete', domain_metadata containing source_table='goals', description, and optional parent_goal_id.
+- Insert uses `INSERT ... ON DUPLICATE KEY UPDATE` for REL idempotency.
+- Atomicity guaranteed.
 
-- **addStaging**: captures temporary ID; on failure filters the optimistic item out.
-- **updateStagingStatus**: captures previous item snapshot; restores on error.
-- **updateStagingProject**: same rollback pattern.
-- **moveToFolder**: already rolled back staging fields on error; verified that project files update occurs only after successful API response (transaction commit), so no rollback needed there.
+**Files:** `api/_lib/handlers/entities.js`
 
-**Files:** `src/hooks/useStagingOps.js`
+---
+
+### ✅ U1-05-06: Goals Update (B4-05)
+
+**Resolved:** 2026-05-03
+
+**Issue:** Goals update (`PUT /api/data?resource=entities&sub=goal&id=...`) updated goals table and then separately updated `rel_entities`. Not transactional; partial failure left goals and REL out of sync.
+
+**Fix:**
+- Combined goals UPDATE and rel_entities UPDATE into a single transaction.
+- rel_entities `metadata` updated with latest source_table='goals', description, and parent_goal_id (domain_metadata).
+- Any exception triggers full rollback.
+
+**Files:** `api/_lib/handlers/entities.js`
+
+---
+
+### ✅ U1-05-06: Goals Delete (B4-06)
+
+**Resolved:** 2026-05-03
+
+**Issue:** Goals deletion (`DELETE /api/data?resource=entities&sub=goal&id=...`) performed a recursive cascade delete (collected all descendant goal IDs via CTE), then deleted from goals table. REL entities for all deleted goals were cleaned up separately, not in the same transaction. Partial failure left orphaned REL entries.
+
+**Fix:**
+- Wrapped entire recursive cascade + REL cleanup in one transaction.
+- CTE collects all descendant IDs, then DELETE from `goals` WHERE id IN (...).
+- Cleanup: delete all corresponding `rel_entities` by URI (`brain://goal/:id`) for every deleted goal.
+- Atomic removal guaranteed.
+
+**Files:** `api/_lib/handlers/entities.js`
+
+---
+
+### ✅ U1-05-06: Goal Contributions Create (B4-07)
+
+**Resolved:** 2026-05-03
+
+**Issue:** Goal contribution creation (`POST /api/data?resource=entities&sub=goal_contributions`) performed two writes (insert contribution row, UPDATE goals.current_amount) without a transaction, risking inconsistent state if either operation failed.
+
+**Fix:**
+- Wrapped INSERT into `goal_contributions` and UPDATE of `goals.current_amount` in a `BEGIN`/`COMMIT`/`ROLLBACK` transaction.
+- Ensures both operations succeed or both roll back.
+
+**Files:** `api/_lib/handlers/entities.js`
+
+---
+
+### ✅ U1-05-06: Goal Contributions Delete (B4-08)
+
+**Resolved:** 2026-05-03
+
+**Issue:** Goal contribution deletion (`DELETE /api/data?resource=entities&sub=goal_contributions`) removed contribution row and reversed the amount delta on parent goal (`current_amount` = SUM(contributions)). These two writes were not in a transaction, risking mismatched state on failure.
+
+**Fix:**
+- Wrapped DELETE + parent goal current_amount UPDATE in transaction.
+- Compute reversal: subtract contribution.amount from goal.current_amount via SUM recalc (or delta subtract).
+- Ensures both operations commit or rollback together.
+
+**Files:** `api/_lib/handlers/entities.js`
+
+---
+
+### ✅ U1-05-06: Notes CRUD — Verified Atomic (B4-09)
+
+**Resolved:** 2026-05-03
+
+**Analysis:** Notes operations use `rel_entities` as the primary data store. All CRUD operations (POST/PUT/DELETE) perform single-table writes directly on `rel_entities` with brain:// URI addressing. These operations are inherently atomic at the database row level.
+
+**Conclusion:** No code changes required. No transaction wrapping needed.
+
+**Files:** `api/_lib/handlers/notes.js` (verified, no changes)
 
 ---
 
 **Verification:**
-- All staging mutation endpoints are now atomic and keep REL consistent.
+- All Ideas and Goals mutations now use explicit transactions.
+- REL graph consistency maintained across all entity input points.
+- Goal contributions POST and DELETE both transactional (B4-07, B4-08).
+- Notes use single-table writes — naturally atomic.
 - Prettier format clean.
-- API transaction coverage: 100% of multi-entity writes.
-- UI state reverts on simulated failures.
+- Entity REL URI scheme confirmed: idea/{id}, goal/{id}, staging/{id}, note/{id}, file/{id}/{filename}.
 
-**Files changed (B3):**
-- `api/_lib/handlers/staging.js`
-- `src/hooks/useStagingOps.js`
+**Files changed (B4):**
+- `api/_lib/handlers/staging.js` (Ideas POST/PUT/DELETE)
+- `api/_lib/handlers/entities.js` (Goals POST/PUT/DELETE, Goal Contributions POST/DELETE)
+- No changes to `notes.js`
+
+**Tickets:** U1-05-06

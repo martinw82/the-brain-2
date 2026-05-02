@@ -301,23 +301,24 @@ export default async function handleStaging(
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
 
-      // Insert into ideas table (content may be null)
-      await db.execute(
-        'INSERT INTO ideas (id, user_id, project_id, title, content, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-          newId,
-          userId,
-          project_id || null,
-          title,
-          content || null,
-          score || 5,
-          JSON.stringify(tags || []),
-          added || new Date().toISOString().slice(0, 7),
-        ]
-      );
-
-      // ── SYNC TO REL ───────────────────────────────────────────
+      await db.execute('BEGIN');
       try {
+        // Insert into ideas table (content may be null)
+        await db.execute(
+          'INSERT INTO ideas (id, user_id, project_id, title, content, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            newId,
+            userId,
+            project_id || null,
+            title,
+            content || null,
+            score || 5,
+            JSON.stringify(tags || []),
+            added || new Date().toISOString().slice(0, 7),
+          ]
+        );
+
+        // ── SYNC TO REL ───────────────────────────────────────────
         const ideaUri = `brain://idea/${newId}`;
 
         // Insert REL entity
@@ -350,9 +351,11 @@ export default async function handleStaging(
             );
           }
         }
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea sync failed:', e.message);
-        // Do not fail the request — best effort
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea creation failed: ' + e.message);
       }
 
       return ok(res, { success: true, id: newId }, 201);
@@ -385,14 +388,15 @@ export default async function handleStaging(
 
       if (updates.length === 0) return err(res, 'No fields to update');
 
-      values.push(resourceId, userId);
-      await db.execute(
-        `UPDATE ideas SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
-        values
-      );
-
-      // ── UPDATE REL ENTITY ────────────────────────────────────
+      await db.execute('BEGIN');
       try {
+        values.push(resourceId, userId);
+        await db.execute(
+          `UPDATE ideas SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
+          values
+        );
+
+        // ── UPDATE REL ENTITY ────────────────────────────────────
         const relUri = `brain://idea/${resourceId}`;
         const relUpdates = [];
         const relValues = [];
@@ -449,21 +453,25 @@ export default async function handleStaging(
             }
           }
         }
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea update sync failed:', e.message);
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea update failed: ' + e.message);
       }
 
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      // Delete from ideas
-      await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
-        resourceId,
-        userId,
-      ]);
-
-      // Clean up REL entity and its links/tags
+      await db.execute('BEGIN');
       try {
+        // Delete from ideas
+        await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
+          resourceId,
+          userId,
+        ]);
+
+        // Clean up REL entity and its links/tags
         const ideaUri = `brain://idea/${resourceId}`;
         await db.execute(
           'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
@@ -471,8 +479,11 @@ export default async function handleStaging(
         );
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [ideaUri]);
         // tags cascade via FK
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea delete cleanup failed:', e.message);
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea delete failed: ' + e.message);
       }
 
       return ok(res, { success: true });

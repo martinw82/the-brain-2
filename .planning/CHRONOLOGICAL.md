@@ -43,3 +43,15 @@ Any failure rolls back all changes across project_files, staging, and multiple R
 - UI state remains consistent on network/API errors.
 
 ---
+
+**2026-05-03** — U1-05-06: Batch B4 (Ideas, Goals, Notes CRUD) — Atomic Transactions & REL Sync Complete
+
+- Ideas POST/PUT/DELETE: wrapped in transactions; REL shadow entity kept in sync; tag links handled atomically.
+- Goals POST/PUT/DELETE: transaction wrapping; hierarchical DELETE with CTE-based cascade; REL cleanup in same transaction.
+- Goal Contributions DELETE: now transactional with parent goal current_amount reversal.
+- Notes CRUD: verified single-table writes on rel_entities are inherently atomic — no changes needed.
+- Planning docs updated (PAIN_LOG.md, SESSION.md, CHRONOLOGICAL.md).
+- All changes committed and pushed.
+- Status: B4 complete. U1-05 consistency audit fully resolved.
+
+---

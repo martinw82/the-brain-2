@@ -162,49 +162,58 @@ export default async function handleEntities(
       if (!title || target_amount === undefined)
         return err(res, 'title and target_amount required');
       const newId = id || crypto.randomUUID();
-      await db.execute(
-        `INSERT INTO goals (id, user_id, title, target_amount, current_amount, currency, timeframe, category, description, parent_goal_id, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          newId,
-          userId,
-          title,
-          target_amount,
-          current_amount || 0,
-          currency || 'GBP',
-          timeframe || 'monthly',
-          category || 'income',
-          description || null,
-          parent_goal_id || null,
-          status || 'active',
-        ]
-      );
 
-      // Also create REL entity for the goal
-      const goalUri = `brain://goal/${newId}`;
-      await db.execute(
-        `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
-         VALUES (?, ?, 'Goal', 'complete', ?, ?, ?)
-         ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
-        [
-          goalUri,
-          title,
-          title,
-          title?.substring(0, 180) || '',
-          JSON.stringify({
-            source_table: 'goals',
-            description: description || null,
-            parent_goal_id: parent_goal_id || null,
-          }),
-        ]
-      );
+      await db.execute('BEGIN');
+      try {
+        await db.execute(
+          `INSERT INTO goals (id, user_id, title, target_amount, current_amount, currency, timeframe, category, description, parent_goal_id, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            newId,
+            userId,
+            title,
+            target_amount,
+            current_amount || 0,
+            currency || 'GBP',
+            timeframe || 'monthly',
+            category || 'income',
+            description || null,
+            parent_goal_id || null,
+            status || 'active',
+          ]
+        );
+
+        // Also create REL entity for the goal
+        const goalUri = `brain://goal/${newId}`;
+        await db.execute(
+          `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata)
+            VALUES (?, ?, 'Goal', 'complete', ?, ?, ?)
+            ON DUPLICATE KEY UPDATE name = VALUES(name), l1_summary = VALUES(l1_summary)`,
+          [
+            goalUri,
+            title,
+            title,
+            title?.substring(0, 180) || '',
+            JSON.stringify({
+              source_table: 'goals',
+              description: description || null,
+              parent_goal_id: parent_goal_id || null,
+            }),
+          ]
+        );
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        return err(res, 'Goal creation failed: ' + e.message);
+      }
 
       return ok(res, { success: true, id: newId }, 201);
     }
     if (req.method === 'PUT' && resourceId) {
       const data = req.body || {};
-      const fields = [],
-        values = [];
+      const fields = [];
+      const values = [];
       const map = {
         title: 'title',
         target_amount: 'target_amount',
@@ -222,37 +231,53 @@ export default async function handleEntities(
           values.push(data[k]);
         }
       }
-      if (fields.length) {
-        values.push(resourceId, userId);
-        await db.execute(
-          `UPDATE goals SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
-          values
-        );
+      const needRelUpdate =
+        data.title !== undefined || data.description !== undefined;
+
+      if (fields.length === 0 && !needRelUpdate) {
+        return err(res, 'No fields to update');
       }
 
-      // Update REL entity metadata if title or description changed
-      if (data.title !== undefined || data.description !== undefined) {
-        const [goalRows] = await db.execute(
-          'SELECT title, description FROM goals WHERE id = ?',
-          [resourceId]
-        );
-        const goal = goalRows[0];
-        if (goal) {
-          const goalUri = `brain://goal/${resourceId}`;
+      await db.execute('BEGIN');
+      try {
+        // Update goals table if any fields
+        if (fields.length) {
+          values.push(resourceId, userId);
           await db.execute(
-            `UPDATE rel_entities SET name = ?, l1_summary = ?, metadata = ? WHERE uri = ?`,
-            [
-              goal.title,
-              goal.title?.substring(0, 180) || '',
-              JSON.stringify({
-                source_table: 'goals',
-                description: goal.description || null,
-                parent_goal_id: goal.parent_goal_id || null,
-              }),
-              goalUri,
-            ]
+            `UPDATE goals SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
+            values
           );
         }
+
+        // Update REL entity if needed
+        if (needRelUpdate) {
+          const [goalRows] = await db.execute(
+            'SELECT title, description, parent_goal_id FROM goals WHERE id = ?',
+            [resourceId]
+          );
+          const goal = goalRows[0];
+          if (goal) {
+            const goalUri = `brain://goal/${resourceId}`;
+            await db.execute(
+              `UPDATE rel_entities SET name = ?, l1_summary = ?, metadata = ? WHERE uri = ?`,
+              [
+                goal.title,
+                goal.title?.substring(0, 180) || '',
+                JSON.stringify({
+                  source_table: 'goals',
+                  description: goal.description || null,
+                  parent_goal_id: goal.parent_goal_id || null,
+                }),
+                goalUri,
+              ]
+            );
+          }
+        }
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        return err(res, 'Goal update failed: ' + e.message);
       }
 
       return ok(res, { success: true });
@@ -277,30 +302,38 @@ export default async function handleEntities(
       // Build brain://goal URIs for all affected goals
       const allUris = allGoalIds.map((id) => `brain://goal/${id}`);
 
-      // Delete REL links where goal is source or target (covers entire subtree)
-      if (allUris.length > 0) {
-        const linkPlaceholders = allUris.map(() => '?').join(',');
-        await db.execute(
-          `DELETE FROM rel_entity_links WHERE source_uri IN (${linkPlaceholders}) OR target_uri IN (${linkPlaceholders})`,
-          [...allUris, ...allUris]
-        );
-        // Delete REL tags for all affected goals
-        await db.execute(
-          `DELETE FROM rel_entity_tags WHERE entity_uri IN (${linkPlaceholders})`,
-          [allUris]
-        );
-        // Delete REL entities for all affected goals
-        await db.execute(
-          `DELETE FROM rel_entities WHERE uri IN (${linkPlaceholders})`,
-          [allUris]
-        );
-      }
+      await db.execute('BEGIN');
+      try {
+        // Delete REL links where goal is source or target (covers entire subtree)
+        if (allUris.length > 0) {
+          const linkPlaceholders = allUris.map(() => '?').join(',');
+          await db.execute(
+            `DELETE FROM rel_entity_links WHERE source_uri IN (${linkPlaceholders}) OR target_uri IN (${linkPlaceholders})`,
+            [...allUris, ...allUris]
+          );
+          // Delete REL tags for all affected goals
+          await db.execute(
+            `DELETE FROM rel_entity_tags WHERE entity_uri IN (${linkPlaceholders})`,
+            [allUris]
+          );
+          // Delete REL entities for all affected goals
+          await db.execute(
+            `DELETE FROM rel_entities WHERE uri IN (${linkPlaceholders})`,
+            [allUris]
+          );
+        }
 
-      // Finally delete the goal(s) — DB ON DELETE CASCADE will remove child goal rows
-      await db.execute('DELETE FROM goals WHERE id = ? AND user_id = ?', [
-        resourceId,
-        userId,
-      ]);
+        // Finally delete the goal(s) — DB ON DELETE CASCADE will remove child goal rows
+        await db.execute('DELETE FROM goals WHERE id = ? AND user_id = ?', [
+          resourceId,
+          userId,
+        ]);
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        return err(res, 'Goal delete failed: ' + e.message);
+      }
 
       return ok(res, { success: true });
     }
@@ -446,23 +479,32 @@ export default async function handleEntities(
       if (!gid || amount === undefined)
         return err(res, 'goal_id and amount required');
       const id = crypto.randomUUID();
-      await db.execute(
-        'INSERT INTO goal_contributions (id, goal_id, user_id, project_id, source_label, amount, date, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-          id,
-          gid,
-          userId,
-          project_id || null,
-          source_label || '',
-          amount,
-          date || new Date().toISOString().slice(0, 10),
-          notes || '',
-        ]
-      );
-      await db.execute(
-        'UPDATE goals SET current_amount = current_amount + ? WHERE id = ? AND user_id = ?',
-        [amount, gid, userId]
-      );
+
+      await db.execute('BEGIN');
+      try {
+        await db.execute(
+          'INSERT INTO goal_contributions (id, goal_id, user_id, project_id, source_label, amount, date, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            id,
+            gid,
+            userId,
+            project_id || null,
+            source_label || '',
+            amount,
+            date || new Date().toISOString().slice(0, 10),
+            notes || '',
+          ]
+        );
+        await db.execute(
+          'UPDATE goals SET current_amount = current_amount + ? WHERE id = ? AND user_id = ?',
+          [amount, gid, userId]
+        );
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        return err(res, 'Goal contribution failed: ' + e.message);
+      }
 
       return ok(res, { success: true, id }, 201);
     }
@@ -473,14 +515,23 @@ export default async function handleEntities(
       );
       if (rows.length) {
         const { goal_id: gid, amount } = rows[0];
-        await db.execute(
-          'DELETE FROM goal_contributions WHERE id = ? AND user_id = ?',
-          [resourceId, userId]
-        );
-        await db.execute(
-          'UPDATE goals SET current_amount = current_amount - ? WHERE id = ? AND user_id = ?',
-          [amount, gid, userId]
-        );
+
+        await db.execute('BEGIN');
+        try {
+          await db.execute(
+            'DELETE FROM goal_contributions WHERE id = ? AND user_id = ?',
+            [resourceId, userId]
+          );
+          await db.execute(
+            'UPDATE goals SET current_amount = current_amount - ? WHERE id = ? AND user_id = ?',
+            [amount, gid, userId]
+          );
+
+          await db.execute('COMMIT');
+        } catch (e) {
+          await db.execute('ROLLBACK');
+          return err(res, 'Goal contribution delete failed: ' + e.message);
+        }
       }
 
       return ok(res, { success: true });
@@ -843,25 +894,25 @@ export default async function handleEntities(
       );
     }
 
-      // GET: Query rel entities
-      if (req.method === 'GET') {
-        const { status, type, tag, q, limit = 50, uri } = req.query;
-        // Single entity fetch by URI
-        if (uri) {
-          const [[entity]] = await db.execute(
-            `SELECT r.*,
+    // GET: Query rel entities
+    if (req.method === 'GET') {
+      const { status, type, tag, q, limit = 50, uri } = req.query;
+      // Single entity fetch by URI
+      if (uri) {
+        const [[entity]] = await db.execute(
+          `SELECT r.*,
               (SELECT COUNT(*) FROM entity_contradictions 
                 WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
                   AND resolution_status = 'pending') AS contradiction_count
              FROM rel_entities r WHERE r.uri = ?`,
-            [uri]
-          );
-          if (!entity) return err(res, 'Entity not found', 404);
-          entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-          return ok(res, { entity });
-        }
+          [uri]
+        );
+        if (!entity) return err(res, 'Entity not found', 404);
+        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+        return ok(res, { entity });
+      }
 
-        let query = `
+      let query = `
           SELECT 
             r.*,
             (SELECT COUNT(*) FROM entity_contradictions 
@@ -869,59 +920,60 @@ export default async function handleEntities(
                 AND resolution_status = 'pending') AS contradiction_count
           FROM rel_entities r
           WHERE 1=1`;
-        const params = [];
+      const params = [];
 
-        if (status) {
-          query += ' AND r.status = ?';
-          params.push(status);
-        }
-        if (type && type !== 'all') {
-          query += ' AND r.type = ?';
-          params.push(type);
-        }
-        if (tag) {
-          query += ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
-          params.push(tag);
-        }
-        if (q) {
-          query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
-          params.push(`%${q}%`, `%${q}%`);
-        }
-
-        const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-        query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
-
-        const [rows] = await db.execute(query, params);
-
-        // Add has_contradiction flag for UI convenience
-        for (const r of rows) {
-          r.has_contradiction = (r.contradiction_count || 0) > 0;
-        }
-
-        return ok(res, { entities: rows, count: rows.length });
+      if (status) {
+        query += ' AND r.status = ?';
+        params.push(status);
       }
+      if (type && type !== 'all') {
+        query += ' AND r.type = ?';
+        params.push(type);
+      }
+      if (tag) {
+        query +=
+          ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
+        params.push(tag);
+      }
+      if (q) {
+        query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
+        params.push(`%${q}%`, `%${q}%`);
+      }
+
+      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
+      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
+
+      const [rows] = await db.execute(query, params);
+
+      // Add has_contradiction flag for UI convenience
+      for (const r of rows) {
+        r.has_contradiction = (r.contradiction_count || 0) > 0;
+      }
+
+      return ok(res, { entities: rows, count: rows.length });
+    }
   }
 
-    // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-    if (resource === 'entity') {
-      if (req.method === 'GET') {
-        const { status, type, tag, q, limit = 50, uri } = req.query;
-        // Single entity by URI
-        if (uri) {
-          const [[entity]] = await db.execute(
-            `SELECT r.*,
+  // ── ENTITY (alias for rel_entities) ─────────────────────────────────
+  if (resource === 'entity') {
+    if (req.method === 'GET') {
+      const { status, type, tag, q, limit = 50, uri } = req.query;
+      // Single entity by URI
+      if (uri) {
+        const [[entity]] = await db.execute(
+          `SELECT r.*,
               (SELECT COUNT(*) FROM entity_contradictions 
                 WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
                   AND resolution_status = 'pending') AS contradiction_count
              FROM rel_entities r WHERE r.uri = ?`,
-            [uri]
-          );
-          if (!entity) return err(res, 'Entity not found', 404);
-          entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-          return ok(res, { entity });
-        }
+          [uri]
+        );
+        if (!entity) return err(res, 'Entity not found', 404);
+        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+        return ok(res, { entity });
+      }
 
-        let query = `
+      let query = `
           SELECT 
             r.*,
             (SELECT COUNT(*) FROM entity_contradictions 
@@ -929,37 +981,38 @@ export default async function handleEntities(
                 AND resolution_status = 'pending') AS contradiction_count
           FROM rel_entities r
           WHERE 1=1`;
-        const params = [];
+      const params = [];
 
-        if (status) {
-          query += ' AND r.status = ?';
-          params.push(status);
-        }
-        if (type && type !== 'all') {
-          query += ' AND r.type = ?';
-          params.push(type);
-        }
-        if (tag) {
-          query += ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
-          params.push(tag);
-        }
-        if (q) {
-          query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
-          params.push(`%${q}%`, `%${q}%`);
-        }
+      if (status) {
+        query += ' AND r.status = ?';
+        params.push(status);
+      }
+      if (type && type !== 'all') {
+        query += ' AND r.type = ?';
+        params.push(type);
+      }
+      if (tag) {
+        query +=
+          ' AND EXISTS (SELECT 1 FROM rel_entity_tags t WHERE t.uri = r.uri AND t.tag = ?)';
+        params.push(tag);
+      }
+      if (q) {
+        query += ' AND (r.l1_summary LIKE ? OR r.metadata LIKE ?)';
+        params.push(`%${q}%`, `%${q}%`);
+      }
 
-       const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-       query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
+      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
+      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
 
-       const [rows] = await db.execute(query, params);
+      const [rows] = await db.execute(query, params);
 
-       for (const r of rows) {
-         r.has_contradiction = (r.contradiction_count || 0) > 0;
-       }
+      for (const r of rows) {
+        r.has_contradiction = (r.contradiction_count || 0) > 0;
+      }
 
-       return ok(res, { entities: rows, count: rows.length });
-     }
-   }
+      return ok(res, { entities: rows, count: rows.length });
+    }
+  }
 
   // ── SMART DUMP ─────────────────────────────────────────────────
   if (resource === 'smart-dump') {
