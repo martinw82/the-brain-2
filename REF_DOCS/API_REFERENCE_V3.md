@@ -71,13 +71,14 @@ All resources share common query parameters: `?resource=...`, optional `id`, `pr
 | **file_metadata** | GET, POST, PUT | `files.js` | File metadata and summaries |
 | **file-summaries** | GET, POST | `files.js` | File content summaries |
 | **scripts** | GET, POST, PUT, DELETE | `files.js` | Shell script storage for workers |
-| **brain-capture** | POST | `data.js` (inline) | Capture raw brain dump → Chat entity → synthesis queue |
+| **brain-capture** | POST | `data.js` (inline) | Capture raw brain dump → Chat entity (`status=pending_synthesis`) → synthesis queue |
 
 **Notes:**
 - Methods listed are those implemented; 405 Method Not Allowed for others.
 - POST often supports bulk operations via `?action=bulk`.
 - DELETE typically requires `id` query param.
 - `brain-capture` is auth-exempt (requires none or service token).
+- **Payload limit:** `MAX_CAPTURE_SIZE` environment variable controls maximum content size in characters (default 100,000). Exceeding returns HTTP 413. Frontend enforces same limit with warning at 80% capacity.
 
 ---
 

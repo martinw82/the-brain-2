@@ -783,6 +783,11 @@ const migrations = [
         ADD COLUMN IF NOT EXISTS estimated_cost_usd DECIMAL(10,6) DEFAULT 0,
         ADD COLUMN IF NOT EXISTS request_count INT DEFAULT 0`,
     },
+    {
+      version: 52,
+      name: 'alter_rel_entities_l0_raw_to_mediumtext',
+      sql: 'ALTER TABLE rel_entities MODIFY l0_raw MEDIUMTEXT',
+    },
   ];
 
   async function runMigrations() {

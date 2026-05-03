@@ -274,15 +274,26 @@ const HANDLERS = {
   scripts: handleFiles,
 
    // brain - memory loop
-   'brain-capture': async (req, res, ctx) => {
-     const { userId } = ctx;
-     const { content, source, tags, project_uri } = req.body || {};
-     if (!content) return err(res, 'content required');
+    'brain-capture': async (req, res, ctx) => {
+      const { userId } = ctx;
+      const { content, source, tags, project_uri } = req.body || {};
+      if (!content) return err(res, 'content required');
 
-     const uri = `chat:capture-${Date.now()}`;
-     const db = await getDb();
+      // Enforce maximum capture size (default 100KB if MAX_CAPTURE_SIZE not set)
+      const maxSize = parseInt(process.env.MAX_CAPTURE_SIZE) || 100000;
+      if (content.length > maxSize) {
+        return res.status(413).json({
+          error: `Payload too large`,
+          message: `Content exceeds maximum allowed size of ${maxSize} characters`,
+          max_size: maxSize,
+          received: content.length,
+        });
+      }
 
-     const effectiveUserId = userId || 'system';
+      const uri = `chat:capture-${Date.now()}`;
+      const db = await getDb();
+
+      const effectiveUserId = userId || 'system';
 
      // Insert Chat entity with full raw text, status pending_synthesis, status_detail='captured'
      await db.execute(

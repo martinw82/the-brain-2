@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { S, C } from '../../utils/constants.js';
 import { smartDump } from '../../api.js';
 import ProjectDropdown from '../ProjectDropdown.jsx';
@@ -6,6 +6,10 @@ import SourceSelector from './SourceSelector.jsx';
 import TagInput from '../TagInput.jsx';
 import TextArea from '../UI/TextArea.jsx';
 import CharCount from '../UI/CharCount.jsx';
+
+// Capture limits (should be aligned with backend MAX_CAPTURE_SIZE)
+const MAX_CAPTURE = 100000;           // 100KB default
+const WARN_THRESHOLD = 0.8 * MAX_CAPTURE; // 80KB
 
 export default function CaptureTab({ initialProjectUri, isHubView = false }) {
   const [projectUri, setProjectUri] = useState(initialProjectUri || '');
@@ -22,9 +26,11 @@ export default function CaptureTab({ initialProjectUri, isHubView = false }) {
     }
   }, [initialProjectUri]);
 
-  const showToast = (msg) => {
-    alert(msg);
-  };
+   const showToast = (msg) => {
+     alert(msg);
+   };
+
+   const formatKB = (chars) => (chars / 1024).toFixed(1) + ' KB';
 
   const handlePreview = async () => {
     if (!content.trim()) {
@@ -44,27 +50,27 @@ export default function CaptureTab({ initialProjectUri, isHubView = false }) {
     }
   };
 
-  const handleCapture = async () => {
-    if (!content.trim()) {
-      showToast('Please enter some content to capture');
-      return;
-    }
-    // projectUri can be empty string (orphan pool) — that's allowed
-    try {
-      await smartDump.capture({
-        content,
-        tags,
-        project_uri: projectUri || null,
-        source,
-      });
-      showToast('Captured — processing in background');
-      setContent('');
-      setTags([]);
-    } catch (err) {
-      console.error('Capture failed:', err);
-      showToast('Capture failed: ' + err.message);
-    }
-  };
+   const handleCapture = async () => {
+     if (!content.trim()) {
+       showToast('Please enter some content to capture');
+       return;
+     }
+     // projectUri can be empty string (orphan pool) — that's allowed
+     try {
+       await smartDump.capture({
+         content,
+         tags,
+         project_uri: projectUri || null,
+         source,
+       });
+       showToast(`Captured ${formatKB(content.length)} — processing in background`);
+       setContent('');
+       setTags([]);
+     } catch (err) {
+       console.error('Capture failed:', err);
+       showToast('Capture failed: ' + err.message);
+     }
+   };
 
   if (previewModal) {
     return (
@@ -182,22 +188,31 @@ export default function CaptureTab({ initialProjectUri, isHubView = false }) {
         />
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <label style={{ ...S.label() }}>Raw Content</label>
-        <TextArea
-          value={content}
-          onChange={setContent}
-          lineNumbers={true}
-          maxLength={50000}
-          placeholder="Paste chat log, email, meeting notes..."
-          style={{ width: '100%', height: 200, marginTop: 4 }}
-        />
-        <CharCount
-          current={content.length}
-          max={50000}
-          style={{ marginTop: 4, textAlign: 'right' }}
-        />
-      </div>
+       <div style={{ marginBottom: 16 }}>
+         <label style={{ ...S.label() }}>Raw Content</label>
+         <TextArea
+           value={content}
+           onChange={setContent}
+           lineNumbers={true}
+           maxLength={MAX_CAPTURE}
+           placeholder="Paste chat log, email, meeting notes..."
+           style={{ width: '100%', height: 200, marginTop: 4 }}
+         />
+         <CharCount
+           current={content.length}
+           max={MAX_CAPTURE}
+           style={{
+             marginTop: 4,
+             textAlign: 'right',
+             color: content.length > WARN_THRESHOLD ? C.red : 'inherit',
+           }}
+         />
+         {content.length > WARN_THRESHOLD && (
+           <div style={{ color: C.red, fontSize: 12, marginTop: 4, textAlign: 'right' }}>
+             Approaching size limit ({(content.length/1024).toFixed(1)} / {(MAX_CAPTURE/1024).toFixed(1)} KB). Large captures may be truncated.
+           </div>
+         )}
+       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
         <button
