@@ -38,8 +38,8 @@ Deferred work was scattered across PAIN_LOG, phase plans, and debug files. X1 ph
 | X1-14 | New Project dialog simplification | U1-04-25 | ⏳ Pending | Deferred |
 | X1-15 | Graph Explorer UX enhancements | U1-04-28 | ⏳ Pending | Deferred |
 | X1-16 | AICoach.jsx component — implement as feature | U1-04-11 | 🔄 KEPT | Not deleted; converted to implementation ticket |
-| X1-17 | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 (current) | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
-| X1-18 | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03 (current) | 🔄 IN PROGRESS | Inventory done; creating scripts/ subfolders; archiving obsolete root docs |
+| X1-17 | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
+| X1-18 | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03/04 | ✅ DONE | Root cleaned; scripts organized; obsolete docs archived; DEVELOPMENT_DISCIPLINE updated; commit pushed |
 
 ---
 

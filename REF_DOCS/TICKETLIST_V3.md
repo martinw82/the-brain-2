@@ -36,7 +36,7 @@
 | [X1-15](.planning/phases/X1-cleanup-deferred-work/X1-15.md) | Graph Explorer UX enhancements (live links, navigation) | ⏳ Pending | Deferred |
 | [X1-16](.planning/phases/X1-cleanup-deferred-work/X1-16.md) | AICoach.jsx component — implement as feature | 🔄 KEPT | Converted from "delete orphan" to "implement feature" — independent work |
 | [X1-17](.planning/phases/X1-cleanup-deferred-work/X1-17-DOCS_CONSOLIDATION.md) | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
-| [X1-18](.planning/phases/X1-cleanup-deferred-work/X1-18-ROOT_CLEANUP.md) | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03 | 🔄 IN PROGRESS | Inventory complete; creating scripts/ subfolders; archiving obsolete root docs |
+| [X1-18](.planning/phases/X1-cleanup-deferred-work/X1-18-ROOT_CLEANUP.md) | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03/04 | ✅ DONE | Root cleaned; scripts organized; obsolete docs archived; DEVELOPMENT_DISCIPLINE updated; commit pushed |
 
 ---
 
