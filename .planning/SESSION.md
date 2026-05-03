@@ -1,53 +1,39 @@
-## Session: 2026-05-03 — X1 Docs Consolidation & Codebase Reconciliation Kickoff
+## Session: 2026-05-03/04 — X1-18 Root Reorganization Complete
 
-**Alignment:** U1-05 audit complete; entering X1 cleanup phase (documentation-first).
+**Alignment:** X1-17 (docs consolidation) finished; X1-18 repository reorganization now complete. Ready to resume deferred X1 tickets.
 
 ### Completed This Session
-- ✅ B4 audit finalized: Ideas/Goals/Notes CRUD atomicity — committed as `U1-05-06`
-- ✅ X1 status audit: verified X1-01/11/12 already done; X1-16 kept (AICoach); others deferred
-- ✅ Updated `X1-CLEANUP_PLAN.md` with consolidated status and deferral notes
-- 📋 Created session note committing to docs/codebase cleanup before any feature work
+- ✅ X1-18: Root folder cleanup — deleted runtime artifacts, archived obsolete docs, removed duplicate scripts
+- ✅ Organized utility scripts under `scripts/{db,maintenance,dev,checks}/` (originals already present; removed stale root copies)
+- ✅ Updated `DEVELOPMENT_DISCIPLINE.md` with Utility Scripts Organization guidance
+- ✅ Updated planning logs: CHRONOLOGICAL.md (prepended entry), PAIN_LOG.md (logged X1-18), SESSION.md (this update)
+- ✅ Pushed X1-18 commit to S2-00-complete
 
 ---
 
 ## Current State
 
-**Codebase:** All multi-entity writes now transactional; REL sync consistent across Ideas, Goals, Notes, Staging, Files, Projects, Tasks.
+**Documentation:** `REF_DOCS/` created and canonical (X1-17 outcome). Single source of truth for system reference.
 
-**X1 Deferred Work:** 16 tickets inventoried; 3 already done (X1-01, X1-11, X1-12); X1-16 re-scoped; remaining 12 deferred until after docs/codebase reconciliation.
+**Codebase:** Clean root; only essential configs, source trees, and REF_DOCS/ remain. `TASKS.md` active; `CODE_ATLAS.md` preserved.
 
----
-
-## Immediate Next: Documentation & Codebase Reconciliation (X1-17)
-
-**Primary reference:** `REF_DOCS/` folder (to be created)
-
-**One-file orientation:** Read `REF_DOCS/00-INDEX.md` for complete system overview with links to:
-- `SYSTEM_REFERENCE_V3.md` — current tech stack, architecture, transaction rules, REL model
-- `API_REFERENCE_V3.md` — all endpoints with descriptions
-- `REL_DICTIONARY_V3.md` — entity types, domains, status_detail values, URI scheme
-- `DEVELOPER_GUIDE_V3.md` — how to run, migrate, test, deploy
-- `TICKETLIST_V3.md` — current deferred tickets and active work
-
-**Supporting files:**
-- `AGENTS.md` — how AI agents work this project (read first)
-- `DEVELOPMENT_DISCIPLINE.md` — operating rules, rituals, commands
-- `.planning/SESSION.md` — this file (session pickup)
-- `.planning/CHRONOLOGICAL.md` — session history
-
-**Archived docs:** All old phase plans, `docs/archive/`, pre-consolidation planning files moved to `ARCHIVE/` (out of way, preserved for reference).
+**X1 Deferred Work:** Backlog documented in `REF_DOCS/TICKETLIST_V3.md`. Priority items:
+- X1-13: Brain Dump char limit + multi-entity extraction — likely done during S2, needs verification
+- X1-16: AICoach.jsx component — implementation ticket (kept)
 
 ---
 
-## Work Flow (until X1-17 complete)
+## Immediate Next
 
-1. Generate `REF_DOCS/` from live codebase using CTXO tools + manual synthesis
-2. Run CTXO audit: symbol index, blast radius analysis, dead code detection
-3. Verify all transaction boundaries and REL sync points documented
-4. Archive old scattered docs (`ARCHIVE/` + `docs/archive/`)
-5. Commit `REF_DOCS/` as new single source of truth
-6. Resume X1 deferred work (X1-02–10, X1-13–15, X1-16) with clear reference
+Choose next X1 ticket to resume (in order):
+
+1. **X1-13 Verification** — Confirm Brain Dump char limit increase and multi-entity extraction behavior (quick validation against current code and tests)
+2. **X1-16 Implementation** — Build AICoach.jsx feature based on existing orphan component
+
+Recommend starting with X1-13 verification (lighter lift) to clear the "needs verification" item, then proceed to X1-16 feature implementation.
+
+After completing one ticket, continue through X1 backlog: X1-02, X1-03, X1-04, X1-05, X1-06, X1-07, X1-08, X1-09, X1-10, X1-14, X1-15.
 
 ---
 
-**Last updated:** 2026-05-03T07:40:00+08:00 — entering docs consolidation mode
+**Last updated:** 2026-05-04T00:00:00+08:00 — cleanup finished; ready for X1 deferred work
