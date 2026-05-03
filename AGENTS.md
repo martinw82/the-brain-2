@@ -16,16 +16,18 @@ When you (any AI agent) join this project:
 1. AGENTS.md (this file) — overrides everything
 2. DEVELOPMENT_DISCIPLINE.md — how work happens
 3. DEVELOPMENT_RITUAL.md — Ctxo commands
-4. .planning/PAIN_LOG.md — known issues
+4. REF_DOCS/00-INDEX.md — single source of truth for system reference
+5. .planning/PAIN_LOG.md — known issues
 ```
 
-Do not start any ticket until you've read these 4 files.
+Do not start any ticket until you've read these 5 files.
 
 ### Step 2: Check Current State
 
 ```bash
 cat .planning/SESSION.md     # Last session summary (1-liner)
 cat .planning/STATE.md      # Current phase/ticket
+cat REF_DOCS/TICKETLIST_V3.md  # Active deferred backlog (X1)
 git log --oneline -10        # Recent commits (ground truth)
 ```
 
@@ -38,15 +40,15 @@ git log --oneline -10        # Recent commits (ground truth)
 | Need to know...     | Read this                                           |
 | ------------------- | --------------------------------------------------- |
 | What just happened? | `.planning/SESSION.md`                              |
-| What's active?      | `.planning/STATE.md` or `.planning/PHASE_INDEX.md`  |
+| What's active?      | `.planning/STATE.md` or `REF_DOCS/TICKETLIST_V3.md` |
 | What's been done?   | `.planning/CHRONOLOGICAL.md` (last 50 lines)        |
 | What's broken?      | `.planning/PAIN_LOG.md`                             |
-| What's next?        | `.planning/ROADMAP.md` or `.planning/ROADMAP_V2.md` |
-| Phase details?      | `.planning/phases/{phase}/`                         |
+| What's next?        | `REF_DOCS/TICKETLIST_V3.md`                          |
+| Phase details?      | `.planning/phases/X1-cleanup-deferred-work/`        |
 
 ### Next Ticket
 
-Work tickets in sequence from `.planning/phases/` — whichever phase shows as PENDING or ACTIVE.
+Work tickets in sequence from `REF_DOCS/TICKETLIST_V3.md` — X1 cleanup phase currently active. Detailed acceptance criteria live in `.planning/phases/X1-cleanup-deferred-work/X1-*.md`.
 
 ---
 
@@ -95,17 +97,22 @@ npm test                           # Run tests
 
 ## Files That Matter
 
-| File                         | Purpose                |
-| ---------------------------- | ---------------------- |
-| `AGENTS.md`                  | This file — read first |
-| `DEVELOPMENT_DISCIPLINE.md`  | Operating rules        |
-| `DEVELOPMENT_RITUAL.md`      | Ctxo commands          |
-| `.planning/SESSION.md`       | Last session (1-liner) |
-| `.planning/PAIN_LOG.md`      | Issue tracker          |
-| `.planning/CHRONOLOGICAL.md` | Session history        |
-| `.planning/PHASE_INDEX.md`   | Phase registry & links |
-| `.planning/ROADMAP.md`       | Active roadmap         |
-| `.planning/STATE.md`         | Current position       |
-| `.planning/phases/*/`        | Phase plans & tickets  |
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | This file — read first |
+| `DEVELOPMENT_DISCIPLINE.md` | Operating rules |
+| `DEVELOPMENT_RITUAL.md` | Ctxo commands |
+| `REF_DOCS/00-INDEX.md` | Primary documentation hub |
+| `REF_DOCS/SYSTEM_REFERENCE_V3.md` | System overview |
+| `REF_DOCS/API_REFERENCE_V3.md` | API contracts |
+| `REF_DOCS/REL_DICTIONARY_V3.md` + `REL_INDEX_V3.md` | Entity model |
+| `REF_DOCS/DEVELOPER_GUIDE_V3.md` | How to run & release |
+| `REF_DOCS/TICKETLIST_V3.md` | Current backlog |
+| `REF_DOCS/CTXO_AUDIT_SUMMARY.md` | Codebase health |
+| `.planning/SESSION.md` | Last session (1-liner) |
+| `.planning/STATE.md` | Current phase/ticket |
+| `.planning/PAIN_LOG.md` | Issue tracker |
+| `.planning/CHRONOLOGICAL.md` | Session history |
+| `.planning/phases/X1-cleanup-deferred-work/` | Active X1 tickets |
 
 **Remember:** If it's not in PAIN_LOG.md + CHRONOLOGICAL.md + SESSION.md, it didn't happen.

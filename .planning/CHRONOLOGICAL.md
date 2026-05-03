@@ -55,3 +55,22 @@ Any failure rolls back all changes across project_files, staging, and multiple R
 - Status: B4 complete. U1-05 consistency audit fully resolved.
 
 ---
+
+**2026-05-03** — X1 Deferred Work Audit & Docs Consolidation Kickoff
+
+- X1 phase ticket list (16 items) audited against current codebase:
+  - ✅ X1-01 (pre-flight health) already done — `checkProviderHealth()` wired in workflows
+  - ✅ X1-11 (Moonshot AI) already integrated
+  - ✅ X1-12 (Together AI) already integrated
+  - 🔄 X1-16 (AICoach.jsx) kept for implementation (not deletion)
+  - ⏳ X1-13 (Brain Dump limits) likely done during S2 but needs verification
+  - ⏳ X1-02–10, X1-14–15 remain deferred
+- Updated `X1-CLEANUP_PLAN.md` with consolidated status table and deferral directive
+- Decision: All pending X1 work deferred until after **Documentation & Codebase Reconciliation** (X1-17)
+- New strategy: Create `REF_DOCS/` as single source of truth; archive old scattered docs
+- Session focus shifts from feature work to system understanding and cleanup
+- Root guidance (`SESSION.md`) updated to point to `REF_DOCS/` as primary orientation point
+
+**Next:** Start X1-17 — generate `REF_DOCS/` from live codebase via CTXO tools + manual synthesis; then run full codebase audit.
+
+---

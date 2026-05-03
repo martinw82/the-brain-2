@@ -1,7 +1,8 @@
+<!-- ARCHIVED — superseded by REF_DOCS/SYSTEM_REFERENCE_V3.md -->
 # SYSTEM REFERENCE V2
 
-> The Brain 2.0 - Comprehensive System Reference  
-> Built from: PHASE_INDEX.md, codebase/ folder, and archived docs  
+> The Brain 2.0 - Comprehensive System Reference
+> Built from: PHASE_INDEX.md, codebase/ folder, and archived docs
 > Last Updated: 2026-04-13
 
 ---

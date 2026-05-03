@@ -1,0 +1,64 @@
+# X1 Deferred Work — Ticket List (Current as of 2026-05-03)
+
+**Source:** `.planning/phases/X1-cleanup-deferred-work/`  
+**Phase:** X1 — Cleanup & Deferred Work Consolidation  
+**Status:** Most items pending; X1-17 active (docs consolidation)
+
+---
+
+## Legend
+
+- ✅ DONE
+- 🔄 KEPT (converted from delete to implement)
+- ⏳ Pending
+- ⚠️ Needs Verification
+
+---
+
+## Ticket Summary
+
+| ID | Title | Status | Notes |
+|----|-------|--------|-------|
+| [X1-01](.planning/phases/X1-cleanup-deferred-work/X1-01.md) | Pre-flight provider health check before workflow start | ✅ DONE | Implemented `checkProviderHealth()` in `providers.js` + pre-flight in `workflows.js` |
+| [X1-02](.planning/phases/X1-cleanup-deferred-work/X1-02.md) | Video render step (Remotion pipeline integration) | ⏳ Pending | PoC exists (`remotion/poc/`); production worker integration not complete |
+| [X1-03](.planning/phases/X1-cleanup-deferred-work/X1-03.md) | Dumb Worker architecture production validation | ⏳ Pending | Spec exists; no deployment test yet |
+| [X1-04](.planning/phases/X1-cleanup-deferred-work/X1-04.md) | Workflow Builder UI (visual editor) | ⏳ Pending | Deferred to v1.2+ |
+| [X1-05](.planning/phases/X1-cleanup-deferred-work/X1-05.md) | Stable worker access (Cloudflare tunnel / static IP) | ⏳ Pending | Currently uses localtunnel; needs stable endpoint |
+| [X1-06](.planning/phases/X1-cleanup-deferred-work/X1-06.md) | Worker callback retry mechanism | ⏳ Pending | Deferred |
+| [X1-07](.planning/phases/X1-cleanup-deferred-work/X1-07.md) | Trust Ladder T2/T3 escalation validation | ⏳ Pending | Deferred |
+| [X1-08](.planning/phases/X1-cleanup-deferred-work/X1-08.md) | TrustApprovalPanel full UI integration test | ⏳ Pending | Deferred |
+| [X1-09](.planning/phases/X1-cleanup-deferred-work/X1-09.md) | Competition Hunter pipeline → generic format | ⏳ Pending | Deferred |
+| [X1-10](.planning/phases/X1-cleanup-deferred-work/X1-10.md) | REL entity pruning UI (orphan detection & review) | ⏳ Pending | Deferred |
+| [X1-11](.planning/phases/X1-cleanup-deferred-work/X1-11.md) | Moonshot AI (Kimi) provider implementation | ✅ DONE | Provider integrated in `ai.js`, `providers.js` |
+| [X1-12](.planning/phases/X1-cleanup-deferred-work/X1-12.md) | Together AI dedicated endpoint support | ✅ DONE | Provider integrated |
+| [X1-13](.planning/phases/X1-cleanup-deferred-work/X1-13.md) | Brain Dump char limit + multi-entity extraction | ⚠️ Needs Verification | Char limit increased during S2; multi-entity extraction tested; may need formal verification |
+| [X1-14](.planning/phases/X1-cleanup-deferred-work/X1-14.md) | New Project dialog simplification (template+framework merge) | ⏳ Pending | Deferred |
+| [X1-15](.planning/phases/X1-cleanup-deferred-work/X1-15.md) | Graph Explorer UX enhancements (live links, navigation) | ⏳ Pending | Deferred |
+| [X1-16](.planning/phases/X1-cleanup-deferred-work/X1-16.md) | AICoach.jsx component — implement as feature | 🔄 KEPT | Converted from "delete orphan" to "implement feature" — independent work |
+| [X1-17](.planning/phases/X1-cleanup-deferred-work/X1-17-DOCS_CONSOLIDATION.md) | Docs & Codebase Reconciliation | 🔄 IN PROGRESS | Building REF_DOCS/, CTXO audit, archiving old docs — blocks all other X1 items |
+
+---
+
+## Blockers & Dependencies
+
+- **X1-17** must complete before X1-02–10, X1-13–15, X1-16 (docs consolidation prerequisite)
+- X1-13 may be complete already but needs verification during X1-17
+- X1-01, X1-11, X1-12 are done; can be removed from backlog after closure
+
+---
+
+## How to Work a Ticket
+
+1. Read the ticket file (`.planning/phases/X1-cleanup-deferred-work/X1-XX.md`)
+2. Ensure `REF_DOCS/` is up to date (X1-17 outcome)
+3. Create feature branch from `S2-00-complete`
+4. Implement with transaction safety and REL sync
+5. Add tests if applicable
+6. Update docs in `REF_DOCS/` if changing public behavior
+7. Commit with conventional message referencing ticket ID
+8. Push and mark ticket DONE in this list and in X1-CLEANUP_PLAN.md
+
+---
+
+**Maintained by:** Kilo (AI assistant)  
+**Next sync:** After X1-17 completes (REF_DOCS frozen, CTXO audit done)

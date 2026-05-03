@@ -1,7 +1,8 @@
+<!-- ARCHIVED — superseded by REF_DOCS/API_REFERENCE_V3.md -->
 # API Reference — Smart Dump Reconciliation (S2)
 
-> Comprehensive endpoint documentation for the Smart Dump system.  
-> Base URL: `/api/data` (all endpoints use `resource` query parameter).  
+> Comprehensive endpoint documentation for the Smart Dump system.
+> Base URL: `/api/data` (all endpoints use `resource` query parameter).
 > Authentication: JWT required (session cookie or `Authorization: Bearer <token>`).
 
 ---

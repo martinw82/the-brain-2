@@ -11,7 +11,7 @@
 2. `DEVELOPMENT_DISCIPLINE.md` — this file, sections 1-5
 3. `.planning/SESSION.md` — last session summary (1-liner)
 4. `.planning/PAIN_LOG.md` — known issues and observations from previous runs
-5. `.planning/ROADMAP.md` or `.planning/ROADMAP_V2.md` — current sprint/phase
+5. `REF_DOCS/TICKETLIST_V3.md` — current deferred backlog and active work
 6. `.planning/STATE.md` — current project state (synced with PHASE_INDEX.md)
 
 Do not start any work without reading these in this order. No exceptions.
@@ -83,59 +83,49 @@ This rule applies to every human developer, coding agent, and AI assistant worki
 
 These are the only living documentation files that matter:
 
-| File                           | Purpose                                            |
-| ------------------------------ | -------------------------------------------------- |
-| `AGENTS.md`                    | How AI agents work this project                    |
-| `DEVELOPMENT_DISCIPLINE.md`    | This file — how to work                            |
-| `.planning/SESSION.md`         | Last session summary (1-liner, crash-safe)         |
-| `.planning/PAIN_LOG.md`        | Observations, failures, known issues (append-only) |
-| `.planning/CHRONOLOGICAL.md`   | Full session history (append-only)                 |
-| `.planning/ROADMAP.md`         | Sprint overview — one-pager with links             |
-| `.planning/ROADMAP_V2.md`      | Updated roadmap (v2.0 from interview)              |
-| `.planning/PHASE_INDEX.md`     | Phase registry with links to all phase plans       |
-| `.planning/phases/{name}/`     | Active phase plans and summaries                   |
-| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails                    |
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | How AI agents work this project |
+| `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
+| `REF_DOCS/00-INDEX.md` | Primary documentation hub (links to all reference) |
+| `REF_DOCS/SYSTEM_REFERENCE_V3.md` | System overview (stack, patterns, schema) |
+| `REF_DOCS/API_REFERENCE_V3.md` | API endpoints and contracts |
+| `REF_DOCS/REL_DICTIONARY_V3.md` | REL entity model and domains |
+| `REF_DOCS/DEVELOPER_GUIDE_V3.md` | Run, migrate, test, release procedures |
+| `REF_DOCS/TICKETLIST_V3.md` | Current deferred backlog (X1) |
+| `.planning/SESSION.md` | Last session summary (1-liner, crash-safe) |
+| `.planning/PAIN_LOG.md` | Observations, failures, known issues (append-only) |
+| `.planning/CHRONOLOGICAL.md` | Full session history (append-only) |
+| `.planning/STATE.md` | Current project state |
+| `.planning/PHASE_INDEX.md` | Phase registry with links |
+| `.planning/phases/X1-cleanup-deferred-work/` | Active X1 tickets |
+| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
 | `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
-| `CODE_ATLAS.md` | Living code dictionary - feature to implementation mapping |
 
-**Everything else is archived.** If you need historical context, check `.planning/temp/old/`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above.
+**Everything else is archived.** If you need historical context, check `ARCHIVE/` (preserved old docs). Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above.
 
 ---
 
 ## How to Use the Roadmap and Phase Files
 
-`.planning/ROADMAP.md` / `.planning/ROADMAP_V2.md` is a one-pager only. It shows phases, current blockers, and overall success criteria. Nothing else lives there.
+The active deferred backlog is now in `REF_DOCS/TICKETLIST_V3.md` (X1 tickets). Historical roadmaps (`ROADMAP.md`, `ROADMAP_V2.md`) are archived for reference; do not edit them.
 
-Each phase has its own directory in `.planning/phases/`:
-
-- **COMPLETE** — read-only. Do not edit. Permanent record of what was done and why.
-- **ACTIVE** — the current phase. Contains full granular plans and summaries. This is what coding agents work from.
-- **PENDING** — a stub only. Contains the phase name and goal.
-
-### Transitioning a Phase
-
-When a phase completes:
-
-1. Update `.planning/PHASE_INDEX.md` — set phase to COMPLETE
-2. Update `.planning/STATE.md` — set next phase as active
-3. Update `.planning/PAIN_LOG.md` with the transition note
-4. Update `.planning/CHRONOLOGICAL.md` with session summary
-5. Update `.planning/SESSION.md` with next session pickup
-6. Commit with: `[Phase-N complete] Transitioning to Phase-N+1 — [one sentence summary]`
+Each X1 ticket lives in `.planning/phases/X1-cleanup-deferred-work/`. When a ticket is active, its file contains full acceptance criteria and scope. When completed, mark DONE in `REF_DOCS/TICKETLIST_V3.md` and update `.planning/STATE.md` accordingly.
 
 ---
 
 ## Session Start Ritual (mandatory)
 
-Every new session — whether you're a human developer, a coding agent, or a developer starting a fresh conversation — must begin with:
+Every new session — whether you're a human developer, a coding agent, or a developer starting a fresh conversation — must begin:
 
-1. Read `.planning/SESSION.md` — last session summary
-2. Check `.planning/PAIN_LOG.md` for any unresolved issues
-3. Read `.planning/ROADMAP.md` / `.planning/ROADMAP_V2.md` — current phase and next steps
-4. Check `.planning/PHASE_INDEX.md` — phase registry
-5. Check `git log --oneline -10` — verify recent commits
+1. Read `AGENTS.md` (if you're an agent) or `REF_DOCS/00-INDEX.md` (if you're a developer) to understand current system state.
+2. Read `.planning/SESSION.md` — last session summary.
+3. Check `.planning/PAIN_LOG.md` for any unresolved issues.
+4. Check `REF_DOCS/TICKETLIST_V3.md` — current active backlog.
+5. Check `.planning/PHASE_INDEX.md` — phase registry.
+6. Check `git log --oneline -10` — verify recent commits.
 
-State the alignment: _"Working on [phase] in [plan]. Alignment to Anchor + Contract: yes/no — [one sentence]."_
+State the alignment: _"[Ticket-ID] Alignment to Anchor+Contract: yes — [one sentence summary]."_
 
 If you're a coding agent starting a new session, paste the canonical documents into your context. Do not rely on memory of previous sessions.
 
