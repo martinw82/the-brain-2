@@ -214,3 +214,25 @@
 - Add processing size indicator
 
 **Tickets:** X1-13 (verified incomplete), X1-19
+
+---
+
+### X1-19 Implementation Progress (2026-05-04)
+
+**Goal:** Complete Brain Dump capture limit + UI polish (remainder of X1-13).
+
+**Changes made so far:**
+- **DB migration v52** added to `scripts/migrate.js`: `ALTER TABLE rel_entities MODIFY l0_raw MEDIUMTEXT` (16MB). Pending execution (`node scripts/migrate.js`).
+- **Backend** (`api/data.js`): Added `MAX_CAPTURE_SIZE` enforcement (default 100000 chars). Returns HTTP 413 with details on overflow.
+- **Frontend** (`CaptureTab.jsx`):
+  - Raised `maxLength` to 100000
+  - Warning when `content.length > 80000`: red CharCount + message
+  - Toast includes capture size: `"Captured 45.2 KB — processing in background"`
+- **Docs**: API_REFERENCE_V3.md notes limit; `.env.example` adds `MAX_CAPTURE_SIZE=100000`.
+
+**Remaining before X1-19 DONE:**
+- Apply migration v52 to DB (manual step)
+- Manual load test: 50KB dump completes ≤30s
+- (Optional) expose limit via settings endpoint for frontend sync
+
+**Tickets:** X1-19 (in progress)

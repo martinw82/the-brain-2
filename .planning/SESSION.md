@@ -1,39 +1,43 @@
-## Session: 2026-05-03/04 — X1-18 Root Reorganization Complete
+## Session: 2026-05-03/04 — X1-18 Complete, X1-13 Verified, X1-19 Started
 
-**Alignment:** X1-17 (docs consolidation) finished; X1-18 repository reorganization now complete. Ready to resume deferred X1 tickets.
+**Alignment:** X1-17 docs consolidation done; X1-18 root reorganization done; X1-13 verified incomplete; X1-19 implementation underway.
 
 ### Completed This Session
-- ✅ X1-18: Root folder cleanup — deleted runtime artifacts, archived obsolete docs, removed duplicate scripts
-- ✅ Organized utility scripts under `scripts/{db,maintenance,dev,checks}/` (originals already present; removed stale root copies)
-- ✅ Updated `DEVELOPMENT_DISCIPLINE.md` with Utility Scripts Organization guidance
-- ✅ Updated planning logs: CHRONOLOGICAL.md (prepended entry), PAIN_LOG.md (logged X1-18), SESSION.md (this update)
-- ✅ Pushed X1-18 commit to S2-00-complete
+- ✅ X1-18: Repository reorganization — root folder cleaned, scripts organized, obsolete docs archived, DEVELOPMENT_DISCIPLINE updated
+- ✅ X1-13 verification: Audited brain-capture, synthesisWorker, DB schema; found char limit not at 100KB, missing MAX_CAPTURE_SIZE, no processing indicator
+- ✅ X1-19 started: 
+  - Added DB migration v52 (l0_raw → MEDIUMTEXT)
+  - Enforced MAX_CAPTURE_SIZE in brain-capture handler
+  - Updated CaptureTab.jsx: raised limit to 100000, added warning >80% capacity, processing toast now shows size in KB
+  - Updated API_REFERENCE_V3.md and .env.example
+- ✅ All changes committed and pushed (X1-18 commit, X1-13 verification commit, X1-19 implementation commit)
 
 ---
 
 ## Current State
 
-**Documentation:** `REF_DOCS/` created and canonical (X1-17 outcome). Single source of truth for system reference.
+**Documentation:** REF_DOCS/ canonical; DEVELOPMENT_DISCIPLINE updated with scripts organization.
 
-**Codebase:** Clean root; only essential configs, source trees, and REF_DOCS/ remain. `TASKS.md` active; `CODE_ATLAS.md` preserved.
+**Codebase:** Clean root; no runtime artifacts; TASKS.md intact.
 
-**X1 Deferred Work:** Backlog documented in `REF_DOCS/TICKETLIST_V3.md`. Priority items:
-- X1-13: Brain Dump char limit + multi-entity extraction — likely done during S2, needs verification
-- X1-16: AICoach.jsx component — implementation ticket (kept)
+**Database:** Migration v52 pending application (`node scripts/migrate.js`) to upgrade l0_raw to MEDIUMTEXT.
+
+**Backlog:** 
+- X1-19 in progress — remaining tasks: apply migration, manual load test (50KB ≤30s), possibly expose limit via settings endpoint.
+- X1-16 (AICoach implementation) and others (X1-02–10, X1-14–15) still deferred.
 
 ---
 
 ## Immediate Next
 
-Choose next X1 ticket to resume (in order):
+1. Apply migration v52 on the database (run `node scripts/migrate.js` on a connected environment).
+2. Perform manual load test for X1-19: capture 50KB dump, verify completion within 30 seconds; document result in PAIN_LOG.
+3. Once X1-19 fully done, either:
+   - Tackle X1-16 (AICoach) — recommended as next independent feature, OR
+   - Continue X1-02 (Remotion video render) if pipeline priority higher.
 
-1. **X1-13 Verification** — Confirm Brain Dump char limit increase and multi-entity extraction behavior (quick validation against current code and tests)
-2. **X1-16 Implementation** — Build AICoach.jsx feature based on existing orphan component
-
-Recommend starting with X1-13 verification (lighter lift) to clear the "needs verification" item, then proceed to X1-16 feature implementation.
-
-After completing one ticket, continue through X1 backlog: X1-02, X1-03, X1-04, X1-05, X1-06, X1-07, X1-08, X1-09, X1-10, X1-14, X1-15.
+Decision: After X1-19 verification steps complete, move to X1-16 (AICoach) per original sequence (X1-13 resolved → X1-16 next).
 
 ---
 
-**Last updated:** 2026-05-04T00:00:00+08:00 — cleanup finished; ready for X1 deferred work
+**Last updated:** 2026-05-04T00:00:00+08:00 — X1-19 implementation committed; migration pending apply; load test todo
