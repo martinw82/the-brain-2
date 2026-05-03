@@ -6,7 +6,7 @@
       "symbolId": "src/AuthScreen.jsx::AuthScreen::function"
     }
   ],
-  "contentHash": "4f0b12cda6fc54c680ce58d353140ceb376bac69e4f5da47fe8f2757db176a01",
+  "contentHash": "fa5d74a653bc094515d9b4a1159ab5f95eb169b697cf3a6880dca142f54aecd0",
   "edges": [
     {
       "from": "src/AuthScreen.jsx::AuthScreen::function",
@@ -32,6 +32,12 @@
   "file": "src/AuthScreen.jsx",
   "intent": [
     {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
       "date": "2026-03-15T13:33:09+00:00",
       "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
       "kind": "commit",
@@ -44,11 +50,11 @@
       "message": "Add files via upload"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
       "endLine": 257,
-      "endOffset": 6811,
+      "endOffset": 6790,
       "kind": "function",
       "name": "AuthScreen",
       "startLine": 20,

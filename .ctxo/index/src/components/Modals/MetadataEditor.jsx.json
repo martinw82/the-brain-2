@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "6b1e0279faf4e975c2ce9c169d03820791007d4162c2f05b94d96a66df21a295",
+  "contentHash": "a35bf8f10bae80ac10a1eec9857373b2718e1a266cd4f9f396ea0fb1dbfdee05",
   "edges": [
     {
       "from": "src/components/Modals/MetadataEditor.jsx::MetadataEditor::variable",
@@ -17,6 +17,18 @@
   "file": "src/components/Modals/MetadataEditor.jsx",
   "intent": [
     {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
+      "date": "2026-04-21T09:50:20+08:00",
+      "hash": "91387b8b6d784832f16240fdceac6c8fb782d77e",
+      "kind": "commit",
+      "message": "[STATE-FIX] v1.0 complete, session/file fixes, metadata tooltips"
+    },
+    {
       "date": "2026-04-13T18:45:24+08:00",
       "hash": "ae66cb0e3e00c8de706b681e9c473ae49c3ab35e",
       "kind": "commit",
@@ -29,6 +41,6 @@
       "message": "refactor: update REFACTOR_TASKS.md with progress and begin component extraction"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768872,
   "symbols": []
 }

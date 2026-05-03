@@ -1,0 +1,63 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/components/TagInput.jsx::TagInput::function"
+    }
+  ],
+  "contentHash": "27c418d3f4e1f366c5085535fe79c196c2834e4e253db626fc6cf5c1e82b2cd5",
+  "edges": [
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/TagInput.jsx::TagInput::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/TagInput.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 66,
+      "endOffset": 1628,
+      "kind": "function",
+      "name": "TagInput",
+      "startLine": 12,
+      "startOffset": 367,
+      "symbolId": "src/components/TagInput.jsx::TagInput::function"
+    }
+  ]
+}

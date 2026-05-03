@@ -1,0 +1,109 @@
+{
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
+  "complexity": [
+    {
+      "cyclomatic": 58,
+      "symbolId": "src/components/panels/TasksPanel.jsx::TasksPanel::function"
+    }
+  ],
+  "contentHash": "057de5d164d0ab244c950564b918c98f11564b5e3cd5c562153aa78bc25fc7b2",
+  "edges": [
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "imports",
+      "to": "src/components/BulkActionBar.tsx::BulkActionBar::class"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::tags::function"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::links::function"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/TasksPanel.jsx::TasksPanel::function",
+      "kind": "uses",
+      "to": "src/components/BulkActionBar.tsx::BulkActionBar::class"
+    }
+  ],
+  "file": "src/components/panels/TasksPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-05-02T00:41:21+08:00",
+      "hash": "a2f0f99970fab5862b514273435dbe296e39500d",
+      "kind": "commit",
+      "message": "[U1-04-102] Task deletion & status transitions fixed via dual-write sync — Alignment to Anchor+Contract: yes"
+    },
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    },
+    {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
+    {
+      "date": "2026-04-25T20:12:05+08:00",
+      "hash": "cceae981ba432f860835200f52444036d90981f8",
+      "kind": "commit",
+      "message": "[U1-04-22] Alignment to Anchor+Contract: yes — Fix tag input Enter key and clear-on-navigate behavior in Hub Editor"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 566,
+      "endOffset": 20054,
+      "kind": "function",
+      "name": "TasksPanel",
+      "startLine": 5,
+      "startOffset": 210,
+      "symbolId": "src/components/panels/TasksPanel.jsx::TasksPanel::function"
+    }
+  ]
+}

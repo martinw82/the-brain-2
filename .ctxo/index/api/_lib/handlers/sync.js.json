@@ -6,10 +6,16 @@
       "symbolId": "api/_lib/handlers/sync.js::handleSync::function"
     }
   ],
-  "contentHash": "02632ce8b8da29e92172ececac4ea99f0c69ae7d3dcfb8877101723fb6795837",
+  "contentHash": "8ce3a5df15b12cfd9c0418d44bea324988d17c2894e139b2ca93ac1a3c20a35e",
   "edges": [],
   "file": "api/_lib/handlers/sync.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -17,11 +23,11 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 67,
-      "endOffset": 2788,
+      "endLine": 81,
+      "endOffset": 2905,
       "kind": "function",
       "name": "handleSync",
       "startLine": 3,

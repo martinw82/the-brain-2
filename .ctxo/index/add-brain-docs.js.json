@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "4d08c68ab44735788a5c2521c3be7a3a2bb7acf72ab96d09a49a17e2d9419e3e",
+  "edges": [],
+  "file": "add-brain-docs.js",
+  "intent": [
+    {
+      "date": "2026-04-29T17:42:41+08:00",
+      "hash": "fc072c4ba2d860771364d64709139a56fe968e1e",
+      "kind": "commit",
+      "message": "chore: update scripts to use morepiemedia@googlemail.com user ID"
+    },
+    {
+      "date": "2026-04-29T17:38:31+08:00",
+      "hash": "5e399df45aa92144fe9fd1f57115104fc0fed4f2",
+      "kind": "commit",
+      "message": "chore: add Brain Management System creation and provisioning scripts"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": []
+}

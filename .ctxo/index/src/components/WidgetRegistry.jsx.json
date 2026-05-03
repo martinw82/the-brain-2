@@ -1,0 +1,120 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/WidgetRegistry.jsx::getWidget::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/WidgetRegistry.jsx::getDefaultOrder::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/components/WidgetRegistry.jsx::getDefaultStates::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/WidgetRegistry.jsx::isValidWidget::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/WidgetRegistry.jsx::getAllWidgetMeta::function"
+    }
+  ],
+  "contentHash": "f1a4b202052cabf65c2ecf1d736cee73494da9cfbf7c03edc60fbefd665a8fac",
+  "edges": [
+    {
+      "from": "src/components/WidgetRegistry.jsx::getWidget::function",
+      "kind": "imports",
+      "to": "src/components/widgets/NotificationWidget.tsx::NotificationWidget::class"
+    },
+    {
+      "from": "src/components/WidgetRegistry.jsx::getWidget::function",
+      "kind": "imports",
+      "to": "src/components/widgets/TodoSummaryWidget.tsx::TodoSummaryWidget::class"
+    },
+    {
+      "from": "src/components/WidgetRegistry.jsx::getWidget::function",
+      "kind": "imports",
+      "to": "src/components/widgets/QuickActionsWidget.tsx::QuickActionsWidget::class"
+    },
+    {
+      "from": "src/components/WidgetRegistry.jsx::getWidget::function",
+      "kind": "imports",
+      "to": "src/components/widgets/SynthesisStatusWidget.tsx::SynthesisStatusWidget::class"
+    }
+  ],
+  "file": "src/components/WidgetRegistry.jsx",
+  "intent": [
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    },
+    {
+      "date": "2026-04-25T09:34:26+08:00",
+      "hash": "f3e5c061c35706060e14703c2850f1c7cf3b5e51",
+      "kind": "commit",
+      "message": "[U1-02] Alignment to Anchor+Contract: yes — Implement widget registry, drag-drop reordering, and settings panel"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 51,
+      "endOffset": 1365,
+      "kind": "function",
+      "name": "getWidget",
+      "startLine": 49,
+      "startOffset": 1302,
+      "symbolId": "src/components/WidgetRegistry.jsx::getWidget::function"
+    },
+    {
+      "endLine": 60,
+      "endOffset": 1568,
+      "kind": "function",
+      "name": "getDefaultOrder",
+      "startLine": 56,
+      "startOffset": 1433,
+      "symbolId": "src/components/WidgetRegistry.jsx::getDefaultOrder::function"
+    },
+    {
+      "endLine": 74,
+      "endOffset": 1863,
+      "kind": "function",
+      "name": "getDefaultStates",
+      "startLine": 65,
+      "startOffset": 1623,
+      "symbolId": "src/components/WidgetRegistry.jsx::getDefaultStates::function"
+    },
+    {
+      "endLine": 81,
+      "endOffset": 1983,
+      "kind": "function",
+      "name": "isValidWidget",
+      "startLine": 79,
+      "startOffset": 1914,
+      "symbolId": "src/components/WidgetRegistry.jsx::isValidWidget::function"
+    },
+    {
+      "endLine": 93,
+      "endOffset": 2251,
+      "kind": "function",
+      "name": "getAllWidgetMeta",
+      "startLine": 86,
+      "startOffset": 2041,
+      "symbolId": "src/components/WidgetRegistry.jsx::getAllWidgetMeta::function"
+    },
+    {
+      "endLine": 44,
+      "endOffset": 1264,
+      "kind": "variable",
+      "name": "WIDGET_REGISTRY",
+      "startLine": 19,
+      "startOffset": 733,
+      "symbolId": "src/components/WidgetRegistry.jsx::WIDGET_REGISTRY::variable"
+    }
+  ]
+}

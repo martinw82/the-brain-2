@@ -1,7 +1,13 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
   "complexity": [],
-  "contentHash": "c7dca02358cfd9e6aad3f0fa314823393180676584ff81ab8e2ea91d63b2e057",
+  "contentHash": "030a8710acc756c6173a241612ddb97d46084d31e7c46466c75602702de84092",
   "edges": [
     {
       "from": "src/components/UI/SmallComponents.jsx::AreaPill::variable",
@@ -22,13 +28,19 @@
   "file": "src/components/UI/SmallComponents.jsx",
   "intent": [
     {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    },
+    {
       "date": "2026-03-17T00:19:47+00:00",
       "hash": "06d5a35c430616b29eea9db085b7b5e500d718bf",
       "kind": "commit",
       "message": "refactor: update REFACTOR_TASKS.md with progress and begin component extraction"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
       "endLine": 19,
@@ -85,8 +97,8 @@
       "symbolId": "src/components/UI/SmallComponents.jsx::Modal::variable"
     },
     {
-      "endLine": 178,
-      "endOffset": 4155,
+      "endLine": 200,
+      "endOffset": 4666,
       "kind": "variable",
       "name": "Toast",
       "startLine": 154,

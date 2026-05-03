@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "computedAt": "2026-04-20T20:13:11.943Z",
-  "commitSha": "e449061",
+  "computedAt": "2026-05-03T00:41:30.327Z",
+  "commitSha": "9c73a2f",
   "confidence": "low",
-  "snapshotsAvailable": 0,
-  "hint": "No prior snapshot available — install the post-commit hook (`ctxo init`), run `ctxo watch`, or add `ctxo index --check` to CI so the drift history accumulates.",
+  "snapshotsAvailable": 2,
+  "hint": "Install post-commit hook or run `ctxo index` more often to build a richer drift history.",
   "events": []
 }

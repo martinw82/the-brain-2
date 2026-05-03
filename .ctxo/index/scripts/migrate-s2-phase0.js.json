@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e2f2b0b981319a9960812a0a006f49a89bfed88ff1fa5772f1effe49ecfac753",
+  "edges": [],
+  "file": "scripts/migrate-s2-phase0.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 29,
+      "cyclomatic": 33,
       "symbolId": "src/hooks/useSessionOps.js::useSessionOps::function"
     }
   ],
-  "contentHash": "d10746f9e87c310bbdf7ebe550db1c9c66f09176ea246fb40fa8f7e4e94c59ce",
+  "contentHash": "f9c8625ee13305c8410e9a8d84ebb07fcf6c929c407ac3c41701b77b66451a94",
   "edges": [
     {
       "from": "src/hooks/useSessionOps.js::useSessionOps::function",
@@ -32,6 +32,24 @@
   "file": "src/hooks/useSessionOps.js",
   "intent": [
     {
+      "date": "2026-04-24T19:54:34+08:00",
+      "hash": "de9059be6f95ead8bdd50f463c613c5dbf44c9ef",
+      "kind": "commit",
+      "message": "feat(ideas): full REL integration, content field, tag sync, clickable link"
+    },
+    {
+      "date": "2026-04-23T19:22:38+08:00",
+      "hash": "29b2beb2771a80b43383b3feac6ff5cd451e4976",
+      "kind": "commit",
+      "message": "feat: enhance idea banking with project linking and promotion flow"
+    },
+    {
+      "date": "2026-04-21T09:50:20+08:00",
+      "hash": "91387b8b6d784832f16240fdceac6c8fb782d77e",
+      "kind": "commit",
+      "message": "[STATE-FIX] v1.0 complete, session/file fixes, metadata tooltips"
+    },
+    {
       "date": "2026-03-25T08:13:59+00:00",
       "hash": "f945fb494978140055a751f304299a80ccc02f13",
       "kind": "commit",
@@ -56,11 +74,11 @@
       "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 215,
-      "endOffset": 6217,
+      "endLine": 241,
+      "endOffset": 7146,
       "kind": "function",
       "name": "useSessionOps",
       "startLine": 5,

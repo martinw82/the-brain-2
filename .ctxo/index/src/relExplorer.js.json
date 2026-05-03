@@ -2,25 +2,32 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 6,
+      "cyclomatic": 7,
       "symbolId": "src/relExplorer.js::getVisualState::function"
     },
     {
-      "cyclomatic": 8,
+      "cyclomatic": 23,
       "symbolId": "src/relExplorer.js::getGraphData::function"
     },
     {
-      "cyclomatic": 5,
+      "cyclomatic": 6,
       "symbolId": "src/relExplorer.js::getGraphStats::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/relExplorer.js::getOrphans::function"
+    },
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/relExplorer.js::getLinkPruningSuggestions::function"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/relExplorer.js::getHealthScore::function"
     }
   ],
-  "contentHash": "d6edd91168fd6554ab5d55fe0ab8ab15c1823e6dd539362d099622f25e11337a",
+  "contentHash": "35e4aac772f15eff12ebcb54cbada24e860dbc0b6f5c90a5034f84ecbe435250",
   "edges": [
-    {
-      "from": "src/relExplorer.js::getVisualState::function",
-      "kind": "imports",
-      "to": "src/entityGraph.ts::queryGraph::function"
-    },
     {
       "from": "src/relExplorer.js::getGraphData::function",
       "kind": "calls",
@@ -34,6 +41,24 @@
   ],
   "file": "src/relExplorer.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-25T22:05:01+08:00",
+      "hash": "db78e690062f9280efe55b867b7f6374838529d1",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Fix REL Explorer crashes: duplicate JSX, schema resilience, import path, LIMIT placeholder"
+    },
+    {
+      "date": "2026-04-25T21:35:52+08:00",
+      "hash": "b2bfdcde413017f1a2b24cb6729ec2b5d06dd344",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Add REL Explorer with health report, orphan analysis, link pruning, and filters"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -53,42 +78,69 @@
       "message": "Phase 09-07: REL Explorer Visualization"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 45,
-      "endOffset": 1254,
+      "endLine": 48,
+      "endOffset": 1400,
       "kind": "function",
       "name": "getVisualState",
       "startLine": 26,
-      "startOffset": 654,
+      "startOffset": 686,
       "symbolId": "src/relExplorer.js::getVisualState::function"
     },
     {
-      "endLine": 172,
-      "endOffset": 4593,
+      "endLine": 192,
+      "endOffset": 5646,
       "kind": "function",
       "name": "getGraphData",
-      "startLine": 53,
-      "startOffset": 1461,
+      "startLine": 56,
+      "startOffset": 1636,
       "symbolId": "src/relExplorer.js::getGraphData::function"
     },
     {
-      "endLine": 196,
-      "endOffset": 5396,
+      "endLine": 255,
+      "endOffset": 7128,
       "kind": "function",
       "name": "getGraphStats",
-      "startLine": 177,
-      "startOffset": 4634,
+      "startLine": 197,
+      "startOffset": 5687,
       "symbolId": "src/relExplorer.js::getGraphStats::function"
     },
     {
+      "endLine": 285,
+      "endOffset": 7988,
+      "kind": "function",
+      "name": "getOrphans",
+      "startLine": 260,
+      "startOffset": 7193,
+      "symbolId": "src/relExplorer.js::getOrphans::function"
+    },
+    {
+      "endLine": 356,
+      "endOffset": 10283,
+      "kind": "function",
+      "name": "getLinkPruningSuggestions",
+      "startLine": 290,
+      "startOffset": 8084,
+      "symbolId": "src/relExplorer.js::getLinkPruningSuggestions::function"
+    },
+    {
+      "endLine": 384,
+      "endOffset": 11178,
+      "kind": "function",
+      "name": "getHealthScore",
+      "startLine": 361,
+      "startOffset": 10333,
+      "symbolId": "src/relExplorer.js::getHealthScore::function"
+    },
+    {
       "endLine": 21,
-      "endOffset": 606,
+      "endOffset": 638,
       "kind": "variable",
       "name": "NODE_COLORS",
-      "startLine": 16,
-      "startOffset": 389,
+      "startLine": 15,
+      "startOffset": 381,
       "symbolId": "src/relExplorer.js::NODE_COLORS::variable"
     }
   ]

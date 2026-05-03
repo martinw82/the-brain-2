@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ae4b89fd7f3beebe168242948a585c6ae45dc0aa099e2a490f67045ef5d8650e",
+  "edges": [
+    {
+      "from": "src/contradictionResolver.test.js::contradictionResolver.test::variable",
+      "kind": "imports",
+      "to": "src/contradictionResolver.ts::ContradictionResolver::class"
+    }
+  ],
+  "file": "src/contradictionResolver.test.js",
+  "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": []
+}

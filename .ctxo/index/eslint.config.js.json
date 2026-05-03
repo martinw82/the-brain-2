@@ -1,10 +1,22 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "096ffb937ee68a1d32164d7ead7fad91d21f29a324147d5aedc4070504684c48",
+  "contentHash": "8b051c5f11ec0a5eafa16a9f9861157bb72d07d4848bc2fda464a8c0c7737e7c",
   "edges": [],
   "file": "eslint.config.js",
   "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    },
+    {
+      "date": "2026-04-26T02:27:37+08:00",
+      "hash": "176eaee6948e9c162d28f3456f9ba93a7fc3c140",
+      "kind": "commit",
+      "message": "[U1-04-15] Alignment to Anchor+Contract: yes — Exclude test files from lint (eslint ignores) and verify production bundle contains no test code; dist size unchanged"
+    },
     {
       "date": "2026-03-15T13:33:09+00:00",
       "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
@@ -12,6 +24,6 @@
       "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
     }
   ],
-  "lastModified": 1776715980,
+  "lastModified": 1777768867,
   "symbols": []
 }

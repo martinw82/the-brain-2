@@ -116,7 +116,7 @@
       "message": "feat(community): add Phase 8.1 Community Workflows - Migration v27: community_workflows table - API: publish, star, unstar, fork, rate workflows - Client: src/communityWorkflows.js module - Search, filter by category, sort options"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
       "endLine": 40,

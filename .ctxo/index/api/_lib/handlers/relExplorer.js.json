@@ -1,0 +1,119 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 17,
+      "symbolId": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function"
+    }
+  ],
+  "contentHash": "3eed76e341d2408d9c72179f2beaa3ddfcc7ff7906805fd5965c2fb29d5507e1",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "imports",
+      "to": "src/relExplorer.ts::getGraphData::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "imports",
+      "to": "src/relExplorer.ts::getGraphStats::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "imports",
+      "to": "src/relExplorer.ts::getOrphans::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "imports",
+      "to": "src/relExplorer.ts::getLinkPruningSuggestions::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "imports",
+      "to": "src/relExplorer.ts::getHealthScore::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getGraphStats::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getOrphans::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getHealthScore::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getOrphans::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getLinkPruningSuggestions::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "calls",
+      "to": "src/relExplorer.ts::getGraphData::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "uses",
+      "to": "src/relExplorer.ts::getGraphStats::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "uses",
+      "to": "src/relExplorer.ts::getOrphans::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "uses",
+      "to": "src/relExplorer.ts::getHealthScore::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "uses",
+      "to": "src/relExplorer.ts::getLinkPruningSuggestions::function"
+    },
+    {
+      "from": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function",
+      "kind": "uses",
+      "to": "src/relExplorer.ts::getGraphData::function"
+    }
+  ],
+  "file": "api/_lib/handlers/relExplorer.js",
+  "intent": [
+    {
+      "date": "2026-04-25T22:05:01+08:00",
+      "hash": "db78e690062f9280efe55b867b7f6374838529d1",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Fix REL Explorer crashes: duplicate JSX, schema resilience, import path, LIMIT placeholder"
+    },
+    {
+      "date": "2026-04-25T21:35:52+08:00",
+      "hash": "b2bfdcde413017f1a2b24cb6729ec2b5d06dd344",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Add REL Explorer with health report, orphan analysis, link pruning, and filters"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 83,
+      "endOffset": 2609,
+      "kind": "function",
+      "name": "handleRelExplorer",
+      "startLine": 9,
+      "startOffset": 241,
+      "symbolId": "api/_lib/handlers/relExplorer.js::handleRelExplorer::function"
+    }
+  ]
+}

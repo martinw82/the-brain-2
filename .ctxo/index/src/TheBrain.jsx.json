@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 343,
+      "cyclomatic": 372,
       "symbolId": "src/TheBrain.jsx::TheBrain::function"
     }
   ],
-  "contentHash": "698037107db7ba7635bf15d6356e174dd8f1c0eb01ab422026bf56b23d2421e7",
+  "contentHash": "b96b5c0f262e62ceac801e4580cc04c176df31bfe1ef6270564554278656da6f",
   "edges": [
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -51,7 +57,27 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "imports",
-      "to": "src/sync.ts::sync::function"
+      "to": "src/api.ts::tags::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/ErrorBoundary.tsx::ErrorBoundary::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "imports",
+      "to": "src/components/MainNavigation.tsx::MainNavigation::class"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -106,47 +132,7 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "imports",
-      "to": "src/utils/constants.ts::BREAKPOINTS::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::BUIDL_VERSION::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::THAILAND_TARGET::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::BUIDL_PHASES::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
       "to": "src/utils/constants.ts::STANDARD_FOLDERS::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::STANDARD_FOLDER_IDS::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::ITEM_TAGS::interface"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/utils/constants.ts::STATUS_MAP::variable"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -226,42 +212,12 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "imports",
-      "to": "src/components/UI/SmallComponents.tsx::AreaPill::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
       "to": "src/components/UI/SmallComponents.tsx::Modal::class"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "imports",
       "to": "src/components/UI/SmallComponents.tsx::Toast::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/Modals/KeyboardShortcutsModal.tsx::SHORTCUTS::variable"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -292,11 +248,6 @@
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "imports",
       "to": "src/components/OnboardingWizard.tsx::OnboardingWizard::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "imports",
-      "to": "src/components/BootstrapWizard.tsx::BootstrapWizard::class"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -332,11 +283,6 @@
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "calls",
       "to": "src/workflows.ts::seedSystemWorkflows::function"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "calls",
-      "to": "src/modeHelper.ts::getBehavior::function"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -481,6 +427,11 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
       "to": "src/utils/constants.ts::S::class"
     },
     {
@@ -506,17 +457,12 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "uses",
+      "to": "src/components/MainNavigation.tsx::MainNavigation::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
       "to": "src/components/UI/SmallComponents.tsx::Modal::class"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "uses",
-      "to": "src/utils/relRegistry.ts::FRAMEWORKS::variable"
-    },
-    {
-      "from": "src/TheBrain.jsx::TheBrain::function",
-      "kind": "uses",
-      "to": "src/components/BootstrapWizard.tsx::BootstrapWizard::class"
     },
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
@@ -571,141 +517,146 @@
     {
       "from": "src/TheBrain.jsx::TheBrain::function",
       "kind": "uses",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    },
+    {
+      "from": "src/TheBrain.jsx::TheBrain::function",
+      "kind": "uses",
       "to": "src/components/panels/BrainTabsPanel.tsx::BrainTabsPanel::class"
     }
   ],
   "file": "src/TheBrain.jsx",
   "intent": [
     {
-      "date": "2026-04-21T03:40:29+08:00",
-      "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
+      "date": "2026-05-02T00:41:21+08:00",
+      "hash": "a2f0f99970fab5862b514273435dbe296e39500d",
       "kind": "commit",
-      "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
+      "message": "[U1-04-102] Task deletion & status transitions fixed via dual-write sync — Alignment to Anchor+Contract: yes"
     },
     {
-      "date": "2026-04-08T23:12:11+01:00",
-      "hash": "b44670b750674919fdb984456e50c92d88425be8",
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
       "kind": "commit",
-      "message": "feat(phase-8): add Provider Diagnostics UI"
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
     },
     {
-      "date": "2026-04-07T23:06:32+01:00",
-      "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
       "kind": "commit",
-      "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
     },
     {
-      "date": "2026-04-07T00:52:14+01:00",
-      "hash": "729e6ed30dcfd85f21ba90fd246c7a26ad38a0b5",
+      "date": "2026-04-29T07:50:15+08:00",
+      "hash": "cef1ebe1c8c40367a3d352f57bf9e8988b2a274b",
       "kind": "commit",
-      "message": "feat(02-04): wire WorkflowsPage into app navigation"
+      "message": "feat(goals): hierarchical goals with descriptions, parent-child, inline editing, REL cleanup"
     },
     {
-      "date": "2026-04-06T00:43:11+00:00",
-      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
       "kind": "commit",
-      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
+      "message": "refactor: depersonalize codebase for public sharing"
     },
     {
-      "date": "2026-04-04T01:30:38+01:00",
-      "hash": "a0c1d88013a2abe07a4603ecb82c9d7699f1c0fa",
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
       "kind": "commit",
-      "message": "S1-01 Complete — Remove temporary test hooks from TheBrain.jsx"
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
     },
     {
-      "date": "2026-04-04T01:25:58+01:00",
-      "hash": "621f43328e754799a3417ba841d7db39bc81d42d",
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
       "kind": "commit",
-      "message": "S1-01 Alignment to Anchor+Contract: yes — Complete: All 5 steps, 13 tests, 12-step pipeline executed"
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
     },
     {
-      "date": "2026-04-04T01:24:52+01:00",
-      "hash": "b35d1b2fe4a050bae91a1c577933e81a4588340a",
+      "date": "2026-04-26T05:01:25+08:00",
+      "hash": "68316a2a732cec89a964bd90ec9663c78d9a7310",
       "kind": "commit",
-      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 4: Contract violation detection, 13 tests passing"
+      "message": "U1-05: Project Grid with filtering, sorting, quick actions + S2 design doc"
     },
     {
-      "date": "2026-04-04T01:18:15+01:00",
-      "hash": "5941407dc440b65e7e42a8dbd2c4c4f2f95457e4",
+      "date": "2026-04-26T02:38:36+08:00",
+      "hash": "ad99db35fc1dbc6a3493872318eaec4230167b74",
       "kind": "commit",
-      "message": "S1-01 Alignment to Anchor+Contract: yes — Step 3: executeWorkflow with Execution Package logging and dry-run mode"
+      "message": "[U1-04-18] Alignment to Anchor+Contract: yes — Add error boundary around BrainDumpPanel; wraps component to catch crashes, show error with reload button; docs updated"
     },
     {
-      "date": "2026-04-04T01:12:19+01:00",
-      "hash": "dd1ac0cfeb76930b1c5d75b305a3611794f5aa74",
+      "date": "2026-04-26T02:15:44+08:00",
+      "hash": "25ad175ba027d8614a744a905fcad9c4e35fa7ef",
       "kind": "commit",
-      "message": "S1-01 Alignment to Anchor+Contract: yes — Add test hook for loadWorkflow() validation"
+      "message": "[U1-04-14] Alignment to Anchor+Contract: yes — Clean up unused imports in TheBrain.jsx, document removed items in DEVELOPMENT_DISCIPLINE.md, update planning docs; build passes"
     },
     {
-      "date": "2026-04-02T07:55:31+01:00",
-      "hash": "093fc289cc864a78855bb319b7802d9ff3ab09db",
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
       "kind": "commit",
-      "message": "fix: reduce API polling to stay under Vercel 1000 calls/day limit"
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
     },
     {
-      "date": "2026-04-02T07:44:17+01:00",
-      "hash": "3aaeade25222d95e92a3be2a1782340ba49788d4",
+      "date": "2026-04-25T21:22:33+08:00",
+      "hash": "bcb417d225e4618215671c531958fd571ba37f79",
       "kind": "commit",
-      "message": "fix: reduce trust gate polling frequency and handle 429 errors silently"
+      "message": "[U1-04-26] Fix: undefined 'comments' in HubEditorPanel — add to ctx destructuring"
     },
     {
-      "date": "2026-04-01T03:37:41+01:00",
-      "hash": "f4a2e2c4a2b679267ef1f146532ce18b09685002",
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
       "kind": "commit",
-      "message": "fix: trust gates and empty file content issues"
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
     },
     {
-      "date": "2026-03-29T18:22:36+00:00",
-      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
+      "date": "2026-04-25T20:12:05+08:00",
+      "hash": "cceae981ba432f860835200f52444036d90981f8",
       "kind": "commit",
-      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
+      "message": "[U1-04-22] Alignment to Anchor+Contract: yes — Fix tag input Enter key and clear-on-navigate behavior in Hub Editor"
     },
     {
-      "date": "2026-03-28T13:01:24+00:00",
-      "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
       "kind": "commit",
-      "message": "refactor: complete P2-P3 architecture audit tasks"
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
     },
     {
-      "date": "2026-03-25T08:13:59+00:00",
-      "hash": "f945fb494978140055a751f304299a80ccc02f13",
+      "date": "2026-04-25T09:23:45+08:00",
+      "hash": "cbc0eb73ccf5814868a79fd0bdddf0fdce8cd2b5",
       "kind": "commit",
-      "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
+      "message": "feat(U1-01): align QuickActions with plan — New Task, Quick Dump, Run Workflow, New Idea, New Project"
     },
     {
-      "date": "2026-03-18T16:57:41+00:00",
-      "hash": "a9f9923eb9aca9edd2157311d11c50dea4738466",
+      "date": "2026-04-25T06:56:32+08:00",
+      "hash": "6d929d671f77f1b13832ea78e76c6c2d77abae52",
       "kind": "commit",
-      "message": "fix: pass setHubTab through ctx so folder file clicks navigate to editor"
+      "message": "fix(tags): resolve QuickTagRow focus loss by extracting to standalone component"
     },
     {
-      "date": "2026-03-18T16:45:28+00:00",
-      "hash": "82d7c1bfe89e14a0914082fe59bd1302002721c3",
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
       "kind": "commit",
-      "message": "fix: pass commentsLoading through ctx to HubEditorPanel"
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
     },
     {
-      "date": "2026-03-18T16:04:49+00:00",
-      "hash": "e078ab304c87d59f9930f29062ca551540b41c51",
+      "date": "2026-04-24T01:57:41+08:00",
+      "hash": "bd07cbdda8ff3d1bff2679bd960e04b46fd1e943",
       "kind": "commit",
-      "message": "fix: add missing BootstrapWizard import in TheBrain"
+      "message": "fix: remove duplicate showIdeaModal declaration; pass from TheBrain"
     },
     {
-      "date": "2026-03-18T13:28:01+00:00",
-      "hash": "63e43ea2d545d7b252d8225f4bcfef948312aefb",
+      "date": "2026-04-24T01:40:25+08:00",
+      "hash": "ba0fb4ff07065fcf791da0ebc67fc6473443dd93",
       "kind": "commit",
-      "message": "fix: pass saving state to HubEditorPanel ctx"
+      "message": "fix: pass updateStagingStatus to BrainTabsPanel (missing prop caused undefined onclick)"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
-      "endLine": 4059,
-      "endOffset": 138038,
+      "endLine": 4635,
+      "endOffset": 157290,
       "kind": "function",
       "name": "TheBrain",
-      "startLine": 86,
-      "startOffset": 3210,
+      "startLine": 307,
+      "startOffset": 10031,
       "symbolId": "src/TheBrain.jsx::TheBrain::function"
     }
   ]

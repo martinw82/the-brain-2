@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "5a12f209e7be7bdbe4d2430ea3fc6f8b5b55a00ca8bac70d825f57fc9bc3bd90",
+  "edges": [],
+  "file": "scripts/check-staging.js",
+  "intent": [
+    {
+      "date": "2026-04-23T09:25:50+08:00",
+      "hash": "65a152537a066a2685050e726e8b4f3c4433e0a6",
+      "kind": "commit",
+      "message": "fix: weekly-review handler returns stats and sessions; fix staging columns mismatch"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

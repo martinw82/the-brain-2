@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 26,
+      "cyclomatic": 31,
       "symbolId": "src/components/WorkflowList.jsx::WorkflowList::function"
     }
   ],
-  "contentHash": "9f7bd7b71cf5b33bf1e57e46446693d6f6ed4e10441f815fcef32d6a6d41ddb4",
+  "contentHash": "047aba6402cec525dc667599c8030044f57965ec96d129411383ca702a5ea5db",
   "edges": [
     {
       "from": "src/components/WorkflowList.jsx::WorkflowList::function",
@@ -57,17 +57,23 @@
   "file": "src/components/WorkflowList.jsx",
   "intent": [
     {
+      "date": "2026-04-23T19:43:41+08:00",
+      "hash": "0adcdd5d5f5f6e87ee9d41f94242061155633925",
+      "kind": "commit",
+      "message": "fix: handle orphaned waiting_for_worker workflows; add delete action; improve status badges"
+    },
+    {
       "date": "2026-04-07T00:51:54+01:00",
       "hash": "026a431f5ba099b5ad9d4e7d265002e5c0687bf0",
       "kind": "commit",
       "message": "feat(02-04): add WorkflowList component"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 191,
-      "endOffset": 6653,
+      "endLine": 230,
+      "endOffset": 7943,
       "kind": "function",
       "name": "WorkflowList",
       "startLine": 21,

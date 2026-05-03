@@ -1,0 +1,97 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 18,
+      "symbolId": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function"
+    }
+  ],
+  "contentHash": "6303d3a8c9ba2993313e81ada48d4e133385e6cb28a67e52a70d5585a5e91246",
+  "edges": [
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "imports",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "imports",
+      "to": "src/api.ts::notifications::function"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "uses",
+      "to": "src/api.ts::notifications::function"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "uses",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/widgets/NotificationWidget.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T08:55:02+08:00",
+      "hash": "3bab63dd228d5c1346a5d75ad6a9f6fcab85abf7",
+      "kind": "commit",
+      "message": "fix(NotificationWidget): call notificationsApi.list with correct signature (unreadOnly, limit)"
+    },
+    {
+      "date": "2026-04-25T08:38:59+08:00",
+      "hash": "10a80b237d644812dcacb5aacb20898932f37fdb",
+      "kind": "commit",
+      "message": "fix: api.js import path in widget files (../../ not ../)"
+    },
+    {
+      "date": "2026-04-25T08:36:34+08:00",
+      "hash": "64fd33355f6c52adf288519b6f5600a074ca86e1",
+      "kind": "commit",
+      "message": "fix: WidgetContainer import path (../ not ./) in widget files"
+    },
+    {
+      "date": "2026-04-25T08:33:54+08:00",
+      "hash": "5d0a6e6117681894c52502c4282b9f464b01baba",
+      "kind": "commit",
+      "message": "fix: correct utils/constants import path in widget files"
+    },
+    {
+      "date": "2026-04-25T07:35:59+08:00",
+      "hash": "60744ec0534e98311d8eecef432ad1e88b91a66e",
+      "kind": "commit",
+      "message": "feat(U1-01): Dashboard widgets - Notification, Todo, Quick Actions"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 131,
+      "endOffset": 3950,
+      "kind": "function",
+      "name": "NotificationWidget",
+      "startLine": 5,
+      "startOffset": 215,
+      "symbolId": "src/components/widgets/NotificationWidget.jsx::NotificationWidget::function"
+    }
+  ]
+}

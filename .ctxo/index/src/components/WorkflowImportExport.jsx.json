@@ -6,10 +6,16 @@
       "symbolId": "src/components/WorkflowImportExport.jsx::WorkflowImportExport::function"
     }
   ],
-  "contentHash": "ab938f615a625111a7e9b03dfea424d62a3aca5c8c254ac7f5d7f61715967489",
+  "contentHash": "ec19160d4d62b2397e29d38247fcaf3c79079b119d696bc97f0f6823724dd87e",
   "edges": [],
   "file": "src/components/WorkflowImportExport.jsx",
   "intent": [
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -23,11 +29,11 @@
       "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 456,
-      "endOffset": 13672,
+      "endLine": 485,
+      "endOffset": 14230,
       "kind": "function",
       "name": "WorkflowImportExport",
       "startLine": 80,

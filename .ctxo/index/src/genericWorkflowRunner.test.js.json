@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "074f4def540328e003d763771bd78b80f1cc8c5f261fa379d2934f44c8b81cfc",
+  "contentHash": "4ddf3cd680e19f1b458f9c87ab34ef527db67cb4e5cc573b66ba98d6bc9abd08",
   "edges": [
     {
       "from": "src/genericWorkflowRunner.test.js::genericWorkflowRunner.test::variable",
@@ -52,6 +52,12 @@
   "file": "src/genericWorkflowRunner.test.js",
   "intent": [
     {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
+    {
       "date": "2026-04-04T01:24:52+01:00",
       "hash": "b35d1b2fe4a050bae91a1c577933e81a4588340a",
       "kind": "commit",
@@ -64,6 +70,6 @@
       "message": "S1-01 Alignment to Anchor+Contract: yes — Created genericWorkflowRunner.js with loadWorkflow() and validateWorkflow(), 11 tests passing"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": []
 }

@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "950e91e5b09242555b454017a3b9b34f377c905f754c5c0527c1b5284b3e68e3",
+  "contentHash": "2b25a055b01195080f291d2cebf7232650550acbd9da6248e0fb34e98019e122",
   "edges": [],
   "file": "src/cache.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
     {
       "date": "2026-03-15T13:33:09+00:00",
       "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
@@ -18,11 +24,11 @@
       "message": "feat: Create cache and sync modules for offline mode"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
       "endLine": 457,
-      "endOffset": 12636,
+      "endOffset": 12639,
       "kind": "variable",
       "name": "cache",
       "startLine": 36,

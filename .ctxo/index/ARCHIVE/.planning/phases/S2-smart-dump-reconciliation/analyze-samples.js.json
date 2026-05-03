@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "97d9a4a1d98e678f4defab0624e883d970332327b9386baaaa01464dfb9cbe2b",
+  "edges": [],
+  "file": "ARCHIVE/.planning/phases/S2-smart-dump-reconciliation/analyze-samples.js",
+  "intent": [
+    {
+      "date": "2026-05-03T08:40:30+08:00",
+      "hash": "9c73a2f0de175a24e29bfae997b8c8602969f3b4",
+      "kind": "commit",
+      "message": "X1-17: update DEVELOPMENT_DISCIPLINE.md to reference REF_DOCS"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": []
+}

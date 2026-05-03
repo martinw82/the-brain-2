@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "923cbf29be195255b297f7104dd4bd6de17e07d7d2ccb52cada2e426866298a1",
+  "contentHash": "14002a6b01fe84bec4e2f2668116ac7a319815c0b52b03736c7e4fd359028a0b",
   "edges": [],
   "file": "src/components/SkillsWorkflows.jsx",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
     {
       "date": "2026-03-17T13:37:24+00:00",
       "hash": "02c56c599ef9c9a832c497c64632eac4a8bf0136",
@@ -12,6 +18,6 @@
       "message": "refactor: add extracted large component and viewer files"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768872,
   "symbols": []
 }

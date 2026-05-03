@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "141d59b0ce0de0bb9d2f2846132b3fc79591d66168e727803bd96fbb9f18ef83",
+  "edges": [
+    {
+      "from": "src/integration/tag-flow.test.js::tag-flow.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::tags::function"
+    }
+  ],
+  "file": "src/integration/tag-flow.test.js",
+  "intent": [
+    {
+      "date": "2026-04-26T02:49:22+08:00",
+      "hash": "8150820c9d9562288b27a4ff6f8f88cc0e5d79ea",
+      "kind": "commit",
+      "message": "[U1-04-20] Alignment to Anchor+Contract: yes — Add integration test for tag flow (attach/list/detach), mark D5 complete; update planning docs; build passes"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": []
+}

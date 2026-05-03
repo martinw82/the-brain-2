@@ -1,10 +1,46 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "2e5477de4e53b05c7eb7c9f9d8f84d59c0fa88bb5b133a7ce1ab69e8f62d34ad",
+  "contentHash": "9e7e17a3db24a711823cad3d88abe3fc52ae84a88c024831b3bf6e8f4de1a0c6",
   "edges": [],
   "file": "scripts/migrate.js",
   "intent": [
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-29T07:50:15+08:00",
+      "hash": "cef1ebe1c8c40367a3d352f57bf9e8988b2a274b",
+      "kind": "commit",
+      "message": "feat(goals): hierarchical goals with descriptions, parent-child, inline editing, REL cleanup"
+    },
+    {
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
+      "kind": "commit",
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
+    {
+      "date": "2026-04-24T19:54:34+08:00",
+      "hash": "de9059be6f95ead8bdd50f463c613c5dbf44c9ef",
+      "kind": "commit",
+      "message": "feat(ideas): full REL integration, content field, tag sync, clickable link"
+    },
+    {
+      "date": "2026-04-23T19:22:38+08:00",
+      "hash": "29b2beb2771a80b43383b3feac6ff5cd451e4976",
+      "kind": "commit",
+      "message": "feat: enhance idea banking with project linking and promotion flow"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -88,44 +124,8 @@
       "hash": "ec655f46797ba3f58e54a7943d3617b0a4850946",
       "kind": "commit",
       "message": "fix: add migration API endpoint and worker tables migration"
-    },
-    {
-      "date": "2026-03-25T09:55:10+00:00",
-      "hash": "b06c80da4d93a5df1efb74220b97a577e25f6c6e",
-      "kind": "commit",
-      "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
-    },
-    {
-      "date": "2026-03-15T21:43:10+00:00",
-      "hash": "1e95bdd471c304db11449ba6372c10aa066d4c41",
-      "kind": "commit",
-      "message": "fix(build): resolve migration and duplicate declaration errors"
-    },
-    {
-      "date": "2026-03-15T21:29:13+00:00",
-      "hash": "8ab0588ddf3e9e25cc5369ce95670cd399024519",
-      "kind": "commit",
-      "message": "feat(db): add memories table migrations"
-    },
-    {
-      "date": "2026-03-15T21:22:00+00:00",
-      "hash": "9a0ef0dc156adff7eb0b9792db9fd1696938ce16",
-      "kind": "commit",
-      "message": "fix(migrate): add try/catch around migrations to log failures"
-    },
-    {
-      "date": "2026-03-15T20:23:11+00:00",
-      "hash": "d520f32481f2412fcff72ee1ba366659ddff5ccc",
-      "kind": "commit",
-      "message": "feat(integrations): add Phase 8.2 Advanced Integrations - Migration v28: user_integrations and integration_sync_log tables - API: GitHub sync, Calendar sync, Email sync - Client: src/integrations.js module - v2.0 FULLY SHIPPED!"
-    },
-    {
-      "date": "2026-03-15T20:17:59+00:00",
-      "hash": "3953690d3bde15d94449c56a877acc12414ee57d",
-      "kind": "commit",
-      "message": "feat(community): add Phase 8.1 Community Workflows - Migration v27: community_workflows table - API: publish, star, unstar, fork, rate workflows - Client: src/communityWorkflows.js module - Search, filter by category, sort options"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

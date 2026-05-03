@@ -1,0 +1,2246 @@
+{
+  "version": 1,
+  "computedAt": "2026-04-20T20:13:11.438Z",
+  "commitSha": "e449061",
+  "modularity": 0.9400425295857986,
+  "communities": [
+    {
+      "symbolId": "api/_lib/cors.js::getCorsHeaders::function",
+      "communityId": 0,
+      "communityLabel": "api/_lib"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::ALERT_THRESHOLD::variable",
+      "communityId": 1,
+      "communityLabel": "ALERT_THRESHOLD area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::HARD_CAP_THRESHOLD::variable",
+      "communityId": 2,
+      "communityLabel": "HARD_CAP_THRESHOLD area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::MONTHLY_BUDGET_GBP::variable",
+      "communityId": 3,
+      "communityLabel": "MONTHLY_BUDGET_GBP area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::PROVIDER_FALLBACK_ORDER::variable",
+      "communityId": 4,
+      "communityLabel": "PROVIDER_FALLBACK_ORDER area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::checkBudget::function",
+      "communityId": 5,
+      "communityLabel": "api/_lib/costGuard.js"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::checkWorkflowBudget::function",
+      "communityId": 5,
+      "communityLabel": "api/_lib/costGuard.js"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::getMonthlySpend::function",
+      "communityId": 5,
+      "communityLabel": "api/_lib/costGuard.js"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::getProviderStats::function",
+      "communityId": 6,
+      "communityLabel": "getProviderStats area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::getWorkflowCostEstimate::function",
+      "communityId": 5,
+      "communityLabel": "api/_lib/costGuard.js"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::recordCost::function",
+      "communityId": 7,
+      "communityLabel": "recordCost area"
+    },
+    {
+      "symbolId": "api/_lib/costGuard.js::suggestProvider::function",
+      "communityId": 5,
+      "communityLabel": "api/_lib/costGuard.js"
+    },
+    {
+      "symbolId": "api/_lib/crypto.js::decryptApiKey::function",
+      "communityId": 8,
+      "communityLabel": "decryptApiKey area"
+    },
+    {
+      "symbolId": "api/_lib/crypto.js::encryptApiKey::function",
+      "communityId": 9,
+      "communityLabel": "encryptApiKey area"
+    },
+    {
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter._runCommand::method",
+      "communityId": 10,
+      "communityLabel": "api/_lib/executors/ClaudeCodeAdapter.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter.execute::method",
+      "communityId": 10,
+      "communityLabel": "api/_lib/executors/ClaudeCodeAdapter.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/ClaudeCodeAdapter.js::ClaudeCodeAdapter::class",
+      "communityId": 11,
+      "communityLabel": "api/_lib/executors"
+    },
+    {
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.execute::method",
+      "communityId": 12,
+      "communityLabel": "MCPAdapter.execute area"
+    },
+    {
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter.listTools::method",
+      "communityId": 13,
+      "communityLabel": "MCPAdapter.listTools area"
+    },
+    {
+      "symbolId": "api/_lib/executors/MCPAdapter.js::MCPAdapter::class",
+      "communityId": 14,
+      "communityLabel": "MCPAdapter area"
+    },
+    {
+      "symbolId": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter._executeViaHttpPost::method",
+      "communityId": 15,
+      "communityLabel": "api/_lib/executors/OpenClawAdapter.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter.execute::method",
+      "communityId": 15,
+      "communityLabel": "api/_lib/executors/OpenClawAdapter.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter::class",
+      "communityId": 16,
+      "communityLabel": "OpenClawAdapter area"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function",
+      "communityId": 17,
+      "communityLabel": "api/_lib/executors/UniversalAgentBridge.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getPausedExecutions::function",
+      "communityId": 18,
+      "communityLabel": "getPausedExecutions area"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
+      "communityId": 19,
+      "communityLabel": "getTwoWaySyncState area"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::isPausedAwaitingBrain::function",
+      "communityId": 17,
+      "communityLabel": "api/_lib/executors/UniversalAgentBridge.js"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::resumeWithBrainDecision::function",
+      "communityId": 20,
+      "communityLabel": "resumeWithBrainDecision area"
+    },
+    {
+      "symbolId": "api/_lib/executors/UniversalAgentBridge.js::validateResumeToken::function",
+      "communityId": 21,
+      "communityLabel": "validateResumeToken area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/admin.js::handleAdmin::function",
+      "communityId": 22,
+      "communityLabel": "api/_lib/handlers"
+    },
+    {
+      "symbolId": "api/_lib/handlers/auth.js::handleAuth::function",
+      "communityId": 23,
+      "communityLabel": "handleAuth area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/entities.js::handleEntities::function",
+      "communityId": 24,
+      "communityLabel": "handleEntities area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/files.js::handleFiles::function",
+      "communityId": 25,
+      "communityLabel": "handleFiles area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/integrations.js::handleIntegrations::function",
+      "communityId": 26,
+      "communityLabel": "handleIntegrations area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/notifications.js::handleNotifications::function",
+      "communityId": 27,
+      "communityLabel": "handleNotifications area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/sessions.js::handleSessions::function",
+      "communityId": 28,
+      "communityLabel": "handleSessions area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/settings.js::handleSettings::function",
+      "communityId": 29,
+      "communityLabel": "handleSettings area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/staging.js::handleStaging::function",
+      "communityId": 30,
+      "communityLabel": "handleStaging area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/sync.js::handleSync::function",
+      "communityId": 31,
+      "communityLabel": "handleSync area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/tasks.js::handleTasks::function",
+      "communityId": 32,
+      "communityLabel": "handleTasks area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/trust.js::handleTrust::function",
+      "communityId": 33,
+      "communityLabel": "api/_lib/handlers/trust.js"
+    },
+    {
+      "symbolId": "api/_lib/handlers/trust.js::resumeWorkflow::function",
+      "communityId": 33,
+      "communityLabel": "api/_lib/handlers/trust.js"
+    },
+    {
+      "symbolId": "api/_lib/handlers/upload.js::handleUpload::function",
+      "communityId": 34,
+      "communityLabel": "handleUpload area"
+    },
+    {
+      "symbolId": "api/_lib/handlers/workflows.js::handleWorkflows::function",
+      "communityId": 35,
+      "communityLabel": "handleWorkflows area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::clearStats::function",
+      "communityId": 36,
+      "communityLabel": "clearStats area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::getAllProvidersStats::function",
+      "communityId": 37,
+      "communityLabel": "api/_lib/providerStats.js"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::getHistory::function",
+      "communityId": 38,
+      "communityLabel": "getHistory area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::getProviderStats::function",
+      "communityId": 37,
+      "communityLabel": "api/_lib/providerStats.js"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::recordLastTest::function",
+      "communityId": 39,
+      "communityLabel": "recordLastTest area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::trackUsage::function",
+      "communityId": 40,
+      "communityLabel": "trackUsage area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::updateProviderOrder::function",
+      "communityId": 41,
+      "communityLabel": "updateProviderOrder area"
+    },
+    {
+      "symbolId": "api/_lib/providerStats.js::updateProviderStatus::function",
+      "communityId": 42,
+      "communityLabel": "updateProviderStatus area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::AI_PROVIDERS::variable",
+      "communityId": 43,
+      "communityLabel": "AI_PROVIDERS area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::PROVIDER_ERROR_TYPES::variable",
+      "communityId": 44,
+      "communityLabel": "PROVIDER_ERROR_TYPES area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::checkMultipleProviders::function",
+      "communityId": 45,
+      "communityLabel": "api/_lib/providers.js"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::checkProviderHealth::function",
+      "communityId": 45,
+      "communityLabel": "api/_lib/providers.js"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::classifyProviderError::function",
+      "communityId": 46,
+      "communityLabel": "classifyProviderError area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::formatProviderLog::function",
+      "communityId": 47,
+      "communityLabel": "formatProviderLog area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::getAllProviders::function",
+      "communityId": 48,
+      "communityLabel": "getAllProviders area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::getCheapestProvider::function",
+      "communityId": 49,
+      "communityLabel": "getCheapestProvider area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::getFreeTierProviders::function",
+      "communityId": 50,
+      "communityLabel": "getFreeTierProviders area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::getNextToolCapableModel::function",
+      "communityId": 51,
+      "communityLabel": "getNextToolCapableModel area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::getProvider::function",
+      "communityId": 52,
+      "communityLabel": "getProvider area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::logProviderForensic::function",
+      "communityId": 53,
+      "communityLabel": "maskApiKey area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::maskApiKey::function",
+      "communityId": 53,
+      "communityLabel": "maskApiKey area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::maskProviderUrl::function",
+      "communityId": 53,
+      "communityLabel": "maskApiKey area"
+    },
+    {
+      "symbolId": "api/_lib/providers.js::modelSupportsTools::function",
+      "communityId": 54,
+      "communityLabel": "modelSupportsTools area"
+    },
+    {
+      "symbolId": "api/_lib/relTracking.js::applyFileMetadata::function",
+      "communityId": 55,
+      "communityLabel": "applyFileMetadata area"
+    },
+    {
+      "symbolId": "api/_lib/relTracking.js::ensureFileEntity::function",
+      "communityId": 56,
+      "communityLabel": "ensureFileEntity area"
+    },
+    {
+      "symbolId": "api/_lib/relTracking.js::registerOutputFiles::function",
+      "communityId": 57,
+      "communityLabel": "registerOutputFiles area"
+    },
+    {
+      "symbolId": "api/_lib/startup.js::initStartup::function",
+      "communityId": 58,
+      "communityLabel": "api/_lib/startup.js"
+    },
+    {
+      "symbolId": "api/_lib/startup.js::runOrphanRecovery::function",
+      "communityId": 58,
+      "communityLabel": "api/_lib/startup.js"
+    },
+    {
+      "symbolId": "api/_lib/storage/index.js::generateArtifactKey::function",
+      "communityId": 59,
+      "communityLabel": "api/_lib/storage"
+    },
+    {
+      "symbolId": "api/_lib/storage/index.js::generatePresignedUrl::function",
+      "communityId": 60,
+      "communityLabel": "generatePresignedUrl area"
+    },
+    {
+      "symbolId": "api/_lib/storage/index.js::isStorageConfigured::function",
+      "communityId": 61,
+      "communityLabel": "isStorageConfigured area"
+    },
+    {
+      "symbolId": "api/_lib/trustLadder.js::checkGate::function",
+      "communityId": 62,
+      "communityLabel": "checkGate area"
+    },
+    {
+      "symbolId": "api/_lib/trustLadder.js::initWorkflowTrust::function",
+      "communityId": 63,
+      "communityLabel": "api/_lib/trustLadder.js"
+    },
+    {
+      "symbolId": "api/_lib/trustLadder.js::recordGateDecision::function",
+      "communityId": 63,
+      "communityLabel": "api/_lib/trustLadder.js"
+    },
+    {
+      "symbolId": "api/agent-execute.js::handler::function",
+      "communityId": 64,
+      "communityLabel": "api"
+    },
+    {
+      "symbolId": "api/agents.js::config::variable",
+      "communityId": 65,
+      "communityLabel": "config area"
+    },
+    {
+      "symbolId": "api/agents.js::handler::function",
+      "communityId": 66,
+      "communityLabel": "handler area"
+    },
+    {
+      "symbolId": "api/ai.js::handler::function",
+      "communityId": 67,
+      "communityLabel": "api (2)"
+    },
+    {
+      "symbolId": "api/data.js::handler::function",
+      "communityId": 68,
+      "communityLabel": "api (3)"
+    },
+    {
+      "symbolId": "api/projects.js::handler::function",
+      "communityId": 69,
+      "communityLabel": "api (4)"
+    },
+    {
+      "symbolId": "api/provider-diagnostics.js::handler::function",
+      "communityId": 70,
+      "communityLabel": "api (5)"
+    },
+    {
+      "symbolId": "api/provider-test.js::handler::function",
+      "communityId": 71,
+      "communityLabel": "api (6)"
+    },
+    {
+      "symbolId": "api/worker-callback.js::handler::function",
+      "communityId": 72,
+      "communityLabel": "api (7)"
+    },
+    {
+      "symbolId": "api/worker.js::handler::function",
+      "communityId": 73,
+      "communityLabel": "api (8)"
+    },
+    {
+      "symbolId": "api/workflow-job.js::handler::function",
+      "communityId": 74,
+      "communityLabel": "api (9)"
+    },
+    {
+      "symbolId": "node_modules/baseline-browser-mapping/dist/index.js::D::function",
+      "communityId": 75,
+      "communityLabel": "node_modules/baseline-browser-mapping/dist/index.js"
+    },
+    {
+      "symbolId": "node_modules/baseline-browser-mapping/dist/index.js::E::function",
+      "communityId": 75,
+      "communityLabel": "node_modules/baseline-browser-mapping/dist/index.js"
+    },
+    {
+      "symbolId": "node_modules/baseline-browser-mapping/dist/index.js::o::function",
+      "communityId": 76,
+      "communityLabel": "node_modules/baseline-browser-mapping/dist"
+    },
+    {
+      "symbolId": "node_modules/mysql2/lib/packets/ssl_request.js::SSLRequest.toPacket::method",
+      "communityId": 77,
+      "communityLabel": "node_modules/mysql2/lib/packets"
+    },
+    {
+      "symbolId": "node_modules/mysql2/lib/packets/ssl_request.js::SSLRequest::class",
+      "communityId": 78,
+      "communityLabel": "SSLRequest area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/capabilities/detector.js::detectCapabilities::function",
+      "communityId": 79,
+      "communityLabel": "packages/spine-worker/src/capabilities"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.connect::method",
+      "communityId": 80,
+      "communityLabel": "packages/spine-worker/src/connector/PollingConnector.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.disconnect::method",
+      "communityId": 81,
+      "communityLabel": "packages/spine-worker/src/connector"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector.startPolling::method",
+      "communityId": 80,
+      "communityLabel": "packages/spine-worker/src/connector/PollingConnector.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/PollingConnector.js::PollingConnector::class",
+      "communityId": 82,
+      "communityLabel": "PollingConnector area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.connect::method",
+      "communityId": 83,
+      "communityLabel": "packages/spine-worker/src/connector/SSEConnector.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.disconnect::method",
+      "communityId": 84,
+      "communityLabel": "SSEConnector.disconnect area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.scheduleReconnect::method",
+      "communityId": 83,
+      "communityLabel": "packages/spine-worker/src/connector/SSEConnector.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector.startHeartbeat::method",
+      "communityId": 83,
+      "communityLabel": "packages/spine-worker/src/connector/SSEConnector.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/connector/SSEConnector.js::SSEConnector::class",
+      "communityId": 85,
+      "communityLabel": "SSEConnector area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.calculateChecksum::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.cleanup::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.createWorkspace::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.ensureRemotion::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.execute::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.formatBytes::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.generateComposition::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.runRender::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor.uploadVideo::method",
+      "communityId": 86,
+      "communityLabel": "packages/spine-worker/src/executors/RemotionExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/RemotionExecutor.js::RemotionExecutor::class",
+      "communityId": 87,
+      "communityLabel": "packages/spine-worker/src/executors"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.execute::method",
+      "communityId": 88,
+      "communityLabel": "packages/spine-worker/src/executors/ShellExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor.validateCommand::method",
+      "communityId": 88,
+      "communityLabel": "packages/spine-worker/src/executors/ShellExecutor.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/executors/ShellExecutor.js::ShellExecutor::class",
+      "communityId": 89,
+      "communityLabel": "ShellExecutor area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleDisconnect::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleError::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.handleJob::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.register::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.reportResult::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.start::method",
+      "communityId": 90,
+      "communityLabel": "packages/spine-worker/src/index.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker.stop::method",
+      "communityId": 91,
+      "communityLabel": "packages/spine-worker/src"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/index.js::SpineWorker::class",
+      "communityId": 92,
+      "communityLabel": "SpineWorker area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.getUploadUrl::method",
+      "communityId": 93,
+      "communityLabel": "packages/spine-worker/src/utils/api.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.registerWorker::method",
+      "communityId": 93,
+      "communityLabel": "packages/spine-worker/src/utils/api.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.request::method",
+      "communityId": 93,
+      "communityLabel": "packages/spine-worker/src/utils/api.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.sendHeartbeat::method",
+      "communityId": 93,
+      "communityLabel": "packages/spine-worker/src/utils/api.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.setWorkerToken::method",
+      "communityId": 94,
+      "communityLabel": "packages/spine-worker/src/utils"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.submitJobResult::method",
+      "communityId": 93,
+      "communityLabel": "packages/spine-worker/src/utils/api.js"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI.uploadFile::method",
+      "communityId": 95,
+      "communityLabel": "SpineAPI.uploadFile area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/api.js::SpineAPI::class",
+      "communityId": 96,
+      "communityLabel": "SpineAPI area"
+    },
+    {
+      "symbolId": "packages/spine-worker/src/utils/logger.js::logger::variable",
+      "communityId": 97,
+      "communityLabel": "logger area"
+    },
+    {
+      "symbolId": "remotion/poc/composition.tsx::DocumentaryComposition::variable",
+      "communityId": 98,
+      "communityLabel": "remotion/poc"
+    },
+    {
+      "symbolId": "remotion/poc/composition.tsx::RemotionRoot::variable",
+      "communityId": 99,
+      "communityLabel": "RemotionRoot area"
+    },
+    {
+      "symbolId": "src/App.jsx::App::function",
+      "communityId": 100,
+      "communityLabel": "src"
+    },
+    {
+      "symbolId": "src/AuthScreen.jsx::AuthScreen::function",
+      "communityId": 101,
+      "communityLabel": "AuthScreen area"
+    },
+    {
+      "symbolId": "src/TheBrain.jsx::TheBrain::function",
+      "communityId": 102,
+      "communityLabel": "TheBrain area"
+    },
+    {
+      "symbolId": "src/agentFunctions.js::FUNCTION_DEFINITIONS::variable",
+      "communityId": 103,
+      "communityLabel": "FUNCTION_DEFINITIONS area"
+    },
+    {
+      "symbolId": "src/agentFunctions.js::buildFunctionInstructions::function",
+      "communityId": 104,
+      "communityLabel": "buildFunctionInstructions area"
+    },
+    {
+      "symbolId": "src/agentFunctions.js::executeFunction::function",
+      "communityId": 105,
+      "communityLabel": "src/agentFunctions.js"
+    },
+    {
+      "symbolId": "src/agentFunctions.js::getExecutionContext::function",
+      "communityId": 105,
+      "communityLabel": "src/agentFunctions.js"
+    },
+    {
+      "symbolId": "src/agentFunctions.js::setExecutionContext::function",
+      "communityId": 106,
+      "communityLabel": "setExecutionContext area"
+    },
+    {
+      "symbolId": "src/agents.js::buildAgentPrompt::function",
+      "communityId": 107,
+      "communityLabel": "buildAgentPrompt area"
+    },
+    {
+      "symbolId": "src/agents.js::clearAgentCache::function",
+      "communityId": 108,
+      "communityLabel": "clearAgentCache area"
+    },
+    {
+      "symbolId": "src/agents.js::cloneAgent::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/agents.js::findByCapability::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/agents.js::getAgent::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/agents.js::getAgentStats::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/agents.js::getAgents::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/agents.js::selectAgent::function",
+      "communityId": 109,
+      "communityLabel": "src/agents.js"
+    },
+    {
+      "symbolId": "src/api.js::agentExecution::variable",
+      "communityId": 110,
+      "communityLabel": "agentExecution area"
+    },
+    {
+      "symbolId": "src/api.js::agents::variable",
+      "communityId": 111,
+      "communityLabel": "agents area"
+    },
+    {
+      "symbolId": "src/api.js::ai::variable",
+      "communityId": 112,
+      "communityLabel": "ai area"
+    },
+    {
+      "symbolId": "src/api.js::aiMetadata::variable",
+      "communityId": 113,
+      "communityLabel": "aiMetadata area"
+    },
+    {
+      "symbolId": "src/api.js::areas::variable",
+      "communityId": 114,
+      "communityLabel": "areas area"
+    },
+    {
+      "symbolId": "src/api.js::auth::variable",
+      "communityId": 115,
+      "communityLabel": "auth area"
+    },
+    {
+      "symbolId": "src/api.js::comments::variable",
+      "communityId": 116,
+      "communityLabel": "comments area"
+    },
+    {
+      "symbolId": "src/api.js::communityWorkflows::variable",
+      "communityId": 117,
+      "communityLabel": "communityWorkflows area"
+    },
+    {
+      "symbolId": "src/api.js::dailyCheckins::variable",
+      "communityId": 118,
+      "communityLabel": "dailyCheckins area"
+    },
+    {
+      "symbolId": "src/api.js::dataApi::variable",
+      "communityId": 119,
+      "communityLabel": "dataApi area"
+    },
+    {
+      "symbolId": "src/api.js::drift::variable",
+      "communityId": 120,
+      "communityLabel": "drift area"
+    },
+    {
+      "symbolId": "src/api.js::fileMetadata::variable",
+      "communityId": 121,
+      "communityLabel": "fileMetadata area"
+    },
+    {
+      "symbolId": "src/api.js::fileSummaries::variable",
+      "communityId": 122,
+      "communityLabel": "fileSummaries area"
+    },
+    {
+      "symbolId": "src/api.js::goals::variable",
+      "communityId": 123,
+      "communityLabel": "goals area"
+    },
+    {
+      "symbolId": "src/api.js::ideas::variable",
+      "communityId": 124,
+      "communityLabel": "ideas area"
+    },
+    {
+      "symbolId": "src/api.js::integrations::variable",
+      "communityId": 125,
+      "communityLabel": "integrations area"
+    },
+    {
+      "symbolId": "src/api.js::links::variable",
+      "communityId": 126,
+      "communityLabel": "links area"
+    },
+    {
+      "symbolId": "src/api.js::memories::variable",
+      "communityId": 127,
+      "communityLabel": "memories area"
+    },
+    {
+      "symbolId": "src/api.js::modeSuggestions::variable",
+      "communityId": 128,
+      "communityLabel": "modeSuggestions area"
+    },
+    {
+      "symbolId": "src/api.js::notifications::variable",
+      "communityId": 129,
+      "communityLabel": "notifications area"
+    },
+    {
+      "symbolId": "src/api.js::outreachLog::variable",
+      "communityId": 130,
+      "communityLabel": "outreachLog area"
+    },
+    {
+      "symbolId": "src/api.js::parseBuildlFormat::function",
+      "communityId": 131,
+      "communityLabel": "parseBuildlFormat area"
+    },
+    {
+      "symbolId": "src/api.js::parseFileSystemEntries::function",
+      "communityId": 132,
+      "communityLabel": "parseFileSystemEntries area"
+    },
+    {
+      "symbolId": "src/api.js::projects::variable",
+      "communityId": 133,
+      "communityLabel": "projects area"
+    },
+    {
+      "symbolId": "src/api.js::providerDiagnostics::variable",
+      "communityId": 134,
+      "communityLabel": "providerDiagnostics area"
+    },
+    {
+      "symbolId": "src/api.js::providerTest::variable",
+      "communityId": 135,
+      "communityLabel": "providerTest area"
+    },
+    {
+      "symbolId": "src/api.js::scripts::variable",
+      "communityId": 136,
+      "communityLabel": "scripts area"
+    },
+    {
+      "symbolId": "src/api.js::search::variable",
+      "communityId": 137,
+      "communityLabel": "search area"
+    },
+    {
+      "symbolId": "src/api.js::sessions::variable",
+      "communityId": 138,
+      "communityLabel": "sessions area"
+    },
+    {
+      "symbolId": "src/api.js::settings::variable",
+      "communityId": 139,
+      "communityLabel": "settings area"
+    },
+    {
+      "symbolId": "src/api.js::staging::variable",
+      "communityId": 140,
+      "communityLabel": "staging area"
+    },
+    {
+      "symbolId": "src/api.js::tags::variable",
+      "communityId": 141,
+      "communityLabel": "tags area"
+    },
+    {
+      "symbolId": "src/api.js::tasks::variable",
+      "communityId": 142,
+      "communityLabel": "tasks area"
+    },
+    {
+      "symbolId": "src/api.js::templates::variable",
+      "communityId": 143,
+      "communityLabel": "templates area"
+    },
+    {
+      "symbolId": "src/api.js::token::variable",
+      "communityId": 144,
+      "communityLabel": "token area"
+    },
+    {
+      "symbolId": "src/api.js::trainingLogs::variable",
+      "communityId": 145,
+      "communityLabel": "trainingLogs area"
+    },
+    {
+      "symbolId": "src/api.js::userAISettings::variable",
+      "communityId": 146,
+      "communityLabel": "userAISettings area"
+    },
+    {
+      "symbolId": "src/api.js::validateImportJson::function",
+      "communityId": 147,
+      "communityLabel": "validateImportJson area"
+    },
+    {
+      "symbolId": "src/api.js::weeklyReview::variable",
+      "communityId": 148,
+      "communityLabel": "weeklyReview area"
+    },
+    {
+      "symbolId": "src/api.js::worker::variable",
+      "communityId": 149,
+      "communityLabel": "worker area"
+    },
+    {
+      "symbolId": "src/api.js::workflowInstances::variable",
+      "communityId": 150,
+      "communityLabel": "workflowInstances area"
+    },
+    {
+      "symbolId": "src/api.js::workflowJob::variable",
+      "communityId": 151,
+      "communityLabel": "workflowJob area"
+    },
+    {
+      "symbolId": "src/api.js::workflowPatterns::variable",
+      "communityId": 152,
+      "communityLabel": "workflowPatterns area"
+    },
+    {
+      "symbolId": "src/api.js::workflows::variable",
+      "communityId": 153,
+      "communityLabel": "workflows area"
+    },
+    {
+      "symbolId": "src/api.js::writeWithQueue::function",
+      "communityId": 154,
+      "communityLabel": "writeWithQueue area"
+    },
+    {
+      "symbolId": "src/cache.js::cache::variable",
+      "communityId": 155,
+      "communityLabel": "cache area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::SORT_OPTIONS::variable",
+      "communityId": 156,
+      "communityLabel": "SORT_OPTIONS area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::WORKFLOW_CATEGORIES::variable",
+      "communityId": 157,
+      "communityLabel": "WORKFLOW_CATEGORIES area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::forkWorkflow::function",
+      "communityId": 158,
+      "communityLabel": "src/communityWorkflows.js"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::listCommunityWorkflows::function",
+      "communityId": 159,
+      "communityLabel": "listCommunityWorkflows area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::myCommunityWorkflows::function",
+      "communityId": 160,
+      "communityLabel": "myCommunityWorkflows area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::publishWorkflow::function",
+      "communityId": 161,
+      "communityLabel": "publishWorkflow area"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::rateWorkflow::function",
+      "communityId": 158,
+      "communityLabel": "src/communityWorkflows.js"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::starWorkflow::function",
+      "communityId": 158,
+      "communityLabel": "src/communityWorkflows.js"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::unstarWorkflow::function",
+      "communityId": 158,
+      "communityLabel": "src/communityWorkflows.js"
+    },
+    {
+      "symbolId": "src/communityWorkflows.js::workflowAction::function",
+      "communityId": 158,
+      "communityLabel": "src/communityWorkflows.js"
+    },
+    {
+      "symbolId": "src/components/AgentManager.jsx::AgentManager::function",
+      "communityId": 162,
+      "communityLabel": "src/components"
+    },
+    {
+      "symbolId": "src/components/CapabilitySelect.jsx::CapabilitySelect::function",
+      "communityId": 163,
+      "communityLabel": "CapabilitySelect area"
+    },
+    {
+      "symbolId": "src/components/DailyCheckinModal.jsx::DailyCheckinModal::function",
+      "communityId": 164,
+      "communityLabel": "DailyCheckinModal area"
+    },
+    {
+      "symbolId": "src/components/EdgeEditor.jsx::EdgeEditor::function",
+      "communityId": 165,
+      "communityLabel": "EdgeEditor area"
+    },
+    {
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.componentDidCatch::method",
+      "communityId": 166,
+      "communityLabel": "ErrorBoundary.componentDidCatch area"
+    },
+    {
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.getDerivedStateFromError::method",
+      "communityId": 167,
+      "communityLabel": "ErrorBoundary.getDerivedStateFromError area"
+    },
+    {
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary.render::method",
+      "communityId": 168,
+      "communityLabel": "ErrorBoundary.render area"
+    },
+    {
+      "symbolId": "src/components/ErrorBoundary.jsx::ErrorBoundary::class",
+      "communityId": 169,
+      "communityLabel": "ErrorBoundary area"
+    },
+    {
+      "symbolId": "src/components/FileSummaryViewer.jsx::FileSummaryViewer::function",
+      "communityId": 170,
+      "communityLabel": "FileSummaryViewer area"
+    },
+    {
+      "symbolId": "src/components/FolderSyncSetup.jsx::FolderSyncSetup::function",
+      "communityId": 171,
+      "communityLabel": "FolderSyncSetup area"
+    },
+    {
+      "symbolId": "src/components/Modals/KeyboardShortcutsModal.jsx::SHORTCUTS::variable",
+      "communityId": 172,
+      "communityLabel": "src/components/Modals"
+    },
+    {
+      "symbolId": "src/components/OutreachLogModal.jsx::OutreachLogModal::function",
+      "communityId": 173,
+      "communityLabel": "OutreachLogModal area"
+    },
+    {
+      "symbolId": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "communityId": 174,
+      "communityLabel": "ProviderDiagnostics area"
+    },
+    {
+      "symbolId": "src/components/ProviderTest.jsx::ProviderTest::function",
+      "communityId": 175,
+      "communityLabel": "ProviderTest area"
+    },
+    {
+      "symbolId": "src/components/StepOutputsEditor.jsx::StepOutputsEditor::function",
+      "communityId": 176,
+      "communityLabel": "StepOutputsEditor area"
+    },
+    {
+      "symbolId": "src/components/StepPropertiesPanel.jsx::StepPropertiesPanel::function",
+      "communityId": 177,
+      "communityLabel": "StepPropertiesPanel area"
+    },
+    {
+      "symbolId": "src/components/SyncReviewModal.jsx::SyncReviewModal::function",
+      "communityId": 178,
+      "communityLabel": "SyncReviewModal area"
+    },
+    {
+      "symbolId": "src/components/TrainingLogModal.jsx::TrainingLogModal::function",
+      "communityId": 179,
+      "communityLabel": "TrainingLogModal area"
+    },
+    {
+      "symbolId": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
+      "communityId": 180,
+      "communityLabel": "TrustApprovalPanel area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::AreaPill::variable",
+      "communityId": 181,
+      "communityLabel": "src/components/UI"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::BadgeStatus::variable",
+      "communityId": 182,
+      "communityLabel": "BadgeStatus area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::Dots::variable",
+      "communityId": 183,
+      "communityLabel": "Dots area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::HealthBar::variable",
+      "communityId": 184,
+      "communityLabel": "HealthBar area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::Modal::variable",
+      "communityId": 185,
+      "communityLabel": "Modal area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::TagPill::variable",
+      "communityId": 186,
+      "communityLabel": "TagPill area"
+    },
+    {
+      "symbolId": "src/components/UI/SmallComponents.jsx::Toast::variable",
+      "communityId": 187,
+      "communityLabel": "Toast area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::BadgeStyle::variable",
+      "communityId": 188,
+      "communityLabel": "BadgeStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::ButtonStyles::variable",
+      "communityId": 189,
+      "communityLabel": "ButtonStyles area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::CardStyle::variable",
+      "communityId": 190,
+      "communityLabel": "CardStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::InputStyle::variable",
+      "communityId": 191,
+      "communityLabel": "InputStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::LabelStyle::variable",
+      "communityId": 192,
+      "communityLabel": "LabelStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::ModalStyle::variable",
+      "communityId": 193,
+      "communityLabel": "ModalStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::SelectStyle::variable",
+      "communityId": 194,
+      "communityLabel": "SelectStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::TabStyle::variable",
+      "communityId": 195,
+      "communityLabel": "TabStyle area"
+    },
+    {
+      "symbolId": "src/components/UI/index.js::ToastStyle::variable",
+      "communityId": 196,
+      "communityLabel": "ToastStyle area"
+    },
+    {
+      "symbolId": "src/components/URILink.jsx::renderAIResponse::variable",
+      "communityId": 197,
+      "communityLabel": "renderAIResponse area"
+    },
+    {
+      "symbolId": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
+      "communityId": 198,
+      "communityLabel": "WeeklyReviewPanel area"
+    },
+    {
+      "symbolId": "src/components/WorkerManagement.jsx::WorkerManagement::function",
+      "communityId": 199,
+      "communityLabel": "WorkerManagement area"
+    },
+    {
+      "symbolId": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "communityId": 200,
+      "communityLabel": "WorkerStatusPanel area"
+    },
+    {
+      "symbolId": "src/components/WorkflowBuilder.jsx::WorkflowBuilder::function",
+      "communityId": 201,
+      "communityLabel": "WorkflowBuilder area"
+    },
+    {
+      "symbolId": "src/components/WorkflowCanvas.jsx::WorkflowCanvas::function",
+      "communityId": 202,
+      "communityLabel": "WorkflowCanvas area"
+    },
+    {
+      "symbolId": "src/components/WorkflowImportExport.jsx::WorkflowImportExport::function",
+      "communityId": 203,
+      "communityLabel": "WorkflowImportExport area"
+    },
+    {
+      "symbolId": "src/components/WorkflowInputsEditor.jsx::WorkflowInputsEditor::function",
+      "communityId": 204,
+      "communityLabel": "WorkflowInputsEditor area"
+    },
+    {
+      "symbolId": "src/components/WorkflowList.jsx::WorkflowList::function",
+      "communityId": 205,
+      "communityLabel": "WorkflowList area"
+    },
+    {
+      "symbolId": "src/components/WorkflowRunner.jsx::WorkflowRunner::function",
+      "communityId": 206,
+      "communityLabel": "WorkflowRunner area"
+    },
+    {
+      "symbolId": "src/components/WorkflowStatusBadge.jsx::WorkflowStatusBadge::function",
+      "communityId": 207,
+      "communityLabel": "WorkflowStatusBadge area"
+    },
+    {
+      "symbolId": "src/components/WorkflowVersionHistory.jsx::WorkflowVersionHistory::function",
+      "communityId": 208,
+      "communityLabel": "WorkflowVersionHistory area"
+    },
+    {
+      "symbolId": "src/components/panels/BrainTabsPanel.jsx::BrainTabsPanel::function",
+      "communityId": 209,
+      "communityLabel": "src/components/panels"
+    },
+    {
+      "symbolId": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "communityId": 210,
+      "communityLabel": "HubEditorPanel area"
+    },
+    {
+      "symbolId": "src/config/trustLadder.js::PROJECT_GATES::variable",
+      "communityId": 211,
+      "communityLabel": "src/config"
+    },
+    {
+      "symbolId": "src/config/trustLadder.js::PROMOTION_THRESHOLDS::variable",
+      "communityId": 212,
+      "communityLabel": "PROMOTION_THRESHOLDS area"
+    },
+    {
+      "symbolId": "src/config/trustLadder.js::REGRESSION_RULES::variable",
+      "communityId": 213,
+      "communityLabel": "REGRESSION_RULES area"
+    },
+    {
+      "symbolId": "src/config/trustLadder.js::TIERS::variable",
+      "communityId": 214,
+      "communityLabel": "TIERS area"
+    },
+    {
+      "symbolId": "src/config/trustLadder.js::TIER_LABELS::variable",
+      "communityId": 215,
+      "communityLabel": "TIER_LABELS area"
+    },
+    {
+      "symbolId": "src/contexts/UserContext.jsx::UserProvider::function",
+      "communityId": 216,
+      "communityLabel": "src/contexts"
+    },
+    {
+      "symbolId": "src/contexts/UserContext.jsx::useUser::function",
+      "communityId": 217,
+      "communityLabel": "useUser area"
+    },
+    {
+      "symbolId": "src/desktop-sync.js::desktopSync::variable",
+      "communityId": 218,
+      "communityLabel": "desktopSync area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::createNode::function",
+      "communityId": 219,
+      "communityLabel": "createNode area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getContextForStep::function",
+      "communityId": 220,
+      "communityLabel": "src/entityGraph.js"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getDependencies::function",
+      "communityId": 221,
+      "communityLabel": "getDependencies area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getDependents::function",
+      "communityId": 222,
+      "communityLabel": "getDependents area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getEntitiesByTag::function",
+      "communityId": 220,
+      "communityLabel": "src/entityGraph.js"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getLineage::function",
+      "communityId": 223,
+      "communityLabel": "getLineage area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getStepProvenance::function",
+      "communityId": 224,
+      "communityLabel": "getStepProvenance area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::getSuccessfulWorkflowPatterns::function",
+      "communityId": 225,
+      "communityLabel": "getSuccessfulWorkflowPatterns area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::linkNodes::function",
+      "communityId": 226,
+      "communityLabel": "linkNodes area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::propagateTags::function",
+      "communityId": 227,
+      "communityLabel": "propagateTags area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::pruneOrphans::function",
+      "communityId": 228,
+      "communityLabel": "pruneOrphans area"
+    },
+    {
+      "symbolId": "src/entityGraph.js::queryGraph::function",
+      "communityId": 220,
+      "communityLabel": "src/entityGraph.js"
+    },
+    {
+      "symbolId": "src/entityGraph.js::queryGraphWithLimit::function",
+      "communityId": 220,
+      "communityLabel": "src/entityGraph.js"
+    },
+    {
+      "symbolId": "src/entityGraph.js::realizeNode::function",
+      "communityId": 229,
+      "communityLabel": "realizeNode area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::ContractViolationError::class",
+      "communityId": 230,
+      "communityLabel": "ContractViolationError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::CycleDetectedError::class",
+      "communityId": 231,
+      "communityLabel": "CycleDetectedError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::StepExecutionError::class",
+      "communityId": 232,
+      "communityLabel": "StepExecutionError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::StepTimeoutError::class",
+      "communityId": 233,
+      "communityLabel": "StepTimeoutError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowError::class",
+      "communityId": 234,
+      "communityLabel": "WorkflowError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowLoadError::class",
+      "communityId": 235,
+      "communityLabel": "WorkflowLoadError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowNotFoundError::class",
+      "communityId": 236,
+      "communityLabel": "WorkflowNotFoundError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowParseError::class",
+      "communityId": 237,
+      "communityLabel": "WorkflowParseError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::WorkflowValidationError::class",
+      "communityId": 238,
+      "communityLabel": "WorkflowValidationError area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::buildExecutionGraph::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::evaluateCondition::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::executeParallelBranch::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::executeWorkflow::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::getNextSteps::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflow::function",
+      "communityId": 240,
+      "communityLabel": "loadWorkflow area"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::loadWorkflowEdges::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/genericWorkflowRunner.js::validateWorkflow::function",
+      "communityId": 239,
+      "communityLabel": "src/genericWorkflowRunner.js"
+    },
+    {
+      "symbolId": "src/hooks/useAI.js::useAI::function",
+      "communityId": 241,
+      "communityLabel": "src/hooks"
+    },
+    {
+      "symbolId": "src/hooks/useDataSync.js::useDataSync::function",
+      "communityId": 242,
+      "communityLabel": "useDataSync area"
+    },
+    {
+      "symbolId": "src/hooks/useFileCrud.js::useFileCrud::function",
+      "communityId": 243,
+      "communityLabel": "useFileCrud area"
+    },
+    {
+      "symbolId": "src/hooks/useMetadata.js::useMetadata::function",
+      "communityId": 244,
+      "communityLabel": "useMetadata area"
+    },
+    {
+      "symbolId": "src/hooks/useNotifications.js::useNotifications::function",
+      "communityId": 245,
+      "communityLabel": "useNotifications area"
+    },
+    {
+      "symbolId": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
+      "communityId": 246,
+      "communityLabel": "useProjectBootstrap area"
+    },
+    {
+      "symbolId": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
+      "communityId": 247,
+      "communityLabel": "useProjectLifecycle area"
+    },
+    {
+      "symbolId": "src/hooks/useSessionOps.js::useSessionOps::function",
+      "communityId": 248,
+      "communityLabel": "useSessionOps area"
+    },
+    {
+      "symbolId": "src/hooks/useStagingOps.js::useStagingOps::function",
+      "communityId": 249,
+      "communityLabel": "useStagingOps area"
+    },
+    {
+      "symbolId": "src/hooks/useTagOps.jsx::useTagOps::function",
+      "communityId": 250,
+      "communityLabel": "useTagOps area"
+    },
+    {
+      "symbolId": "src/hooks/useTaskOps.js::useTaskOps::function",
+      "communityId": 251,
+      "communityLabel": "useTaskOps area"
+    },
+    {
+      "symbolId": "src/integrations.js::PROVIDERS::variable",
+      "communityId": 252,
+      "communityLabel": "PROVIDERS area"
+    },
+    {
+      "symbolId": "src/integrations.js::addIntegration::function",
+      "communityId": 253,
+      "communityLabel": "addIntegration area"
+    },
+    {
+      "symbolId": "src/integrations.js::calendarBlockTime::function",
+      "communityId": 254,
+      "communityLabel": "calendarBlockTime area"
+    },
+    {
+      "symbolId": "src/integrations.js::calendarCreateEvent::function",
+      "communityId": 255,
+      "communityLabel": "calendarCreateEvent area"
+    },
+    {
+      "symbolId": "src/integrations.js::emailSendTaskUpdate::function",
+      "communityId": 256,
+      "communityLabel": "emailSendTaskUpdate area"
+    },
+    {
+      "symbolId": "src/integrations.js::getSyncLogs::function",
+      "communityId": 257,
+      "communityLabel": "getSyncLogs area"
+    },
+    {
+      "symbolId": "src/integrations.js::githubCreateIssue::function",
+      "communityId": 258,
+      "communityLabel": "githubCreateIssue area"
+    },
+    {
+      "symbolId": "src/integrations.js::githubLinkProject::function",
+      "communityId": 259,
+      "communityLabel": "githubLinkProject area"
+    },
+    {
+      "symbolId": "src/integrations.js::githubSyncRepos::function",
+      "communityId": 260,
+      "communityLabel": "githubSyncRepos area"
+    },
+    {
+      "symbolId": "src/integrations.js::listIntegrations::function",
+      "communityId": 261,
+      "communityLabel": "listIntegrations area"
+    },
+    {
+      "symbolId": "src/integrations.js::removeIntegration::function",
+      "communityId": 262,
+      "communityLabel": "removeIntegration area"
+    },
+    {
+      "symbolId": "src/memory.js::MEMORY_CATEGORIES::variable",
+      "communityId": 263,
+      "communityLabel": "MEMORY_CATEGORIES area"
+    },
+    {
+      "symbolId": "src/memory.js::MEMORY_SOURCES::variable",
+      "communityId": 264,
+      "communityLabel": "MEMORY_SOURCES area"
+    },
+    {
+      "symbolId": "src/memory.js::createMemory::function",
+      "communityId": 265,
+      "communityLabel": "createMemory area"
+    },
+    {
+      "symbolId": "src/memory.js::extractMemories::function",
+      "communityId": 266,
+      "communityLabel": "extractMemories area"
+    },
+    {
+      "symbolId": "src/memory.js::getMemoryContext::function",
+      "communityId": 267,
+      "communityLabel": "src/memory.js"
+    },
+    {
+      "symbolId": "src/memory.js::getMemoryInsights::function",
+      "communityId": 268,
+      "communityLabel": "getMemoryInsights area"
+    },
+    {
+      "symbolId": "src/memory.js::listMemories::function",
+      "communityId": 267,
+      "communityLabel": "src/memory.js"
+    },
+    {
+      "symbolId": "src/modeHelper.js::MODE_INFO::variable",
+      "communityId": 269,
+      "communityLabel": "MODE_INFO area"
+    },
+    {
+      "symbolId": "src/modeHelper.js::getBehavior::function",
+      "communityId": 270,
+      "communityLabel": "src/modeHelper.js"
+    },
+    {
+      "symbolId": "src/modeHelper.js::getMode::function",
+      "communityId": 271,
+      "communityLabel": "getMode area"
+    },
+    {
+      "symbolId": "src/modeHelper.js::shouldShow::function",
+      "communityId": 270,
+      "communityLabel": "src/modeHelper.js"
+    },
+    {
+      "symbolId": "src/pages/WorkflowsPage.jsx::WorkflowsPage::function",
+      "communityId": 272,
+      "communityLabel": "src/pages"
+    },
+    {
+      "symbolId": "src/relExplorer.js::NODE_COLORS::variable",
+      "communityId": 273,
+      "communityLabel": "NODE_COLORS area"
+    },
+    {
+      "symbolId": "src/relExplorer.js::getGraphData::function",
+      "communityId": 274,
+      "communityLabel": "src/relExplorer.js"
+    },
+    {
+      "symbolId": "src/relExplorer.js::getGraphStats::function",
+      "communityId": 275,
+      "communityLabel": "getGraphStats area"
+    },
+    {
+      "symbolId": "src/relExplorer.js::getVisualState::function",
+      "communityId": 274,
+      "communityLabel": "src/relExplorer.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::RETRIEVAL_TRACE::variable",
+      "communityId": 276,
+      "communityLabel": "RETRIEVAL_TRACE area"
+    },
+    {
+      "symbolId": "src/retrieval.js::analyzeIntent::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::getSubdirectories::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::l0VectorSearch::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::l1Explore::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::recursiveRetrieval::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/retrieval.js::retrieveContext::function",
+      "communityId": 277,
+      "communityLabel": "src/retrieval.js"
+    },
+    {
+      "symbolId": "src/smartDump.js::distillerDump::function",
+      "communityId": 278,
+      "communityLabel": "src/smartDump.js"
+    },
+    {
+      "symbolId": "src/smartDump.js::estimateCost::function",
+      "communityId": 278,
+      "communityLabel": "src/smartDump.js"
+    },
+    {
+      "symbolId": "src/smartDump.js::estimateTokens::function",
+      "communityId": 278,
+      "communityLabel": "src/smartDump.js"
+    },
+    {
+      "symbolId": "src/smartDump.js::getStandardFolderMappings::function",
+      "communityId": 279,
+      "communityLabel": "getStandardFolderMappings area"
+    },
+    {
+      "symbolId": "src/smartDump.js::preFlightEstimate::function",
+      "communityId": 278,
+      "communityLabel": "src/smartDump.js"
+    },
+    {
+      "symbolId": "src/smartDump.js::structuralDump::function",
+      "communityId": 279,
+      "communityLabel": "getStandardFolderMappings area"
+    },
+    {
+      "symbolId": "src/summaries.js::L0_PROMPT::variable",
+      "communityId": 280,
+      "communityLabel": "L0_PROMPT area"
+    },
+    {
+      "symbolId": "src/summaries.js::L1_PROMPT::variable",
+      "communityId": 281,
+      "communityLabel": "L1_PROMPT area"
+    },
+    {
+      "symbolId": "src/summaries.js::buildSummaryContext::function",
+      "communityId": 282,
+      "communityLabel": "buildSummaryContext area"
+    },
+    {
+      "symbolId": "src/summaries.js::checkSummaryStatus::function",
+      "communityId": 283,
+      "communityLabel": "checkSummaryStatus area"
+    },
+    {
+      "symbolId": "src/summaries.js::getProjectOverview::function",
+      "communityId": 284,
+      "communityLabel": "getProjectOverview area"
+    },
+    {
+      "symbolId": "src/summaries.js::storeSummaries::function",
+      "communityId": 285,
+      "communityLabel": "storeSummaries area"
+    },
+    {
+      "symbolId": "src/sync.js::sync::variable",
+      "communityId": 286,
+      "communityLabel": "sync area"
+    },
+    {
+      "symbolId": "src/synthesisWorker.js::analyzeContentComplexity::function",
+      "communityId": 287,
+      "communityLabel": "src/synthesisWorker.js"
+    },
+    {
+      "symbolId": "src/synthesisWorker.js::bulkApproveTrusted::function",
+      "communityId": 288,
+      "communityLabel": "bulkApproveTrusted area"
+    },
+    {
+      "symbolId": "src/synthesisWorker.js::dismissLowImportance::function",
+      "communityId": 289,
+      "communityLabel": "dismissLowImportance area"
+    },
+    {
+      "symbolId": "src/synthesisWorker.js::getPendingCount::function",
+      "communityId": 290,
+      "communityLabel": "getPendingCount area"
+    },
+    {
+      "symbolId": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "communityId": 287,
+      "communityLabel": "src/synthesisWorker.js"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::TYPE_TEMPORAL::variable",
+      "communityId": 291,
+      "communityLabel": "TYPE_TEMPORAL area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::checkConflicts::function",
+      "communityId": 292,
+      "communityLabel": "src/temporalGovernance.js"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::detectRuleConflicts::function",
+      "communityId": 292,
+      "communityLabel": "src/temporalGovernance.js"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::flagStaleEntities::function",
+      "communityId": 293,
+      "communityLabel": "flagStaleEntities area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::getStaleEntities::function",
+      "communityId": 294,
+      "communityLabel": "getStaleEntities area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::isEternal::function",
+      "communityId": 295,
+      "communityLabel": "isEternal area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::isTimeSensitive::function",
+      "communityId": 296,
+      "communityLabel": "isTimeSensitive area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::queryWithTemporal::function",
+      "communityId": 297,
+      "communityLabel": "queryWithTemporal area"
+    },
+    {
+      "symbolId": "src/temporalGovernance.js::setTemporalBounds::function",
+      "communityId": 298,
+      "communityLabel": "setTemporalBounds area"
+    },
+    {
+      "symbolId": "src/uri.js::agentURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::compareURIs::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::contentHash::function",
+      "communityId": 301,
+      "communityLabel": "contentHash area"
+    },
+    {
+      "symbolId": "src/uri.js::contextURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::extractURIs::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::fileToURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::fileURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::generateURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::getParentURI::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::goalURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::ideaURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::isValidURI::function",
+      "communityId": 302,
+      "communityLabel": "isValidURI area"
+    },
+    {
+      "symbolId": "src/uri.js::parseURI::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::projectToURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::projectURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::renderURIs::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::resolveLabel::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::stagingURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::taskURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/uri.js::uriToNavigation::function",
+      "communityId": 300,
+      "communityLabel": "parseURI area"
+    },
+    {
+      "symbolId": "src/uri.js::workflowURI::function",
+      "communityId": 299,
+      "communityLabel": "src/uri.js"
+    },
+    {
+      "symbolId": "src/utils/constants.js::BREAKPOINTS::variable",
+      "communityId": 303,
+      "communityLabel": "src/utils"
+    },
+    {
+      "symbolId": "src/utils/constants.js::BUIDL_PHASES::variable",
+      "communityId": 304,
+      "communityLabel": "BUIDL_PHASES area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::BUIDL_VERSION::variable",
+      "communityId": 305,
+      "communityLabel": "BUIDL_VERSION area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::C::variable",
+      "communityId": 306,
+      "communityLabel": "C area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::ITEM_TAGS::variable",
+      "communityId": 307,
+      "communityLabel": "ITEM_TAGS area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::REVIEW_STATUSES::variable",
+      "communityId": 308,
+      "communityLabel": "REVIEW_STATUSES area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::S::variable",
+      "communityId": 309,
+      "communityLabel": "S area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::STANDARD_FOLDERS::variable",
+      "communityId": 310,
+      "communityLabel": "STANDARD_FOLDERS area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::STANDARD_FOLDER_IDS::variable",
+      "communityId": 311,
+      "communityLabel": "STANDARD_FOLDER_IDS area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::STATUS_MAP::variable",
+      "communityId": 312,
+      "communityLabel": "STATUS_MAP area"
+    },
+    {
+      "symbolId": "src/utils/constants.js::THAILAND_TARGET::variable",
+      "communityId": 313,
+      "communityLabel": "THAILAND_TARGET area"
+    },
+    {
+      "symbolId": "src/utils/fileHandlers.js::buildZipExport::variable",
+      "communityId": 314,
+      "communityLabel": "buildZipExport area"
+    },
+    {
+      "symbolId": "src/utils/fileHandlers.js::formatFileSize::variable",
+      "communityId": 315,
+      "communityLabel": "formatFileSize area"
+    },
+    {
+      "symbolId": "src/utils/fileHandlers.js::getFileType::variable",
+      "communityId": 316,
+      "communityLabel": "getFileType area"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::FRAMEWORKS::variable",
+      "communityId": 317,
+      "communityLabel": "FRAMEWORKS area"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::TEMPLATE_TO_FRAMEWORK::variable",
+      "communityId": 318,
+      "communityLabel": "TEMPLATE_TO_FRAMEWORK area"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::buildTemplateConfig::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getFirstPhase::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getFramework::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getFrameworkKeys::function",
+      "communityId": 320,
+      "communityLabel": "getFrameworkKeys area"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getNextPhase::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseConfig::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getPhaseFiles::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/frameworkRegistry.js::getWizardSteps::function",
+      "communityId": 319,
+      "communityLabel": "src/utils/frameworkRegistry.js"
+    },
+    {
+      "symbolId": "src/utils/projectFactory.js::calcHealth::variable",
+      "communityId": 321,
+      "communityLabel": "calcHealth area"
+    },
+    {
+      "symbolId": "src/utils/projectFactory.js::makeDefaultFiles::variable",
+      "communityId": 322,
+      "communityLabel": "makeDefaultFiles area"
+    },
+    {
+      "symbolId": "src/utils/projectFactory.js::makeManifest::variable",
+      "communityId": 323,
+      "communityLabel": "makeManifest area"
+    },
+    {
+      "symbolId": "src/utils/projectFactory.js::makeProject::variable",
+      "communityId": 324,
+      "communityLabel": "makeProject area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::FRAMEWORKS::variable",
+      "communityId": 325,
+      "communityLabel": "src/utils (2)"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::REL_RELATIONS::variable",
+      "communityId": 326,
+      "communityLabel": "REL_RELATIONS area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::REL_TYPES::variable",
+      "communityId": 327,
+      "communityLabel": "REL_TYPES area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::URI_PREFIX::variable",
+      "communityId": 328,
+      "communityLabel": "URI_PREFIX area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::getFrameworkLabel::function",
+      "communityId": 329,
+      "communityLabel": "getFrameworkLabel area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::getPhasesForFramework::function",
+      "communityId": 330,
+      "communityLabel": "getPhasesForFramework area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::getTypeConfig::function",
+      "communityId": 331,
+      "communityLabel": "getTypeConfig area"
+    },
+    {
+      "symbolId": "src/utils/relRegistry.js::makeUri::function",
+      "communityId": 332,
+      "communityLabel": "makeUri area"
+    },
+    {
+      "symbolId": "src/utils/renderers.js::parseTasks::variable",
+      "communityId": 333,
+      "communityLabel": "parseTasks area"
+    },
+    {
+      "symbolId": "src/utils/renderers.js::renderMd::variable",
+      "communityId": 334,
+      "communityLabel": "renderMd area"
+    },
+    {
+      "symbolId": "src/utils/sanitize.js::sanitizeHtml::function",
+      "communityId": 335,
+      "communityLabel": "sanitizeHtml area"
+    },
+    {
+      "symbolId": "src/utils/sanitize.js::sanitizeSvg::function",
+      "communityId": 336,
+      "communityLabel": "sanitizeSvg area"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::generateEmbedding::function",
+      "communityId": 337,
+      "communityLabel": "src/vectorSearch.js"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::getEmbeddingStatus::function",
+      "communityId": 338,
+      "communityLabel": "getEmbeddingStatus area"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::hybridSearch::function",
+      "communityId": 339,
+      "communityLabel": "semanticSearch area"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::isVectorEnabled::function",
+      "communityId": 340,
+      "communityLabel": "isVectorEnabled area"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::semanticSearch::function",
+      "communityId": 339,
+      "communityLabel": "semanticSearch area"
+    },
+    {
+      "symbolId": "src/vectorSearch.js::storeEmbedding::function",
+      "communityId": 337,
+      "communityLabel": "src/vectorSearch.js"
+    },
+    {
+      "symbolId": "src/workflowLearning.js::PATTERN_TYPES::variable",
+      "communityId": 341,
+      "communityLabel": "PATTERN_TYPES area"
+    },
+    {
+      "symbolId": "src/workflowLearning.js::applySuggestion::function",
+      "communityId": 342,
+      "communityLabel": "applySuggestion area"
+    },
+    {
+      "symbolId": "src/workflowLearning.js::canAnalyzePatterns::function",
+      "communityId": 343,
+      "communityLabel": "canAnalyzePatterns area"
+    },
+    {
+      "symbolId": "src/workflowLearning.js::getWorkflowInsights::function",
+      "communityId": 344,
+      "communityLabel": "getWorkflowInsights area"
+    },
+    {
+      "symbolId": "src/workflows.js::executeStep::function",
+      "communityId": 345,
+      "communityLabel": "src/workflows.js"
+    },
+    {
+      "symbolId": "src/workflows.js::formatExecutionLog::function",
+      "communityId": 346,
+      "communityLabel": "formatExecutionLog area"
+    },
+    {
+      "symbolId": "src/workflows.js::getNextStep::function",
+      "communityId": 345,
+      "communityLabel": "src/workflows.js"
+    },
+    {
+      "symbolId": "src/workflows.js::getProgress::function",
+      "communityId": 347,
+      "communityLabel": "getProgress area"
+    },
+    {
+      "symbolId": "src/workflows.js::onTaskComplete::function",
+      "communityId": 345,
+      "communityLabel": "src/workflows.js"
+    },
+    {
+      "symbolId": "src/workflows.js::resumeWorkflow::function",
+      "communityId": 345,
+      "communityLabel": "src/workflows.js"
+    },
+    {
+      "symbolId": "src/workflows.js::seedSystemWorkflows::function",
+      "communityId": 348,
+      "communityLabel": "seedSystemWorkflows area"
+    },
+    {
+      "symbolId": "src/workflows.js::startWorkflow::function",
+      "communityId": 345,
+      "communityLabel": "src/workflows.js"
+    }
+  ],
+  "godNodes": [],
+  "edgeQuality": "mixed",
+  "crossClusterEdges": 1
+}

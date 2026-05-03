@@ -93,6 +93,8 @@ These are the only living documentation files that matter:
 | `REF_DOCS/REL_DICTIONARY_V3.md` | REL entity model and domains |
 | `REF_DOCS/DEVELOPER_GUIDE_V3.md` | Run, migrate, test, release procedures |
 | `REF_DOCS/TICKETLIST_V3.md` | Current deferred backlog (X1) |
+| `REF_DOCS/CTXO_AUDIT_SUMMARY.md` | Codebase health and symbol importance |
+| `CODE_ATLAS.md` | Feature-to-implementation mapping (living dictionary) |
 | `.planning/SESSION.md` | Last session summary (1-liner, crash-safe) |
 | `.planning/PAIN_LOG.md` | Observations, failures, known issues (append-only) |
 | `.planning/CHRONOLOGICAL.md` | Full session history (append-only) |
@@ -318,6 +320,21 @@ To adjust: edit user settings, or change `DEFAULT_SETTINGS.daily_cost_cap_usd` i
 | Duplicate entities appear | Dedup thresholds too high or data mismatch | Verify `deduplication_log`; adjust `dedup_window_days` or similarity thresholds in code |
 | Cost cap exceeded unexpectedly | `estimated_cost_usd` per chunk $0.002 but actual provider cost higher | Lower batch size; reassess provider choice; update cost model |
 | Contradictions not flagged | Contradiction detection disabled in settings | Toggle `enable_contradiction_detection` |
+
+---
+
+## Utility Scripts Organization (X1-18)
+
+All command-line utilities and maintenance scripts are centralized under `scripts/`:
+
+| Directory | Purpose |
+|-----------|---------|
+| `scripts/db/` | Database inspection, validation, cleanup, and query utilities |
+| `scripts/maintenance/` | Project bootstrapping, backfills, migrations, seeding |
+| `scripts/dev/` | Development and test utilities (`check-*`, `test-*.js`) |
+| `scripts/checks/` | Health/status checks and token retrieval |
+
+This replaces scattered one-off scripts previously found at the repository root. Runtime artifacts (`logs/`, `*.pid`, `session-token.txt`, `the-brain.db`) are gitignored and cleaned periodically.
 
 ---
 

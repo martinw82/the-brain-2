@@ -1,0 +1,72 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 57,
+      "symbolId": "api/_lib/handlers/notes.js::handleNotes::function"
+    }
+  ],
+  "contentHash": "3cf66e728cc60edc472bc9e988eca8cf70c7fd1d91a92751a251abe1f996c165",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/notes.js::handleNotes::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/notes.js::calculateRelevanceScore::function"
+    },
+    {
+      "from": "api/_lib/handlers/notes.js::handleNotes::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/notes.js::findRelatedEntities::function"
+    },
+    {
+      "from": "api/_lib/handlers/notes.js::handleNotes::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/notes.js::findRelatedEntities::function"
+    }
+  ],
+  "file": "api/_lib/handlers/notes.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    },
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T07:38:48+08:00",
+      "hash": "a9b4162eb781110c777c655daaaf54ec5a70f707",
+      "kind": "commit",
+      "message": "feat(S1-04-T1): enhance auto-link engine with Task search and new endpoints"
+    },
+    {
+      "date": "2026-04-22T07:06:21+08:00",
+      "hash": "120159ac1fd92b3301ddd99a61cc66ba937c4e06",
+      "kind": "commit",
+      "message": "feat(s1-01): implement Hybrid Dump Parser with TDD"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 297,
+      "endOffset": 8903,
+      "kind": "function",
+      "name": "handleNotes",
+      "startLine": 3,
+      "startOffset": 117,
+      "symbolId": "api/_lib/handlers/notes.js::handleNotes::function"
+    }
+  ]
+}

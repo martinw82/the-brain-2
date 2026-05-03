@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "9331266469f110bafe3010a25fe9195c2d12a813857614da572262386fd1b312",
+  "contentHash": "03c18ec7c4d96edb418ead704e962d89b9186d54e34b545d4ed5f7050a17011d",
   "edges": [],
   "file": "scripts/restore.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-15T01:01:55+00:00",
       "hash": "301f37d12e65362b9e76f0a8e363c533a2c9a8c2",
@@ -12,6 +18,6 @@
       "message": "Fix: React rendering crash and build script for Node 24 compatibility"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

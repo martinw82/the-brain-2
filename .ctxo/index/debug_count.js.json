@@ -6,12 +6,18 @@
   "file": "debug_count.js",
   "intent": [
     {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
       "kind": "commit",
       "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768866,
   "symbols": []
 }

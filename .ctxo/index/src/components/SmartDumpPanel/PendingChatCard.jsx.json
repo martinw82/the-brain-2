@@ -1,0 +1,63 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 18,
+      "symbolId": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function"
+    }
+  ],
+  "contentHash": "01c1cf9dcb97b5adea47ea4fb35f0c7d3e5f25aaf83f4064bb84d932f4d75eaa",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/PendingChatCard.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 249,
+      "endOffset": 7944,
+      "kind": "function",
+      "name": "PendingChatCard",
+      "startLine": 11,
+      "startOffset": 359,
+      "symbolId": "src/components/SmartDumpPanel/PendingChatCard.jsx::PendingChatCard::function"
+    }
+  ]
+}

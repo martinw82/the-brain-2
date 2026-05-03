@@ -1,0 +1,81 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/synthesisLogger.js::logSynthesisAttempt::function"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/utils/synthesisLogger.js::getRecentLogs::function"
+    },
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/utils/synthesisLogger.js::tailLogs::function"
+    }
+  ],
+  "contentHash": "23e511c60b33a36887c1c3c0f1a5f0e9d643d155baa86a63752399e77e5b0f44",
+  "edges": [
+    {
+      "from": "src/utils/synthesisLogger.js::tailLogs::function",
+      "kind": "calls",
+      "to": "src/utils/synthesisLogger.js::getRecentLogs::function"
+    },
+    {
+      "from": "src/utils/synthesisLogger.js::tailLogs::function",
+      "kind": "calls",
+      "to": "src/utils/synthesisLogger.js::getRecentLogs::function"
+    }
+  ],
+  "file": "src/utils/synthesisLogger.js",
+  "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-27T23:47:06+08:00",
+      "hash": "a04a4eba9259a2ce3a923234f3fec90598bcc8b0",
+      "kind": "commit",
+      "message": "[S2-02] Optimize FREE_CASCADE order: prioritize high-output providers"
+    },
+    {
+      "date": "2026-04-27T22:48:22+08:00",
+      "hash": "13d29e266530309d183daf865afa66c301f3e6bd",
+      "kind": "commit",
+      "message": "[S2-02] Add file-based logging for synthesis LLM attempts"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": [
+    {
+      "endLine": 36,
+      "endOffset": 1144,
+      "kind": "function",
+      "name": "logSynthesisAttempt",
+      "startLine": 24,
+      "startOffset": 771,
+      "symbolId": "src/utils/synthesisLogger.js::logSynthesisAttempt::function"
+    },
+    {
+      "endLine": 50,
+      "endOffset": 1520,
+      "kind": "function",
+      "name": "getRecentLogs",
+      "startLine": 42,
+      "startOffset": 1260,
+      "symbolId": "src/utils/synthesisLogger.js::getRecentLogs::function"
+    },
+    {
+      "endLine": 73,
+      "endOffset": 2248,
+      "kind": "function",
+      "name": "tailLogs",
+      "startLine": 56,
+      "startOffset": 1654,
+      "symbolId": "src/utils/synthesisLogger.js::tailLogs::function"
+    }
+  ]
+}

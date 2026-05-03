@@ -1,0 +1,114 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function"
+    }
+  ],
+  "contentHash": "ffa3d1f38ce3bb229061f8a8a3a1d059398214b0d8985ff48d85f442b7735d34",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/hooks/useInterval.ts::useInterval::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/CaptureTab.tsx::CaptureTab::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/QueuedTab.tsx::QueuedTab::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/ReviewTab.tsx::ReviewTab::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/PendingChatCard.tsx::PendingChatCard::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/EntityApprovalCard.tsx::EntityApprovalCard::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/CaptureTab.tsx::CaptureTab::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/QueuedTab.tsx::QueuedTab::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/ReviewTab.tsx::ReviewTab::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
+      "kind": "commit",
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 105,
+      "endOffset": 3292,
+      "kind": "function",
+      "name": "SmartDumpPanel",
+      "startLine": 10,
+      "startOffset": 501,
+      "symbolId": "src/components/SmartDumpPanel.jsx::SmartDumpPanel::function"
+    }
+  ]
+}

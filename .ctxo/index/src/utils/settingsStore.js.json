@@ -1,0 +1,44 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "4934eb3e14b847050839685d88f95276ff5071ae6f5ecad7065637d191ea5fb9",
+  "edges": [
+    {
+      "from": "src/utils/settingsStore.js::settingsStore::variable",
+      "kind": "imports",
+      "to": "src/cache.ts::cache::function"
+    },
+    {
+      "from": "src/utils/settingsStore.js::settingsStore::variable",
+      "kind": "imports",
+      "to": "src/api.ts::smartDumpSettings::function"
+    }
+  ],
+  "file": "src/utils/settingsStore.js",
+  "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": [
+    {
+      "endLine": 45,
+      "endOffset": 1352,
+      "kind": "variable",
+      "name": "settingsStore",
+      "startLine": 9,
+      "startOffset": 264,
+      "symbolId": "src/utils/settingsStore.js::settingsStore::variable"
+    }
+  ]
+}

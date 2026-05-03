@@ -10,11 +10,11 @@
       "symbolId": "api/_lib/relTracking.js::applyFileMetadata::function"
     },
     {
-      "cyclomatic": 2,
+      "cyclomatic": 15,
       "symbolId": "api/_lib/relTracking.js::ensureFileEntity::function"
     }
   ],
-  "contentHash": "a54ba0a14b429a21f315a63e3b68ab51579cd2582036f5f4cd659ddd956e4d59",
+  "contentHash": "88bfe6f06947c9d71bb09493432ec8d847abdd5b334b985d8d5ef9e170229004",
   "edges": [
     {
       "from": "api/_lib/relTracking.js::registerOutputFiles::function",
@@ -30,10 +30,26 @@
       "from": "api/_lib/relTracking.js::ensureFileEntity::function",
       "kind": "calls",
       "to": "api/_lib/relTracking.js::inferAutoTags::function"
+    },
+    {
+      "from": "api/_lib/relTracking.js::ensureFileEntity::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.js::parseRelFrontmatter::function"
+    },
+    {
+      "from": "api/_lib/relTracking.js::ensureFileEntity::function",
+      "kind": "calls",
+      "to": "api/_lib/relTracking.js::extractRelations::function"
     }
   ],
   "file": "api/_lib/relTracking.js",
   "intent": [
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
     {
       "date": "2026-04-06T21:27:14+01:00",
       "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
@@ -53,7 +69,7 @@
       "message": "feat: Spine PoC Implementation - Steps 1-10 Complete - Database schema update (content_type, storage_ref columns) - Shared REL tracking utility (relTracking.js) - Refactored agent execution with REL integration - Output path resolution with template variables - Enhanced worker result handling with file processing - Trust gate pause/resume implementation - Trust approval handler wiring - TrustApprovalPanel UI with output file display - Pipeline templates with namespaced paths - Build verification passed"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
       "endLine": 77,
@@ -74,12 +90,12 @@
       "symbolId": "api/_lib/relTracking.js::applyFileMetadata::function"
     },
     {
-      "endLine": 235,
-      "endOffset": 8235,
+      "endLine": 315,
+      "endOffset": 11018,
       "kind": "function",
       "name": "ensureFileEntity",
-      "startLine": 193,
-      "startOffset": 6819,
+      "startLine": 234,
+      "startOffset": 8069,
       "symbolId": "api/_lib/relTracking.js::ensureFileEntity::function"
     }
   ]

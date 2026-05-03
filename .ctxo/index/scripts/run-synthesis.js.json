@@ -1,0 +1,28 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "d2af0895840ccd727f338321b27517101c857c92678760406ed75e6786258bb7",
+  "edges": [
+    {
+      "from": "scripts/run-synthesis.js::run-synthesis::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    },
+    {
+      "from": "scripts/run-synthesis.js::run-synthesis::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::cascadeLLMCall::function"
+    }
+  ],
+  "file": "scripts/run-synthesis.js",
+  "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

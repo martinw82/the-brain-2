@@ -1,36 +1,42 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "60626aaa68f1bcd34454e5665c5abb5a22c43f41684912a24308dc9be9bf1b6e",
+  "contentHash": "df2e28929978c81804075a1072f37588165718b9ff31ffebb672e6d2573f3c28",
   "edges": [
     {
       "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
       "kind": "imports",
-      "to": "modeHelper.ts::getMode::function"
+      "to": "src/modeHelper.ts::getMode::function"
     },
     {
       "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
       "kind": "imports",
-      "to": "modeHelper.ts::getBehavior::function"
+      "to": "src/modeHelper.ts::getBehavior::function"
     },
     {
       "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
       "kind": "imports",
-      "to": "modeHelper.ts::shouldShow::function"
+      "to": "src/modeHelper.ts::shouldShow::function"
     },
     {
       "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
       "kind": "imports",
-      "to": "modeHelper.ts::MODE_INFO::variable"
+      "to": "src/modeHelper.ts::MODE_INFO::variable"
     },
     {
       "from": "src/utils/modeHelper.test.js::modeHelper.test::variable",
       "kind": "imports",
-      "to": "modeHelper.ts::MODE_MATRIX::variable"
+      "to": "src/modeHelper.ts::MODE_MATRIX::variable"
     }
   ],
   "file": "src/utils/modeHelper.test.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -38,6 +44,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": []
 }

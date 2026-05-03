@@ -1,0 +1,41 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "9dd40eb1ec29cdf08e2e5bfd19d082b3486673a313322de30d1dd8eb1dd76542",
+  "edges": [
+    {
+      "from": "src/deduplication.test.js::deduplication.test::variable",
+      "kind": "imports",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    }
+  ],
+  "file": "src/deduplication.test.js",
+  "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    },
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": []
+}

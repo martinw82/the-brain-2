@@ -6,7 +6,7 @@
       "symbolId": "src/hooks/useAI.js::useAI::function"
     }
   ],
-  "contentHash": "532852bf04aa5cbfec2eb421392daef5be8751eaffb897224f9a997a2ded60a1",
+  "contentHash": "5e23c2f4baaedf2bbd4c94a77b29215fdb0fe7682a5794e599f3ee05e1cf73eb",
   "edges": [
     {
       "from": "src/hooks/useAI.js::useAI::function",
@@ -21,7 +21,7 @@
     {
       "from": "src/hooks/useAI.js::useAI::function",
       "kind": "imports",
-      "to": "src/utils/constants.ts::THAILAND_TARGET::variable"
+      "to": "src/utils/constants.ts::REVENUE_TARGET::variable"
     },
     {
       "from": "src/hooks/useAI.js::useAI::function",
@@ -31,7 +31,7 @@
     {
       "from": "src/hooks/useAI.js::useAI::function",
       "kind": "uses",
-      "to": "src/utils/constants.ts::THAILAND_TARGET::variable"
+      "to": "src/utils/constants.ts::REVENUE_TARGET::variable"
     },
     {
       "from": "src/hooks/useAI.js::useAI::function",
@@ -41,6 +41,12 @@
   ],
   "file": "src/hooks/useAI.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
     {
       "date": "2026-03-25T08:13:59+00:00",
       "hash": "f945fb494978140055a751f304299a80ccc02f13",
@@ -66,15 +72,15 @@
       "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
       "endLine": 139,
-      "endOffset": 4556,
+      "endOffset": 4546,
       "kind": "function",
       "name": "useAI",
       "startLine": 7,
-      "startOffset": 247,
+      "startOffset": 246,
       "symbolId": "src/hooks/useAI.js::useAI::function"
     }
   ]

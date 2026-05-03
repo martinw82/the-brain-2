@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/components/MainNavigation.jsx::MainNavigation::function"
+    }
+  ],
+  "contentHash": "0feded35bc07abf439522d2835ae9dd3a332d5c445df741834790c98245b4df5",
+  "edges": [
+    {
+      "from": "src/components/MainNavigation.jsx::MainNavigation::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/MainNavigation.jsx::MainNavigation::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/MainNavigation.jsx::MainNavigation::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/MainNavigation.jsx::MainNavigation::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/MainNavigation.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
+      "kind": "commit",
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 75,
+      "endOffset": 2332,
+      "kind": "function",
+      "name": "MainNavigation",
+      "startLine": 11,
+      "startOffset": 369,
+      "symbolId": "src/components/MainNavigation.jsx::MainNavigation::function"
+    }
+  ]
+}

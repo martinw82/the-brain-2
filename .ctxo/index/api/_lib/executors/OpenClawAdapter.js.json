@@ -10,7 +10,7 @@
       "symbolId": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter._executeViaHttpPost::method"
     }
   ],
-  "contentHash": "f4ccde28d97ac04a7ef92494cbbea997f5d96a48cdd8cc19411c29d75ef6d964",
+  "contentHash": "66fed0ff8a55706793755b71aa01342652b5aabfb3061c0342bc55239a7289f2",
   "edges": [
     {
       "from": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter.execute::method",
@@ -20,6 +20,12 @@
   ],
   "file": "api/_lib/executors/OpenClawAdapter.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-04-04T16:02:50+01:00",
       "hash": "222f209ec30cf11844381fad3e2fe62a5828e6e6",
@@ -51,11 +57,11 @@
       "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768863,
   "symbols": [
     {
-      "endLine": 135,
-      "endOffset": 4246,
+      "endLine": 141,
+      "endOffset": 4313,
       "kind": "class",
       "name": "OpenClawAdapter",
       "startLine": 18,
@@ -72,8 +78,8 @@
       "symbolId": "api/_lib/executors/OpenClawAdapter.js::OpenClawAdapter.execute::method"
     },
     {
-      "endLine": 134,
-      "endOffset": 4244,
+      "endLine": 140,
+      "endOffset": 4311,
       "kind": "method",
       "name": "OpenClawAdapter._executeViaHttpPost",
       "startLine": 65,

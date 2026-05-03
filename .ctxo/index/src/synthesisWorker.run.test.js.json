@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "bd93f6d952a63e4e3fd616be9ccd10d3a466095c8e14e3fa7f04fbbcbb2cb0bc",
+  "edges": [
+    {
+      "from": "src/synthesisWorker.run.test.js::synthesisWorker.run.test::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    },
+    {
+      "from": "src/synthesisWorker.run.test.js::synthesisWorker.run.test::variable",
+      "kind": "imports",
+      "to": "src/lib/settings.ts::getSettings::function"
+    },
+    {
+      "from": "src/synthesisWorker.run.test.js::synthesisWorker.run.test::variable",
+      "kind": "imports",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    }
+  ],
+  "file": "src/synthesisWorker.run.test.js",
+  "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": []
+}

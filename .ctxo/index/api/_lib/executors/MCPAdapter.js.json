@@ -27,7 +27,7 @@
       "message": "fix: Vercel deployment - fix TypeScript errors, consolidate API endpoints, move libs to _lib/"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768863,
   "symbols": [
     {
       "endLine": 168,

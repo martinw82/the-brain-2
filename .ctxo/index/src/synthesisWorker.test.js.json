@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "2ff9041455b85b9db0d4e46a723406898dd31dcb0a13d36d363bdaf0bdd567c2",
+  "edges": [
+    {
+      "from": "src/synthesisWorker.test.js::synthesisWorker.test::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::generateL1FromChunkSummaries::function"
+    },
+    {
+      "from": "src/synthesisWorker.test.js::synthesisWorker.test::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::generateL2Insights::function"
+    },
+    {
+      "from": "src/synthesisWorker.test.js::synthesisWorker.test::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::mergeCrossChunkDuplicates::function"
+    },
+    {
+      "from": "src/synthesisWorker.test.js::synthesisWorker.test::variable",
+      "kind": "imports",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    },
+    {
+      "from": "src/synthesisWorker.test.js::synthesisWorker.test::variable",
+      "kind": "imports",
+      "to": "src/contradictionResolver.ts::ContradictionResolver::class"
+    }
+  ],
+  "file": "src/synthesisWorker.test.js",
+  "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": []
+}

@@ -1,0 +1,62 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "api/_lib/handlers/contradictions.js::handleEntityContradictions::function"
+    },
+    {
+      "cyclomatic": 14,
+      "symbolId": "api/_lib/handlers/contradictions.js::handleResolveContradiction::function"
+    }
+  ],
+  "contentHash": "a1fb218e93d9f073f426617ef5e6adf01c17f9147df5cf6b0b18f8c2e5a7b577",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/contradictions.js::handleEntityContradictions::function",
+      "kind": "imports",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    },
+    {
+      "from": "api/_lib/handlers/contradictions.js::handleResolveContradiction::function",
+      "kind": "uses",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    }
+  ],
+  "file": "api/_lib/handlers/contradictions.js",
+  "intent": [
+    {
+      "date": "2026-04-29T06:36:25+08:00",
+      "hash": "9307ab930702bb8892119e1182ecde9c3dbafe0c",
+      "kind": "commit",
+      "message": "chore: finalize S2-07 admin tooling and reliability fixes"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 18,
+      "endOffset": 754,
+      "kind": "function",
+      "name": "handleEntityContradictions",
+      "startLine": 6,
+      "startOffset": 269,
+      "symbolId": "api/_lib/handlers/contradictions.js::handleEntityContradictions::function"
+    },
+    {
+      "endLine": 103,
+      "endOffset": 3792,
+      "kind": "function",
+      "name": "handleResolveContradiction",
+      "startLine": 21,
+      "startOffset": 832,
+      "symbolId": "api/_lib/handlers/contradictions.js::handleResolveContradiction::function"
+    }
+  ]
+}

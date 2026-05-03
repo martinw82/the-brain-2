@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 151,
+      "cyclomatic": 166,
       "symbolId": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function"
     }
   ],
-  "contentHash": "bd5088916742c8cc1c6873d9bad363f1eb237e601253783f5ded15cb1fc98fbc",
+  "contentHash": "f205133081ed166fda3a99edda0a314bd47668c05f16ac1c056515df4a033514",
   "edges": [
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
@@ -56,6 +62,11 @@
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
       "kind": "imports",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
       "to": "src/components/FileTreeInline.tsx::FileTreeInline::class"
     },
     {
@@ -131,6 +142,16 @@
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
       "kind": "imports",
+      "to": "src/components/BulkActionBar.tsx::BulkActionBar::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel.tsx::SmartDumpPanel::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "imports",
       "to": "src/api.ts::projects::function"
     },
     {
@@ -162,6 +183,16 @@
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
       "kind": "calls",
       "to": "src/utils/renderers.ts::renderMd::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
     },
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
@@ -271,7 +302,22 @@
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
       "kind": "uses",
+      "to": "src/components/BulkActionBar.tsx::BulkActionBar::class"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
       "to": "src/utils/constants.ts::REVIEW_STATUSES::variable"
+    },
+    {
+      "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel.tsx::SmartDumpPanel::class"
     },
     {
       "from": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function",
@@ -311,6 +357,66 @@
   ],
   "file": "src/components/panels/HubEditorPanel.jsx",
   "intent": [
+    {
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
+      "kind": "commit",
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
+    },
+    {
+      "date": "2026-04-26T02:46:27+08:00",
+      "hash": "ec3c9dd97cf8492e4fa28f1b65c9edd8210ed0ae",
+      "kind": "commit",
+      "message": "[U1-04-19] Alignment to Anchor+Contract: yes — Standardize entity URI builders: add entityURI/areaURI to uri.js, replace duplicate builders and hardcoded URIs in useTagOps, QuickTagRow, BrainTabsPanel, HubEditorPanel; docs updated; build passes"
+    },
+    {
+      "date": "2026-04-26T01:23:57+08:00",
+      "hash": "6fa35ab920c507bd2201e752b90600a9a046ec5e",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Add review item checkboxes and document local server startup"
+    },
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    },
+    {
+      "date": "2026-04-25T21:27:48+08:00",
+      "hash": "a7099b34dc2c24d5c90477ff21388a72d7039350",
+      "kind": "commit",
+      "message": "[U1-04-27] Alignment to Anchor+Contract: yes — Clarify Staging vs Review separation with explanatory UI text"
+    },
+    {
+      "date": "2026-04-25T21:22:33+08:00",
+      "hash": "bcb417d225e4618215671c531958fd571ba37f79",
+      "kind": "commit",
+      "message": "[U1-04-26] Fix: undefined 'comments' in HubEditorPanel — add to ctx destructuring"
+    },
+    {
+      "date": "2026-04-25T21:16:59+08:00",
+      "hash": "3905732c6cd737d6ab823b47caec6129f8664e5b",
+      "kind": "commit",
+      "message": "[U1-04-26] Alignment to Anchor+Contract: yes — Add file upload button to Hub Editor file tree"
+    },
+    {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
+    {
+      "date": "2026-04-25T20:12:05+08:00",
+      "hash": "cceae981ba432f860835200f52444036d90981f8",
+      "kind": "commit",
+      "message": "[U1-04-22] Alignment to Anchor+Contract: yes — Fix tag input Enter key and clear-on-navigate behavior in Hub Editor"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -366,15 +472,15 @@
       "message": "refactor: extract HubEditorPanel component (Step C1, -1308 lines)"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 1442,
-      "endOffset": 49161,
+      "endLine": 1761,
+      "endOffset": 61481,
       "kind": "function",
       "name": "HubEditorPanel",
-      "startLine": 52,
-      "startOffset": 1768,
+      "startLine": 57,
+      "startOffset": 1924,
       "symbolId": "src/components/panels/HubEditorPanel.jsx::HubEditorPanel::function"
     }
   ]

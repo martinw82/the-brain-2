@@ -1,36 +1,48 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "be4628f59a5c780797433325c3237a9ce0b54abad9b9a4f1a492b9e8d49c7285",
+  "contentHash": "defe5d0783bd25dd1edb7a056f5fa704c98870100c37fdf69442992ef115556e",
   "edges": [
     {
       "from": "src/utils/constants.test.js::constants.test::variable",
       "kind": "imports",
-      "to": "utils/constants.ts::C::class"
+      "to": "src/utils/constants.ts::C::class"
     },
     {
       "from": "src/utils/constants.test.js::constants.test::variable",
       "kind": "imports",
-      "to": "utils/constants.ts::S::class"
+      "to": "src/utils/constants.ts::S::class"
     },
     {
       "from": "src/utils/constants.test.js::constants.test::variable",
       "kind": "imports",
-      "to": "utils/constants.ts::BREAKPOINTS::variable"
+      "to": "src/utils/constants.ts::BREAKPOINTS::variable"
     },
     {
       "from": "src/utils/constants.test.js::constants.test::variable",
       "kind": "imports",
-      "to": "utils/constants.ts::THAILAND_TARGET::variable"
+      "to": "src/utils/constants.ts::REVENUE_TARGET::variable"
     },
     {
       "from": "src/utils/constants.test.js::constants.test::variable",
       "kind": "imports",
-      "to": "utils/constants.ts::BUIDL_VERSION::variable"
+      "to": "src/utils/constants.ts::BUIDL_VERSION::variable"
     }
   ],
   "file": "src/utils/constants.test.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -38,6 +50,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": []
 }

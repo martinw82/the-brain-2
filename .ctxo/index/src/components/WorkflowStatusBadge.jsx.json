@@ -6,7 +6,7 @@
       "symbolId": "src/components/WorkflowStatusBadge.jsx::WorkflowStatusBadge::function"
     }
   ],
-  "contentHash": "883caca622237be73b02e4f134ecb025fca04be41c379349fee9336f0d37e17c",
+  "contentHash": "2fa84bac7b21b26e7b7d25a06c39cadb5a9c1a0980147083e555f2d08e8ded12",
   "edges": [
     {
       "from": "src/components/WorkflowStatusBadge.jsx::WorkflowStatusBadge::function",
@@ -32,21 +32,33 @@
   "file": "src/components/WorkflowStatusBadge.jsx",
   "intent": [
     {
+      "date": "2026-04-23T19:43:41+08:00",
+      "hash": "0adcdd5d5f5f6e87ee9d41f94242061155633925",
+      "kind": "commit",
+      "message": "fix: handle orphaned waiting_for_worker workflows; add delete action; improve status badges"
+    },
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
+    {
       "date": "2026-04-07T00:51:45+01:00",
       "hash": "5eb397ae06affa372b71f766df6061df443ed617",
       "kind": "commit",
       "message": "feat(02-04): add WorkflowStatusBadge component"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 31,
-      "endOffset": 965,
+      "endLine": 33,
+      "endOffset": 1083,
       "kind": "function",
       "name": "WorkflowStatusBadge",
-      "startLine": 11,
-      "startOffset": 422,
+      "startLine": 13,
+      "startOffset": 540,
       "symbolId": "src/components/WorkflowStatusBadge.jsx::WorkflowStatusBadge::function"
     }
   ]

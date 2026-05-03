@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/components/InnerTabContainer.jsx::InnerTabContainer::function"
+    }
+  ],
+  "contentHash": "aea6ef88cf5806a3560401d96c1c451ca7669777708272590cfd751bb9c86f8c",
+  "edges": [
+    {
+      "from": "src/components/InnerTabContainer.jsx::InnerTabContainer::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/InnerTabContainer.jsx::InnerTabContainer::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/InnerTabContainer.jsx::InnerTabContainer::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/InnerTabContainer.jsx::InnerTabContainer::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/InnerTabContainer.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
+      "kind": "commit",
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 64,
+      "endOffset": 1674,
+      "kind": "function",
+      "name": "InnerTabContainer",
+      "startLine": 11,
+      "startOffset": 368,
+      "symbolId": "src/components/InnerTabContainer.jsx::InnerTabContainer::function"
+    }
+  ]
+}

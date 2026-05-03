@@ -1,41 +1,47 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "8218526f702f4a52d356bc99ccc005aa457fa94ac3327053dabbcbcf0b466892",
+  "contentHash": "fd53c837d4b3d21a715b6a13faa72e0074cf0303282b61cb57f1b30d12ec1995",
   "edges": [
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "retrieval.ts::analyzeIntent::function"
+      "to": "src/retrieval.ts::analyzeIntent::function"
     },
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "retrieval.ts::rankDirectories::function"
+      "to": "src/retrieval.ts::rankDirectories::function"
     },
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "retrieval.ts::exploreDirectory::function"
+      "to": "src/retrieval.ts::exploreDirectory::function"
     },
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "retrieval.ts::retrieveContext::function"
+      "to": "src/retrieval.ts::retrieveContext::function"
     },
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "retrieval.ts::formatRetrievalTrace::function"
+      "to": "src/retrieval.ts::formatRetrievalTrace::function"
     },
     {
       "from": "src/retrieval.test.js::retrieval.test::variable",
       "kind": "imports",
-      "to": "agents.ts::getAgents::function"
+      "to": "src/agents.ts::getAgents::function"
     }
   ],
   "file": "src/retrieval.test.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -43,6 +49,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": []
 }

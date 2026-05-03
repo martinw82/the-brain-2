@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "76eb6c1bf052a15269c15521c23e380cabf7df0df7e2a6e5041c4377629b5855",
+  "edges": [],
+  "file": "scripts/import-tasks-from-md.js",
+  "intent": [
+    {
+      "date": "2026-04-29T19:20:57+08:00",
+      "hash": "50d200213fd398f453385862f29392bbefd918e6",
+      "kind": "commit",
+      "message": "scripts: add task import, project-wide TASKS sync, and cleanup utilities"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

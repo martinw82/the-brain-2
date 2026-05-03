@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "d515b04d27a673430758ff8dce5d4750d4d19e27adb999fde6faa81ef18e02fb",
+  "contentHash": "36d5f53e8411997920a90c504682695cb60d05460860fdd9f8a18bc4c47ee50b",
   "edges": [],
   "file": "scripts/backup.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-13T01:09:11+00:00",
       "hash": "b9ece335bd87f860de58f911aef468e85ee7afbc",
@@ -12,6 +18,6 @@
       "message": "Phase A & B: Critical fixes, UX improvements, Multi-Provider AI"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

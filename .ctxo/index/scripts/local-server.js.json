@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "51fa6f823ef17abac317644baa9cc50ff46543723ec10f81b969916785de6b96",
+  "contentHash": "15419d04a4c1742b6d9cc57a5772d76c6e7fc3edba5174f439972ae5aec682b9",
   "edges": [
     {
       "from": "scripts/local-server.js::local-server::variable",
@@ -52,6 +52,24 @@
   "file": "scripts/local-server.js",
   "intent": [
     {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-23T03:35:55+08:00",
+      "hash": "1677657e924011c54db9d57986affe1bc7115e28",
+      "kind": "commit",
+      "message": "Update local-server.js and vite.config.js"
+    },
+    {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
       "kind": "commit",
@@ -64,6 +82,6 @@
       "message": "docs: complete documentation consolidation"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

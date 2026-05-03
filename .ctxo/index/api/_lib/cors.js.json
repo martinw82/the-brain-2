@@ -2,14 +2,20 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 4,
+      "cyclomatic": 6,
       "symbolId": "api/_lib/cors.js::getCorsHeaders::function"
     }
   ],
-  "contentHash": "c6ecb34907a9f2bd10bc799890804f5e5a3f71228e33a14c33eab23e8e151f17",
+  "contentHash": "3cfce9612ed48ac780ac23d5d8efdf64b5f1fbd7879638fb006f7d75e2e73f07",
   "edges": [],
   "file": "api/_lib/cors.js",
   "intent": [
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
     {
       "date": "2026-03-18T03:21:29+00:00",
       "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
@@ -17,11 +23,11 @@
       "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
     }
   ],
-  "lastModified": 1776715977,
+  "lastModified": 1777768863,
   "symbols": [
     {
-      "endLine": 11,
-      "endOffset": 542,
+      "endLine": 26,
+      "endOffset": 1012,
       "kind": "function",
       "name": "getCorsHeaders",
       "startLine": 0,

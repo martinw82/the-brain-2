@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "f9ccc665d3a5bd1c95bc66fd7c94295c8c73d58824e2ab27a4823b85ad92d58f",
+  "contentHash": "4f4b737aa0773c395c72e545a51991b7bc883104b1bffd7e132d07f19b86fea7",
   "edges": [
     {
       "from": "src/components/OnboardingWizard.jsx::OnboardingWizard::variable",
@@ -22,6 +22,12 @@
   "file": "src/components/OnboardingWizard.jsx",
   "intent": [
     {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
+    {
       "date": "2026-03-28T13:01:24+00:00",
       "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
       "kind": "commit",
@@ -34,6 +40,6 @@
       "message": "refactor: add extracted large component and viewer files"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768872,
   "symbols": []
 }

@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 49,
+      "cyclomatic": 90,
       "symbolId": "api/_lib/handlers/staging.js::handleStaging::function"
     }
   ],
-  "contentHash": "c5c94f0f46da8b859d86ac635a55dec3036ac8cc48d138a95fbef433b912a173",
+  "contentHash": "e88b86e6d29450f7d0f896841353f2bdeba5e197a02b8163d65d1cf3d359680f",
   "edges": [
     {
       "from": "api/_lib/handlers/staging.js::handleStaging::function",
@@ -20,12 +26,65 @@
     },
     {
       "from": "api/_lib/handlers/staging.js::handleStaging::function",
+      "kind": "calls",
+      "to": "api/_lib/handlers/staging.js::autoCategorizeStagingContent::function"
+    },
+    {
+      "from": "api/_lib/handlers/staging.js::handleStaging::function",
       "kind": "uses",
       "to": "api/_lib/relTracking.ts::ensureFileEntity::function"
     }
   ],
   "file": "api/_lib/handlers/staging.js",
   "intent": [
+    {
+      "date": "2026-05-03T06:34:41+08:00",
+      "hash": "7c8ed0c395d0ceca82627f7db92b9d2962665b45",
+      "kind": "commit",
+      "message": "U1-05-06: B4 batch complete — atomic transactions for Ideas, Goals, Notes"
+    },
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-04-25T20:36:23+08:00",
+      "hash": "2573b0e25aabdeadf2531d665a6b8af60b43d09c",
+      "kind": "commit",
+      "message": "[U1-04-24] Fix: allow staging creation without project; add 'No project' option to dropdown"
+    },
+    {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
+    {
+      "date": "2026-04-24T19:54:34+08:00",
+      "hash": "de9059be6f95ead8bdd50f463c613c5dbf44c9ef",
+      "kind": "commit",
+      "message": "feat(ideas): full REL integration, content field, tag sync, clickable link"
+    },
+    {
+      "date": "2026-04-23T19:22:38+08:00",
+      "hash": "29b2beb2771a80b43383b3feac6ff5cd451e4976",
+      "kind": "commit",
+      "message": "feat: enhance idea banking with project linking and promotion flow"
+    },
+    {
+      "date": "2026-04-22T07:29:33+08:00",
+      "hash": "fdf5d083370843867c13dfca1f99b7fc13c07940",
+      "kind": "commit",
+      "message": "feat(s1-03): add auto-categorize staging"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -51,11 +110,11 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 259,
-      "endOffset": 8535,
+      "endLine": 493,
+      "endOffset": 16156,
       "kind": "function",
       "name": "handleStaging",
       "startLine": 6,

@@ -1,0 +1,106 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 36,
+      "symbolId": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function"
+    }
+  ],
+  "contentHash": "b3ebf88aaa91992f559629f9f0e931538d78824d5df6fce17f6422db10364244",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/EntityApprovalCard.tsx::EntityApprovalCard::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/hooks/useInterval.ts::useInterval::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/ContradictionResolutionModal.tsx::ContradictionResolutionModal::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/EntityApprovalCard.tsx::EntityApprovalCard::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/ContradictionResolutionModal.tsx::ContradictionResolutionModal::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/ReviewTab.jsx",
+  "intent": [
+    {
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
+      "kind": "commit",
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 506,
+      "endOffset": 14742,
+      "kind": "function",
+      "name": "ReviewTab",
+      "startLine": 202,
+      "startOffset": 6133,
+      "symbolId": "src/components/SmartDumpPanel/ReviewTab.jsx::ReviewTab::function"
+    }
+  ]
+}

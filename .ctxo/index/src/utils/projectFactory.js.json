@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "8f30ace15ebc318d31ddba95874150878d97712ff59539caa9cf44e00b48080d",
+  "contentHash": "ddff8e3de39ed2339c8aed8b7e28a1349785547c878b74b8cc4c5c7b4a42652c",
   "edges": [
     {
       "from": "src/utils/projectFactory.js::makeManifest::variable",
@@ -17,48 +17,54 @@
   "file": "src/utils/projectFactory.js",
   "intent": [
     {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
+    {
       "date": "2026-03-16T23:52:06+00:00",
       "hash": "bab2c9599d47954e9a170d971c92be203c84961c",
       "kind": "commit",
       "message": "refactor: extract pure utilities from TheBrain.jsx (Task 1)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
-      "endLine": 31,
-      "endOffset": 990,
+      "endLine": 378,
+      "endOffset": 11249,
       "kind": "variable",
       "name": "makeManifest",
-      "startLine": 5,
-      "startOffset": 178,
+      "startLine": 352,
+      "startOffset": 10437,
       "symbolId": "src/utils/projectFactory.js::makeManifest::variable"
     },
     {
-      "endLine": 44,
-      "endOffset": 1415,
+      "endLine": 391,
+      "endOffset": 11682,
       "kind": "variable",
       "name": "calcHealth",
-      "startLine": 33,
-      "startOffset": 1006,
+      "startLine": 380,
+      "startOffset": 11265,
       "symbolId": "src/utils/projectFactory.js::calcHealth::variable"
     },
     {
-      "endLine": 198,
-      "endOffset": 7380,
+      "endLine": 446,
+      "endOffset": 13065,
       "kind": "variable",
       "name": "makeDefaultFiles",
-      "startLine": 46,
-      "startOffset": 1431,
+      "startLine": 397,
+      "startOffset": 11845,
       "symbolId": "src/utils/projectFactory.js::makeDefaultFiles::variable"
     },
     {
-      "endLine": 279,
-      "endOffset": 8731,
+      "endLine": 543,
+      "endOffset": 15054,
       "kind": "variable",
       "name": "makeProject",
-      "startLine": 200,
-      "startOffset": 7396,
+      "startLine": 448,
+      "startOffset": 13081,
       "symbolId": "src/utils/projectFactory.js::makeProject::variable"
     }
   ]

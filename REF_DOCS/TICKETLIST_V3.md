@@ -35,15 +35,16 @@
 | [X1-14](.planning/phases/X1-cleanup-deferred-work/X1-14.md) | New Project dialog simplification (template+framework merge) | ⏳ Pending | Deferred |
 | [X1-15](.planning/phases/X1-cleanup-deferred-work/X1-15.md) | Graph Explorer UX enhancements (live links, navigation) | ⏳ Pending | Deferred |
 | [X1-16](.planning/phases/X1-cleanup-deferred-work/X1-16.md) | AICoach.jsx component — implement as feature | 🔄 KEPT | Converted from "delete orphan" to "implement feature" — independent work |
-| [X1-17](.planning/phases/X1-cleanup-deferred-work/X1-17-DOCS_CONSOLIDATION.md) | Docs & Codebase Reconciliation | 🔄 IN PROGRESS | Building REF_DOCS/, CTXO audit, archiving old docs — blocks all other X1 items |
+| [X1-17](.planning/phases/X1-cleanup-deferred-work/X1-17-DOCS_CONSOLIDATION.md) | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
+| [X1-18](.planning/phases/X1-cleanup-deferred-work/X1-18-ROOT_CLEANUP.md) | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03 | 🔄 IN PROGRESS | Inventory complete; creating scripts/ subfolders; archiving obsolete root docs |
 
 ---
 
 ## Blockers & Dependencies
 
-- **X1-17** must complete before X1-02–10, X1-13–15, X1-16 (docs consolidation prerequisite)
-- X1-13 may be complete already but needs verification during X1-17
-- X1-01, X1-11, X1-12 are done; can be removed from backlog after closure
+- **X1-17** must be complete before X1-18 (docs consolidation prerequisite)
+- X1-18 does not block other X1 tickets but improves developer experience
+- After X1-18, root will be lean: only essential code, config, REF_DOCS/, ARCHIVE/, scripts/
 
 ---
 
@@ -52,13 +53,13 @@
 1. Read the ticket file (`.planning/phases/X1-cleanup-deferred-work/X1-XX.md`)
 2. Ensure `REF_DOCS/` is up to date (X1-17 outcome)
 3. Create feature branch from `S2-00-complete`
-4. Implement with transaction safety and REL sync
+4. Implement with care for existing patterns
 5. Add tests if applicable
 6. Update docs in `REF_DOCS/` if changing public behavior
 7. Commit with conventional message referencing ticket ID
-8. Push and mark ticket DONE in this list and in X1-CLEANUP_PLAN.md
+8. Push and mark ticket DONE in this list and in `X1-CLEANUP_PLAN.md`
 
 ---
 
 **Maintained by:** Kilo (AI assistant)  
-**Next sync:** After X1-17 completes (REF_DOCS frozen, CTXO audit done)
+**Last updated:** 2026-05-03 — X1-17 complete, X1-18 ready to start

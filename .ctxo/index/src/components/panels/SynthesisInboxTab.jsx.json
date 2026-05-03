@@ -1,0 +1,91 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function"
+    }
+  ],
+  "contentHash": "63906e0638e77019a3ef97dafc8f6e8f48d66d72804a6ec121536342673f821a",
+  "edges": [
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel.tsx::SmartDumpPanel::class"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel.tsx::SmartDumpPanel::class"
+    }
+  ],
+  "file": "src/components/panels/SynthesisInboxTab.jsx",
+  "intent": [
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
+      "kind": "commit",
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 124,
+      "endOffset": 3304,
+      "kind": "function",
+      "name": "SynthesisInboxTab",
+      "startLine": 5,
+      "startOffset": 204,
+      "symbolId": "src/components/panels/SynthesisInboxTab.jsx::SynthesisInboxTab::function"
+    }
+  ]
+}

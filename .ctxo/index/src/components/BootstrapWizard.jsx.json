@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "c2244cb354acf918a0443f9475215949d8f5e2981130a29ffccfc674112e9bcf",
+  "contentHash": "c040fe3a297ccaf45e0ee4f543988c5ef6b18e6d224f3842112973f5fcd89b92",
   "edges": [
     {
       "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
@@ -26,16 +26,23 @@
     {
       "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
       "kind": "imports",
-      "to": "src/utils/frameworkRegistry.ts::getFramework::function"
-    },
-    {
-      "from": "src/components/BootstrapWizard.jsx::BootstrapWizard::variable",
-      "kind": "imports",
-      "to": "src/utils/frameworkRegistry.ts::TEMPLATE_TO_FRAMEWORK::variable"
+      "to": "src/utils/frameworkRegistry.ts::FRAMEWORKS::variable"
     }
   ],
   "file": "src/components/BootstrapWizard.jsx",
   "intent": [
+    {
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
+      "kind": "commit",
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -55,6 +62,6 @@
       "message": "refactor: add extracted large component and viewer files"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": []
 }

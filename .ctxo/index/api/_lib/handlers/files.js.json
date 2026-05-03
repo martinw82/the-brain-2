@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 43,
+      "cyclomatic": 47,
       "symbolId": "api/_lib/handlers/files.js::handleFiles::function"
     }
   ],
-  "contentHash": "115e26cfbb7f277273a35acce312a85116047f8cdc55f96f51488696f8136d5e",
+  "contentHash": "10b40537857526b92a35c113f48079f9c73f70f566d124da7de7578997209d89",
   "edges": [
     {
       "from": "api/_lib/handlers/files.js::handleFiles::function",
@@ -32,6 +38,12 @@
   "file": "api/_lib/handlers/files.js",
   "intent": [
     {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
       "date": "2026-04-06T21:27:14+01:00",
       "hash": "d5218bf4896a82f51afd1a983eff2755c23e8a76",
       "kind": "commit",
@@ -44,11 +56,11 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 184,
-      "endOffset": 6175,
+      "endLine": 237,
+      "endOffset": 7889,
       "kind": "function",
       "name": "handleFiles",
       "startLine": 5,

@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "75b9dc0ae0705874e95a748ef0c6f396ebf46a97e8b7c2a08cc2463741bad5f6",
+  "edges": [],
+  "file": ".kilo/plans/migrate-s2-framework-separation.js",
+  "intent": [
+    {
+      "date": "2026-04-29T01:45:33+01:00",
+      "hash": "b5dfb8f03bf57925da9f150b0093adc914d7e7f1",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": []
+}

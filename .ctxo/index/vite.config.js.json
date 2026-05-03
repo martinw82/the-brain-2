@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "a0e15cbf7e5d6b48a43093d2d65e9dc483799ad3159c1c642f1fe23c771c8647",
+  "contentHash": "12f36d2d6acea537527b751350ce2884f4a52a42c2ec3f163855fe507a872415",
   "edges": [],
   "file": "vite.config.js",
   "intent": [
+    {
+      "date": "2026-04-23T03:35:55+08:00",
+      "hash": "1677657e924011c54db9d57986affe1bc7115e28",
+      "kind": "commit",
+      "message": "Update local-server.js and vite.config.js"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -30,6 +36,6 @@
       "message": "Add Vite configuration for React project"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": []
 }

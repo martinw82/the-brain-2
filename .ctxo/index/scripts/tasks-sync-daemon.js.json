@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "f9e0c83ca804cc30967f28d0d7434aac81c61141d6e09f44ae37baca5c215d5d",
+  "edges": [],
+  "file": "scripts/tasks-sync-daemon.js",
+  "intent": [
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-30T02:42:05+08:00",
+      "hash": "af46ce86237b091330bd6cd7ad36bb364f57b4da",
+      "kind": "commit",
+      "message": "fix: tasks-sync-daemon parser accepts both lightweight and full formats"
+    },
+    {
+      "date": "2026-04-29T19:54:22+08:00",
+      "hash": "74e07c9488a24c0b345bf1410b7329e249a2984e",
+      "kind": "commit",
+      "message": "feat: two-way tasks sync daemon and import utilities"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

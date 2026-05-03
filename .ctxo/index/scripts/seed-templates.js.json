@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ffab7dd4bd997f190544b5d4d0b30101aa185f16aeb6e075ef7c6f75d5ea0a5e",
+  "edges": [],
+  "file": "scripts/seed-templates.js",
+  "intent": [
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

@@ -2,16 +2,36 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 34,
+      "cyclomatic": 51,
       "symbolId": "api/_lib/handlers/settings.js::handleSettings::function"
     }
   ],
-  "contentHash": "5f56c45701004d87ece281fac847d9bedf29d62798d855136d0a5910f6aae66f",
+  "contentHash": "a1d0adcf674ebaf9b4a63271135df760991eaf9e77928c519993ebbd26fe25ba",
   "edges": [
     {
       "from": "api/_lib/handlers/settings.js::handleSettings::function",
       "kind": "imports",
       "to": "api/_lib/crypto.ts::encryptApiKey::function"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "imports",
+      "to": "src/lib/settingsSchema.ts::DEFAULT_SETTINGS::variable"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "imports",
+      "to": "src/lib/settingsSchema.ts::SETTINGS_SCHEMA::variable"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "imports",
+      "to": "src/lib/settings.ts::getSettings::function"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "imports",
+      "to": "src/lib/settings.ts::updateSetting::function"
     },
     {
       "from": "api/_lib/handlers/settings.js::handleSettings::function",
@@ -21,11 +41,33 @@
     {
       "from": "api/_lib/handlers/settings.js::handleSettings::function",
       "kind": "uses",
+      "to": "src/lib/settingsSchema.ts::DEFAULT_SETTINGS::variable"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "uses",
+      "to": "src/lib/settingsSchema.ts::SETTINGS_SCHEMA::variable"
+    },
+    {
+      "from": "api/_lib/handlers/settings.js::handleSettings::function",
+      "kind": "uses",
       "to": "api/_lib/crypto.ts::encryptApiKey::function"
     }
   ],
   "file": "api/_lib/handlers/settings.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:36:25+08:00",
+      "hash": "9307ab930702bb8892119e1182ecde9c3dbafe0c",
+      "kind": "commit",
+      "message": "chore: finalize S2-07 admin tooling and reliability fixes"
+    },
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    },
     {
       "date": "2026-04-03T11:50:21+00:00",
       "hash": "e58575729b4ee6019b873450543ecb78ad90b5a5",
@@ -135,15 +177,15 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 171,
-      "endOffset": 5082,
+      "endLine": 212,
+      "endOffset": 6938,
       "kind": "function",
       "name": "handleSettings",
-      "startLine": 3,
-      "startOffset": 79,
+      "startLine": 5,
+      "startOffset": 278,
       "symbolId": "api/_lib/handlers/settings.js::handleSettings::function"
     }
   ]

@@ -26,7 +26,7 @@
       "symbolId": "src/vectorSearch.js::isVectorEnabled::function"
     }
   ],
-  "contentHash": "e995c5ae5700089fefeabaacbc5a77eb3d539f320b66c05d96cfb04d6e362747",
+  "contentHash": "a74006c2d16e4b95e9612632ec522cc06af6c9041343ff1dcd0b93c27ecd145f",
   "edges": [
     {
       "from": "src/vectorSearch.js::generateEmbedding::function",
@@ -47,6 +47,12 @@
   "file": "src/vectorSearch.js",
   "intent": [
     {
+      "date": "2026-04-22T07:38:48+08:00",
+      "hash": "a9b4162eb781110c777c655daaaf54ec5a70f707",
+      "kind": "commit",
+      "message": "feat(S1-04-T1): enhance auto-link engine with Task search and new endpoints"
+    },
+    {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
       "kind": "commit",
@@ -65,7 +71,7 @@
       "message": "Phase 09-05: Optional Vector Depth"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
       "endLine": 31,
@@ -95,8 +101,8 @@
       "symbolId": "src/vectorSearch.js::semanticSearch::function"
     },
     {
-      "endLine": 119,
-      "endOffset": 3211,
+      "endLine": 118,
+      "endOffset": 3174,
       "kind": "function",
       "name": "hybridSearch",
       "startLine": 88,
@@ -104,21 +110,21 @@
       "symbolId": "src/vectorSearch.js::hybridSearch::function"
     },
     {
-      "endLine": 139,
-      "endOffset": 3576,
+      "endLine": 138,
+      "endOffset": 3539,
       "kind": "function",
       "name": "getEmbeddingStatus",
-      "startLine": 124,
-      "startOffset": 3257,
+      "startLine": 123,
+      "startOffset": 3220,
       "symbolId": "src/vectorSearch.js::getEmbeddingStatus::function"
     },
     {
-      "endLine": 146,
-      "endOffset": 3684,
+      "endLine": 145,
+      "endOffset": 3647,
       "kind": "function",
       "name": "isVectorEnabled",
-      "startLine": 144,
-      "startOffset": 3623,
+      "startLine": 143,
+      "startOffset": 3586,
       "symbolId": "src/vectorSearch.js::isVectorEnabled::function"
     }
   ]

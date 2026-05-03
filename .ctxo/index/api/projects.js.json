@@ -1,12 +1,28 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:27:18+08:00",
+      "hash": "0450af1f62704d8516eedacb713c2c3636eecb40",
+      "message": "U1-05-02: Project update — atomic transaction, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:20:40+08:00",
+      "hash": "5fc7b73f93c261420bbfc96ce2416eb38cebc799",
+      "message": "U1-05-01: Project creation fixes — transaction, REL status/domain, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 159,
+      "cyclomatic": 174,
       "symbolId": "api/projects.js::handler::function"
     }
   ],
-  "contentHash": "dfd7f18db1bb0da0694b218d934eb7cecac06ba4f688847c8fbcd0769beb3644",
+  "contentHash": "677f6dbe4abf50b024b6a7e63d7938991e40fb4009e830c871f02a8901791054",
   "edges": [
     {
       "from": "api/projects.js::handler::function",
@@ -131,6 +147,11 @@
     {
       "from": "api/projects.js::handler::function",
       "kind": "calls",
+      "to": "api/projects.js::err::function"
+    },
+    {
+      "from": "api/projects.js::handler::function",
+      "kind": "calls",
       "to": "api/projects.js::ok::function"
     },
     {
@@ -171,12 +192,12 @@
     {
       "from": "api/projects.js::handler::function",
       "kind": "calls",
-      "to": "api/projects.js::ok::function"
+      "to": "api/projects.js::err::function"
     },
     {
       "from": "api/projects.js::handler::function",
       "kind": "calls",
-      "to": "api/projects.js::err::function"
+      "to": "api/projects.js::ok::function"
     },
     {
       "from": "api/projects.js::handler::function",
@@ -201,6 +222,48 @@
   ],
   "file": "api/projects.js",
   "intent": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:27:18+08:00",
+      "hash": "0450af1f62704d8516eedacb713c2c3636eecb40",
+      "kind": "commit",
+      "message": "U1-05-02: Project update — atomic transaction, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:20:40+08:00",
+      "hash": "5fc7b73f93c261420bbfc96ce2416eb38cebc799",
+      "kind": "commit",
+      "message": "U1-05-01: Project creation fixes — transaction, REL status/domain, UI rollback"
+    },
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -274,15 +337,15 @@
       "message": "Add files via upload"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
-      "endLine": 773,
-      "endOffset": 26360,
+      "endLine": 1044,
+      "endOffset": 35859,
       "kind": "function",
       "name": "handler",
       "startLine": 146,
-      "startOffset": 4249,
+      "startOffset": 4244,
       "symbolId": "api/projects.js::handler::function"
     }
   ]

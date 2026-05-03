@@ -1,56 +1,52 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "312c7dc1600fa4f6a2e5499224527d19e241b070887868e5803d7866b959be67",
+  "contentHash": "371dc3e63d28ce21ff6c38e75da8f3a7a1a3847644ef8e2045155b968a1c0f8d",
   "edges": [
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::createNode::function"
+      "to": "src/entityGraph.ts::createNode::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::realizeNode::function"
+      "to": "src/entityGraph.ts::realizeNode::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::linkNodes::function"
+      "to": "src/entityGraph.ts::linkNodes::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::getDependencies::function"
+      "to": "src/entityGraph.ts::getConnected::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::getDependents::function"
+      "to": "src/entityGraph.ts::getPath::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::propagateTags::function"
+      "to": "src/entityGraph.ts::pruneGraph::function"
     },
     {
       "from": "src/entityGraph.test.js::entityGraph.test::variable",
       "kind": "imports",
-      "to": "entityGraph.ts::getLineage::function"
-    },
-    {
-      "from": "src/entityGraph.test.js::entityGraph.test::variable",
-      "kind": "imports",
-      "to": "entityGraph.ts::pruneOrphans::function"
-    },
-    {
-      "from": "src/entityGraph.test.js::entityGraph.test::variable",
-      "kind": "imports",
-      "to": "entityGraph.ts::queryGraph::function"
+      "to": "src/entityGraph.ts::findBestPath::function"
     }
   ],
   "file": "src/entityGraph.test.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -58,6 +54,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": []
 }

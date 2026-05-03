@@ -1,0 +1,69 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 21,
+      "symbolId": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function"
+    }
+  ],
+  "contentHash": "702319d93d560690a32e0861184a4574b0010fd77c31b05942c43404823f512b",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
+  "intent": [
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 311,
+      "endOffset": 9270,
+      "kind": "function",
+      "name": "ContradictionResolutionModal",
+      "startLine": 11,
+      "startOffset": 481,
+      "symbolId": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx::ContradictionResolutionModal::function"
+    }
+  ]
+}

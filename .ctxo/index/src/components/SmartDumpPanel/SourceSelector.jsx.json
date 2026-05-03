@@ -1,0 +1,43 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/SmartDumpPanel/SourceSelector.jsx::SourceSelector::function"
+    }
+  ],
+  "contentHash": "cbdbbbef69348d1b1299b5328a2821965c848cada8446c6c6c98c2d094c6d051",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/SourceSelector.jsx::SourceSelector::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/SourceSelector.jsx::SourceSelector::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/SourceSelector.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 25,
+      "endOffset": 761,
+      "kind": "function",
+      "name": "SourceSelector",
+      "startLine": 11,
+      "startOffset": 376,
+      "symbolId": "src/components/SmartDumpPanel/SourceSelector.jsx::SourceSelector::function"
+    }
+  ]
+}

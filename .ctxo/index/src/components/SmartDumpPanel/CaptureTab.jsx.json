@@ -1,0 +1,119 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 16,
+      "symbolId": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function"
+    }
+  ],
+  "contentHash": "5b904e62f54bb0835ac9a05e578eb4d2d75c29892d7515de13b6fe20e1a9035b",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/components/ProjectDropdown.tsx::ProjectDropdown::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/components/SmartDumpPanel/SourceSelector.tsx::SourceSelector::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/components/TagInput.tsx::TagInput::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/components/UI/TextArea.tsx::TextArea::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "imports",
+      "to": "src/components/UI/CharCount.tsx::CharCount::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/api.ts::smartDump::function"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/components/ProjectDropdown.tsx::ProjectDropdown::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/components/SmartDumpPanel/SourceSelector.tsx::SourceSelector::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/components/TagInput.tsx::TagInput::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/components/UI/TextArea.tsx::TextArea::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function",
+      "kind": "uses",
+      "to": "src/components/UI/CharCount.tsx::CharCount::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/CaptureTab.jsx",
+  "intent": [
+    {
+      "date": "2026-04-28T07:47:14+08:00",
+      "hash": "fae8c7e857b5d987ec158248adbe239a38e89cd0",
+      "kind": "commit",
+      "message": "S2-05: Hub & Global Integration — COMPLETE"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 219,
+      "endOffset": 6591,
+      "kind": "function",
+      "name": "CaptureTab",
+      "startLine": 9,
+      "startOffset": 366,
+      "symbolId": "src/components/SmartDumpPanel/CaptureTab.jsx::CaptureTab::function"
+    }
+  ]
+}

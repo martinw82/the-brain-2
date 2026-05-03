@@ -1,5 +1,11 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
   "complexity": [
     {
       "cyclomatic": 4,
@@ -18,7 +24,7 @@
       "symbolId": "src/api.js::parseFileSystemEntries::function"
     }
   ],
-  "contentHash": "3ebcacdc565a62a6673a3cad3a4e9d5b7a85cd22f23388caf13c6aec6262f553",
+  "contentHash": "93dd5003950aae5dcd7245d6df0748715044cb2b42b5a4dbe35eb9762ea3794d",
   "edges": [
     {
       "from": "src/api.js::writeWithQueue::function",
@@ -38,6 +44,90 @@
   ],
   "file": "src/api.js",
   "intent": [
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    },
+    {
+      "date": "2026-04-27T23:54:41+08:00",
+      "hash": "18e8097cf6e139c4fed291908b597205ac39f794",
+      "kind": "commit",
+      "message": "[S2-02] Fix ReviewTab empty display: filter type='all' was incorrectly applied"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    },
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
+    {
+      "date": "2026-04-22T08:11:24+08:00",
+      "hash": "b899d1ebf09a532009486bff4223aa359af72461",
+      "kind": "commit",
+      "message": "feat(w1): add Working Workflows phase"
+    },
+    {
+      "date": "2026-04-22T07:38:48+08:00",
+      "hash": "a9b4162eb781110c777c655daaaf54ec5a70f707",
+      "kind": "commit",
+      "message": "feat(S1-04-T1): enhance auto-link engine with Task search and new endpoints"
+    },
+    {
+      "date": "2026-04-22T07:06:21+08:00",
+      "hash": "120159ac1fd92b3301ddd99a61cc66ba937c4e06",
+      "kind": "commit",
+      "message": "feat(s1-01): implement Hybrid Dump Parser with TDD"
+    },
+    {
+      "date": "2026-04-22T06:24:51+08:00",
+      "hash": "9d2c94425dd6d3265185dfa70857009097087685",
+      "kind": "commit",
+      "message": "[S1] Phase S1: Intelligent Sorting — plans created (4 plans)"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -73,93 +163,9 @@
       "hash": "bc71fe953454086103c34dd5f47a2ad2fbecaf00",
       "kind": "commit",
       "message": "Phase 5: workflow-builder-ui - drag-drop builder, DAG support, version history"
-    },
-    {
-      "date": "2026-04-06T00:43:11+00:00",
-      "hash": "dd00de6eaeb7127b8501182ddbc20c191f4bc0fa",
-      "kind": "commit",
-      "message": "[1.6-01-S1] Alignment to Anchor+Contract: yes — forensic HTTP logging + provider test page for baseline diagnostics"
-    },
-    {
-      "date": "2026-04-05T13:45:36+01:00",
-      "hash": "5ca5c83a98f7b38d0f3abf00b9aa86109572d09b",
-      "kind": "commit",
-      "message": "Add Worker Management UI with token generation"
-    },
-    {
-      "date": "2026-04-02T08:31:22+01:00",
-      "hash": "274fc9e64926f9e1be882e91f2a21511af7cd21a",
-      "kind": "commit",
-      "message": "fix: add updateStatus method to workflowInstances API"
-    },
-    {
-      "date": "2026-04-02T07:38:05+01:00",
-      "hash": "f0abeafbeeb1ad5e344247bff0aff7349a525891",
-      "kind": "commit",
-      "message": "fix: add workflowInstances.update API method and handler"
-    },
-    {
-      "date": "2026-04-01T13:32:42+01:00",
-      "hash": "95241d06cdf90af9cd473da97c0154b2d3f5bf68",
-      "kind": "commit",
-      "message": "fix: trust gates, workflow progress, and topic passing"
-    },
-    {
-      "date": "2026-03-30T23:10:13+01:00",
-      "hash": "a37c5f3bbca9bcae4fd242e3c06e3fda6ebf6fed",
-      "kind": "commit",
-      "message": "fix: workflow execution stuck — 4 bugs blocking agent pipeline"
-    },
-    {
-      "date": "2026-03-30T20:40:18+01:00",
-      "hash": "0544d57146b93be7d95c861c9b1bde9875b7efed",
-      "kind": "commit",
-      "message": "feat: complete AI provider system with 10 providers, correct endpoints, and full ai.js proxy support"
-    },
-    {
-      "date": "2026-03-30T18:08:35+01:00",
-      "hash": "ec43d832c92b6c2ae17073b791854598fca011e2",
-      "kind": "commit",
-      "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
-    },
-    {
-      "date": "2026-03-29T18:22:36+00:00",
-      "hash": "c1cf8ab9c3ffd120e8b881e5726a411946276fe8",
-      "kind": "commit",
-      "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
-    },
-    {
-      "date": "2026-03-28T13:41:24+00:00",
-      "hash": "fa53f768f337c431626571a2f338f2e19778e0d6",
-      "kind": "commit",
-      "message": "feat: add Spine Desktop Worker system (Phase 1A)"
-    },
-    {
-      "date": "2026-03-16T19:34:55+00:00",
-      "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
-      "kind": "commit",
-      "message": "fix(build): resolve build errors, add wipe-user button to settings"
-    },
-    {
-      "date": "2026-03-16T17:41:08+00:00",
-      "hash": "6dcf00da1e86f7271fa55c20e86649dee10b121a",
-      "kind": "commit",
-      "message": "feat(api): add wipe-user endpoint and wrappers to delete user data"
-    },
-    {
-      "date": "2026-03-15T22:34:51+00:00",
-      "hash": "cbc119430f0280a1bfe2f8af8227447f8d0346ae",
-      "kind": "commit",
-      "message": "feat(api): add agent stats endpoint and API wrappers"
-    },
-    {
-      "date": "2026-03-15T21:43:10+00:00",
-      "hash": "1e95bdd471c304db11449ba6372c10aa066d4c41",
-      "kind": "commit",
-      "message": "fix(build): resolve migration and duplicate declaration errors"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
       "endLine": 169,
@@ -171,30 +177,30 @@
       "symbolId": "src/api.js::writeWithQueue::function"
     },
     {
-      "endLine": 895,
-      "endOffset": 29200,
+      "endLine": 1006,
+      "endOffset": 32340,
       "kind": "function",
       "name": "parseBuildlFormat",
-      "startLine": 856,
-      "startOffset": 27872,
+      "startLine": 967,
+      "startOffset": 31012,
       "symbolId": "src/api.js::parseBuildlFormat::function"
     },
     {
-      "endLine": 937,
-      "endOffset": 30395,
+      "endLine": 1048,
+      "endOffset": 33535,
       "kind": "function",
       "name": "validateImportJson",
-      "startLine": 897,
-      "startOffset": 29202,
+      "startLine": 1008,
+      "startOffset": 32342,
       "symbolId": "src/api.js::validateImportJson::function"
     },
     {
-      "endLine": 1002,
-      "endOffset": 32010,
+      "endLine": 1113,
+      "endOffset": 35150,
       "kind": "function",
       "name": "parseFileSystemEntries",
-      "startLine": 939,
-      "startOffset": 30397,
+      "startLine": 1050,
+      "startOffset": 33537,
       "symbolId": "src/api.js::parseFileSystemEntries::function"
     },
     {
@@ -306,8 +312,8 @@
       "symbolId": "src/api.js::search::variable"
     },
     {
-      "endLine": 398,
-      "endOffset": 11981,
+      "endLine": 390,
+      "endOffset": 11675,
       "kind": "variable",
       "name": "tags",
       "startLine": 358,
@@ -315,255 +321,309 @@
       "symbolId": "src/api.js::tags::variable"
     },
     {
-      "endLine": 417,
-      "endOffset": 12564,
+      "endLine": 449,
+      "endOffset": 13663,
+      "kind": "variable",
+      "name": "smartDump",
+      "startLine": 393,
+      "startOffset": 11761,
+      "symbolId": "src/api.js::smartDump::variable"
+    },
+    {
+      "endLine": 471,
+      "endOffset": 14347,
       "kind": "variable",
       "name": "links",
-      "startLine": 401,
-      "startOffset": 12063,
+      "startLine": 452,
+      "startOffset": 13745,
       "symbolId": "src/api.js::links::variable"
     },
     {
-      "endLine": 427,
-      "endOffset": 12899,
+      "endLine": 481,
+      "endOffset": 14682,
       "kind": "variable",
       "name": "settings",
-      "startLine": 420,
-      "startOffset": 12646,
+      "startLine": 474,
+      "startOffset": 14429,
       "symbolId": "src/api.js::settings::variable"
     },
     {
-      "endLine": 435,
-      "endOffset": 13252,
+      "endLine": 488,
+      "endOffset": 14946,
+      "kind": "variable",
+      "name": "smartDumpSettings",
+      "startLine": 484,
+      "startOffset": 14764,
+      "symbolId": "src/api.js::smartDumpSettings::variable"
+    },
+    {
+      "endLine": 496,
+      "endOffset": 15299,
       "kind": "variable",
       "name": "dailyCheckins",
-      "startLine": 430,
-      "startOffset": 12981,
+      "startLine": 491,
+      "startOffset": 15028,
       "symbolId": "src/api.js::dailyCheckins::variable"
     },
     {
-      "endLine": 447,
-      "endOffset": 13736,
+      "endLine": 508,
+      "endOffset": 15783,
       "kind": "variable",
       "name": "outreachLog",
-      "startLine": 438,
-      "startOffset": 13333,
+      "startLine": 499,
+      "startOffset": 15380,
       "symbolId": "src/api.js::outreachLog::variable"
     },
     {
-      "endLine": 459,
-      "endOffset": 14250,
+      "endLine": 520,
+      "endOffset": 16297,
       "kind": "variable",
       "name": "trainingLogs",
-      "startLine": 450,
-      "startOffset": 13817,
+      "startLine": 511,
+      "startOffset": 15864,
       "symbolId": "src/api.js::trainingLogs::variable"
     },
     {
-      "endLine": 469,
-      "endOffset": 14628,
+      "endLine": 530,
+      "endOffset": 16675,
       "kind": "variable",
       "name": "weeklyReview",
-      "startLine": 462,
-      "startOffset": 14332,
+      "startLine": 523,
+      "startOffset": 16379,
       "symbolId": "src/api.js::weeklyReview::variable"
     },
     {
-      "endLine": 474,
-      "endOffset": 14782,
+      "endLine": 535,
+      "endOffset": 16829,
       "kind": "variable",
       "name": "drift",
-      "startLine": 472,
-      "startOffset": 14710,
+      "startLine": 533,
+      "startOffset": 16757,
       "symbolId": "src/api.js::drift::variable"
     },
     {
-      "endLine": 486,
-      "endOffset": 15163,
+      "endLine": 547,
+      "endOffset": 17210,
       "kind": "variable",
       "name": "aiMetadata",
-      "startLine": 477,
-      "startOffset": 14864,
+      "startLine": 538,
+      "startOffset": 16911,
       "symbolId": "src/api.js::aiMetadata::variable"
     },
     {
-      "endLine": 497,
-      "endOffset": 15462,
+      "endLine": 558,
+      "endOffset": 17509,
       "kind": "variable",
       "name": "scripts",
-      "startLine": 489,
-      "startOffset": 15245,
+      "startLine": 550,
+      "startOffset": 17292,
       "symbolId": "src/api.js::scripts::variable"
     },
     {
-      "endLine": 503,
-      "endOffset": 15647,
+      "endLine": 564,
+      "endOffset": 17694,
       "kind": "variable",
       "name": "ai",
-      "startLine": 500,
-      "startOffset": 15544,
+      "startLine": 561,
+      "startOffset": 17591,
       "symbolId": "src/api.js::ai::variable"
     },
     {
-      "endLine": 517,
-      "endOffset": 16248,
+      "endLine": 578,
+      "endOffset": 18295,
       "kind": "variable",
       "name": "userAISettings",
-      "startLine": 506,
-      "startOffset": 15728,
+      "startLine": 567,
+      "startOffset": 17775,
       "symbolId": "src/api.js::userAISettings::variable"
     },
     {
-      "endLine": 522,
-      "endOffset": 16412,
+      "endLine": 602,
+      "endOffset": 18949,
       "kind": "variable",
       "name": "providerTest",
-      "startLine": 520,
-      "startOffset": 16331,
+      "startLine": 581,
+      "startOffset": 18378,
       "symbolId": "src/api.js::providerTest::variable"
     },
     {
-      "endLine": 532,
-      "endOffset": 17176,
+      "endLine": 629,
+      "endOffset": 19802,
       "kind": "variable",
       "name": "providerDiagnostics",
-      "startLine": 525,
-      "startOffset": 16497,
+      "startLine": 605,
+      "startOffset": 19034,
       "symbolId": "src/api.js::providerDiagnostics::variable"
     },
     {
-      "endLine": 554,
-      "endOffset": 17886,
+      "endLine": 651,
+      "endOffset": 20512,
       "kind": "variable",
       "name": "integrations",
-      "startLine": 535,
-      "startOffset": 17257,
+      "startLine": 632,
+      "startOffset": 19883,
       "symbolId": "src/api.js::integrations::variable"
     },
     {
-      "endLine": 573,
-      "endOffset": 18615,
+      "endLine": 670,
+      "endOffset": 21241,
       "kind": "variable",
       "name": "notifications",
-      "startLine": 557,
-      "startOffset": 17967,
+      "startLine": 654,
+      "startOffset": 20593,
       "symbolId": "src/api.js::notifications::variable"
     },
     {
-      "endLine": 582,
-      "endOffset": 18922,
+      "endLine": 679,
+      "endOffset": 21548,
       "kind": "variable",
       "name": "modeSuggestions",
-      "startLine": 576,
-      "startOffset": 18695,
+      "startLine": 673,
+      "startOffset": 21321,
       "symbolId": "src/api.js::modeSuggestions::variable"
     },
     {
-      "endLine": 593,
-      "endOffset": 19363,
+      "endLine": 690,
+      "endOffset": 21989,
       "kind": "variable",
       "name": "workflowPatterns",
-      "startLine": 585,
-      "startOffset": 19002,
+      "startLine": 682,
+      "startOffset": 21628,
       "symbolId": "src/api.js::workflowPatterns::variable"
     },
     {
-      "endLine": 610,
-      "endOffset": 20055,
+      "endLine": 707,
+      "endOffset": 22681,
       "kind": "variable",
       "name": "memories",
-      "startLine": 596,
-      "startOffset": 19444,
+      "startLine": 693,
+      "startOffset": 22070,
       "symbolId": "src/api.js::memories::variable"
     },
     {
-      "endLine": 645,
-      "endOffset": 21317,
+      "endLine": 742,
+      "endOffset": 23943,
       "kind": "variable",
       "name": "communityWorkflows",
-      "startLine": 613,
-      "startOffset": 20136,
+      "startLine": 710,
+      "startOffset": 22762,
       "symbolId": "src/api.js::communityWorkflows::variable"
     },
     {
-      "endLine": 710,
-      "endOffset": 23480,
+      "endLine": 810,
+      "endOffset": 26220,
       "kind": "variable",
       "name": "tasks",
-      "startLine": 648,
-      "startOffset": 21398,
+      "startLine": 745,
+      "startOffset": 24024,
       "symbolId": "src/api.js::tasks::variable"
     },
     {
-      "endLine": 737,
-      "endOffset": 24316,
+      "endLine": 837,
+      "endOffset": 27056,
       "kind": "variable",
       "name": "fileSummaries",
-      "startLine": 713,
-      "startOffset": 23561,
+      "startLine": 813,
+      "startOffset": 26301,
       "symbolId": "src/api.js::fileSummaries::variable"
     },
     {
-      "endLine": 761,
-      "endOffset": 25019,
+      "endLine": 861,
+      "endOffset": 27759,
       "kind": "variable",
       "name": "workflows",
-      "startLine": 740,
-      "startOffset": 24398,
+      "startLine": 840,
+      "startOffset": 27138,
       "symbolId": "src/api.js::workflows::variable"
     },
     {
-      "endLine": 828,
-      "endOffset": 27060,
+      "endLine": 939,
+      "endOffset": 30200,
       "kind": "variable",
       "name": "workflowInstances",
-      "startLine": 763,
-      "startOffset": 25035,
+      "startLine": 863,
+      "startOffset": 27775,
       "symbolId": "src/api.js::workflowInstances::variable"
     },
     {
-      "endLine": 844,
-      "endOffset": 27514,
+      "endLine": 955,
+      "endOffset": 30654,
       "kind": "variable",
       "name": "agentExecution",
-      "startLine": 831,
-      "startOffset": 27141,
+      "startLine": 942,
+      "startOffset": 30281,
       "symbolId": "src/api.js::agentExecution::variable"
     },
     {
-      "endLine": 853,
-      "endOffset": 27803,
+      "endLine": 964,
+      "endOffset": 30943,
       "kind": "variable",
       "name": "agents",
-      "startLine": 847,
-      "startOffset": 27596,
+      "startLine": 958,
+      "startOffset": 30736,
       "symbolId": "src/api.js::agents::variable"
     },
     {
-      "endLine": 1018,
-      "endOffset": 32509,
+      "endLine": 1129,
+      "endOffset": 35649,
       "kind": "variable",
       "name": "workflowJob",
-      "startLine": 1005,
-      "startOffset": 32090,
+      "startLine": 1116,
+      "startOffset": 35230,
       "symbolId": "src/api.js::workflowJob::variable"
     },
     {
-      "endLine": 1043,
-      "endOffset": 33338,
+      "endLine": 1154,
+      "endOffset": 36478,
       "kind": "variable",
       "name": "worker",
-      "startLine": 1021,
-      "startOffset": 32590,
+      "startLine": 1132,
+      "startOffset": 35730,
       "symbolId": "src/api.js::worker::variable"
     },
     {
-      "endLine": 1053,
-      "endOffset": 33688,
+      "endLine": 1183,
+      "endOffset": 37576,
+      "kind": "variable",
+      "name": "notes",
+      "startLine": 1157,
+      "startOffset": 36558,
+      "symbolId": "src/api.js::notes::variable"
+    },
+    {
+      "endLine": 1186,
+      "endOffset": 37701,
+      "kind": "variable",
+      "name": "extractDump",
+      "startLine": 1185,
+      "startOffset": 37592,
+      "symbolId": "src/api.js::extractDump::variable"
+    },
+    {
+      "endLine": 1193,
+      "endOffset": 37926,
+      "kind": "variable",
+      "name": "linkNotes",
+      "startLine": 1188,
+      "startOffset": 37717,
+      "symbolId": "src/api.js::linkNotes::variable"
+    },
+    {
+      "endLine": 1208,
+      "endOffset": 38407,
+      "kind": "variable",
+      "name": "linkProjects",
+      "startLine": 1195,
+      "startOffset": 37942,
+      "symbolId": "src/api.js::linkProjects::variable"
+    },
+    {
+      "endLine": 1218,
+      "endOffset": 38757,
       "kind": "variable",
       "name": "dataApi",
-      "startLine": 1046,
-      "startOffset": 33423,
+      "startLine": 1211,
+      "startOffset": 38492,
       "symbolId": "src/api.js::dataApi::variable"
     }
   ]

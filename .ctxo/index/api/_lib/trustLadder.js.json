@@ -10,11 +10,11 @@
       "symbolId": "api/_lib/trustLadder.js::checkGate::function"
     },
     {
-      "cyclomatic": 19,
+      "cyclomatic": 20,
       "symbolId": "api/_lib/trustLadder.js::recordGateDecision::function"
     }
   ],
-  "contentHash": "e5f31a7ce28ca880e170336bc08f2ee11f198b1ec4802b85f21f15cfdca819da",
+  "contentHash": "6a6e0a3b00ed97203f6eaa78e635b9d4457975a76d053ef3ac3fd2da5c8fc803",
   "edges": [
     {
       "from": "api/_lib/trustLadder.js::initWorkflowTrust::function",
@@ -45,6 +45,18 @@
   "file": "api/_lib/trustLadder.js",
   "intent": [
     {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-04-06T13:34:27+00:00",
       "hash": "af5e5f6955ece9e775c137bba44c2fafed7fe5a9",
       "kind": "commit",
@@ -69,7 +81,7 @@
       "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
       "endLine": 33,
@@ -81,8 +93,8 @@
       "symbolId": "api/_lib/trustLadder.js::initWorkflowTrust::function"
     },
     {
-      "endLine": 65,
-      "endOffset": 2003,
+      "endLine": 70,
+      "endOffset": 2032,
       "kind": "function",
       "name": "checkGate",
       "startLine": 40,
@@ -90,12 +102,12 @@
       "symbolId": "api/_lib/trustLadder.js::checkGate::function"
     },
     {
-      "endLine": 185,
-      "endOffset": 6137,
+      "endLine": 216,
+      "endOffset": 6392,
       "kind": "function",
       "name": "recordGateDecision",
-      "startLine": 71,
-      "startOffset": 2112,
+      "startLine": 76,
+      "startOffset": 2141,
       "symbolId": "api/_lib/trustLadder.js::recordGateDecision::function"
     }
   ]

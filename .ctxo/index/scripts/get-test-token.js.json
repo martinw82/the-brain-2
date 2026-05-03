@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "65f9dafeac2d6a17ca0679f9d69d1bc7b9afe34bd85a06d7c4a398a738f0187c",
+  "edges": [],
+  "file": "scripts/get-test-token.js",
+  "intent": [
+    {
+      "date": "2026-04-23T19:22:38+08:00",
+      "hash": "29b2beb2771a80b43383b3feac6ff5cd451e4976",
+      "kind": "commit",
+      "message": "feat: enhance idea banking with project linking and promotion flow"
+    },
+    {
+      "date": "2026-04-23T09:38:59+08:00",
+      "hash": "21ff4e37609911719753dff85e070aa054795684",
+      "kind": "commit",
+      "message": "fix: weekly-review returns stats & sessions; define nextMondayStr variable"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

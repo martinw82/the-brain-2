@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 13,
+      "cyclomatic": 14,
       "symbolId": "src/hooks/useMetadata.js::useMetadata::function"
     }
   ],
-  "contentHash": "3259b7468882502af36e6cda32acf18f2260b605e8f8e216c8ec7cc7da8e7164",
+  "contentHash": "1280530c622f9e4c54e65aeccb184671cc486c3f05a87a2f14335420d7ee604b",
   "edges": [
     {
       "from": "src/hooks/useMetadata.js::useMetadata::function",
@@ -27,6 +27,18 @@
   "file": "src/hooks/useMetadata.js",
   "intent": [
     {
+      "date": "2026-04-25T06:56:32+08:00",
+      "hash": "6d929d671f77f1b13832ea78e76c6c2d77abae52",
+      "kind": "commit",
+      "message": "fix(tags): resolve QuickTagRow focus loss by extracting to standalone component"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
+    {
       "date": "2026-03-25T08:13:59+00:00",
       "hash": "f945fb494978140055a751f304299a80ccc02f13",
       "kind": "commit",
@@ -45,11 +57,11 @@
       "message": "refactor: Step D cleanup — extract useMetadata/useDataSync hooks, remove 40+ unused imports"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
       "endLine": 117,
-      "endOffset": 3041,
+      "endOffset": 3085,
       "kind": "function",
       "name": "useMetadata",
       "startLine": 10,

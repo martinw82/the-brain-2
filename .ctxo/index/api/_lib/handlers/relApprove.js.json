@@ -1,0 +1,60 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 25,
+      "symbolId": "api/_lib/handlers/relApprove.js::handleRelApprove::function"
+    }
+  ],
+  "contentHash": "5b49d2ec91fd583d44a6d6dd86036bb5562ebdc7acfcd1a1d91bf66d37cf11cc",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/relApprove.js::handleRelApprove::function",
+      "kind": "imports",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    },
+    {
+      "from": "api/_lib/handlers/relApprove.js::handleRelApprove::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    },
+    {
+      "from": "api/_lib/handlers/relApprove.js::handleRelApprove::function",
+      "kind": "uses",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    }
+  ],
+  "file": "api/_lib/handlers/relApprove.js",
+  "intent": [
+    {
+      "date": "2026-04-29T06:36:25+08:00",
+      "hash": "9307ab930702bb8892119e1182ecde9c3dbafe0c",
+      "kind": "commit",
+      "message": "chore: finalize S2-07 admin tooling and reliability fixes"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 104,
+      "endOffset": 3626,
+      "kind": "function",
+      "name": "handleRelApprove",
+      "startLine": 4,
+      "startOffset": 145,
+      "symbolId": "api/_lib/handlers/relApprove.js::handleRelApprove::function"
+    }
+  ]
+}

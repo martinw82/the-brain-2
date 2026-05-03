@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 33,
+      "symbolId": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function"
+    }
+  ],
+  "contentHash": "f0783c5bc65fa97079d9bc18b5954872a4efc78ca8139f6912fe783251adf67f",
+  "edges": [
+    {
+      "from": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/SmartDumpPanel/EntityApprovalCard.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 325,
+      "endOffset": 9972,
+      "kind": "function",
+      "name": "EntityApprovalCard",
+      "startLine": 14,
+      "startOffset": 814,
+      "symbolId": "src/components/SmartDumpPanel/EntityApprovalCard.jsx::EntityApprovalCard::function"
+    }
+  ]
+}

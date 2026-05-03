@@ -6,7 +6,7 @@
       "symbolId": "src/components/WorkflowRunner.jsx::WorkflowRunner::function"
     }
   ],
-  "contentHash": "6b4b2abd90cd1f1c2c4a593d25a9daed2fdb55c16740fb8febcc1e545d99ceee",
+  "contentHash": "ef4741e3b1c861539238fceb68a74ec002ede27fbbae14818d35b6f199f08df3",
   "edges": [
     {
       "from": "src/components/WorkflowRunner.jsx::WorkflowRunner::function",
@@ -162,6 +162,12 @@
   "file": "src/components/WorkflowRunner.jsx",
   "intent": [
     {
+      "date": "2026-04-23T19:43:41+08:00",
+      "hash": "0adcdd5d5f5f6e87ee9d41f94242061155633925",
+      "kind": "commit",
+      "message": "fix: handle orphaned waiting_for_worker workflows; add delete action; improve status badges"
+    },
+    {
       "date": "2026-04-12T22:42:58+01:00",
       "hash": "49b60834b19c99b9d9c8b31c500494390ca4b106",
       "kind": "commit",
@@ -270,15 +276,15 @@
       "message": "Phase 5.5: Workflow Execution Engine with database, API, execution service, and UI"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 1069,
-      "endOffset": 36304,
+      "endLine": 1070,
+      "endOffset": 36335,
       "kind": "function",
       "name": "WorkflowRunner",
-      "startLine": 85,
-      "startOffset": 1829,
+      "startLine": 86,
+      "startOffset": 1860,
       "symbolId": "src/components/WorkflowRunner.jsx::WorkflowRunner::function"
     }
   ]

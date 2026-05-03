@@ -1,26 +1,32 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "17ed4322dfd36261c8e9cf410a4c9dcd261c623140e55e04543a528e3f2ad3a1",
+  "contentHash": "4afde3367d737ef1455a02e3de04f19b6c6a2d6becfa57cc66b0fb0eba16f3a7",
   "edges": [
     {
       "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
       "kind": "imports",
-      "to": "hooks/useSessionOps.ts::useSessionOps::function"
+      "to": "src/hooks/useSessionOps.ts::useSessionOps::function"
     },
     {
       "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
       "kind": "imports",
-      "to": "api.ts::ideas::function"
+      "to": "src/api.ts::ideas::function"
     },
     {
       "from": "src/hooks/useSessionOps.test.js::useSessionOps.test::variable",
       "kind": "imports",
-      "to": "api.ts::sessions::function"
+      "to": "src/api.ts::sessions::function"
     }
   ],
   "file": "src/hooks/useSessionOps.test.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -28,6 +34,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": []
 }

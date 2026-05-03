@@ -6,7 +6,7 @@
       "symbolId": "api/agent-execute.js::handler::function"
     }
   ],
-  "contentHash": "3e673791cc10257641a30abf4f91e99feaa6a82b291f0cbc12ebc6262d85b20f",
+  "contentHash": "818f10713c9ef4d332ca573ca82629a9e42ab14795cf51679e983866c41956f3",
   "edges": [
     {
       "from": "api/agent-execute.js::handler::function",
@@ -332,6 +332,12 @@
   "file": "api/agent-execute.js",
   "intent": [
     {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
       "kind": "commit",
@@ -444,23 +450,17 @@
       "hash": "cf78d9424826d781b575787231940f398ded7b27",
       "kind": "commit",
       "message": "Fix double-encoding of tool call arguments"
-    },
-    {
-      "date": "2026-04-02T21:25:12+01:00",
-      "hash": "edef05de40f05da260c1e43f383508bc84b0f148",
-      "kind": "commit",
-      "message": "Fix JSON parsing error in agent-execute tool call handling"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
-      "endLine": 1590,
-      "endOffset": 58155,
+      "endLine": 1792,
+      "endOffset": 61967,
       "kind": "function",
       "name": "handler",
-      "startLine": 603,
-      "startOffset": 19609,
+      "startLine": 613,
+      "startOffset": 19631,
       "symbolId": "api/agent-execute.js::handler::function"
     }
   ]

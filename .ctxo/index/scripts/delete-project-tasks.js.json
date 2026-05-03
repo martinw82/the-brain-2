@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "927304008d9d733331db3d03daf1f66fc6027f4078218bf7214e027ae6ef3632",
+  "edges": [],
+  "file": "scripts/delete-project-tasks.js",
+  "intent": [
+    {
+      "date": "2026-04-29T19:20:57+08:00",
+      "hash": "50d200213fd398f453385862f29392bbefd918e6",
+      "kind": "commit",
+      "message": "scripts: add task import, project-wide TASKS sync, and cleanup utilities"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

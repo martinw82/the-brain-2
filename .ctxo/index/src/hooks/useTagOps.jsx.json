@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 17,
+      "cyclomatic": 11,
       "symbolId": "src/hooks/useTagOps.jsx::useTagOps::function"
     }
   ],
-  "contentHash": "e9b6fe11cd2dea08ab67f48bf4c245ac38830d72907a6c4fbff8643f206cff32",
+  "contentHash": "55c8b68518f1d73b164da4720ab13b053c1ffb54524434afffa4d65497bf0720",
   "edges": [
     {
       "from": "src/hooks/useTagOps.jsx::useTagOps::function",
@@ -30,27 +30,50 @@
     },
     {
       "from": "src/hooks/useTagOps.jsx::useTagOps::function",
-      "kind": "uses",
-      "to": "src/api.ts::tags::function"
+      "kind": "imports",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/hooks/useTagOps.jsx::useTagOps::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/hooks/useTagOps.jsx::useTagOps::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/hooks/useTagOps.jsx::useTagOps::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
     },
     {
       "from": "src/hooks/useTagOps.jsx::useTagOps::function",
       "kind": "uses",
-      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
-    },
-    {
-      "from": "src/hooks/useTagOps.jsx::useTagOps::function",
-      "kind": "uses",
-      "to": "src/utils/constants.ts::S::class"
-    },
-    {
-      "from": "src/hooks/useTagOps.jsx::useTagOps::function",
-      "kind": "uses",
-      "to": "src/utils/constants.ts::C::class"
+      "to": "src/uri.ts::entityURI::function"
     }
   ],
   "file": "src/hooks/useTagOps.jsx",
   "intent": [
+    {
+      "date": "2026-04-26T02:46:27+08:00",
+      "hash": "ec3c9dd97cf8492e4fa28f1b65c9edd8210ed0ae",
+      "kind": "commit",
+      "message": "[U1-04-19] Alignment to Anchor+Contract: yes — Standardize entity URI builders: add entityURI/areaURI to uri.js, replace duplicate builders and hardcoded URIs in useTagOps, QuickTagRow, BrainTabsPanel, HubEditorPanel; docs updated; build passes"
+    },
+    {
+      "date": "2026-04-25T06:56:32+08:00",
+      "hash": "6d929d671f77f1b13832ea78e76c6c2d77abae52",
+      "kind": "commit",
+      "message": "fix(tags): resolve QuickTagRow focus loss by extracting to standalone component"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -64,15 +87,15 @@
       "message": "refactor: wire remaining hooks B3-B8 into TheBrain.jsx (Step B complete)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 175,
-      "endOffset": 4852,
+      "endLine": 63,
+      "endOffset": 1946,
       "kind": "function",
       "name": "useTagOps",
-      "startLine": 7,
-      "startOffset": 240,
+      "startLine": 8,
+      "startOffset": 279,
       "symbolId": "src/hooks/useTagOps.jsx::useTagOps::function"
     }
   ]
