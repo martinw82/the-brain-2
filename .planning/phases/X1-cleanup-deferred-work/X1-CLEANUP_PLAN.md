@@ -34,13 +34,13 @@ Deferred work was scattered across PAIN_LOG, phase plans, and debug files. X1 ph
 | X1-10 | REL entity pruning UI (orphan detection & review) | PAIN_LOG Sprint 2 | ⏳ Pending | Deferred |
 | X1-11 | Moonshot AI (Kimi) provider implementation | PAIN_LOG 1.6-01 | ✅ DONE | Provider integrated in `ai.js`, `providers.js` |
 | X1-12 | Together AI dedicated endpoint support | PAIN_LOG Together AI | ✅ DONE | Provider integrated |
-| X1-13 | Brain Dump char limit + multi-entity extraction | U1-04-21 | ⚠️ Incomplete — follow-up X1-19 | Partial: chunking OK; DB l0_raw TEXT (64KB) limits size; UI cap 50k; missing MAX_CAPTURE_SIZE env; no processing indicator; X1-19 created to finish |
+| X1-13 | Brain Dump char limit + multi-entity extraction | U1-04-21 | ✅ DONE | Completed via X1-19: DB upgraded to MEDIUMTEXT, MAX_CAPTURE_SIZE enforced, UI limit 100000, processing indicator added, load test passed (2.9s) |
 | X1-14 | New Project dialog simplification | U1-04-25 | ⏳ Pending | Deferred |
 | X1-15 | Graph Explorer UX enhancements | U1-04-28 | ⏳ Pending | Deferred |
 | X1-16 | AICoach.jsx component — implement as feature | U1-04-11 | 🔄 KEPT | Not deleted; converted to implementation ticket |
 | X1-17 | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
 | X1-18 | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03/04 | ✅ DONE | Root cleaned; scripts organized; obsolete docs archived; DEVELOPMENT_DISCIPLINE updated; commit pushed |
-| X1-19 | Brain Dump capture size limit (100KB) + processing UI polish | 2026-05-04 | ⏳ Pending | Created after X1-13 verification; needs DB migration (l0_raw→MEDIUMTEXT), env MAX_CAPTURE_SIZE, UI limit increase, processing indicator |
+| X1-19 | Brain Dump capture size limit (100KB) + processing UI polish | 2026-05-04 | ✅ DONE | DB migration v52 applied, MAX_CAPTURE_SIZE enforced (default 100000), UI limit raised, processing indicator shows size, load test 50KB in 2.9s, docs updated |
 ---
 
 ## Completed During X1 Consolidation

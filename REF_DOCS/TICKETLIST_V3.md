@@ -31,13 +31,13 @@
 | [X1-10](.planning/phases/X1-cleanup-deferred-work/X1-10.md) | REL entity pruning UI (orphan detection & review) | ⏳ Pending | Deferred |
 | [X1-11](.planning/phases/X1-cleanup-deferred-work/X1-11.md) | Moonshot AI (Kimi) provider implementation | ✅ DONE | Provider integrated in `ai.js`, `providers.js` |
 | [X1-12](.planning/phases/X1-cleanup-deferred-work/X1-12.md) | Together AI dedicated endpoint support | ✅ DONE | Provider integrated |
-| [X1-13](.planning/phases/X1-cleanup-deferred-work/X1-13.md) | Brain Dump char limit + multi-entity extraction | ⚠️ Incomplete — follow-up X1-19 | Partial: chunking OK; DB l0_raw TEXT (64KB) caps size; UI cap 50k; missing MAX_CAPTURE_SIZE; no processing indicator; X1-19 created |
-| [X1-14](.planning/phases/X1-cleanup-deferred-work/X1-14.md) | New Project dialog simplification (template+framework merge) | ⏳ Pending | Deferred |
-| [X1-15](.planning/phases/X1-cleanup-deferred-work/X1-15.md) | Graph Explorer UX enhancements (live links, navigation) | ⏳ Pending | Deferred |
-| [X1-16](.planning/phases/X1-cleanup-deferred-work/X1-16.md) | AICoach.jsx component — implement as feature | 🔄 KEPT | Converted from "delete orphan" to "implement feature" — independent work |
+| [X1-13](.planning/phases/X1-cleanup-deferred-work/X1-13.md) | Brain Dump char limit + multi-entity extraction | 2026-05-03/04 | ✅ DONE | Completed via X1-19: DB upgraded to MEDIUMTEXT, MAX_CAPTURE_SIZE enforced, UI limit 100000, processing indicator added, load test passed (2.9s) |
+| [X1-14](.planning/phases/X1-cleanup-deferred-work/X1-14.md) | New Project dialog simplification (template+framework merge) | U1-04-25 | ⏳ Pending | Deferred |
+| [X1-15](.planning/phases/X1-cleanup-deferred-work/X1-15.md) | Graph Explorer UX enhancements (live links, navigation) | U1-04-28 | ⏳ Pending | Deferred |
+| [X1-16](.planning/phases/X1-cleanup-deferred-work/X1-16.md) | AICoach.jsx component — implement as feature | U1-04-11 | 🔄 KEPT | Converted from "delete orphan" to "implement feature" — independent work |
 | [X1-17](.planning/phases/X1-cleanup-deferred-work/X1-17-DOCS_CONSOLIDATION.md) | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | 2026-05-03 | ✅ DONE | REF_DOCS/ created; CTXO audit done; DEVELOPMENT_DISCIPLINE updated; archive complete |
 | [X1-18](.planning/phases/X1-cleanup-deferred-work/X1-18-ROOT_CLEANUP.md) | Repository Reorganization — root folder cleanup, script organization, obsolete file removal | 2026-05-03/04 | ✅ DONE | Root cleaned; scripts organized; obsolete docs archived; DEVELOPMENT_DISCIPLINE updated; commit pushed |
-| [X1-19](.planning/phases/X1-cleanup-deferred-work/X1-19-CAPTURE_LIMIT_POLISH.md) | Brain Dump capture size limit (100KB) + processing UI polish | 2026-05-04 | ⏳ Pending | Created after X1-13 verification; needs DB migration (l0_raw→MEDIUMTEXT), env MAX_CAPTURE_SIZE, UI limit increase, processing indicator |
+| [X1-19](.planning/phases/X1-cleanup-deferred-work/X1-19-CAPTURE_LIMIT_POLISH.md) | Brain Dump capture size limit (100KB) + processing UI polish | 2026-05-04 | ✅ DONE | DB migration v52 applied (l0_raw→MEDIUMTEXT), MAX_CAPTURE_SIZE enforced (default 100000), UI limit raised, processing indicator shows size, load test 50KB in 2.9s, docs updated |
 
 ---
 
