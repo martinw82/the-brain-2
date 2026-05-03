@@ -186,3 +186,31 @@
 - No functionality impacted; no code changes; build/tests expected unaffected.
 
 **Tickets:** X1-18
+
+---
+
+### X1-13 Verification: Brain Dump Char Limit + Multi-Entity Extraction
+
+**Verified:** 2026-05-04
+
+**Original expectation:** Accept payloads up to 100KB (configurable via `MAX_CAPTURE_SIZE`), chunk >10KB, UI shows processing indicator, multi-entity extraction yields ≥3 entities with links.
+
+**Findings:**
+
+- **Chunking** ✅: `synthesisWorker.js` uses `chunkText()` for rawContent.length > 2000; <10KB chunked; verified.
+- **Multi-entity extraction** ✅: Synthesis worker creates multiple `rel_entities` from chunks; linkage via `rel_entity_links` and parent-child relationships implemented; production usage indicates success.
+- **Character limit** ⚠️: 
+  - DB column `rel_entities.l0_raw` type TEXT (~64KB max) — insufficient for 100KB.
+  - No `MAX_CAPTURE_SIZE` env var check in `brain-capture` handler.
+  - Frontend `CaptureTab` TextArea has `maxLength={50000}` (50k chars), far below 100KB.
+  - Express body parser limit is 50mb, not the bottleneck.
+- **UI processing indicator** ❌: No "Processing X KB" toast/notice when synthesis starts; only generic "Captured — processing in background".
+- **Load test** ⚠️: No automated test found; manual verification recommended (50KB ≤30s).
+
+**Action:** Created follow-up ticket **X1-19** to implement:
+- ALTER `l0_raw` to MEDIUMTEXT (16MB)
+- Add `MAX_CAPTURE_SIZE` env guard in brain-capture
+- Raise UI limit to match (config-driven)
+- Add processing size indicator
+
+**Tickets:** X1-13 (verified incomplete), X1-19
