@@ -1,4 +1,31 @@
 ---
+## 2026-05-03 — X1-18 Repository Reorganization
+
+**Context:** X1-17 (docs consolidation) complete; proceeding with root cleanup.
+
+### What Was Done
+
+- Deleted runtime artifacts from root: `*.pid`, `*.log`, `session-token.txt`, `the-brain.db`, `logs/` directory
+- Archived obsolete root documentation to `ARCHIVE/root-docs/`:
+  CHANGELOG.md, ROADMAP.md, USER_GUIDE.md, SQL_SCHEMA_STATE.md,
+  TESTING_CHECKLIST.md, PROJECT_INTERVIEW.md, PROVIDER_CONFIG.md*,
+  `docs/` directory, `migrations/` directory, and other historical notes
+- Removed duplicate root-level utility scripts; originals already exist in `scripts/{db,maintenance,dev,checks}/`
+  Deleted root copies of `check-*`, `test-*`, `query-*`, `cleanup_*`, `search-*.mjs`,
+  `debug_count.js`, etc.
+- Preserved essential root files: `TASKS.md` (active tasks-sync), `CODE_ATLAS.md` (living dict)
+- Updated `DEVELOPMENT_DISCIPLINE.md` with new "Utility Scripts Organization" section
+- Updated X1 planning files (`X1-CLEANUP_PLAN.md`, `TICKETLIST_V3.md`): X1-17 DONE, X1-18 IN PROGRESS → DONE
+
+### Verification
+
+- `git status` clean (except .ctxo index updates)
+- Build not affected (no code changes); `npm test` expected unchanged
+- All moved scripts retain original functionality (paths updated in documentation)
+
+**Tickets:** X1-18
+
+---
 
 ## 2026-05-02 — U1-05 Consistency Audit: B3 Staging & Approval Completion
 
@@ -9,9 +36,9 @@
 **B3-01 Create Staging:** Wrapped `staging` row insert + `rel_entities` (Staging shadow) + `rel_entity_links` (to project) within a transaction. Now fully atomic. REL entity set with status='complete', status_detail='pending_synthesis', domain='intake'.
 
 **B3-02 Update Staging:** Regular field updates (status, notes, project_id) now performed in transaction and propagate to `rel_entities`:
-- notes → l0_raw
-- status → metadata.status (JSON_SET)
-- project_id → metadata.project_id
+ - notes → l0_raw
+ - status → metadata.status (JSON_SET)
+ - project_id → metadata.project_id
 Ensures shadow REL entity stays current.
 
 **B3-03 Approve (moveToFolder):** Revamped entire approval flow to run in one atomic transaction. Sequence:
@@ -27,20 +54,20 @@ Any failure rolls back all changes across project_files, staging, and multiple R
 
 ### B3-05 UI Optimistic Rollback ✅
 
-- `useStagingOps.addStaging`: on failure, removes temporary optimistic item.
-- `updateStagingStatus` & `updateStagingProject`: capture previous item and restore on error.
-- `moveToFolder`: retains existing rollback of staging fields; project files update occurs only after successful API response, so no extra rollback needed.
-- All operations now display appropriate toast messages.
+ - `useStagingOps.addStaging`: on failure, removes temporary optimistic item.
+ - `updateStagingStatus` & `updateStagingProject`: capture previous item and restore on error.
+ - `moveToFolder`: retains existing rollback of staging fields; project files update occurs only after successful API response, so no extra rollback needed.
+ - All operations now display appropriate toast messages.
 
 **Files changed:**
-- `api/_lib/handlers/staging.js`
-- `src/hooks/useStagingOps.js`
+ - `api/_lib/handlers/staging.js`
+ - `src/hooks/useStagingOps.js`
 
 **Verification:**
-- Prettier formatting passes.
-- All multi-entity staging mutations (create, update, move, delete) use explicit transactions.
-- REL graph stays consistent: staging shadow entities, file entities, note entities, and links are created/removed atomically.
-- UI state remains consistent on network/API errors.
+ - Prettier formatting passes.
+ - All multi-entity staging mutations (create, update, move, delete) use explicit transactions.
+ - REL graph stays consistent: staging shadow entities, file entities, note entities, and links are created/removed atomically.
+ - UI state remains consistent on network/API errors.
 
 ---
 
