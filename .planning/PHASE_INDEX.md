@@ -851,4 +851,4 @@ Base REL types (Note, Person, Organisation, Asset, Campaign, Revenue_Event, Revi
 - `src/App.jsx` — loads relEntityTags
 - `src/TheBrain.jsx` — duplicate fix; reloadEntityTags added; tagsApi import
 - `src/cache.js` — default collection renamed
-- `api/projects.js` — project URI brain://proje                                                                                                                                                                                                                                             
+- `api/projects.js` — project URI brain://proje
