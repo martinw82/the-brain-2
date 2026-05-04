@@ -6,21 +6,36 @@
 
 ---
 
+## Project Purpose (The North Star)
+
+This system is being built as a **super AI agent and project management harness** that:
+
+- Maintains **full context awareness** across all your projects, data, and lifecycles
+- **Learns new insights** via the REL (Relational Entity Graph) — "things rely on other things"
+- Keeps **every component aligned** to central intelligence (the Brain) and relational linking
+
+**Core principle:** The Brain is the persistent, relational source of truth. Workers are transient executors. The REL graph is how everything connects.
+
+**Alignment test for every change:** *"Does this make the system more context-aware, more relational, and more intelligent about managing work?"* If not, it's drift.
+
+For the full immutable vision, read `BRAIN_ARCHITECTURE_ANCHOR.md`. For the operational contract, read `BRAIN_WORKER_CONTRACT.md`. Every ticket and commit must state alignment to these documents.
+
+---
+
 ## Start Here
 
 When you (any AI agent) join this project:
 
-### Step 1: Read These (in order)
+### Step 1: Read These (in order, mandatory)
 
 ```
-1. AGENTS.md (this file) — overrides everything
-2. DEVELOPMENT_DISCIPLINE.md — how work happens
-3. DEVELOPMENT_RITUAL.md — Ctxo commands
-4. REF_DOCS/00-INDEX.md — single source of truth for system reference
-5. .planning/PAIN_LOG.md — known issues
+1. AGENTS.md (this file) — includes Project Purpose and your mandate
+2. DEVELOPMENT_RITUAL.md — exact before/during/after workflow with ctxo commands
+3. CODE_ATLAS.md — scan only top "SESSION CONTEXT" section, then module map as needed
+4. CURRENT_STATE.md — the single source of truth for "what just happened / what now"
 ```
 
-Do not start any ticket until you've read these 5 files.
+**Do not read any other planning files until after these four.** If CURRENT_STATE indicates an active ticket, read `TICKET_ACTIVE.md` next.
 
 ### Step 2: Check Current State
 
@@ -97,22 +112,17 @@ npm test                           # Run tests
 
 ## Files That Matter
 
-| File | Purpose |
-|------|---------|
-| `AGENTS.md` | This file — read first |
-| `DEVELOPMENT_DISCIPLINE.md` | Operating rules |
-| `DEVELOPMENT_RITUAL.md` | Ctxo commands |
-| `REF_DOCS/00-INDEX.md` | Primary documentation hub |
-| `REF_DOCS/SYSTEM_REFERENCE_V3.md` | System overview |
-| `REF_DOCS/API_REFERENCE_V3.md` | API contracts |
-| `REF_DOCS/REL_DICTIONARY_V3.md` + `REL_INDEX_V3.md` | Entity model |
-| `REF_DOCS/DEVELOPER_GUIDE_V3.md` | How to run & release |
-| `REF_DOCS/TICKETLIST_V3.md` | Current backlog |
-| `REF_DOCS/CTXO_AUDIT_SUMMARY.md` | Codebase health |
-| `.planning/SESSION.md` | Last session (1-liner) |
-| `.planning/STATE.md` | Current phase/ticket |
-| `.planning/PAIN_LOG.md` | Issue tracker |
-| `.planning/CHRONOLOGICAL.md` | Session history |
-| `.planning/phases/X1-cleanup-deferred-work/` | Active X1 tickets |
+| File | Purpose | When to read |
+|------|---------|--------------|
+| `AGENTS.md` | This file — agent protocol + project purpose | **Session start (1)** |
+| `DEVELOPMENT_RITUAL.md` | Exact workflow steps | **Session start (2)** |
+| `CODE_ATLAS.md` | Code map + session context header | **Session start (3)** |
+| `CURRENT_STATE.md` | Current mission directive | **Session start (4)** |
+| `TICKET_ACTIVE.md` | Current ticket spec (if working) | **When ticket active** |
+| `X1-TICKETS.md` | Master backlog table (planning) | **When picking next ticket** |
+| `DEV_LOG.md` | Full session history (write-only) | **Write at session end** |
+| `PAIN_LOG.md` | Active issues log (write + weekly review) | **Write when issues found** |
+| `TICKET_ARCHIVE/` | Completed ticket archives (reference) | **Never during work** |
+| `REF_DOCS/` | Stable reference docs (API, system, developer) | **As needed** |
 
-**Remember:** If it's not in PAIN_LOG.md + CHRONOLOGICAL.md + SESSION.md, it didn't happen.
+**Remember:** If it's not in DEV_LOG.md or PAIN_LOG.md (dated entries), it didn't happen.

@@ -9,7 +9,7 @@
 
 1. **You are here:** Brain 2.0 — REL-first knowledge graph with synthesis worker, smart dump intake, transactional entity writes.
 2. **Current milestone:** v1.1 COMPLETE; U1-05 consistency audit finished (B4 batch committed).
-3. **Active focus:** X1-17 Documentation & Codebase Reconciliation — building `REF_DOCS/` and running CTXO audit.
+3. **Active session state:** See `.planning/CURRENT_STATE.md` — single-file mission directive
 4. **All deferred work:** See `TICKETLIST_V3.md` — 12 pending X1 tickets; read only if planning v1.2+.
 5. **Development rules:** Read `DEVELOPER_GUIDE_V3.md` (run, migrate, test, commit).
 6. **Architecture deep-dive:** Read `SYSTEM_REFERENCE_V3.md` (tech stack, patterns, data flow).
@@ -30,6 +30,7 @@
 | `TICKETLIST_V3.md` | Current deferred backlog (X1 tickets), active work, next priorities | When planning work or picking tasks |
 | `CTXO_AUDIT_SUMMARY.md` | Results of codebase audit: symbol index, blast radius hotspots, dead code, transaction coverage | After CTXO tools run (periodic) |
 | `ARCHIVE/` | Old phase plans, pre-consolidation docs — kept for reference only | Never unless debugging history |
+| `.planning/CURRENT_STATE.md` | Current session snapshot (last completed, active ticket, next, open issues) | First read after 00-INDEX |
 
 ---
 

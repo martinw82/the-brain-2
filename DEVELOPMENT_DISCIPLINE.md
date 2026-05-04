@@ -7,16 +7,14 @@
 
 ## Read This First (in order, every session)
 
-1. `AGENTS.md` — how AI agents work (read this first)
-2. `DEVELOPMENT_DISCIPLINE.md` — this file, sections 1-5
-3. `.planning/SESSION.md` — last session summary (1-liner)
-4. `.planning/PAIN_LOG.md` — known issues and observations from previous runs
-5. `REF_DOCS/TICKETLIST_V3.md` — current deferred backlog and active work
-6. `.planning/STATE.md` — current project state (synced with PHASE_INDEX.md)
+1. `AGENTS.md` — agent protocol + project purpose
+2. `DEVELOPMENT_DISCIPLINE.md` — this file, sections 1-5 (workflow rules)
+3. `.planning/CURRENT_STATE.md` — single source for "what just happened / what now"
+4. `.planning/PAIN_LOG.md` — scan only the top ≤5 active issues (ignore historical)
+5. (Optional) `.planning/X1-TICKETS.md` — only when picking next ticket
+6. `git log --oneline -10` — verify recent commits
 
-Do not start any work without reading these in this order. No exceptions.
-
-**State Sync Rule:** If STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence. Update STATE.md when this happens.
+Do NOT read CHRONOLOGICAL.md, STATE.md, PHASE_INDEX.md, or any file under `.planning/phases/` unless specifically debugging history.
 
 ---
 
@@ -92,15 +90,15 @@ These are the only living documentation files that matter:
 | `REF_DOCS/API_REFERENCE_V3.md` | API endpoints and contracts |
 | `REF_DOCS/REL_DICTIONARY_V3.md` | REL entity model and domains |
 | `REF_DOCS/DEVELOPER_GUIDE_V3.md` | Run, migrate, test, release procedures |
-| `REF_DOCS/TICKETLIST_V3.md` | Current deferred backlog (X1) |
+| `REF_DOCS/TICKETLIST_V3.md` | Deferred backlog reference (historical) |
 | `REF_DOCS/CTXO_AUDIT_SUMMARY.md` | Codebase health and symbol importance |
 | `CODE_ATLAS.md` | Feature-to-implementation mapping (living dictionary) |
-| `.planning/SESSION.md` | Last session summary (1-liner, crash-safe) |
+| `.planning/CURRENT_STATE.md` | Current mission snapshot (last completed, active ticket, next, open issues) |
 | `.planning/PAIN_LOG.md` | Observations, failures, known issues (append-only) |
-| `.planning/CHRONOLOGICAL.md` | Full session history (append-only) |
-| `.planning/STATE.md` | Current project state |
-| `.planning/PHASE_INDEX.md` | Phase registry with links |
-| `.planning/phases/X1-cleanup-deferred-work/` | Active X1 tickets |
+| `.planning/DEV_LOG.md` | Full session history (append-only) |
+| `.planning/TICKET_ACTIVE.md` | Current working ticket (if present) |
+| `.planning/X1-TICKETS.md` | Active X1 backlog table and status |
+| `.planning/TICKET_ARCHIVE/` | Completed ticket archives (reference) |
 | `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
 | `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
 

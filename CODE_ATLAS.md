@@ -1,11 +1,18 @@
 # CODE ATLAS — Project Code Dictionary
 
-> **Living Documentation:** Maps features → implementations → dependencies
-> **Version:** 1.0 — 2026-05-01 (Initial construction from Ctxo analysis)
-> **Purpose:** Answer "What code does X?" and "What depends on Y?" in <2 minutes
-> **Maintenance:** Update when adding/modifying features. Delete entries for removed code.
-
----
+> **SESSION CONTEXT** (auto-maintained — last updated: 2026-05-04)
+> - Phase: X1 cleanup deferred work (docs consolidation + root reorganisation complete)
+> - Last Completed: X1-18 repository clean, X1-19 capture limit 100KB enforced [DEV_LOG#2026-05-04]
+> - Active Ticket: None (manual QA / user-directed phase)
+> - Next Planned: None (awaiting user direction: X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach removal, or site walkthrough)
+> - Critical Path (PageRank top 5): `uri.js::generateURI` → `frameworkRegistry::getFramework` → `SpineAPI.request` → `communityWorkflows.workflowAction` → `uri.js::parseURI`
+> - Open Issues (from PAIN_LOG): PHASE_INDEX corrupted (delete), pre-commit scan slow on bulk moves, CTXO dead exports review needed
+> - Health: 70% dead exports (mostly dynamic), 1 low-confidence boundary violation; REL sync coverage full (B4 verified)
+> - Mission: Build a super AI agent & project management harness, fully context-aware via REL graph
+>
+> **Important:** Only the block above is auto-updated by the agent at session end. The remainder of this document is **locked** — any proposed change must be user-confirmed. Sections flagged with (!) may need attention (see PAIN_LOG).
+>
+> ---
 
 ## Table of Contents
 
