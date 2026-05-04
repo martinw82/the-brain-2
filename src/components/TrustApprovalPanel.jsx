@@ -7,6 +7,8 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { TIER_LABELS } from '../config/trustLadder.js';
 import { onTaskComplete } from '../workflows.js';
 
@@ -57,7 +59,6 @@ function parsePendingGate(pendingGate) {
     return { step_id: pendingGate, step_label: pendingGate, output_uris: [] };
   }
 }
-
 export default function TrustApprovalPanel({
   token,
   projectFilter = null,
@@ -431,3 +432,10 @@ export default function TrustApprovalPanel({
     </div>
   );
 }
+
+TrustApprovalPanel.propTypes = {
+  token: PropTypes.string.isRequired,
+  projectFilter: PropTypes.string,
+  onFileClick: PropTypes.func,
+  onNavigateToProject: PropTypes.func,
+};

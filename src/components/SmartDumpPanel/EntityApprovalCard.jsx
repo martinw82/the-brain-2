@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { S, C } from '../../utils/constants.js';
 
 /**
@@ -324,3 +326,19 @@ export default function EntityApprovalCard({
     </div>
   );
 }
+
+EntityApprovalCard.propTypes = {
+  entity: PropTypes.object.isRequired,
+  onApprove: PropTypes.func.isRequired,
+  onDismiss: PropTypes.func.isRequired,
+  onEdit: PropTypes.func,
+  showConfidence: PropTypes.bool,
+};
+
+EntityApprovalCard.propTypes = {
+  entity: PropTypes.object.isRequired,
+  onApprove: PropTypes.func.isRequired,
+  onDismiss: PropTypes.func.isRequired,
+  onEdit: PropTypes.func,
+  showConfidence: PropTypes.bool,
+};

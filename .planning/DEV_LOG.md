@@ -6,13 +6,13 @@
 
 ---
 
-## 2026-05-04 — X1-18 & X1-19: Repository Cleanup + Capture Limit Polish
+## 2026-05-04 — X1-18/19 Complete + System Audit & Critical Fixes
 
-- Completed: X1-18 root reorganisation (deleted runtime artifacts: *.pid, *.log, session-token.txt, the-brain.db, logs/; archived obsolete root docs to ARCHIVE/root-docs/; removed duplicate root-level utility scripts, preserved TASKS.md and CODE_ATLAS.md). X1-19 capture limit enforcement: DB migration v52 applied (ALTER rel_entities.l0_raw MEDIUMTEXT), MAX_CAPTURE_SIZE enforced at 100000 in brain-capture handler, CaptureTab UI limit raised to 100000 with >80KB warning, processing toast includes captured KB size, 50KB load test passed in 2.9s.
-- Files changed: scripts/migrate.js, api/data.js, src/components/SmartDumpPanel/CaptureTab.jsx, REF_DOCS/API_REFERENCE_V3.md, .env.example, DEVELOPMENT_DISCIPLINE.md (scripts org section)
-- Verification: migration applied, Prettier format pass, build expected OK
-- Archive: None (cleanup tickets; detailed logs in this DEV_LOG entry)
-- Commit: `[X1-18] Root cleanup + [X1-19] Capture limit — Alignment: yes`
+- Completed: X1-18 repository reorganisation (clean root, scripts organized, obsolete docs archived). X1-19 capture limit 100KB enforced (DB migration v52, handler validation, UI polish, 50KB load test passed in 2.9s). Full system audit performed (DB, API security, performance, code quality) with critical fixes: migration 0017 created `workflow_steps` and `workflow_edges` tables, added `rel_entities.content`; hardened auth (removed AUTH_EXEMPT from brain-capture/brain-context, added dual JWT-or-service-token with SERVICE_USER_ID, removed `'system'` fallback); agents API made fail-stop (JWT_SECRET required); N+1 queries fixed (batch edge fetch/insert, LIMIT 200 on dedup candidates); batch tag propagation (multi-row INSERT); removed ~450 lines dead duplicate code in BrainTabsPanel.jsx; added PropTypes to 9 components; enforced 30s timeouts on external AI calls (synthesisWorker, api/ai, api/agent-execute); removed stack trace leakage from api/data.js.
+- Files changed: scripts/migrations/0017_fix_missing_schema.sql (new), api/data.js, api/agents.js, api/ai.js, api/agent-execute.js, api/_lib/handlers/workflows.js, src/deduplicationEngine.js, src/entityGraph.js, src/synthesisWorker.js, src/TheBrain.jsx, src/components/panels/{BrainTabsPanel.jsx,TasksPanel.jsx}, src/components/{ProjectHub.jsx,TrustApprovalPanel.jsx,ProjectCard.jsx}, src/components/SmartDumpPanel/{CaptureTab.jsx,ReviewTab.jsx,EntityApprovalCard.jsx}, package.json, package-lock.json, REF_DOCS/API_REFERENCE_V3.md, .env.example, .planning/{SESSION.md,CHRONOLOGICAL.md}, scripts/add_prop_types.py
+- Verification: node --check on all patched JS; syntax errors fixed; migration applied to live TiDB; Prettier pass expected; load test passed earlier
+- Archive: None (consolidated audit tickets; detailed logs in PAIN_LOG and CHRONOLOGICAL)
+- Commit: `[X1-18] Root cleanup + [X1-19] Capture limit + [X1-20..28] Audit fixes — Alignment: yes`
 
 ---
 

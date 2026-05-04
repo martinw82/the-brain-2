@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { S, C } from '../../utils/constants.js';
 import { smartDump } from '../../api.js';
 import EntityApprovalCard from './EntityApprovalCard.jsx';
@@ -505,3 +506,9 @@ export default function ReviewTab({
     </div>
   );
 }
+
+ReviewTab.propTypes = {
+  isGlobal: PropTypes.bool,
+  initialProject: PropTypes.object,
+  isHubView: PropTypes.bool,
+};

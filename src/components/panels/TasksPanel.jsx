@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { C, S } from '../../utils/constants.js';
 import BulkActionBar from '../BulkActionBar.jsx';
 import { tags as tagsApi, links as linksApi } from '../../api.js';
@@ -565,3 +566,61 @@ export default function TasksPanel({ ctx }) {
     </div>
   );
 }
+
+TasksPanel.propTypes = {
+  ctx: PropTypes.shape({
+    tasks: PropTypes.array,
+    setTasks: PropTypes.func,
+    tasksLoading: PropTypes.bool,
+    loadTasks: PropTypes.func,
+    createTask: PropTypes.func,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    projects: PropTypes.array,
+    ideas: PropTypes.array,
+    goals: PropTypes.array,
+    staging: PropTypes.array,
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    setShowTaskModal: PropTypes.func,
+    setTaskForm: PropTypes.func,
+    setTaskAgents: PropTypes.func,
+    QuickTagRow: PropTypes.elementType,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // ... others as needed
+  }).isRequired,
+};
+
+TasksPanel.propTypes = {
+  ctx: PropTypes.shape({
+    tasks: PropTypes.array,
+    setTasks: PropTypes.func,
+    tasksLoading: PropTypes.bool,
+    loadTasks: PropTypes.func,
+    createTask: PropTypes.func,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    projects: PropTypes.array,
+    ideas: PropTypes.array,
+    goals: PropTypes.array,
+    staging: PropTypes.array,
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    setShowTaskModal: PropTypes.func,
+    setTaskForm: PropTypes.func,
+    setTaskAgents: PropTypes.func,
+    QuickTagRow: PropTypes.elementType,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // ... others as needed
+  }).isRequired,
+};

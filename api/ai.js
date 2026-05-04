@@ -830,13 +830,27 @@ export default async function handler(req, res) {
         )
       : provider.baseUrl;
 
-    const response = await fetch(requestUrl, {
-      method: 'POST',
-      headers: provider.headers(apiKey),
-      body: JSON.stringify(requestBody),
-    });
+      let response;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000); // 30s
 
-    const data = await response.json();
+        response = await fetch(requestUrl, {
+          method: 'POST',
+          headers: provider.headers(apiKey),
+          body: JSON.stringify(requestBody),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+      } catch (fetchErr) {
+        if (fetchErr.name === 'AbortError') {
+          console.error(`[AI] ${providerKey} request timed out after 30s`);
+          return err(res, 'AI provider timeout', 504);
+        }
+        throw fetchErr;
+      }
+
+      const data = await response.json();
 
     if (!response.ok) {
       console.error(`[AI] ${providerKey} error:`, data);

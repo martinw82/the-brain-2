@@ -77,7 +77,7 @@ export default class DeduplicationEngine {
   async findTitleMatches(db, newEntity, threshold = 0.9) {
     const normalized = this.normalizeTitle(newEntity.title);
     const [candidates] = await db.execute(
-      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)`,
+      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
       [newEntity.base_type || 'Note']
     );
     const matches = [];
@@ -105,7 +105,7 @@ export default class DeduplicationEngine {
     const newVec = this.createTfidfVector(text);
 
     const [candidates] = await db.execute(
-      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)`,
+      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
       [newEntity.base_type || 'Note']
     );
 

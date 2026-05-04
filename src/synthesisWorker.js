@@ -190,11 +190,34 @@ async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
         ? config.buildUrl(config.baseUrl, entry.model, apiKey)
         : config.baseUrl;
 
-      let res = await fetch(requestUrl, {
-        method: 'POST',
-        headers: config.headers(apiKey),
-        body: JSON.stringify(requestBody),
-      });
+      let res;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
+        res = await fetch(requestUrl, {
+          method: 'POST',
+          headers: config.headers(apiKey),
+          body: JSON.stringify(requestBody),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          logSynthesisAttempt({
+            phase: 'attempt',
+            chatUri:
+              typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+            chunkIndex,
+            provider: entry.provider,
+            model: entry.model,
+            error: 'Timeout (30s)',
+            isValid: false,
+          });
+          throw new Error(`${entry.provider} timeout`);
+        }
+        throw err; // re-raise other errors
+      }
 
       // Retry once on 429 (rate limit) after brief delay
       if (res.status === 429) {

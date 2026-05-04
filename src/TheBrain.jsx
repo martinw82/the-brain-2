@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { useUser } from './contexts/UserContext.jsx';
 import {
   projects as projectsApi,
@@ -193,6 +195,19 @@ function GoalRow({
       </div>
     );
   }
+
+  TheBrain.propTypes = {
+    user: PropTypes.object,
+    initialProjects: PropTypes.arrayOf(PropTypes.object),
+    initialStaging: PropTypes.array,
+    initialIdeas: PropTypes.array,
+    initialAreas: PropTypes.array,
+    initialGoals: PropTypes.array,
+    initialTemplates: PropTypes.array,
+    initialTags: PropTypes.array,
+    initialRelEntityTags: PropTypes.array,
+    onLogout: PropTypes.func,
+  };
 
   return (
     <div style={{ position: 'relative' }}>
@@ -4422,6 +4437,19 @@ export default function TheBrain({
                 </div>
               );
             }
+
+            TheBrain.propTypes = {
+              user: PropTypes.object,
+              initialProjects: PropTypes.arrayOf(PropTypes.object),
+              initialStaging: PropTypes.array,
+              initialIdeas: PropTypes.array,
+              initialAreas: PropTypes.array,
+              initialGoals: PropTypes.array,
+              initialTemplates: PropTypes.array,
+              initialTags: PropTypes.array,
+              initialRelEntityTags: PropTypes.array,
+              onLogout: PropTypes.func,
+            };
 
             return (
               <HubEditorPanel

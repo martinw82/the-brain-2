@@ -77,6 +77,9 @@ const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
   throw new Error('FATAL: JWT_SECRET environment variable is not set');
 
+const SERVICE_TOKEN = process.env.BRAIN_CAPTURE_TOKEN;
+const SERVICE_USER_ID = process.env.SERVICE_USER_ID;
+
 // Lazy startup flag - runs orphan recovery once per instance
 let startupRan = false;
 
@@ -205,16 +208,11 @@ function sanitizeObject(obj) {
 }
 
 // ── AUTH-EXEMPT RESOURCES ────────────────────────────────────
-// These resources skip JWT check (e.g. login, register)
+// These resources skip JWT check. Currently only 'auth' (login/register) is exempt.
+// All other endpoints require either JWT (user) or service token (machine-to-machine).
  const AUTH_EXEMPT = new Set([
-   'auth',
-   'brain-context',
-   'brain-capture',
-   'rel',
-   'staging',
-   'tasks',
-   'synthesis',
- ]);
+    'auth',
+  ]);
 
 // ── HANDLER REGISTRY ─────────────────────────────────────────
 const HANDLERS = {
@@ -293,7 +291,11 @@ const HANDLERS = {
       const uri = `chat:capture-${Date.now()}`;
       const db = await getDb();
 
-      const effectiveUserId = userId || 'system';
+      // effectiveUserId must come from authenticated user (JWT or service token)
+      const effectiveUserId = userId;
+      if (!effectiveUserId) {
+        return err(res, 'Authentication required', 401);
+      }
 
      // Insert Chat entity with full raw text, status pending_synthesis, status_detail='captured'
      await db.execute(
@@ -1041,10 +1043,22 @@ export default async function handler(req, res) {
     (resource === 'user-ai-settings' ? () => null : undefined);
   if (!handlerFn) return err(res, 'Unknown resource', 400);
 
-  // Auth-exempt resources (e.g. login/register) skip JWT check
-  const isExempt = AUTH_EXEMPT.has(resource);
-  const auth = getAuth(req);
-  if (!auth && !isExempt) return err(res, 'Unauthorised', 401);
+   // Auth: require JWT or service token for all non-exempt resources
+   const isExempt = AUTH_EXEMPT.has(resource);
+   let auth = getAuth(req);
+   if (!auth) {
+     if (isExempt) {
+       // Exempt resources proceed without auth (userId remains null)
+     } else {
+       // Try service token for machine-to-machine access
+       const serviceToken = req.headers['x-brain-token'];
+       if (serviceToken && serviceToken === SERVICE_TOKEN) {
+         auth = { userId: SERVICE_USER_ID };
+       } else {
+         return err(res, 'Unauthorised', 401);
+       }
+     }
+   }
 
   // Rate limiting (use userId if available, else IP-based key)
   const rateLimitKey = auth?.userId || 'anonymous';
@@ -1091,19 +1105,18 @@ export default async function handler(req, res) {
     if (result === null) {
       return err(res, 'Resource handler returned no result', 500);
     }
-  } catch (e) {
-    console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
-    console.error(e.stack);
-    // Include more context in error response for debugging
-    const extraDetails = {
-      code: e.code,
-      stack: e.stack?.split('\n').slice(0, 5).join('\n'),
-      resource,
-      method: req.method,
-      userId: auth?.userId || 'anonymous',
-    };
-    return err(res, `Server error: ${e.message}`, 500, extraDetails);
-  } finally {
+   } catch (e) {
+     console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
+     console.error(e.stack);
+     // Include minimal context in error response; avoid leaking internal details to client
+     const extraDetails = {
+       code: e.code,
+       resource,
+       method: req.method,
+       userId: auth?.userId || 'anonymous',
+     };
+     return err(res, `Server error: ${e.message}`, 500, extraDetails);
+   } finally {
     if (db) {
       try {
         await db.end();

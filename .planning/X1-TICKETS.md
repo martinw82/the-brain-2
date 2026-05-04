@@ -38,6 +38,17 @@
 | X1-17 | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | ✅ DONE | Critical | [X1-17_2026-05-03_complete.md](TICKET_ARCHIVE/X1-17_2026-05-03_complete.md) |
 | X1-18 | Repository Reorganisation — root folder cleanup, script organization, obsolete file removal | ✅ DONE | Critical | [X1-18_2026-05-04_complete.md](TICKET_ARCHIVE/X1-18_2026-05-04_complete.md) |
 | X1-19 | Brain Dump capture size limit (100KB) + processing UI polish | ✅ DONE | High | [X1-19_2026-05-04_complete.md](TICKET_ARCHIVE/X1-19_2026-05-04_complete.md) |
+| X1-20 | Schema Migration Validation — verify workflow_steps/workflow_edges usable | ⏳ Pending | High | |
+| X1-21 | Auth Hardening — remove AUTH_EXEMPT from brain-capture/brain-context | ✅ DONE | Critical | |
+| X1-22 | Agents API fail-stop — require JWT_SECRET (no fallback) | ✅ DONE | High | |
+| X1-23 | N+1 Query Fixes — batch-fetch/batch-insert workflow_edges | ✅ DONE | High | |
+| X1-24 | Deduplication Query Limit — add LIMIT 200 to candidate queries | ✅ DONE | Medium | |
+| X1-25 | Batch Tag Propagation — use multi-row INSERT in entityGraph.js | ✅ DONE | Medium | |
+| X1-26 | Dead Code Removal — delete duplicate staging block in BrainTabsPanel.jsx | ✅ DONE | Low | |
+| X1-27 | PropTypes Enforcement — add to 9 components; install prop-types | ✅ DONE | Low | |
+| X1-28 | Timeouts on AI Calls — add 30s AbortController to synthesisWorker, ai, agent-execute | ✅ DONE | High | |
+| X1-29 | Error Hygiene — remove stack traces from api/data.js responses | ✅ DONE | Medium | |
+| X1-docs-01 | Documentation Updates — API_REFERENCE_V3.md auth model, .env.example service vars | ✅ DONE | Low | |
 
 ---
 
@@ -46,3 +57,4 @@
 - Active ticket (🔄) has its full spec in `TICKET_ACTIVE.md`
 - To start work: copy the ticket row's full description into `TICKET_ACTIVE.md`, update CURRENT_STATE, begin
 - When the X1 batch is fully complete, this file will be archived and a new phase list created as needed
+

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { S, C } from '../../utils/constants.js';
 import { smartDump } from '../../api.js';
 import ProjectDropdown from '../ProjectDropdown.jsx';
@@ -10,7 +11,6 @@ import CharCount from '../UI/CharCount.jsx';
 // Capture limits (should be aligned with backend MAX_CAPTURE_SIZE)
 const MAX_CAPTURE = 100000; // 100KB default
 const WARN_THRESHOLD = 0.8 * MAX_CAPTURE; // 80KB
-
 export default function CaptureTab({ initialProjectUri, isHubView = false }) {
   const [projectUri, setProjectUri] = useState(initialProjectUri || '');
   const [source, setSource] = useState('manual');
@@ -244,3 +244,8 @@ export default function CaptureTab({ initialProjectUri, isHubView = false }) {
     </div>
   );
 }
+
+CaptureTab.propTypes = {
+  initialProjectUri: PropTypes.string,
+  isHubView: PropTypes.bool,
+};
