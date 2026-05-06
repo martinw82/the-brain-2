@@ -38,7 +38,7 @@
 | X1-17 | Documentation & Codebase Reconciliation — create REF_DOCS/, archive old docs, CTXO audit | ✅ DONE | Critical | [X1-17_2026-05-03_complete.md](TICKET_ARCHIVE/X1-17_2026-05-03_complete.md) |
 | X1-18 | Repository Reorganisation — root folder cleanup, script organization, obsolete file removal | ✅ DONE | Critical | [X1-18_2026-05-04_complete.md](TICKET_ARCHIVE/X1-18_2026-05-04_complete.md) |
 | X1-19 | Brain Dump capture size limit (100KB) + processing UI polish | ✅ DONE | High | [X1-19_2026-05-04_complete.md](TICKET_ARCHIVE/X1-19_2026-05-04_complete.md) |
-| X1-20 | Schema Migration Validation — verify workflow_steps/workflow_edges usable | ⏳ Pending | High | |
+| X1-20 | Schema Migration Validation — verify workflow_steps/workflow_edges usable | ✅ DONE | High | [X1-20_2026-05-04_complete.md](TICKET_ARCHIVE/X1-20_2026-05-04_complete.md) |
 | X1-21 | Auth Hardening — remove AUTH_EXEMPT from brain-capture/brain-context | ✅ DONE | Critical | |
 | X1-22 | Agents API fail-stop — require JWT_SECRET (no fallback) | ✅ DONE | High | |
 | X1-23 | N+1 Query Fixes — batch-fetch/batch-insert workflow_edges | ✅ DONE | High | |
@@ -48,6 +48,10 @@
 | X1-27 | PropTypes Enforcement — add to 9 components; install prop-types | ✅ DONE | Low | |
 | X1-28 | Timeouts on AI Calls — add 30s AbortController to synthesisWorker, ai, agent-execute | ✅ DONE | High | |
 | X1-29 | Error Hygiene — remove stack traces from api/data.js responses | ✅ DONE | Medium | |
+| **X1-30** | **Integrate workflow migrations into migrate.js and schema.sql** | ⏳ Pending | High | |
+| **X1-31** | **Remove workflow_steps table + cleanup guarded UPDATEs** | ⏳ Pending | High | |
+| **X1-32** | **Add integration test for workflow schema integrity** | ⏳ Pending | Medium | |
+| **X1-33** | **REL schema alignment — add missing columns (name,domain,l0_raw,l1_summary,l2_insight,confidence,user_id) to baseline** | ⏳ Pending | Critical | |
 | X1-docs-01 | Documentation Updates — API_REFERENCE_V3.md auth model, .env.example service vars | ✅ DONE | Low | |
 
 ---

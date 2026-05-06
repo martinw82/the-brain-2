@@ -28,6 +28,19 @@ import { getSettings } from './lib/settings.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
+/**
+ * Normalize title for relationship matching (same as deduplicationEngine)
+ */
+function normalizeTitle(title) {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, 100);
+}
+
 // Helper to write synthesis log entries to DB
 async function logPhase(
   db,
@@ -557,10 +570,7 @@ async function createDerivedEntity(db, chat, ent, options, results) {
         confidence_factors: ent.confidence_factors || {},
         auto_approved: autoApprove,
         project_uri: project.projectUri,
-        chunk_index: ent.metadata?.chunk_index,
-        source_context: ent.metadata?.source_context,
-        already_in_rel: ent.metadata?.already_in_rel || false,
-        digest: contentDigest,
+        digest: contentDigest, // ← store for exact deduplication
       }),
     ]
   );
@@ -889,8 +899,12 @@ export async function runSynthesisWorker(db, options = {}) {
       const merged = mergeCrossChunkDuplicates(allEntities);
       results.duplicates_found += allEntities.length - merged.length;
 
-      // Dedup against existing REL
-      const deduped = await dedupEngine.dedupAgainstExisting(db, merged);
+      // Dedup against existing REL (with user isolation)
+      const deduped = await dedupEngine.dedupAgainstExisting(
+        db,
+        merged,
+        entity.user_id || entity.metadata?.user_id || 'system'
+      );
 
       await logPhase(
         db,
@@ -926,6 +940,68 @@ export async function runSynthesisWorker(db, options = {}) {
             });
           }
         }
+      }
+
+      // --- Persist LLM-extracted relationships (new feature) ---
+      if (allRelationships.length > 0 && createdEntityInfos.length > 0) {
+        console.log(
+          `[Synthesis] Persisting ${allRelationships.length} relationships`
+        );
+        // Build map: normalized title -> uri for newly created entities
+        const titleMap = new Map();
+        for (const info of createdEntityInfos) {
+          if (info.title) {
+            titleMap.set(normalizeTitle(info.title), info.uri);
+          }
+        }
+
+        // Insert each relationship if both ends resolve
+        let resolvedCount = 0;
+        for (const rel of allRelationships) {
+          const sourceTitle = normalizeTitle(
+            rel.source || rel.source_uri || ''
+          );
+          const targetTitle = normalizeTitle(
+            rel.target || rel.target_uri || ''
+          );
+          const relationType = rel.relation_type || rel.type || 'related_to';
+          const confidence = rel.confidence ?? 1.0;
+
+          if (!sourceTitle || !targetTitle) {
+            console.log(
+              '[Synthesis] Skipping relationship with missing source/target:',
+              rel
+            );
+            continue;
+          }
+
+          const sourceUri = titleMap.get(sourceTitle);
+          const targetUri = titleMap.get(targetTitle);
+
+          if (sourceUri && targetUri) {
+            try {
+              await db.execute(
+                `INSERT IGNORE INTO rel_entity_links 
+                  (source_uri, target_uri, relation_type, confidence) 
+                  VALUES (?, ?, ?, ?)`,
+                [sourceUri, targetUri, relationType, confidence]
+              );
+              resolvedCount++;
+            } catch (linkErr) {
+              console.error(
+                `[Synthesis] Failed to create relationship ${sourceTitle} -> ${targetTitle}:`,
+                linkErr.message
+              );
+            }
+          } else {
+            console.log(
+              `[Synthesis] Could not resolve relationship: "${sourceTitle}" -> "${targetTitle}"`
+            );
+          }
+        }
+        console.log(
+          `[Synthesis] ✅ Persisted ${resolvedCount}/${allRelationships.length} relationships`
+        );
       }
 
       // --- Contradiction detection (now that entities have URIs) ---

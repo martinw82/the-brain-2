@@ -845,6 +845,12 @@ export default async function handleEntities(
       const { text, type, tags, metadata } = req.body || {};
       if (!text) return err(res, 'text required');
 
+      // Enforce MAX_CAPTURE_SIZE (same as brain-capture endpoint)
+      const maxSize = parseInt(process.env.MAX_CAPTURE_SIZE) || 100000;
+      if (text.length > maxSize) {
+        return err(res, `Content too large (max ${maxSize} characters)`, 413);
+      }
+
       // Auto-analyze: determine confidence and status
       // Simple heuristic: short text = high confidence, long text = uncertain
       const textLength = text.trim().length;

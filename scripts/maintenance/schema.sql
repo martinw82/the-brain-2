@@ -449,19 +449,39 @@ CREATE TABLE IF NOT EXISTS tasks (
 -- ============================================================
 
 -- ── REL ENTITIES ────────────────────────────────────────────────
+-- X1-33 aligned: matches production schema (22 columns)
 CREATE TABLE IF NOT EXISTS rel_entities (
-  uri           VARCHAR(255)  PRIMARY KEY,
-  type          VARCHAR(50)   NOT NULL,
-  status        VARCHAR(20)   DEFAULT 'pending',
-  checksum      VARCHAR(64)   DEFAULT NULL,
-  metadata      JSON          DEFAULT NULL,
-  scope         VARCHAR(20)   DEFAULT NULL,
-  memory_type   VARCHAR(20)   DEFAULT NULL,
-  created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  uri             VARCHAR(255)  PRIMARY KEY,
+  name            VARCHAR(255)  DEFAULT NULL,
+  type            VARCHAR(50)   NOT NULL,
+  domain          VARCHAR(50)   DEFAULT 'general',
+  status          VARCHAR(20)   DEFAULT 'pending',
+  status_detail   VARCHAR(50)   DEFAULT 'pending_synthesis',
+  l0_raw          MEDIUMTEXT    DEFAULT NULL,
+  l1_summary      VARCHAR(500)  DEFAULT NULL,
+  l2_insight      TEXT          DEFAULT NULL,
+  confidence      DECIMAL(3,2)  DEFAULT 0.00,
+  user_id         VARCHAR(36)   DEFAULT NULL,
+  content         TEXT          DEFAULT NULL,
+  checksum        VARCHAR(64)   DEFAULT NULL,
+  scope           VARCHAR(20)   DEFAULT NULL,
+  memory_type     VARCHAR(20)   DEFAULT NULL,
+  temporal_type   VARCHAR(20)   DEFAULT NULL,
+  stale_since     DATETIME      DEFAULT NULL,
+  parent_uri      VARCHAR(255)  DEFAULT NULL,
+  external_id     VARCHAR(255)  DEFAULT NULL,
+  external_platform VARCHAR(50)  DEFAULT NULL,
+  created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_rel_type_status (type, status),
-  INDEX idx_rel_scope (scope, memory_type)
-);
+  INDEX idx_rel_scope (scope, memory_type),
+  INDEX idx_rel_entities_user_id (user_id),
+  INDEX idx_rel_entities_domain (domain),
+  INDEX idx_rel_entities_created_at (created_at DESC),
+  INDEX idx_rel_type_status_created (type, status, created_at DESC),
+  INDEX idx_rel_entities_status_detail (status_detail),
+  INDEX idx_rel_entities_temporal (temporal_type, stale_since)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ── REL ENTITY LINKS ────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS rel_entity_links (

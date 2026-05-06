@@ -58,14 +58,15 @@ export default class DeduplicationEngine {
    * Find exact duplicates by content digest.
    * @param {object} db — DB connection
    * @param {object} newEntity — incoming entity with l0_raw or content
+   * @param {string} userId — user_id for isolation
    * @returns {Promise<Array>} matching rows from rel_entities
    */
-  async findExactDuplicates(db, newEntity) {
+  async findExactDuplicates(db, newEntity, userId) {
     const content = newEntity.l0_raw || newEntity.content || '';
     const digest = crypto.createHash('sha256').update(content).digest('hex');
     const [rows] = await db.execute(
-      `SELECT * FROM rel_entities WHERE metadata->>'$.digest' = ? AND type = ?`,
-      [digest, newEntity.base_type || 'Note']
+      `SELECT * FROM rel_entities WHERE metadata->>'$.digest' = ? AND type = ? AND user_id = ?`,
+      [digest, newEntity.base_type || 'Note', userId]
     );
     return rows;
   }
@@ -74,11 +75,11 @@ export default class DeduplicationEngine {
    * Find entities with similar title (≥ threshold).
    * Returns array of { entity, similarity }.
    */
-  async findTitleMatches(db, newEntity, threshold = 0.9) {
+  async findTitleMatches(db, newEntity, userId, threshold = 0.9) {
     const normalized = this.normalizeTitle(newEntity.title);
     const [candidates] = await db.execute(
-      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
-      [newEntity.base_type || 'Note']
+      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND user_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
+      [newEntity.base_type || 'Note', userId]
     );
     const matches = [];
     for (const c of candidates) {
@@ -96,17 +97,18 @@ export default class DeduplicationEngine {
    * Find entities with similar content using term-frequency cosine similarity.
    * @param {object} db
    * @param {object} newEntity
+   * @param {string} userId — user_id for isolation
    * @param {number} threshold 0–1 (default 0.85)
    * @returns {Promise<Array<{entity, similarity}>>}
    */
-  async findContentSimilar(db, newEntity, threshold = 0.85) {
+  async findContentSimilar(db, newEntity, userId, threshold = 0.85) {
     const text = (newEntity.l0_raw || newEntity.content || '').trim();
     if (!text) return [];
     const newVec = this.createTfidfVector(text);
 
     const [candidates] = await db.execute(
-      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
-      [newEntity.base_type || 'Note']
+      `SELECT * FROM rel_entities WHERE type = ? AND status != 'orphaned' AND user_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY created_at DESC LIMIT 200`,
+      [newEntity.base_type || 'Note', userId]
     );
 
     const similarities = [];
@@ -226,20 +228,21 @@ export default class DeduplicationEngine {
    * Logs each merge into deduplication_log and performs DB merge.
    * @param {object} db
    * @param {Array} entities - incoming extracted entities
+   * @param {string} userId - user_id for isolation
    * @returns {Promise<Array>} deduped entities ready for creation
    */
-  async dedupAgainstExisting(db, entities) {
+  async dedupAgainstExisting(db, entities, userId) {
     const deduped = [];
     for (const ent of entities) {
       // Layer 1: exact digest match
-      const exactDups = await this.findExactDuplicates(db, ent);
+      const exactDups = await this.findExactDuplicates(db, ent, userId);
       if (exactDups.length > 0) {
         await this.performMerge(db, exactDups[0], ent, 'exact', 1.0);
         continue;
       }
 
       // Layer 2: title similarity
-      const titleMatches = await this.findTitleMatches(db, ent, 0.9);
+      const titleMatches = await this.findTitleMatches(db, ent, userId, 0.9);
       if (titleMatches.length > 0) {
         await this.performMerge(
           db,
@@ -252,7 +255,12 @@ export default class DeduplicationEngine {
       }
 
       // Layer 3: content fuzzy (TF-IDF)
-      const contentMatches = await this.findContentSimilar(db, ent, 0.85);
+      const contentMatches = await this.findContentSimilar(
+        db,
+        ent,
+        userId,
+        0.85
+      );
       if (contentMatches.length > 0) {
         await this.performMerge(
           db,

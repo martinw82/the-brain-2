@@ -1145,23 +1145,7 @@ export default async function handleWorkflows(
         return err(res, 'step_index required for reset-step');
       }
 
-      // Reset the step: clear pause_type, reset retry_count, clear last_error
-      // For workflow_steps table
-      try {
-        await db.execute(
-          `UPDATE workflow_steps 
-           SET retry_count = 0, last_error = NULL, retry_status = NULL 
-           WHERE workflow_instance_id = ? AND step_index = ?`,
-          [id, parseInt(step_index, 10)]
-        );
-      } catch (stepErr) {
-        console.warn(
-          '[WorkflowAPI] workflow_steps table update skipped:',
-          stepErr.message
-        );
-      }
-
-      // For workflow_instances: clear pause_type for this workflow
+      // Reset step: clear pause_type and reset status
       try {
         await db.execute(
           `UPDATE workflow_instances 
@@ -1196,22 +1180,7 @@ export default async function handleWorkflows(
         return err(res, 'Instance not found', 404);
       }
 
-      // Reset all steps: clear retry counts and errors
-      try {
-        await db.execute(
-          `UPDATE workflow_steps 
-           SET retry_count = 0, last_error = NULL, retry_status = NULL 
-           WHERE workflow_instance_id = ?`,
-          [id]
-        );
-      } catch (stepErr) {
-        console.warn(
-          '[WorkflowAPI] workflow_steps table update skipped:',
-          stepErr.message
-        );
-      }
-
-      // Reset workflow instance: clear pause_type, reset status
+      // Reset entire workflow: clear pause state and reset progress
       try {
         await db.execute(
           `UPDATE workflow_instances 

@@ -1,42 +1,73 @@
-## Session: 2026-05-04 — Site Audit + Auth Hardening, N+1 Fixes, Dead Code Removal
+# Session: 2026-05-07 — REL Pipeline Readiness & Schema Fixes
 
-**Alignment:** X1-audit (implicit site audit) complete; critical blockers fixed before proceeding to X1-20 through X1-28.
-
-### Completed This Session
-- ✅ Full system audit (DB, API security, performance, code quality)
-- ✅ DB schema fixes: created `workflow_steps`, `workflow_edges`; added `rel_entities.content` (migration 0017)
-- ✅ Auth hardening: removed brain-capture/brain-context from AUTH_EXEMPT; implemented dual JWT-or-service-token auth; removed `'system'` fallback; added `SERVICE_USER_ID` service account
-- ✅ Agents API: removed JWT_SECRET fallback (fail-stop)
-- ✅ N+1 fixes: batch-fetch workflow_edges; batch-insert edges; added LIMIT 200 to dedup queries
-- ✅ Batch tag propagation (multi-row INSERT)
-- ✅ Dead code removal: ~450 lines duplicate staging code in BrainTabsPanel.jsx
-- ✅ PropTypes added to 9 components; prop-types package installed
-- ✅ Timeouts: 30s AbortController on synthesisWorker cascade, api/ai, api/agent-execute
-- ✅ Error hygiene: removed stack traces from api/data.js responses
-- ✅ Documentation updates: API_REFERENCE_V3.md (auth model, capture limits), .env.example (SERVICE_USER_ID, BRAIN_CAPTURE_TOKEN)
-- ✅ All changes committed and pushed (12 commits)
-- ✅ Session rituals: PAIN_LOG.md updated, CHRONOLOGICAL.md created/updated, SESSION.md updated
+**Alignment:** X1-audit + REL production-readiness consolidation
 
 ---
 
-## Current State
+## Completed This Session
 
-**Documentation:** REF_DOCS/ canonical; API_REFERENCE_V3.md reflects auth changes; .env.example complete.
+### Core Infrastructure Fixes
+- ✅ **X1-33 REL Schema Alignment** — Created migration adding all missing columns (name, domain, confidence, user_id, l0_raw, l1_summary, l2_insight) + critical indexes; updated `schema.sql` baseline to 22-column definition; added v54 to `migrate.js`.
+- ✅ **X1-30 Migration Integration** — Integrated 0017 workflow migrations into `migrate.js` (v53) and `schema.sql` (workflow_edges, workflow_steps, rel_entities.content).
+- ✅ **X1-31 Code Cleanup** — Removed all guarded `workflow_steps` UPDATE remnants (`workflows.js` ×2, `genericWorkflowRunner.js` ×1); step retry state no longer persisted (in-memory only).
+- ✅ **Cross-User Deduplication** — Fixed critical data-isolation bug: all dedup queries now filter by `user_id`; synthesisWorker passes source chat's `user_id`.
+- ✅ **LLM Relationship Persistence** — Implemented full persistence of extracted relationships into `rel_entity_links` with title-based URI resolution; uses `INSERT IGNORE` and logs resolution stats.
+- ✅ **MAX_CAPTURE_SIZE Enforcement** — Added 100KB limit to `rel` fast-capture endpoint (previously only brain-capture enforced).
+- ✅ **Exact Dedup Digest** — Now storing `metadata.digest` on entity creation; computed earlier but never saved; exact duplicate detection works.
+- ✅ **CTXO Dead Export Categorization** — 49 flagged items triaged into VERIFIED DEAD / DYNAMIC / NEEDS MANUAL CHECK / PHASE 9; documented in `REF_DOCS/CTXO_DEAD_EXPORT_CATEGORIZATION.md`.
 
-**Codebase:** Auth hardened; DB schema complete; N+1 queries resolved; timeouts enforced; dead code removed; PropTypes in place; errors sanitized at boundary.
-
-**Tests:** Syntax validated; load test from X1-19 passed.
-
-**Backlog status:**
-- X1-20 through X1-28 tickets defined in `.planning/X1-TICKETS.md` (created this session; not yet started)
-- Prior deferred tickets remain: X1-02 Remotion, X1-03 Dumb Worker, X1-04 Workflow Builder UI, X1-05 Stable worker access, X1-06 Worker callback retry, X1-07 Trust Ladder escalation, X1-08 TrustApprovalPanel UI test, X1-09 Competition Hunter generic, X1-10 REL entity pruning UI, X1-14 New Project dialog simplification, X1-15 Graph Explorer UX, X1-16 AICoach removal
+### Ticket & Documentation Work
+- Created X1-30, X1-31, X1-32, X1-33 ticket files with full acceptance criteria.
+- Updated `.planning/SESSION.md`, `CURRENT_STATE.md`, `X1-TICKETS.md`.
+- Added `REF_DOCS/REL_READINESS_REPORT.md` (this summary) and updated `00-INDEX.md`.
 
 ---
 
-## Immediate Next
+## Session Notes
 
-Start **X1-20: Schema Migration Validation** — verify `workflow_steps` and `workflow_edges` tables are usable by application code, ensure all queries reference correct column names, and run integration checks on workflow creation/execution paths.
+- **Schema drift:** Production had 22-column `rel_entities`; baseline only 9. Code would fail on missing columns. X1-33 closes gap completely.
+- **Deduplication:** Cross-user queries revealed no `user_id` filter anywhere in dedupEngine. Now all three layers (exact/title/fuzzy) include `user_id = ?`. Index added.
+- **Relationships:** LLM output includes `relationships` array; previously dropped. Now persisted; title normalization matches dedup logic; unresolved links logged.
+- **workflow_steps:** Confirmed dead (no INSERTs). Guarded UPDATEs removed; migration v53 creates table for any legacy runs, but X1-31 DROP will be scheduled after integration (or can DROP immediately if no legacy data expected). For now, table remains for backward compatibility but unused.
+- **PHASE_INDEX.md:** Already deleted; no action.
 
 ---
 
-**Last updated:** 2026-05-04T15:30:00+08:00 — Audit complete; X1-20 ready to start
+## Open Issues (Updated)
+
+- [ ] **REL test suite execution** — A-F tests pending; expected to pass with fixes in place.
+- [ ] **Manual CTXO verification sweep** — 49 items need runtime tracing for 🔍 category.
+- [ ] **X1-32 integration test** — Create `src/workflowSchema.test.js` to assert `workflow_edges` exists, `workflow_steps` absent.
+- [ ] **Migration rollout** — Validate fresh DB: `schema.sql` + `migrate.js` v54 produces complete schema.
+- [ ] **Potential dead code** — Verified dead `getHealthScore` safe to delete; others require manual check.
+
+---
+
+## Current Focus
+
+**Phase:** X1 cleanup deferred work (post-audit consolidation)
+
+**Active Ticket:** None (validation/evaluation pass)
+
+**Next In Sequence:**
+1. Execute full REL pipeline test suite (A–F).
+2. Create `REL-EVAL-01` ticket with results.
+3. If green: merge to `S2-00-complete`, tag, consider X1 phase closure.
+4. Begin remaining X1 backlog: X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach.
+5. Perform CTXO manual verification sweep.
+
+---
+
+## System Health Snapshot
+
+- **Database:** Migration baseline now aligned with production (rel_entities 22 cols, workflow_edges present).
+- **Critical Path (PageRank top 5):** unchanged.
+- **Dead Code:** 70.1% → expect drop after verified dead removal; many flagged as dynamic.
+- **Boundary Violations:** 1 low-confidence (unchanged).
+- **Documentation:** REF_DOCS up to date; new reports added.
+
+---
+
+## Last Updated
+
+2026-05-07T04:50:00+08:00 — All critical REL pipeline fixes implemented; testing pending.

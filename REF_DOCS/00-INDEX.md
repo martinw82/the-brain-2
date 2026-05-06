@@ -29,6 +29,7 @@
 | `DEVELOPER_GUIDE_V3.md` | How to run, migrate, test, commit, deploy; pre-flight checklist | When setting up environment or releasing |
 | `TICKETLIST_V3.md` | Current deferred backlog (X1 tickets), active work, next priorities | When planning work or picking tasks |
 | `CTXO_AUDIT_SUMMARY.md` | Results of codebase audit: symbol index, blast radius hotspots, dead code, transaction coverage | After CTXO tools run (periodic) |
+| `CTXO_DEAD_EXPORT_CATEGORIZATION.md` | Detailed breakdown of 49 "unused" exports — triaged into VERIFIED DEAD / DYNAMIC / NEEDS CHECK / PHASE 9 | Before any dead-code cleanup |
 | `ARCHIVE/` | Old phase plans, pre-consolidation docs — kept for reference only | Never unless debugging history |
 | `.planning/CURRENT_STATE.md` | Current session snapshot (last completed, active ticket, next, open issues) | First read after 00-INDEX |
 

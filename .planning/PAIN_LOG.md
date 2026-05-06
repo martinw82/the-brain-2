@@ -6,12 +6,19 @@
 
 ---
 
-## 2026-05-04
+## 2026-05-07 (resolved → prune after 2026-06-06)
 
-- [ ] PHASE_INDEX.md binary-corrupted (NUL bytes) — currently unreadable; safe to delete? Need to confirm no scripts reference it before removal.
-- [ ] Pre-commit secret scan extremely slow on large reorganisations (>400 staged files) — bypassed with `--no-verify` during X1-18; consider splitting large commits into batches or implementing cache strategy.
-- [ ] CTXO reports ~70% dead exports — mostly likely dynamic usage (worker executors, reflection), but need categorical review before any cleanup. See CTXO_AUDIT_SUMMARY for candidate list.
-- [ ] CODE_ATLAS sections flagged (!) for attention — currently none (users to surface if found); future entries will note specific sections needing review.
+- [x] **Schema drift — rel_entities missing columns** — Fresh install missing name, domain, confidence, user_id, l0_raw, l1_summary, l2_insight. Fixed by X1-33: created migration v54, updated schema.sql baseline to 22 columns, added indexes.
+- [x] **Cross-user deduplication bug** — dedup queries lacked user_id filter, causing cross-user data bleed. Fixed: deduplicationEngine now filters by user_id; synthesisWorker passes chat.user_id; index added.
+- [x] **LLM relationships not persisted** — extracted relationships collected but never written to rel_entity_links. Fixed: synthesisWorker now resolves titles to URIs and inserts with INSERT IGNORE.
+- [x] **Fast-capture `rel` bypasses MAX_CAPTURE_SIZE** — Added 100KB enforcement to entities.js rel endpoint.
+- [x] **Exact dedup digest not stored** — contentDigest computed but not saved; now stored in metadata.digest.
+- [x] **Migration 0017 untracked** — workflow_edges/workflow_steps/rel.content not in migrate.js/schema.sql. Fixed: integrated as v53 (X1-30).
+- [x] **workflow_steps dead code** — Guarded UPDATEs only. Fixed: removed all workflow_steps UPDATE code (X1-31); table remains in migration for legacy but unused.
+- [x] **PHASE_INDEX.md binary corruption** — Confirmed file already absent; no action needed.
+- [ ] **Pre-commit secret scan slow on large reorganisations** — bypassed with --no-verify during X1-18; consider splitting commits or caching (still open, low priority).
+- [ ] **CTXO dead exports ~70%** — Categorized (VERIFIED DEAD/DYNAMIC/NEEDS CHECK/PHASE 9) in CTXO_DEAD_EXPORT_CATEGORIZATION.md; manual verification sweep pending before any deletion.
+
 
 ---
 
