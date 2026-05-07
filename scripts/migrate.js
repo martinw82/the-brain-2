@@ -862,6 +862,13 @@ CREATE INDEX IF NOT EXISTS idx_rel_entities_domain ON rel_entities(domain);
 CREATE INDEX IF NOT EXISTS idx_rel_entities_created_at ON rel_entities(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_rel_type_status_created ON rel_entities(type, status, created_at DESC);`,
     },
+    {
+      version: 55,
+      name: 'X1-31_drop_workflow_steps_table',
+      sql: `-- X1-31: workflow_steps table was dead code (no INSERTs, guarded UPDATEs removed).
+-- Safe to drop. No persisted step state exists; retries handled in-memory.
+DROP TABLE IF EXISTS workflow_steps;`,
+    },
   ];
 
   async function runMigrations() {
