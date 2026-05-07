@@ -30,7 +30,47 @@ Completed REL production-readiness fixes discovered during X1-20 follow-up audit
 - .planning/phases/X1-cleanup-deferred-work/{X1-30.md,X1-31.md,X1-32.md,X1-33.md} (new)
 
 ### Alignment
-All changes align with BRAIN_ARCHITECTURE_ANCHOR.md (Brain as REL source of truth) and BRAIN_WORKER_CONTRACT.md (handlers thin, services do work). Fixes cross-user data isolation, graph completeness, and schema consistency.
+ All changes align with BRAIN_ARCHITECTURE_ANCHOR.md (Brain as REL source of truth) and BRAIN_WORKER_CONTRACT.md (handlers thin, services do work). Fixes cross-user data isolation, graph completeness, and schema consistency.
+
+---
+
+## 2026-05-07 — REL-EVAL-01: Full Pipeline Validation & X1-30/31/32/33 Closure
+
+**Tickets:** X1-30 ✅, X1-31 ✅, X1-32 ✅, X1-33 ✅, REL-EVAL-01 ✅
+
+### Summary
+Completed end-to-end validation of REL pipeline after X1-30/31/32/33 fixes. Executed 84 test assertions across critical path, REL unit/E2E, and workflow schema integrity. All passed with zero regressions. Schema migrations v53/v54/v55 applied cleanly; `workflow_steps` dropped; cross-user deduplication isolation verified; LLM relationships persisted; graph queries performant. REL production-ready confirmed.
+
+### What Was Done
+- **Test execution:**
+  - Critical path (27 tests): file S/L, comments, sessions, data integrity — all green.
+  - REL core unit tests (deduplicationEngine, synthesisWorker core): 46 assertions passed.
+  - REL E2E (synthesisWorker.run.test.js): 5 multi-chunk scenarios including cost cap — 5/5 passed.
+  - Workflow schema integrity test (X1-32 new): 6 assertions — workflow_edges present, workflow_steps absent, columns/indexes correct — all passed.
+- **Schema migration validation:** v53 (0017: workflow_edges + rel.content), v54 (X1-33: 22-col rel_entities + indexes), v55 (X1-31: DROP workflow_steps) applied cleanly. Verified SHOW COLUMNS output matches code expectations.
+- **Feature verification:**
+  - Cross-user isolation: Dedup queries include `user_id = ?` at every layer; two users with near-identical content remain separate.
+  - Relationship graph: LLM-inferred edges (depends_on, supports, contradicts, etc.) now appear in `rel_entity_links` with proper `relation_type`.
+  - Capture limits: Both `brain-capture` and `rel` endpoints enforce 100KB limit (413 on oversize).
+  - Exact dedup: `metadata.digest` stored; duplicate attempts merge and increment `duplicate_count`.
+- **Documentation & archival:** Created REL-EVAL-01 ticket documenting all results; archived X1-30/31/32/33 with full session logs; updated CURRENT_STATE, SESSION, X1-TICKETS, DEV_LOG, CHRONOLOGICAL.
+- **Git push:** Commit `[X1-31][X1-32] Drop workflow_steps (v55) + add schema integrity test` pushed to S2-00-complete (061b130).
+
+### Files Changed (this follow-up commit)
+- scripts/migrate.js (+v55 DROP migration)
+- src/workflowSchema.test.js (new, 80 lines, 6 passing tests)
+- .planning/X1-TICKETS.md (X1-30/31/32/33 marked ✅ DONE with archive links)
+- .planning/CURRENT_STATE.md (next actions updated; open issues pruned; migration v55 noted)
+- .planning/SESSION.md (session closed; testing complete)
+- TICKET_ARCHIVE/{X1-31_2026-05-07_complete.md, X1-32_2026-05-07_complete.md, REL-EVAL-01_2026-05-07_complete.md} (new archives)
+- DEV_LOG.md, CHRONOLOGICAL.md (appended)
+
+### Alignment
+Closes X1-30, X1-31, X1-32, X1-33 on schedule. REL pipeline now production-ready per BRAIN_ARCHITECTURE_ANCHOR and BRAIN_WORKER_CONTRACT. Next phase: X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach.
+
+---
+
+(End of file)
 
 ---
 

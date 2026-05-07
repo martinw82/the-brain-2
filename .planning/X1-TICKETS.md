@@ -48,10 +48,10 @@
 | X1-27 | PropTypes Enforcement — add to 9 components; install prop-types | ✅ DONE | Low | |
 | X1-28 | Timeouts on AI Calls — add 30s AbortController to synthesisWorker, ai, agent-execute | ✅ DONE | High | |
 | X1-29 | Error Hygiene — remove stack traces from api/data.js responses | ✅ DONE | Medium | |
-| **X1-30** | **Integrate workflow migrations into migrate.js and schema.sql** | ⏳ Pending | High | |
-| **X1-31** | **Remove workflow_steps table + cleanup guarded UPDATEs** | ⏳ Pending | High | |
-| **X1-32** | **Add integration test for workflow schema integrity** | ⏳ Pending | Medium | |
-| **X1-33** | **REL schema alignment — add missing columns (name,domain,l0_raw,l1_summary,l2_insight,confidence,user_id) to baseline** | ⏳ Pending | Critical | |
+| **X1-30** | **Integrate workflow migrations into migrate.js and schema.sql** | ✅ DONE | High | [X1-30_2026-05-07_complete.md](TICKET_ARCHIVE/X1-30_2026-05-07_complete.md) |
+| **X1-31** | **Remove workflow_steps table + cleanup guarded UPDATEs** | ✅ DONE | High | [X1-31_2026-05-07_complete.md](TICKET_ARCHIVE/X1-31_2026-05-07_complete.md) |
+| **X1-32** | **Add integration test for workflow schema integrity** | ✅ DONE | Medium | [X1-32_2026-05-07_complete.md](TICKET_ARCHIVE/X1-32_2026-05-07_complete.md) |
+| **X1-33** | **REL schema alignment — add missing columns (name,domain,l0_raw,l1_summary,l2_insight,confidence,user_id) to baseline** | ✅ DONE | Critical | [X1-33_2026-05-07_complete.md](TICKET_ARCHIVE/X1-33_2026-05-07_complete.md) |
 | X1-docs-01 | Documentation Updates — API_REFERENCE_V3.md auth model, .env.example service vars | ✅ DONE | Low | |
 
 ---

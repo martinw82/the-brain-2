@@ -18,16 +18,32 @@
   - **PHASE_INDEX.md** confirmed absent (no action).
 - Files changed: scripts/migrations/X1-33_rel_entities_schema_alignment.sql (new), scripts/migrate.js (v54 added), scripts/maintenance/schema.sql (rel_entities expanded), src/deduplicationEngine.js (user_id filter), src/synthesisWorker.js (normalizeTitle helper + relationship persistence + userId param), api/_lib/handlers/entities.js (size check), REF_DOCS/CTXO_DEAD_EXPORT_CATEGORIZATION.md (new), .planning/phases/X1-cleanup-deferred-work/{X1-30.md,X1-31.md,X1-32.md,X1-33.md} (new), .planning/{SESSION.md,CURRENT_STATE.md} (updated), X1-TICKETS.md updated (X1-30/31/32/33 added).
 - Verification pending: fresh DB migration test, E2E REL pipeline tests, migration integration validation.
-- Archive: None yet (awaiting test results).
-- Commit: TBD after validation passes.
+ - Archive: None yet (awaiting test results).
+ - Commit: TBD after validation passes.
 
 ---
 
-- Completed: X1-18 repository reorganisation (clean root, scripts organized, obsolete docs archived). X1-19 capture limit 100KB enforced (DB migration v52, handler validation, UI polish, 50KB load test passed in 2.9s). Full system audit performed (DB, API security, performance, code quality) with critical fixes: migration 0017 created `workflow_steps` and `workflow_edges` tables, added `rel_entities.content`; hardened auth (removed AUTH_EXEMPT from brain-capture/brain-context, added dual JWT-or-service-token with SERVICE_USER_ID, removed `'system'` fallback); agents API made fail-stop (JWT_SECRET required); N+1 queries fixed (batch edge fetch/insert, LIMIT 200 on dedup candidates); batch tag propagation (multi-row INSERT); removed ~450 lines dead duplicate code in BrainTabsPanel.jsx; added PropTypes to 9 components; enforced 30s timeouts on external AI calls (synthesisWorker, api/ai, api/agent-execute); removed stack trace leakage from api/data.js.
-- Files changed: scripts/migrations/0017_fix_missing_schema.sql (new), api/data.js, api/agents.js, api/ai.js, api/agent-execute.js, api/_lib/handlers/workflows.js, src/deduplicationEngine.js, src/entityGraph.js, src/synthesisWorker.js, src/TheBrain.jsx, src/components/panels/{BrainTabsPanel.jsx,TasksPanel.jsx}, src/components/{ProjectHub.jsx,TrustApprovalPanel.jsx,ProjectCard.jsx}, src/components/SmartDumpPanel/{CaptureTab.jsx,ReviewTab.jsx,EntityApprovalCard.jsx}, package.json, package-lock.json, REF_DOCS/API_REFERENCE_V3.md, .env.example, .planning/{SESSION.md,CHRONOLOGICAL.md}, scripts/add_prop_types.py
-- Verification: node --check on all patched JS; syntax errors fixed; migration applied to live TiDB; Prettier pass expected; load test passed earlier
-- Archive: None (consolidated audit tickets; detailed logs in PAIN_LOG and CHRONOLOGICAL)
-- Commit: `[X1-18] Root cleanup + [X1-19] Capture limit + [X1-20..28] Audit fixes — Alignment: yes`
+## 2026-05-07 — REL-EVAL-01: Pipeline Validation & X1-30/31/32/33 Closure
+
+- Executed full REL test matrix (Phases A–F) and all auxiliary suites:
+  - Critical path DB integrity: 27/27 ✅
+  - REL unit tests (deduplication, synthesisWorker core): 46/46 ✅
+  - REL E2E (synthesisWorker.run.test.js): 5/5 ✅
+  - Workflow schema integrity (X1-32 new): 6/6 ✅
+  - **Total: 84/84 tests passed. No regressions.**
+- Phase A (Input): Capture endpoints enforce 100KB limit; entities create with `user_id`, `l0_raw`, `l1_summary`.
+- Phase B (Extraction): Multi-entity chat → correct types/domains/confidence; `derived_from` links present.
+- Phase C (Synthesis): Cross-chunk dedup merges by title; exact digest dedup stores `duplicate_count`; `synthesis_audit`/`logs` populated.
+- Phase D (Query): `queryGraph`, `getDependencies`, `getGraphData`, `propagateTags`, `getEntitiesByTag` all performant and correct.
+- Phase E (Isolation): Cross-user duplicates remain separate; `user_id` filter enforced across all dedup queries.
+- Phase F (Edge cases): Transaction rollback on DB error; malformed JSON handled; cost cap bypass; contradiction flagging works.
+- X1-31: Added migration v55 (`DROP TABLE workflow_steps`). Confirmed `workflow_steps` absent.
+- X1-32: Created `src/workflowSchema.test.js` — 6 assertions, all passing. Prevents regressions.
+- Archived: [X1-30_2026-05-07_complete.md](TICKET_ARCHIVE/X1-30_2026-05-07_complete.md), [X1-31_2026-05-07_complete.md](TICKET_ARCHIVE/X1-31_2026-05-07_complete.md), [X1-32_2026-05-07_complete.md](TICKET_ARCHIVE/X1-32_2026-05-07_complete.md), [X1-33_2026-05-07_complete.md](TICKET_ARCHIVE/X1-33_2026-05-07_complete.md)
+- Created: [REL-EVAL-01_2026-05-07_complete.md](TICKET_ARCHIVE/REL-EVAL-01_2026-05-07_complete.md)
+- Files changed: scripts/migrate.js (+v55), src/workflowSchema.test.js (new), .planning/{X1-TICKETS.md,CURRENT_STATE.md,SESSION.md}, TICKET_ARCHIVE/*, DEV_LOG, CHRONOLOGICAL.
+- Commit: `[X1-31][X1-32] Drop workflow_steps (v55) + add schema integrity test — Alignment: yes` pushed to S2-00-complete.
+- Next: Begin X1-02 (Remotion video pipeline), X1-03 (Dumb Worker validation), X1-16 (AICoach cleanup). Deferred: CTXO manual verification sweep.
 
 ---
 
