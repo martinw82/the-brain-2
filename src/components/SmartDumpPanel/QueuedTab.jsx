@@ -7,9 +7,16 @@ import useInterval from '../../hooks/useInterval.js';
 export default function QueuedTab({ initialProjectUri = null }) {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+  const [toastError, setToastError] = useState(false);
 
-  const showToast = (msg) => {
-    alert(msg);
+  const showToast = (msg, isError = false) => {
+    setToastMsg(msg);
+    setToastError(isError);
+    setTimeout(() => {
+      setToastMsg(null);
+      setToastError(false);
+    }, 3000);
   };
 
   const fetchPending = async () => {
@@ -49,13 +56,13 @@ export default function QueuedTab({ initialProjectUri = null }) {
   };
 
   const handleProcessNow = async (uri) => {
+    showToast('Processing started...');
     try {
       await smartDump.runSynthesis(uri);
-      showToast('Processing started');
       fetchPending();
     } catch (err) {
       console.error('Failed to run synthesis:', err);
-      showToast('Failed to start processing');
+      showToast('Failed to start processing', true);
     }
   };
 
@@ -68,7 +75,25 @@ export default function QueuedTab({ initialProjectUri = null }) {
   }
 
   return (
-    <div style={{ padding: 16 }}>
+    <div style={{ padding: 16, position: 'relative' }}>
+      {toastMsg && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 20,
+            right: 20,
+            background: toastError ? C.red : C.green,
+            color: 'white',
+            padding: '8px 12px',
+            borderRadius: 4,
+            fontSize: 10,
+            zIndex: 9999,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          }}
+        >
+          {toastMsg}
+        </div>
+      )}
       {chats.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 20, color: C.dim }}>
           No items in queue

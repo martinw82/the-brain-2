@@ -70,6 +70,40 @@ Closes X1-30, X1-31, X1-32, X1-33 on schedule. REL pipeline now production-ready
 
 ---
 
+## 2026-05-07 — X1-34: User Flow Validation Sweep — UI Blockers Fixed
+
+**Ticket:** X1-34 (active)
+
+### Summary
+Performed initial smoke test of core user flows (Auth → Projects → Capture → Synthesis → REL). Identified and resolved six UI blockers that prevented smooth test execution:
+- Onboarding wizard crash at template selection step
+- Daily check-in modal incorrectly showing on first login
+- Process Now button in Queued tab provided no immediate visual feedback
+- Brain Dump (Capture) tab content not scrollable in Hub view
+- Quick Dump quick-action button on Dashboard did nothing
+- Cross-user queue contamination (users seeing other users' pending captures)
+
+All fixes deployed; build successful. Manual verification pending.
+
+### Work Performed
+- **UX-1** (`src/components/OnboardingWizard.jsx`): Replaced undefined `selectedTemplate` with `selectedProjectTemplateId` in step 4 summary JSX (3 locations).
+- **UX-2** (`src/TheBrain.jsx`): Daily check-in effect — added guard `onboardingCompleted && lastSavedDate` to modal auto-show condition; skips on first login.
+- **UX-3** (`src/components/SmartDumpPanel/PendingChatCard.jsx`, `QueuedTab.jsx`): Added `processing` state; button shows "Processing..."; toast fires before API call; replaced blocking `alert` with non-blocking toast.
+- **UX-4** (`src/components/SmartDumpPanel.jsx`): Root container now flex column (`display: 'flex', flexDirection: 'column'`); content area scrolls while TabBar fixed.
+- **UX-5** (`src/components/panels/BrainTabsPanel.jsx`, `src/TheBrain.jsx`): Added `'dump'` case to quick-action handler; added `modal === 'brain-dump'` rendering `SmartDumpPanel`.
+- **UX-6** (`api/_lib/handlers/entities.js`, `api/data.js`): All user-scoped REL queries now include `WHERE user_id = ?` (rel/entity GET single+list; brain-context project/pending/staging/recent/task queries).
+
+### Artifacts Updated
+- `.planning/USER_FLOW_SWEEP_2026-05-07.md` — added "Bugs Found & Fixed" table with root cause + file references.
+- `.planning/phases/X1-cleanup-deferred-work/X1-34.md` — documented fixes; checklist refreshed for manual verification.
+- `.planning/CURRENT_STATE.md` — X1-34 blockers marked resolved; ready for manual pass.
+- `.planning/PAIN_LOG.md` — six items added to 2026-05-07 resolved section.
+
+### Alignment
+Pre-release QA hardening aligned to end-to-end user value (BRAIN_ARCHITECTURE_ANCHOR) and separation of concerns (BRAIN_WORKER_CONTRACT). Next step: complete manual validation per `USER_FLOW_SWEEP_2026-05-07.md`.
+
+---
+
 (End of file)
 
 ---

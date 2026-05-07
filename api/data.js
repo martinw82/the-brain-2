@@ -365,44 +365,50 @@ ${content}
        file: filename,
      });
    },
-  'brain-context': async (req, res, ctx) => {
-    const db = await getDb();
+   'brain-context': async (req, res, ctx) => {
+     const db = await getDb();
+     const { userId } = ctx;
 
-    // Prime directive
-    const PRIME_DIRECTIVE = `You are a personal AI assistant. Help the user build systems that improve clarity and focus.\nThey may jump between projects when context collapses. Keep them focused on high-priority items.\nBe direct, kind, and coaching.`;
+     // Prime directive
+     const PRIME_DIRECTIVE = `You are a personal AI assistant. Help the user build systems that improve clarity and focus.\nThey may jump between projects when context collapses. Keep them focused on high-priority items.\nBe direct, kind, and coaching.`;
 
-    // Get active projects
-    const [projects] = await db.execute(
-      `SELECT name, l1_summary FROM rel_entities WHERE type='Project' AND status='complete' ORDER BY updated_at DESC LIMIT 5`
-    );
+     // Get active projects (user-scoped)
+     const [projects] = await db.execute(
+       `SELECT name, l1_summary FROM rel_entities WHERE type='Project' AND status='complete' AND user_id = ? ORDER BY updated_at DESC LIMIT 5`,
+       [userId]
+     );
 
-    // Get pending synthesis count
-    const [pending] = await db.execute(
-      `SELECT COUNT(*) as count FROM rel_entities WHERE status='pending_synthesis'`
-    );
+     // Get pending synthesis count (user-scoped)
+     const [pending] = await db.execute(
+       `SELECT COUNT(*) as count FROM rel_entities WHERE status='pending_synthesis' AND user_id = ?`,
+       [userId]
+     );
 
-    // Get staging area stats
-    const [stagingStats] = await db.execute(
-      `SELECT 
-        COUNT(*) as total,
-        SUM(CASE WHEN status = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
-       FROM rel_entities 
-       WHERE type='Staging' AND domain='intake'`
-    );
+     // Get staging area stats (user-scoped)
+     const [stagingStats] = await db.execute(
+       `SELECT 
+         COUNT(*) as total,
+         SUM(CASE WHEN status = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
+        FROM rel_entities 
+        WHERE type='Staging' AND domain='intake' AND user_id = ?`,
+       [userId]
+     );
 
-    // Get recent activity
-    const [recent] = await db.execute(
-      `SELECT name, type, created_at FROM rel_entities WHERE type IN ('Chat', 'Session', 'Decision') ORDER BY created_at DESC LIMIT 5`
-    );
+     // Get recent activity (user-scoped)
+     const [recent] = await db.execute(
+       `SELECT name, type, created_at FROM rel_entities WHERE type IN ('Chat', 'Session', 'Decision') AND user_id = ? ORDER BY created_at DESC LIMIT 5`,
+       [userId]
+     );
 
-    // Get active tasks
-    const [tasks] = await db.execute(
-      `SELECT uri, l1_summary as title, metadata, domain, status, created_at 
-       FROM rel_entities 
-       WHERE type='Task' AND status != 'complete' AND status != 'done' 
-       ORDER BY created_at DESC LIMIT 50`
-    );
-    const taskCount = tasks.length;
+     // Get active tasks (user-scoped)
+     const [tasks] = await db.execute(
+       `SELECT uri, l1_summary as title, metadata, domain, status, created_at 
+        FROM rel_entities 
+        WHERE type='Task' AND status != 'complete' AND status != 'done' AND user_id = ?
+        ORDER BY created_at DESC LIMIT 50`,
+       [userId]
+     );
+     const taskCount = tasks.length;
 
     // Steering logic
     const pendingCount = pending[0]?.count || 0;

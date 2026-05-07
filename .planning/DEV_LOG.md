@@ -23,27 +23,53 @@
 
 ---
 
-## 2026-05-07 — REL-EVAL-01: Pipeline Validation & X1-30/31/32/33 Closure
+## 2026-05-07 — X1-34: User Flow Validation Sweep — UI Blockers Fixed
 
-- Executed full REL test matrix (Phases A–F) and all auxiliary suites:
-  - Critical path DB integrity: 27/27 ✅
-  - REL unit tests (deduplication, synthesisWorker core): 46/46 ✅
-  - REL E2E (synthesisWorker.run.test.js): 5/5 ✅
-  - Workflow schema integrity (X1-32 new): 6/6 ✅
-  - **Total: 84/84 tests passed. No regressions.**
-- Phase A (Input): Capture endpoints enforce 100KB limit; entities create with `user_id`, `l0_raw`, `l1_summary`.
-- Phase B (Extraction): Multi-entity chat → correct types/domains/confidence; `derived_from` links present.
-- Phase C (Synthesis): Cross-chunk dedup merges by title; exact digest dedup stores `duplicate_count`; `synthesis_audit`/`logs` populated.
-- Phase D (Query): `queryGraph`, `getDependencies`, `getGraphData`, `propagateTags`, `getEntitiesByTag` all performant and correct.
-- Phase E (Isolation): Cross-user duplicates remain separate; `user_id` filter enforced across all dedup queries.
-- Phase F (Edge cases): Transaction rollback on DB error; malformed JSON handled; cost cap bypass; contradiction flagging works.
-- X1-31: Added migration v55 (`DROP TABLE workflow_steps`). Confirmed `workflow_steps` absent.
-- X1-32: Created `src/workflowSchema.test.js` — 6 assertions, all passing. Prevents regressions.
-- Archived: [X1-30_2026-05-07_complete.md](TICKET_ARCHIVE/X1-30_2026-05-07_complete.md), [X1-31_2026-05-07_complete.md](TICKET_ARCHIVE/X1-31_2026-05-07_complete.md), [X1-32_2026-05-07_complete.md](TICKET_ARCHIVE/X1-32_2026-05-07_complete.md), [X1-33_2026-05-07_complete.md](TICKET_ARCHIVE/X1-33_2026-05-07_complete.md)
-- Created: [REL-EVAL-01_2026-05-07_complete.md](TICKET_ARCHIVE/REL-EVAL-01_2026-05-07_complete.md)
-- Files changed: scripts/migrate.js (+v55), src/workflowSchema.test.js (new), .planning/{X1-TICKETS.md,CURRENT_STATE.md,SESSION.md}, TICKET_ARCHIVE/*, DEV_LOG, CHRONOLOGICAL.
-- Commit: `[X1-31][X1-32] Drop workflow_steps (v55) + add schema integrity test — Alignment: yes` pushed to S2-00-complete.
-- Next: Begin X1-02 (Remotion video pipeline), X1-03 (Dumb Worker validation), X1-16 (AICoach cleanup). Deferred: CTXO manual verification sweep.
+**Tickets:** X1-34 (active); X1-02, X1-03, X1-16 deferred
+
+### Summary
+Conducted first-pass manual QA of core user flows (signup → capture → synthesis → REL). Discovered and fixed six UI blockers that prevented smooth test execution:
+- Onboarding wizard crash at template selection step
+- Daily check-in modal incorrectly showing on first login
+- Process Now button in Queued tab provided no immediate visual feedback
+- Brain Dump (Capture) tab content not scrollable in Hub view
+- Quick Dump quick-action button on Dashboard did nothing
+- Cross-user queue contamination (users seeing other users' pending captures)
+
+All fixes deployed; build successful. Manual verification now ready to proceed.
+
+### What Was Done
+- **UX-1 Onboarding crash:** Fixed undefined `selectedTemplate` → `selectedProjectTemplateId` (3 occurrences) in `OnboardingWizard.jsx`.
+- **UX-2 Check-in modal timing:** Added guard `onboardingCompleted && lastSavedDate` to mandatory check-in logic in `TheBrain.jsx`; modal now only appears after onboarding + on subsequent days (not first login).
+- **UX-3 Process Now feedback:** Added `processing` state to `PendingChatCard`; button text changes to "Processing..." and disables; toast fires immediately before API call (`QueuedTab.jsx` switched from `alert` to non-blocking toast).
+- **UX-4 Capture scrollability:** Made `SmartDumpPanel` root a flex column container; content area now scrolls independently while TabBar stays fixed.
+- **UX-5 Quick Dump action:** Mapped `'dump'` case in Dashboard→BrainTabsPanel `onQuickAction`; added modal rendering of `SmartDumpPanel` for `modal === 'brain-dump'` in `TheBrain.jsx`.
+- **UX-6 Cross-user isolation:** Added `user_id = ?` filter to all `rel` and `entity` GET queries (single-by-URI and list) in `api/_lib/handlers/entities.js`; also added `userId` filters to `brain-context` handler queries in `api/data.js` (projects, pending count, staging stats, recent activity, tasks).
+
+### Files Changed
+- `src/components/OnboardingWizard.jsx` (variable rename)
+- `src/TheBrain.jsx` (daily check-in guard + SmartDumpPanel import + brain-dump modal)
+- `src/components/SmartDumpPanel/PendingChatCard.jsx` (processing state)
+- `src/components/SmartDumpPanel/QueuedTab.jsx` (toast + immediate API trigger)
+- `src/components/SmartDumpPanel.jsx` (flex column layout fix)
+- `src/components/panels/BrainTabsPanel.jsx` (quick-action dump case)
+- `api/_lib/handlers/entities.js` (user_id scoping added)
+- `api/data.js` (brain-context queries user-scoped)
+- `.planning/USER_FLOW_SWEEP_2026-05-07.md` (bug log + fix table added)
+- `.planning/phases/X1-cleanup-deferred-work/X1-34.md` (fixes documented, checklist refreshed)
+
+### Verification
+- Build passes: `npm run build` ✅
+- Lint: pre-existing project warnings; no new errors introduced ✅
+- Logic review: All user-scoped queries now include `user_id`; state handling properly asynchronous
+
+### Next Actions
+- Perform full manual user flow test following `USER_FLOW_SWEEP_2026-05-07.md` steps 1–12.
+- If any remaining failures, create follow-up tickets X1-35+.
+- If all green, close X1-34 and declare X1 phase complete; proceed to X1-02 (Remotion), X1-03 (Dumb Worker), X1-16 (AICoach).
+
+### Alignment
+Aligns with BRAIN_ARCHITECTURE_ANCHOR (end-to-end user value) and BRAIN_WORKER_CONTRACT (UI thin, services do work). Addresses pain points from smoke test run 2026-05-07 (`smoke_test_run1.md`).
 
 ---
 
@@ -86,4 +112,49 @@
 
 ---
 
-## [Future sessions continue here — append dated entries]
+## 2026-05-07 — X1-34: User Flow Validation Sweep — UI Blockers Fixed
+
+**Tickets:** X1-34 (active)
+
+### Summary
+Performed initial smoke test of core user flows (Auth → Projects → Capture → Synthesis → REL). Identified and fixed six UI blockers:
+- Onboarding wizard crash at template selection (`selectedTemplate` undefined)
+- Daily check-in modal appearing on first login before onboarding completes
+- "Process Now" button in Queued tab: no visual feedback during synthesis start
+- Brain Dump capture panel not scrollable in Hub view (content cutoff)
+- Quick Dump quick-action on Dashboard dead
+- Cross-user queue contamination (pending chats from other users visible)
+
+All fixes implemented and built. Manual verification next.
+
+### What Was Done
+- **UX-1** `OnboardingWizard.jsx`: replaced `selectedTemplate` → `selectedProjectTemplateId` in step 4 summary JSX (3 locations).
+- **UX-2** `TheBrain.jsx`: daily check-in effect now checks `onboardingCompleted && lastSavedDate` before auto-showing modal; skips first login.
+- **UX-3** `SmartDumpPanel/PendingChatCard.jsx` + `QueuedTab.jsx`: added `processing` state; button shows "Processing..." while request in flight; toast fires before API call; replaced `alert` with non-blocking inline toast.
+- **UX-4** `SmartDumpPanel.jsx`: root container flex column; content area scrolls independently.
+- **UX-5** `BrainTabsPanel.jsx` + `TheBrain.jsx`: added `'dump'` case to `onQuickAction`; added `modal === 'brain-dump'` rendering `<SmartDumpPanel />`.
+- **UX-6** `api/_lib/handlers/entities.js` + `api/data.js`: added `WHERE user_id = ?` to all user-scoped REL queries (rel/entity GET single+list; brain-context project/pending/staging/recent/task).
+
+### Files Changed
+- `src/components/OnboardingWizard.jsx`
+- `src/TheBrain.jsx`
+- `src/components/SmartDumpPanel/PendingChatCard.jsx`
+- `src/components/SmartDumpPanel/QueuedTab.jsx`
+- `src/components/SmartDumpPanel.jsx`
+- `src/components/panels/BrainTabsPanel.jsx`
+- `api/_lib/handlers/entities.js`
+- `api/data.js`
+- `.planning/USER_FLOW_SWEEP_2026-05-07.md`
+- `.planning/phases/X1-cleanup-deferred-work/X1-34.md`
+- `.planning/CURRENT_STATE.md`
+- `.planning/PAIN_LOG.md`
+
+### Next Actions
+- Execute full manual test script in `USER_FLOW_SWEEP_2026-05-07.md` (12 steps).
+- If failures remain, create follow-up tickets X1-35+.
+- If all pass, close X1-34 and advance to X1-02 (Remotion), X1-03 (Dumb Worker), X1-16 (AICoach).
+
+### Alignment
+End-to-end user value (BRAIN_ARCHITECTURE_ANCHOR); thin UI, services do work (BRAIN_WORKER_CONTRACT). Resolves smoke test blockers (`smoke_test_run1.md`).
+
+---

@@ -62,6 +62,7 @@ import BrainTabsPanel from './components/panels/BrainTabsPanel.jsx';
 // ── Extracted large components ────────────────────────────────
 import OnboardingWizard from './components/OnboardingWizard.jsx';
 import TourTooltip from './components/TourTooltip.jsx';
+import SmartDumpPanel from './components/SmartDumpPanel.jsx';
 
 /* eslint-disable react/prop-types, no-undef, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions, jsx-a11y/no-autofocus, jsx-a11y/label-has-associated-control, react/no-unescaped-entities, no-unused-vars, no-empty */
 
@@ -831,14 +832,24 @@ export default function TheBrain({
             setTodayCheckin(data.checkin);
             setCheckinLastDate(today);
             localStorage.setItem('lastCheckinDate', today);
-          } else if (checkinBehavior === 'mandatory') {
-            // Coach mode — show modal automatically
+          } else if (
+            checkinBehavior === 'mandatory' &&
+            onboardingCompleted &&
+            lastSavedDate
+          ) {
+            // Coach mode — show modal automatically (skip if brand-new user never checked in before)
             setShowCheckinModal(true);
           }
           // Assistant mode ('available') — don't auto-show, user clicks to open
         } catch (e) {
           console.error('Checkin load error:', e);
-          if (checkinBehavior === 'mandatory') setShowCheckinModal(true);
+          if (
+            checkinBehavior === 'mandatory' &&
+            onboardingCompleted &&
+            lastSavedDate
+          ) {
+            setShowCheckinModal(true);
+          }
         }
       };
       dailyCheckinsApi();
@@ -853,7 +864,7 @@ export default function TheBrain({
       // Phase 5.5: Seed system workflows on first run
       seedSystemWorkflows().catch((e) => console.error('[sync]', e.message));
     }
-  }, [user?.id]);
+  }, [user?.id, onboardingCompleted, checkinLastDate, currentMode]);
 
   // ── NOTIFICATIONS — load on mount and check triggers periodically (Phase 4.4) ──
   useEffect(() => {
@@ -2897,6 +2908,16 @@ export default function TheBrain({
               </div>
             </div>
           )}
+        </Modal>
+      )}
+
+      {modal === 'brain-dump' && (
+        <Modal
+          title="Quick Brain Dump"
+          onClose={() => setModal(null)}
+          width={600}
+        >
+          <SmartDumpPanel defaultTab="capture" />
         </Modal>
       )}
 

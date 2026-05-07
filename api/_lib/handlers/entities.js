@@ -900,33 +900,33 @@ export default async function handleEntities(
       );
     }
 
-    // GET: Query rel entities
-    if (req.method === 'GET') {
-      const { status, type, tag, q, limit = 50, uri } = req.query;
-      // Single entity fetch by URI
-      if (uri) {
-        const [[entity]] = await db.execute(
-          `SELECT r.*,
-              (SELECT COUNT(*) FROM entity_contradictions 
-                WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
-                  AND resolution_status = 'pending') AS contradiction_count
-             FROM rel_entities r WHERE r.uri = ?`,
-          [uri]
-        );
-        if (!entity) return err(res, 'Entity not found', 404);
-        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-        return ok(res, { entity });
-      }
+     // GET: Query rel entities
+     if (req.method === 'GET') {
+       const { status, type, tag, q, limit = 50, uri } = req.query;
+       // Single entity fetch by URI
+       if (uri) {
+         const [[entity]] = await db.execute(
+           `SELECT r.*,
+               (SELECT COUNT(*) FROM entity_contradictions 
+                 WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                   AND resolution_status = 'pending') AS contradiction_count
+              FROM rel_entities r WHERE r.uri = ? AND r.user_id = ?`,
+           [uri, userId]
+         );
+         if (!entity) return err(res, 'Entity not found', 404);
+         entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+         return ok(res, { entity });
+       }
 
-      let query = `
-          SELECT 
-            r.*,
-            (SELECT COUNT(*) FROM entity_contradictions 
-              WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
-                AND resolution_status = 'pending') AS contradiction_count
-          FROM rel_entities r
-          WHERE 1=1`;
-      const params = [];
+       let query = `
+           SELECT 
+             r.*,
+             (SELECT COUNT(*) FROM entity_contradictions 
+               WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                 AND resolution_status = 'pending') AS contradiction_count
+             FROM rel_entities r
+             WHERE r.user_id = ?`;
+       const params = [userId];
 
       if (status) {
         query += ' AND r.status = ?';
@@ -961,33 +961,33 @@ export default async function handleEntities(
   }
 
   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-  if (resource === 'entity') {
-    if (req.method === 'GET') {
-      const { status, type, tag, q, limit = 50, uri } = req.query;
-      // Single entity by URI
-      if (uri) {
-        const [[entity]] = await db.execute(
-          `SELECT r.*,
-              (SELECT COUNT(*) FROM entity_contradictions 
-                WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
-                  AND resolution_status = 'pending') AS contradiction_count
-             FROM rel_entities r WHERE r.uri = ?`,
-          [uri]
-        );
-        if (!entity) return err(res, 'Entity not found', 404);
-        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-        return ok(res, { entity });
-      }
+   if (resource === 'entity') {
+     if (req.method === 'GET') {
+       const { status, type, tag, q, limit = 50, uri } = req.query;
+       // Single entity by URI
+       if (uri) {
+         const [[entity]] = await db.execute(
+           `SELECT r.*,
+               (SELECT COUNT(*) FROM entity_contradictions 
+                 WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                   AND resolution_status = 'pending') AS contradiction_count
+              FROM rel_entities r WHERE r.uri = ? AND r.user_id = ?`,
+           [uri, userId]
+         );
+         if (!entity) return err(res, 'Entity not found', 404);
+         entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+         return ok(res, { entity });
+       }
 
-      let query = `
-          SELECT 
-            r.*,
-            (SELECT COUNT(*) FROM entity_contradictions 
-              WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
-                AND resolution_status = 'pending') AS contradiction_count
-          FROM rel_entities r
-          WHERE 1=1`;
-      const params = [];
+       let query = `
+           SELECT 
+             r.*,
+             (SELECT COUNT(*) FROM entity_contradictions 
+               WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
+                 AND resolution_status = 'pending') AS contradiction_count
+             FROM rel_entities r
+             WHERE r.user_id = ?`;
+       const params = [userId];
 
       if (status) {
         query += ' AND r.status = ?';

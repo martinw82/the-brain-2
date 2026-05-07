@@ -1,0 +1,16 @@
+{"ts":"2026-05-07T10:06:05.496Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"stepfun/step-3-5-flash:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:08:05.951Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"nvidia/nemotron-3-super-120b-a12b:free","error":"Empty content","isValid":false}
+{"ts":"2026-05-07T10:08:06.328Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"minimax/minimax-m2-5:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:09:49.304Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"tencent/hy3-preview:free","error":"Empty content","isValid":false}
+{"ts":"2026-05-07T10:09:49.807Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"inclusionai/ling-2-6-1t:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:09:50.278Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"inclusionai/ling-2-6-flash:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:09:50.647Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"google/gemma-4-26b-a4b-it:free","error":"HTTP 404","isValid":false}
+{"ts":"2026-05-07T10:10:53.158Z","phase":"success","chatUri":"chat:capture-1777491","chunkIndex":0,"provider":"kilocode","model":"kilo-auto/free","responseLength":5488,"inputTokens":1139,"outputTokens":2518,"stopReason":"unknown","isValid":true}
+{"ts":"2026-05-07T10:10:54.379Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"stepfun/step-3-5-flash:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:12:54.852Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"nvidia/nemotron-3-super-120b-a12b:free","error":"Empty content","isValid":false}
+{"ts":"2026-05-07T10:12:55.186Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"minimax/minimax-m2-5:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:15:25.641Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"tencent/hy3-preview:free","error":"Empty content","isValid":false}
+{"ts":"2026-05-07T10:15:25.994Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"inclusionai/ling-2-6-1t:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:15:26.506Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"inclusionai/ling-2-6-flash:free","error":"HTTP 400","isValid":false}
+{"ts":"2026-05-07T10:15:26.723Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"google/gemma-4-26b-a4b-it:free","error":"HTTP 404","isValid":false}
+{"ts":"2026-05-07T10:16:22.777Z","phase":"success","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","responseLength":2689,"inputTokens":800,"outputTokens":1560,"stopReason":"unknown","isValid":true}

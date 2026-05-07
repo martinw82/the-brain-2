@@ -33,7 +33,7 @@
 **Active Ticket:** X1-34 (User Flow Validation Sweep — Live UI QA)
 
 **Next In Sequence:**
-1. 🔄 X1-34: Manual user flow sweep — in progress (signup → capture → REL → workflow)
+1. 🔄 X1-34: Manual user flow sweep — blockers fixed (onboarding crash, daily check-in, process-now feedback, capture scroll, quick-dump, cross-user filter); ready for manual verification.
 2. If all green: declare X1 phase complete; begin X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach.
 3. CTXO manual verification sweep (🔍 flagged exports) — deferred until after X1-34.
 
@@ -41,6 +41,11 @@
 
 ## Open Issues (top ≤5 from PAIN_LOG, ≤30 days)
 
+- [x] **Onboarding wizard crash** — Fixed: replaced `selectedTemplate` → `selectedProjectTemplateId` in `OnboardingWizard.jsx`.
+- [x] **Daily check-in modal on first login** — Fixed: added `onboardingCompleted` guard in `TheBrain.jsx`.
+- [x] **Process Now button no feedback** — Fixed: added `processing` state + immediate toast in `PendingChatCard.jsx` / `QueuedTab.jsx`.
+- [x] **Capture panel not scrollable** — Fixed: root container flex-column in `SmartDumpPanel.jsx`.
+- [x] **Quick Dump quick-action dead** — Fixed: mapped `'dump'` action → `setModal('brain-dump')`; added `SmartDumpPanel` modal.
 - [ ] **CTXO manual verification** — 49 flagged exports need runtime tracing before removal.
 - [ ] **Pre-commit secret scan slowness** — still bypassed on large commits; optional improvement.
 - [ ] **PHASE_INDEX.md** — already absent; remove any lingering references if found.

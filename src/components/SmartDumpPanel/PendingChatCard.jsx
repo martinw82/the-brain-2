@@ -19,6 +19,7 @@ export default function PendingChatCard({ chat, onDismiss, onProcessNow }) {
   const [showInfo, setShowInfo] = useState(false);
   const [logs, setLogs] = useState([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   // Truncate raw content for preview
   const preview = l0_raw
@@ -48,6 +49,17 @@ export default function PendingChatCard({ chat, onDismiss, onProcessNow }) {
   const handleInfoClick = () => {
     setShowInfo(true);
     if (logs.length === 0) fetchLogs();
+  };
+
+  const handleProcessNowClick = async () => {
+    setProcessing(true);
+    try {
+      await onProcessNow(uri);
+    } catch (err) {
+      console.error('Process now failed:', err);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -100,10 +112,15 @@ export default function PendingChatCard({ chat, onDismiss, onProcessNow }) {
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
-          onClick={() => onProcessNow(uri)}
-          style={S.btn('primary', C.blue2)}
+          onClick={handleProcessNowClick}
+          disabled={processing}
+          style={{
+            ...S.btn('primary', C.blue2),
+            opacity: processing ? 0.6 : 1,
+            cursor: processing ? 'not-allowed' : 'pointer',
+          }}
         >
-          Process Now
+          {processing ? 'Processing...' : 'Process Now'}
         </button>
         <button onClick={() => onDismiss(uri)} style={S.btn('ghost')}>
           Dismiss

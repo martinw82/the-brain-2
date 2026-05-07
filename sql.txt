@@ -1,0 +1,44 @@
+rel_entities
+CREATE TABLE `rel_entities` (
+`uri` varchar(255) NOT NULL,
+`name` varchar(255) DEFAULT NULL,
+`type` varchar(50) NOT NULL,
+`status` varchar(20) DEFAULT 'pending',
+`checksum` varchar(64) DEFAULT NULL,
+`metadata` json DEFAULT NULL,
+`scope` varchar(20) DEFAULT NULL,
+`memory_type` varchar(20) DEFAULT NULL,
+`created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+`updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+`l1_summary` varchar(500) DEFAULT NULL,
+`l2_insight` text DEFAULT NULL,
+`l0_raw` mediumtext DEFAULT NULL,
+`status_detail` varchar(50) DEFAULT 'pending_synthesis',
+`temporal_type` varchar(20) DEFAULT NULL,
+`stale_since` datetime DEFAULT NULL,
+`parent_uri` varchar(255) DEFAULT NULL,
+`domain` varchar(50) DEFAULT 'general',
+`external_id` varchar(255) DEFAULT NULL,
+`external_platform` varchar(50) DEFAULT NULL,
+`confidence` decimal(3,2) DEFAULT '0.00',
+`user_id` varchar(36) DEFAULT NULL,
+PRIMARY KEY (`uri`) /*T![clustered_index] CLUSTERED */,
+KEY `idx_rel_entities_status_detail` (`status_detail`),
+KEY `idx_rel_entities_created_summary` (`created_at`,`l1_summary`(100)),
+KEY `idx_rel_entities_temporal` (`temporal_type`,`stale_since`),
+KEY `idx_memory_type` (`memory_type`),
+KEY `idx_type` (`type`),
+KEY `idx_parent_uri` (`parent_uri`),
+KEY `idx_rel_entities_domain` (`domain`),
+KEY `idx_rel_entities_external` (`external_platform`,`external_id`),
+KEY `idx_rel_entities_status_created` (`status`,`created_at`),
+KEY `idx_rel_entities_confidence` (`confidence`,`status`),
+KEY `idx_rel_entities_user_status` (`user_id`,`status`,`created_at`),
+KEY `idx_rel_entities_l0_digest` ((cast(json_unquote(json_extract(`metadata`, _utf8mb4'$.digest')) as char(70)))),
+KEY `idx_rel_entities_source_uri` ((cast(json_unquote(json_extract(`metadata`, _utf8mb4'$.source_uri')) as char(512))))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+showing 1 rows
+
+
+
+

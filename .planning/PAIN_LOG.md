@@ -16,6 +16,12 @@
 - [x] **Migration 0017 untracked** — workflow_edges/workflow_steps/rel.content not in migrate.js/schema.sql. Fixed: integrated as v53 (X1-30).
 - [x] **workflow_steps dead code** — Guarded UPDATEs only. Fixed: removed all workflow_steps UPDATE code (X1-31); table remains in migration for legacy but unused.
 - [x] **PHASE_INDEX.md binary corruption** — Confirmed file already absent; no action needed.
+- [x] **Onboarding wizard crash at template selection** — `selectedTemplate` undefined; replaced with `selectedProjectTemplateId` (X1-34).
+- [x] **Daily check-in modal on first login** — Auto-shown before onboarding complete; guard added `onboardingCompleted && lastSavedDate` (X1-34).
+- [x] **Process Now button no visual feedback** — Button inert during synthesis start; added `processing` state and immediate toast (X1-34).
+- [x] **Brain Dump tab not scrollable** — Capture panel cutoff; made container flex-column (X1-34).
+- [x] **Quick Dump quick-action dead** — Missing handler; added `'dump'` case and modal (X1-34).
+- [x] **Cross-user queue contamination** — Pending chats visible across users; added `user_id` filter to all rel/entity GET queries (X1-34).
 - [ ] **Pre-commit secret scan slow on large reorganisations** — bypassed with --no-verify during X1-18; consider splitting commits or caching (still open, low priority).
 - [ ] **CTXO dead exports ~70%** — Categorized (VERIFIED DEAD/DYNAMIC/NEEDS CHECK/PHASE 9) in CTXO_DEAD_EXPORT_CATEGORIZATION.md; manual verification sweep pending before any deletion.
 

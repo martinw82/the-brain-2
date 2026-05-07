@@ -65,7 +65,12 @@ export default function SmartDumpPanel({
   return (
     <div
       className="smart-dump-panel"
-      style={{ ...S.card(true), height: '100%' }}
+      style={{
+        ...S.card(true),
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
       <TabBar active={activeTab} onChange={setActiveTab}>
         <Tab id="capture">Capture</Tab>

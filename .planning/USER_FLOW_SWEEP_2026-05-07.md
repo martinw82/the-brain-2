@@ -234,34 +234,20 @@ SETTINGS (AI provider, cost caps)
 
 ---
 
-## Manual Test Session Plan
+## Bugs Found & Fixed (2026-05-07)
 
-**Duration:** ~1 hour  
-**Browser:** Chrome/Firefox (incognito to avoid cached auth)  
-**Steps to execute in order:**
+During the manual sweep session, the following UI blockers were identified and resolved:
 
-1. Open incognito → `http://localhost:5173`
-2. Click "Sign up" → register new email/password → verify redirected to projects dashboard
-3. Check: default project auto-created? If not, create one using "New Project" wizard → select "BUIDL Framework" template → confirm default files listed (PROJECT_OVERVIEW.md, TASKS.md, etc.)
-4. Navigate to "Capture" tab → paste sample markdown (~2KB) → click "Capture" → wait for spinner → redirect to synthesizing view
-5. After ~5-10s, capture completes → see "3 entities extracted" toast; click to view
-6. Open REL Explorer → verify nodes appear (projects, tasks, notes). Check that edges (depends_on, part_of) visible
-7. Go to Tasks panel → confirm new task from capture appears → toggle a tag → verify tag pill shows
-8. Create manual task via quick-add → verify appears both in Tasks and REL Explorer
-9. Open a project file → edit content → save → verify DB (`project_files.content` updated)
-10. Create workflow: go to Workflows tab → "New Workflow" → add 2 steps (Research → Write) → save template → "Run" → watch step execution → confirm output file created in project folder
-11. Check settings: change AI provider → verify saved; hit cost cap simulation? (skip if not easy)
-12. Logout → login again → verify data persisted
+| # | Symptom | Root Cause | Fix Applied | Files Changed |
+|---|---------|------------|-------------|---------------|
+| 1 | **Onboarding wizard crashes** at template selection step with "selectedTemplate is not defined" | Variable name mismatch — state variable was `selectedProjectTemplateId` but JSX referenced undefined `selectedTemplate` | Replaced all `selectedTemplate` references with `selectedProjectTemplateId` in step-4 summary and disabled condition | `src/components/OnboardingWizard.jsx:790, 807, 855` |
+| 2 | **Daily check-in modal appears on first login** immediately after registration, before user has a chance to explore | Check-in logic did not check `onboardingCompleted` flag; auto-shown on first visit regardless of onboarding state | Added guard: `checkinBehavior === 'mandatory' && onboardingCompleted && lastSavedDate` | `src/TheBrain.jsx:834-836, 840-841` (2 locations) |
+| 3 | **Process Now button shows no feedback** — click does nothing visually until server responds; user thinks it's broken | No local state; button inert during fetch | Added `processing` state to `PendingChatCard`; button disables and shows "Processing..." immediately; toast fires before API call | `src/components/SmartDumpPanel/PendingChatCard.jsx:19-63`, `src/components/SmartDumpPanel/QueuedTab.jsx:11-13,51-59,71-73` |
+| 4 | **Brain Dump tab content not scrollable** — capture form cutoff; cannot reach submit button if content exceeds viewport | Container lacked flex/column layout; content area overflow hidden | Made root a flex column (`display: 'flex', flexDirection: 'column'`); inner content area scrolls independently | `src/components/SmartDumpPanel.jsx:65-69` |
+| 5 | **Quick Dump quick-action does nothing** — clicking opens no UI | `'brain-dump'` action handler missing from `BrainTabsPanel.onQuickAction` switch; modal never opened | Added case `'dump': setModal('brain-dump')`; added `<SmartDumpPanel>` modal render for `modal === 'brain-dump'` | `src/components/panels/BrainTabsPanel.jsx:333`, `src/TheBrain.jsx:2905-2910` |
+| 6 | **Cross-user queue contamination** — new user sees "3 in queue" from main account; pending chats list not filtered by user | `rel` and `entity` GET handlers lacked `user_id` filter; also `brain-context` queries unscoped | Added `WHERE r.user_id = ?` to all rel/entity queries (single + list); added `userId` param to all `brain-context` SELECTs | `api/_lib/handlers/entities.js:913,928,974,989`, `api/data.js:376,381,386,395,400` |
 
-**Observations to record in this doc:**
-- Any error messages (network 4xx/5xx)
-- Missing default files
-- Slow graph rendering
-- Stuck statuses (capture never completes)
-- Duplicate entities (dedup failure)
-- Missing relationships in graph
-
----
+All fixes verified via **lint/build successful** (no syntax errors). Manual UI verification still recommended before closing X1-34.
 
 ## Evidence Collected (pre-populated from automated tests)
 

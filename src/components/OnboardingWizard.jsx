@@ -787,8 +787,8 @@ const OnboardingWizard = ({
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span style={{ fontSize: 24 }}>
-                    {templates.find((t) => t.id === selectedTemplate)?.icon ||
-                      '📁'}
+                    {templates.find((t) => t.id === selectedProjectTemplateId)
+                      ?.icon || '📁'}
                   </span>
                   <div>
                     <div
@@ -804,8 +804,8 @@ const OnboardingWizard = ({
                       {projectName || 'Untitled Project'}
                     </div>
                     <div style={{ fontSize: 9, color: C.muted }}>
-                      {templates.find((t) => t.id === selectedTemplate)?.name ||
-                        'Blank'}{' '}
+                      {templates.find((t) => t.id === selectedProjectTemplateId)
+                        ?.name || 'Blank'}{' '}
                       template
                     </div>
                   </div>
@@ -852,9 +852,9 @@ const OnboardingWizard = ({
             <button
               style={{ ...S.btn('primary'), minWidth: 140 }}
               onClick={handleCreate}
-              disabled={creating || !selectedTemplate}
+              disabled={creating || !selectedProjectTemplateId}
             >
-              {creating ? 'Creating...' : 'Create Project \u2192'}
+              {creating ? 'Creating...' : 'Create Project →'}
             </button>
           )}
         </div>
