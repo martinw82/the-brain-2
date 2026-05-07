@@ -1,0 +1,33 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "e423f18ec501d4bb7d9908f65373d5fe98b9aba7d78c9c09858d76153da57747",
+  "edges": [
+    {
+      "from": "src/lib/chunking.test.js::chunking.test::variable",
+      "kind": "imports",
+      "to": "src/lib/chunking.ts::chunkText::function"
+    },
+    {
+      "from": "src/lib/chunking.test.js::chunking.test::variable",
+      "kind": "imports",
+      "to": "src/lib/chunking.ts::chunkChat::function"
+    },
+    {
+      "from": "src/lib/chunking.test.js::chunking.test::variable",
+      "kind": "imports",
+      "to": "src/lib/chunking.ts::sha256::function"
+    }
+  ],
+  "file": "src/lib/chunking.test.js",
+  "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": []
+}

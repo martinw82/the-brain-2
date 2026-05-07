@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 10,
+      "symbolId": "api/_lib/handlers/contentFactory.js::handleContentFactory::function"
+    }
+  ],
+  "contentHash": "aec27e494bd6938f9949a51bafdee7e09128afb6cfaef3e69b9663e806a1c36e",
+  "edges": [],
+  "file": "api/_lib/handlers/contentFactory.js",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T08:31:33+08:00",
+      "hash": "2c6ff69b8496127a856c323b177360a9e41393d7",
+      "kind": "commit",
+      "message": "feat(w1-complete): add all W1 handlers for full verification"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 74,
+      "endOffset": 2004,
+      "kind": "function",
+      "name": "handleContentFactory",
+      "startLine": 5,
+      "startOffset": 125,
+      "symbolId": "api/_lib/handlers/contentFactory.js::handleContentFactory::function"
+    }
+  ]
+}

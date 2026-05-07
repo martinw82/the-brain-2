@@ -89,6 +89,20 @@ export default function useFileCrud(deps) {
         }
       } catch (e) {
         showToast('⚠ Save failed — check connection');
+        // rollback: restore previous content
+        setProjects((prev) =>
+          prev.map((p) => {
+            if (p.id !== projId) return p;
+            const newFiles = { ...p.files };
+            if (prevContent === undefined) {
+              delete newFiles[path];
+            } else {
+              newFiles[path] = prevContent;
+            }
+            return { ...p, files: newFiles };
+          })
+        );
+        // Note: fileHistory push remains; undo may still restore old content (which is now in state)
       } finally {
         setSaving(false);
       }
@@ -114,6 +128,9 @@ export default function useFileCrud(deps) {
         : ext === 'json'
           ? '{}\n'
           : '';
+
+    const prevProject = projects.find((p) => p.id === projId);
+
     setProjects((prev) =>
       prev.map((p) =>
         p.id === projId
@@ -123,16 +140,29 @@ export default function useFileCrud(deps) {
     );
     setModal(null);
     setNewFileName('');
-    await projectsApi
-      .saveFile(projId, path, def)
-      .catch((e) => console.error('[sync]', e.message));
-    await projectsApi
-      .setActiveFile(projId, path)
-      .catch((e) => console.error('[sync]', e.message));
+
+    try {
+      await projectsApi.saveFile(projId, path, def);
+      await projectsApi.setActiveFile(projId, path);
+      showToast('✓ File created');
+    } catch (e) {
+      console.error('[sync] Create file failed:', e);
+      showToast('Failed to create file');
+      // rollback optimistic addition
+      if (prevProject) {
+        setProjects((prev) =>
+          prev.map((p) => (p.id === projId ? prevProject : p))
+        );
+      }
+    }
   };
 
   // ── DELETE FILE ────────────────────────────────────────────
   const deleteFile = async (projId, path) => {
+    const proj = projects.find((p) => p.id === projId);
+    const prevContent = proj?.files?.[path];
+    const prevActiveFile = proj?.activeFile;
+
     setProjects((prev) =>
       prev.map((p) => {
         if (p.id !== projId) return p;
@@ -146,9 +176,23 @@ export default function useFileCrud(deps) {
         };
       })
     );
-    await projectsApi
-      .deleteFile(projId, path)
-      .catch((e) => console.error('[sync]', e.message));
+    try {
+      await projectsApi.deleteFile(projId, path);
+      showToast('✓ Deleted');
+    } catch (e) {
+      showToast('Failed to delete file');
+      // rollback: restore file content and activeFile
+      setProjects((prev) =>
+        prev.map((p) => {
+          if (p.id !== projId) return p;
+          return {
+            ...p,
+            files: { ...p.files, [path]: prevContent },
+            activeFile: prevActiveFile,
+          };
+        })
+      );
+    }
   };
 
   // ── DRAG & DROP ────────────────────────────────────────────

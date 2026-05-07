@@ -155,14 +155,14 @@ export async function recordGateDecision(
     }
   }
 
-  // Check regression: Tier 3 → 2
-  if (trust.current_tier === 3) {
-    // Check error rate in last N runs
-    const [recentEvents] = await db.execute(
-      `SELECT decision FROM trust_events
-       WHERE workflow_id = ? ORDER BY decided_at DESC LIMIT ?`,
-      [workflowId, REGRESSION_RULES.lookback_window]
-    );
+   // Check regression: Tier 3 → 2
+   if (trust.current_tier === 3) {
+     // Check error rate in last N runs
+     const lookback = Math.min(100, Math.max(1, REGRESSION_RULES.lookback_window || 20));
+     const [recentEvents] = await db.execute(
+       `SELECT decision FROM trust_events WHERE workflow_id = ? ORDER BY decided_at DESC LIMIT ${lookback}`,
+       [workflowId]
+     );
 
     if (recentEvents.length >= REGRESSION_RULES.lookback_window) {
       const errorCount = recentEvents.filter(

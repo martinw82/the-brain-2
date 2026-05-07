@@ -1,0 +1,119 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/components/Dashboard.jsx::Dashboard::function"
+    }
+  ],
+  "contentHash": "e60cd5a4ce6b10fdaf312fe70fa4f8ad8970773ef5143a68988520d8bf63bf56",
+  "edges": [
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/WidgetDragHandle.tsx::WidgetDragHandle::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/WidgetRegistry.tsx::WIDGET_REGISTRY::variable"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/WidgetRegistry.tsx::getAllWidgetMeta::function"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/hooks/useWidgetState.ts::useWidgetState::function"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/widgets/NotificationWidget.tsx::NotificationWidget::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/widgets/TodoSummaryWidget.tsx::TodoSummaryWidget::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/components/widgets/QuickActionsWidget.tsx::QuickActionsWidget::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "calls",
+      "to": "src/components/WidgetRegistry.tsx::getAllWidgetMeta::function"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/hooks/useWidgetState.ts::useWidgetState::function"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/components/WidgetRegistry.tsx::WIDGET_REGISTRY::variable"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/components/WidgetRegistry.tsx::getAllWidgetMeta::function"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/Dashboard.jsx::Dashboard::function",
+      "kind": "uses",
+      "to": "src/components/widgets/QuickActionsWidget.tsx::QuickActionsWidget::class"
+    }
+  ],
+  "file": "src/components/Dashboard.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T09:34:26+08:00",
+      "hash": "f3e5c061c35706060e14703c2850f1c7cf3b5e51",
+      "kind": "commit",
+      "message": "[U1-02] Alignment to Anchor+Contract: yes — Implement widget registry, drag-drop reordering, and settings panel"
+    },
+    {
+      "date": "2026-04-25T07:35:59+08:00",
+      "hash": "60744ec0534e98311d8eecef432ad1e88b91a66e",
+      "kind": "commit",
+      "message": "feat(U1-01): Dashboard widgets - Notification, Todo, Quick Actions"
+    }
+  ],
+  "lastModified": 1777768871,
+  "symbols": [
+    {
+      "endLine": 258,
+      "endOffset": 7199,
+      "kind": "function",
+      "name": "Dashboard",
+      "startLine": 19,
+      "startOffset": 792,
+      "symbolId": "src/components/Dashboard.jsx::Dashboard::function"
+    }
+  ]
+}

@@ -1,31 +1,37 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "5f866b77a0e7f90c13819fee7765eabd17a111d5043ef11546a4377f22ae1c1f",
+  "contentHash": "b1937bb25f8965256bba0c9f06785955f079f4fdf4b991e1dcf47641068df4f3",
   "edges": [
     {
       "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
       "kind": "imports",
-      "to": "utils/projectFactory.ts::makeManifest::function"
+      "to": "src/utils/projectFactory.ts::makeManifest::function"
     },
     {
       "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
       "kind": "imports",
-      "to": "utils/projectFactory.ts::calcHealth::function"
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
     },
     {
       "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
       "kind": "imports",
-      "to": "utils/projectFactory.ts::makeDefaultFiles::function"
+      "to": "src/utils/projectFactory.ts::makeDefaultFiles::function"
     },
     {
       "from": "src/utils/projectFactory.test.js::projectFactory.test::variable",
       "kind": "imports",
-      "to": "utils/projectFactory.ts::makeProject::function"
+      "to": "src/utils/projectFactory.ts::makeProject::function"
     }
   ],
   "file": "src/utils/projectFactory.test.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -33,6 +39,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": []
 }

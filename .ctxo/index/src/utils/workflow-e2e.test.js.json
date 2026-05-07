@@ -1,0 +1,34 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "36e16c736086468c2e732036862af669fc8bf57f5d8b7743988602a72287bee7",
+  "edges": [
+    {
+      "from": "src/utils/workflow-e2e.test.js::workflow-e2e.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::workflowInstances::function"
+    },
+    {
+      "from": "src/utils/workflow-e2e.test.js::workflow-e2e.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::workflows::function"
+    }
+  ],
+  "file": "src/utils/workflow-e2e.test.js",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T08:11:24+08:00",
+      "hash": "b899d1ebf09a532009486bff4223aa359af72461",
+      "kind": "commit",
+      "message": "feat(w1): add Working Workflows phase"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": []
+}

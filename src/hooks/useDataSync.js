@@ -91,7 +91,7 @@ export default function useDataSync(deps) {
     }
     if (goals.length === 0 && user) {
       const defaultGoal = {
-        title: 'Bootstrap \u2192 Thailand',
+        title: 'Revenue Goal',
         target_amount: 3000,
         currency: 'GBP',
         category: 'income',

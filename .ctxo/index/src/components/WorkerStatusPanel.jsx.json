@@ -2,16 +2,21 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 26,
+      "cyclomatic": 31,
       "symbolId": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function"
     }
   ],
-  "contentHash": "d8a8b4a4ee8ae286bbd5430840f1020131f5f683609143978ca27f39adedcf9a",
+  "contentHash": "cbb7ea933abc104c0c1e625bd6a9db58a146779458fed8b4dcfebcdc6c4cf67c",
   "edges": [
     {
       "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
       "kind": "imports",
       "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
     },
     {
       "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
@@ -32,6 +37,11 @@
       "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
       "kind": "uses",
       "to": "src/api.ts::worker::function"
+    },
+    {
+      "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
     },
     {
       "from": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function",
@@ -51,6 +61,24 @@
   ],
   "file": "src/components/WorkerStatusPanel.jsx",
   "intent": [
+    {
+      "date": "2026-04-23T20:57:00+08:00",
+      "hash": "6342bd33725b2b65c731779563cc132bc7b81a6c",
+      "kind": "commit",
+      "message": "fix: add clear-pending-jobs action and fix WorkerStatusPanel toast"
+    },
+    {
+      "date": "2026-04-23T20:02:29+08:00",
+      "hash": "5d3f7cd963f61e07b40ac754375a9219c9d66146",
+      "kind": "commit",
+      "message": "feat: add Clear button to Worker Status for orphaned pending jobs"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-05T18:01:00+01:00",
       "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
@@ -82,15 +110,15 @@
       "message": "feat: complete Phase 1B - video upload and UI integration"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 287,
-      "endOffset": 8679,
+      "endLine": 360,
+      "endOffset": 10754,
       "kind": "function",
       "name": "WorkerStatusPanel",
       "startLine": 12,
-      "startOffset": 320,
+      "startOffset": 327,
       "symbolId": "src/components/WorkerStatusPanel.jsx::WorkerStatusPanel::function"
     }
   ]

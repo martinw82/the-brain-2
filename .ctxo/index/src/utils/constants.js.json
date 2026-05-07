@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "9d09f38f7cbaa8d754575a4142451ceedbcf580e85351a2d278be1966ea73098",
+  "contentHash": "8182457efce7b5278ddc48a2b5aeaeffa895d98c60070db6e8958d77fd8af61f",
   "edges": [],
   "file": "src/utils/constants.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
     {
       "date": "2026-03-16T23:52:06+00:00",
       "hash": "bab2c9599d47954e9a170d971c92be203c84961c",
@@ -12,7 +18,7 @@
       "message": "refactor: extract pure utilities from TheBrain.jsx (Task 1)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
       "endLine": 3,
@@ -34,83 +40,83 @@
     },
     {
       "endLine": 10,
-      "endOffset": 234,
+      "endOffset": 233,
       "kind": "variable",
-      "name": "THAILAND_TARGET",
+      "name": "REVENUE_TARGET",
       "startLine": 10,
       "startOffset": 212,
-      "symbolId": "src/utils/constants.js::THAILAND_TARGET::variable"
+      "symbolId": "src/utils/constants.js::REVENUE_TARGET::variable"
     },
     {
       "endLine": 19,
-      "endOffset": 349,
+      "endOffset": 348,
       "kind": "variable",
       "name": "BUIDL_PHASES",
       "startLine": 12,
-      "startOffset": 250,
+      "startOffset": 249,
       "symbolId": "src/utils/constants.js::BUIDL_PHASES::variable"
     },
     {
       "endLine": 85,
-      "endOffset": 1779,
+      "endOffset": 1778,
       "kind": "variable",
       "name": "STANDARD_FOLDERS",
       "startLine": 21,
-      "startOffset": 365,
+      "startOffset": 364,
       "symbolId": "src/utils/constants.js::STANDARD_FOLDERS::variable"
     },
     {
       "endLine": 87,
-      "endOffset": 1859,
+      "endOffset": 1858,
       "kind": "variable",
       "name": "STANDARD_FOLDER_IDS",
       "startLine": 87,
-      "startOffset": 1795,
+      "startOffset": 1794,
       "symbolId": "src/utils/constants.js::STANDARD_FOLDER_IDS::variable"
     },
     {
       "endLine": 98,
-      "endOffset": 1986,
+      "endOffset": 1985,
       "kind": "variable",
       "name": "ITEM_TAGS",
       "startLine": 89,
-      "startOffset": 1875,
+      "startOffset": 1874,
       "symbolId": "src/utils/constants.js::ITEM_TAGS::variable"
     },
     {
       "endLine": 105,
-      "endOffset": 2284,
+      "endOffset": 2283,
       "kind": "variable",
       "name": "REVIEW_STATUSES",
       "startLine": 100,
-      "startOffset": 2002,
+      "startOffset": 2001,
       "symbolId": "src/utils/constants.js::REVIEW_STATUSES::variable"
     },
     {
       "endLine": 121,
-      "endOffset": 2606,
+      "endOffset": 2605,
       "kind": "variable",
       "name": "C",
       "startLine": 107,
-      "startOffset": 2300,
+      "startOffset": 2299,
       "symbolId": "src/utils/constants.js::C::variable"
     },
     {
       "endLine": 226,
-      "endOffset": 5163,
+      "endOffset": 5162,
       "kind": "variable",
       "name": "S",
       "startLine": 123,
-      "startOffset": 2622,
+      "startOffset": 2621,
       "symbolId": "src/utils/constants.js::S::variable"
     },
     {
       "endLine": 234,
-      "endOffset": 5387,
+      "endOffset": 5386,
       "kind": "variable",
       "name": "STATUS_MAP",
       "startLine": 228,
-      "startOffset": 5179,
+      "startOffset": 5178,
       "symbolId": "src/utils/constants.js::STATUS_MAP::variable"
     }
   ]

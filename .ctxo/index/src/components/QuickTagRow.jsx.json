@@ -1,0 +1,114 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 15,
+      "symbolId": "src/components/QuickTagRow.jsx::QuickTagRow::function"
+    }
+  ],
+  "contentHash": "c5591d6f265c3ce1524d885ea87a17f2e5666f75ff272293816e82921921fb2d",
+  "edges": [
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "imports",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "calls",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "uses",
+      "to": "src/uri.ts::entityURI::function"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/QuickTagRow.jsx::QuickTagRow::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/QuickTagRow.jsx",
+  "intent": [
+    {
+      "date": "2026-04-26T02:46:27+08:00",
+      "hash": "ec3c9dd97cf8492e4fa28f1b65c9edd8210ed0ae",
+      "kind": "commit",
+      "message": "[U1-04-19] Alignment to Anchor+Contract: yes — Standardize entity URI builders: add entityURI/areaURI to uri.js, replace duplicate builders and hardcoded URIs in useTagOps, QuickTagRow, BrainTabsPanel, HubEditorPanel; docs updated; build passes"
+    },
+    {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
+    {
+      "date": "2026-04-25T20:12:05+08:00",
+      "hash": "cceae981ba432f860835200f52444036d90981f8",
+      "kind": "commit",
+      "message": "[U1-04-22] Alignment to Anchor+Contract: yes — Fix tag input Enter key and clear-on-navigate behavior in Hub Editor"
+    },
+    {
+      "date": "2026-04-25T09:25:09+08:00",
+      "hash": "076682de7a97d2ae28561654554ac8c08eb9db77",
+      "kind": "commit",
+      "message": "fix(QuickTagRow): restore S import for S.input style (was removed inadvertently)"
+    },
+    {
+      "date": "2026-04-25T09:09:08+08:00",
+      "hash": "4c22a83f9d35be366196f0e24d509298dc17015f",
+      "kind": "commit",
+      "message": "fix(QuickTagRow): add missing inputVal state declaration, remove unused S import"
+    },
+    {
+      "date": "2026-04-25T07:09:40+08:00",
+      "hash": "daa140e9f0635f738037897fc2a29ad401dcc66d",
+      "kind": "commit",
+      "message": "fix(ui): add defensive defaults for tag props to prevent undefined filter errors"
+    },
+    {
+      "date": "2026-04-25T06:56:32+08:00",
+      "hash": "6d929d671f77f1b13832ea78e76c6c2d77abae52",
+      "kind": "commit",
+      "message": "fix(tags): resolve QuickTagRow focus loss by extracting to standalone component"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 128,
+      "endOffset": 3364,
+      "kind": "function",
+      "name": "QuickTagRow",
+      "startLine": 5,
+      "startOffset": 183,
+      "symbolId": "src/components/QuickTagRow.jsx::QuickTagRow::function"
+    }
+  ]
+}

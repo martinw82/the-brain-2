@@ -1,0 +1,93 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 28,
+      "symbolId": "src/components/ProjectCard.jsx::ProjectCard::function"
+    }
+  ],
+  "contentHash": "524111b71865df8293fa56f4d5832a9f661c24ffdd27ab67d4649659a0420a24",
+  "edges": [
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::HealthBar::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::Dots::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/components/UI/SmallComponents.tsx::BadgeStatus::class"
+    },
+    {
+      "from": "src/components/ProjectCard.jsx::ProjectCard::function",
+      "kind": "uses",
+      "to": "src/components/QuickTagRow.tsx::QuickTagRow::class"
+    }
+  ],
+  "file": "src/components/ProjectCard.jsx",
+  "intent": [
+    {
+      "date": "2026-04-26T05:01:25+08:00",
+      "hash": "68316a2a732cec89a964bd90ec9663c78d9a7310",
+      "kind": "commit",
+      "message": "U1-05: Project Grid with filtering, sorting, quick actions + S2 design doc"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 271,
+      "endOffset": 7205,
+      "kind": "function",
+      "name": "ProjectCard",
+      "startLine": 20,
+      "startOffset": 903,
+      "symbolId": "src/components/ProjectCard.jsx::ProjectCard::function"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "b1e5c32dc811cf64f4f914661692a929538dc1027730a7c5b4e9f47f6084e501",
+  "edges": [],
+  "file": "scripts/deduplicate-templates.js",
+  "intent": [
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

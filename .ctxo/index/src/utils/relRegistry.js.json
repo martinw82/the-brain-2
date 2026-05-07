@@ -18,10 +18,22 @@
       "symbolId": "src/utils/relRegistry.js::getFrameworkLabel::function"
     }
   ],
-  "contentHash": "03966e143a574472b077f1a00af6fd19b0a8025599e4c842c6816b4ef33f774a",
+  "contentHash": "4587d8aec9d98216c004d43ee526fb2713d951086f638cad6a371c09218078a7",
   "edges": [],
   "file": "src/utils/relRegistry.js",
   "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -29,42 +41,42 @@
       "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
-      "endLine": 102,
-      "endOffset": 3355,
+      "endLine": 107,
+      "endOffset": 3390,
       "kind": "function",
       "name": "makeUri",
-      "startLine": 92,
-      "startOffset": 3053,
+      "startLine": 99,
+      "startOffset": 3096,
       "symbolId": "src/utils/relRegistry.js::makeUri::function"
     },
     {
-      "endLine": 106,
-      "endOffset": 3465,
+      "endLine": 111,
+      "endOffset": 3500,
       "kind": "function",
       "name": "getTypeConfig",
-      "startLine": 104,
-      "startOffset": 3357,
+      "startLine": 109,
+      "startOffset": 3392,
       "symbolId": "src/utils/relRegistry.js::getTypeConfig::function"
     },
     {
-      "endLine": 111,
-      "endOffset": 3621,
+      "endLine": 116,
+      "endOffset": 3656,
       "kind": "function",
       "name": "getPhasesForFramework",
-      "startLine": 108,
-      "startOffset": 3467,
+      "startLine": 113,
+      "startOffset": 3502,
       "symbolId": "src/utils/relRegistry.js::getPhasesForFramework::function"
     },
     {
-      "endLine": 116,
-      "endOffset": 3767,
+      "endLine": 121,
+      "endOffset": 3802,
       "kind": "function",
       "name": "getFrameworkLabel",
-      "startLine": 113,
-      "startOffset": 3623,
+      "startLine": 118,
+      "startOffset": 3658,
       "symbolId": "src/utils/relRegistry.js::getFrameworkLabel::function"
     },
     {
@@ -95,8 +107,8 @@
       "symbolId": "src/utils/relRegistry.js::URI_PREFIX::variable"
     },
     {
-      "endLine": 90,
-      "endOffset": 3050,
+      "endLine": 97,
+      "endOffset": 3093,
       "kind": "variable",
       "name": "FRAMEWORKS",
       "startLine": 69,

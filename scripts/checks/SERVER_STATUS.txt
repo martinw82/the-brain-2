@@ -1,0 +1,20 @@
+Server Status — 2026-04-27 21:45 UTC
+
+API Server:   http://localhost:3100 (running, PID 3350730)
+Frontend:     http://localhost:5173 (running, PID 3349854)
+Health:       http://localhost:3100/api/health → {"status":"ok"}
+
+Logs:
+  api-server.log  — Express API requests and errors
+  vite-dev.log    — Vite bundler output
+
+Key fixes applied:
+- Rate limit increased: 100 → 200 per 60s (per-user)
+- Auth header added to synthesis-logs fetch (PendingChatCard, ProviderDiagnostics)
+- parse_error displayed inline on PendingChatCard
+- smartDump.preview signature fixed (body object param)
+- synthesisWorker: chunk purge before re-insert; enhanced logPhase logging
+- TiDB LIMIT bind incompatibilities resolved (embedded integer literals)
+- Stale Vite process killed; fresh build running on port 5173
+
+S2-02 (SmartDumpPanel UI) is ready for testing.

@@ -6,7 +6,7 @@
       "symbolId": "api/provider-diagnostics.js::handler::function"
     }
   ],
-  "contentHash": "004b194492dc8c2daabd0c40ff1a7023dbb6eb293931478424dab5fc90de5d01",
+  "contentHash": "290947ecdb30a9980ba926a60d6cc29f65c671989f5591ad6e9956ee0ef9ba9c",
   "edges": [
     {
       "from": "api/provider-diagnostics.js::handler::function",
@@ -122,6 +122,12 @@
   "file": "api/provider-diagnostics.js",
   "intent": [
     {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
+    {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
       "kind": "commit",
@@ -146,15 +152,15 @@
       "message": "feat(phase-8): add Provider Diagnostics UI"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768866,
   "symbols": [
     {
-      "endLine": 313,
-      "endOffset": 11338,
+      "endLine": 371,
+      "endOffset": 11585,
       "kind": "function",
       "name": "handler",
-      "startLine": 274,
-      "startOffset": 9881,
+      "startLine": 333,
+      "startOffset": 10197,
       "symbolId": "api/provider-diagnostics.js::handler::function"
     }
   ]

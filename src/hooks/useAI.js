@@ -1,5 +1,5 @@
 import { search as searchApi, ai as aiApi } from '../api.js';
-import { THAILAND_TARGET } from '../utils/constants.js';
+import { REVENUE_TARGET } from '../utils/constants.js';
 import { SKILLS } from '../components/SkillsWorkflows.jsx';
 
 /**
@@ -70,8 +70,8 @@ export default function useAI(deps) {
           operator: {
             name: user?.name || 'Builder',
             email: user?.email,
-            goal: user?.goal || 'Bootstrap → Thailand',
-            monthly_target: user?.monthly_target || THAILAND_TARGET,
+            goal: user?.goal || 'Build & Grow',
+            monthly_target: user?.monthly_target || REVENUE_TARGET,
           },
           today_focus: focusId,
           projects: (projId

@@ -16,9 +16,13 @@
     {
       "cyclomatic": 4,
       "symbolId": "src/agentFunctions.js::buildFunctionInstructions::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/agentFunctions.js::formatFunctionResult::function"
     }
   ],
-  "contentHash": "4d606a4199f6e669e47197b79a4008514838e18a20e2765fc10cdc9ff74fad5c",
+  "contentHash": "737ed0235076a1a4c67fdf9d27c5d20296913fcb11ad3aacd83f419f73ef3586",
   "edges": [
     {
       "from": "src/agentFunctions.js::setExecutionContext::function",
@@ -84,6 +88,12 @@
   "file": "src/agentFunctions.js",
   "intent": [
     {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
       "date": "2026-03-15T18:52:51+00:00",
       "hash": "ac3705b5d1d0ce828b45214a6a6cdf5eef1ba632",
       "kind": "commit",
@@ -96,7 +106,7 @@
       "message": "feat(api): add agent-execute endpoint and client agent support"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
       "endLine": 211,
@@ -133,6 +143,15 @@
       "startLine": 585,
       "startOffset": 14989,
       "symbolId": "src/agentFunctions.js::buildFunctionInstructions::function"
+    },
+    {
+      "endLine": 647,
+      "endOffset": 16980,
+      "kind": "function",
+      "name": "formatFunctionResult",
+      "startLine": 631,
+      "startOffset": 16455,
+      "symbolId": "src/agentFunctions.js::formatFunctionResult::function"
     },
     {
       "endLine": 196,

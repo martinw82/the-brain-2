@@ -118,7 +118,7 @@ export default function AuthScreen({ onAuth }) {
             THE BRAIN
           </div>
           <div style={{ fontSize: 10, color: C.dim, marginTop: 6 }}>
-            Bootstrap → Build → Thailand 🇹🇭
+            Build & Grow
           </div>
         </div>
 

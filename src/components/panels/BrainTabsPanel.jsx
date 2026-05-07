@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import {
   HealthBar,
   BadgeStatus,
@@ -16,6 +17,9 @@ import InnerTabContainer from '../InnerTabContainer.jsx';
 import RelExplorerPanel from '../RelExplorerPanel.jsx';
 import BulkActionBar from '../BulkActionBar.jsx';
 import ProjectGrid from '../ProjectGrid.jsx';
+import SmartDumpPanel from '../SmartDumpPanel.jsx';
+import SynthesisInboxTab from './SynthesisInboxTab.jsx';
+import SmartDumpSettingsTab from './SmartDumpSettingsTab.jsx';
 
 // Lazy-loaded tab components to reduce initial bundle (~100KB)
 const AgentManager = lazy(() => import('../AgentManager.jsx'));
@@ -105,6 +109,7 @@ export default function BrainTabsPanel({ ctx }) {
     setShowOutreachModal,
     showIdeaModal,
     setShowIdeaModal,
+    setShowTaskModal,
     setSessionOn,
     sessionActive,
     hubId,
@@ -146,6 +151,7 @@ export default function BrainTabsPanel({ ctx }) {
     showUndoableToast,
     pendingTrustCount,
     setPendingTrustCount,
+    globalPendingReviewCount,
   } = ctx;
 
   const [showAllTasks, setShowAllTasks] = useState(false);
@@ -353,6 +359,10 @@ export default function BrainTabsPanel({ ctx }) {
               label: `Staging (${staging.filter((s) => s.status === 'in-review').length})`,
             },
             { id: 'review', label: 'Weekly Review' },
+            {
+              id: 'synthesis',
+              label: `Synthesis${globalPendingReviewCount > 0 ? ` (${globalPendingReviewCount})` : ''}`,
+            },
           ]}
           activeTab={workInnerTab}
           onTabChange={setWorkInnerTab}
@@ -425,7 +435,10 @@ export default function BrainTabsPanel({ ctx }) {
                     style={S.sel}
                     value={newStaging.tag}
                     onChange={(e) =>
-                      setNewStaging((s) => ({ ...s, tag: e.target.value }))
+                      setNewStaging((s) => ({
+                        ...s,
+                        tag: e.target.value,
+                      }))
                     }
                   >
                     {ITEM_TAGS.map((t) => (
@@ -500,7 +513,6 @@ export default function BrainTabsPanel({ ctx }) {
                 assigned to a project also appear in that project's{' '}
                 <strong>Review</strong> tab.
               </div>
-              {/* Bulk Action Bar for staging */}
               {selectedStagingIds.length > 0 && (
                 <div style={{ marginBottom: 12 }}>
                   <BulkActionBar
@@ -523,7 +535,6 @@ export default function BrainTabsPanel({ ctx }) {
                         color: '#3b82f6',
                       }));
                       setRelEntityTags((prev) => [...prev, ...newEntries]);
-                      // Update userTags if this tag is new
                       setUserTags((prev) =>
                         prev.find((t) => t.name === tagName)
                           ? prev
@@ -849,6 +860,30 @@ export default function BrainTabsPanel({ ctx }) {
               })}
             </div>
           )}
+
+          {workInnerTab === 'review' && (
+            <WeeklyReviewPanel
+              token={token.get()}
+              onAskAI={async (prompt) => {
+                const d = await ai.ask(prompt);
+                return d.content?.map((b) => b.text || '').join('') || '';
+              }}
+            />
+          )}
+
+          {workInnerTab === 'synthesis' && (
+            <Suspense
+              fallback={
+                <div style={{ padding: 20, color: C.dim }}>
+                  Loading Synthesis Inbox...
+                </div>
+              }
+            >
+              <SynthesisInboxTab />
+            </Suspense>
+          )}
+
+          {workInnerTab === 'tasks' && <TasksPanel ctx={ctx} />}
 
           {workInnerTab === 'review' && (
             <WeeklyReviewPanel
@@ -1583,7 +1618,7 @@ export default function BrainTabsPanel({ ctx }) {
                     {[
                       'What should I work on today?',
                       'Where am I looping?',
-                      'Thailand income path?',
+                      'Revenue path?',
                       'Triage staging',
                       'Rank by revenue potential',
                       'Which project is dying?',
@@ -1674,6 +1709,7 @@ export default function BrainTabsPanel({ ctx }) {
             { id: 'integrations', label: 'Integrations' },
             { id: 'diagnostics', label: 'Diagnostics' },
             { id: 'provider-test', label: 'Provider Test' },
+            { id: 'smart-dump', label: 'Smart Dump' },
             { id: 'export', label: 'Export' },
           ]}
           activeTab={settingsInnerTab}
@@ -1715,6 +1751,8 @@ export default function BrainTabsPanel({ ctx }) {
             </Suspense>
           )}
 
+          {settingsInnerTab === 'smart-dump' && <SmartDumpSettingsTab />}
+
           {settingsInnerTab === 'export' && (
             <div>
               <div style={S.card(true)}>
@@ -1728,3 +1766,119 @@ export default function BrainTabsPanel({ ctx }) {
     </>
   );
 }
+
+BrainTabsPanel.propTypes = {
+  ctx: PropTypes.shape({
+    // Main tab state
+    mainTab: PropTypes.string,
+    setMainTab: PropTypes.func,
+    view: PropTypes.string,
+    setView: PropTypes.func,
+    // Work inner tab
+    workInnerTab: PropTypes.string,
+    setWorkInnerTab: PropTypes.func,
+    // Projects
+    projects: PropTypes.array,
+    filteredProjects: PropTypes.array,
+    projectStats: PropTypes.object,
+    // Staging
+    staging: PropTypes.array,
+    addStaging: PropTypes.func,
+    updateStagingStatus: PropTypes.func,
+    approveStaging: PropTypes.func,
+    openStagingApproval: PropTypes.func,
+    // Ideas
+    ideas: PropTypes.array,
+    addIdea: PropTypes.func,
+    // Areas, goals, templates, tags
+    areas: PropTypes.array,
+    goals: PropTypes.array,
+    templates: PropTypes.array,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // Tasks
+    tasks: PropTypes.array,
+    tasksLoading: PropTypes.bool,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    updateTask: PropTypes.func,
+    // UI state
+    isMobile: PropTypes.bool,
+    isTablet: PropTypes.bool,
+    // Session
+    sessionActive: PropTypes.bool,
+    sessionSecs: PropTypes.number,
+    setSessionOn: PropTypes.func,
+    // AI
+    aiOut: PropTypes.string,
+    aiLoad: PropTypes.bool,
+    aiIn: PropTypes.string,
+    askAI: PropTypes.func,
+    // Misc callbacks
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    // ... many more - this is a subset
+  }).isRequired,
+};
+
+BrainTabsPanel.propTypes = {
+  ctx: PropTypes.shape({
+    // Main tab state
+    mainTab: PropTypes.string,
+    setMainTab: PropTypes.func,
+    view: PropTypes.string,
+    setView: PropTypes.func,
+    // Work inner tab
+    workInnerTab: PropTypes.string,
+    setWorkInnerTab: PropTypes.func,
+    // Projects
+    projects: PropTypes.array,
+    filteredProjects: PropTypes.array,
+    projectStats: PropTypes.object,
+    // Staging
+    staging: PropTypes.array,
+    addStaging: PropTypes.func,
+    updateStagingStatus: PropTypes.func,
+    approveStaging: PropTypes.func,
+    openStagingApproval: PropTypes.func,
+    // Ideas
+    ideas: PropTypes.array,
+    addIdea: PropTypes.func,
+    // Areas, goals, templates, tags
+    areas: PropTypes.array,
+    goals: PropTypes.array,
+    templates: PropTypes.array,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // Tasks
+    tasks: PropTypes.array,
+    tasksLoading: PropTypes.bool,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    updateTask: PropTypes.func,
+    // UI state
+    isMobile: PropTypes.bool,
+    isTablet: PropTypes.bool,
+    // Session
+    sessionActive: PropTypes.bool,
+    sessionSecs: PropTypes.number,
+    setSessionOn: PropTypes.func,
+    // AI
+    aiOut: PropTypes.string,
+    aiLoad: PropTypes.bool,
+    aiIn: PropTypes.string,
+    askAI: PropTypes.func,
+    // Misc callbacks
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    // ... many more - this is a subset
+  }).isRequired,
+};

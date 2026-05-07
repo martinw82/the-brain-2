@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 9,
+      "cyclomatic": 10,
       "symbolId": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function"
     }
   ],
-  "contentHash": "cc3fc5f4a20c762d7b5df83f4de5d14c9b80e4d37deb6b99305a5f6a93ada30d",
+  "contentHash": "1cc7e2ac7738eb4b254c3a15f8d394548f530628c00055b66c61ea3757e34bb7",
   "edges": [
     {
       "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
@@ -40,6 +40,11 @@
     },
     {
       "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function",
       "kind": "uses",
       "to": "src/api.ts::providerDiagnostics::function"
     },
@@ -51,6 +56,30 @@
   ],
   "file": "src/components/ProviderDiagnostics.jsx",
   "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
+    {
+      "date": "2026-04-22T10:26:25+08:00",
+      "hash": "4add51d5a62b05cba4add957863564c9be0315ca",
+      "kind": "commit",
+      "message": "fix: complete pending synthesis count fix, show all toggle >=5, add REL Entries tab"
+    },
+    {
+      "date": "2026-04-22T09:58:52+08:00",
+      "hash": "792cf1aa9aefea0833439072d43d05aaa44cc012",
+      "kind": "commit",
+      "message": "fix(02): CR-03 add preview content loop to synthesis results"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -88,15 +117,15 @@
       "message": "feat(phase-8): add Provider Diagnostics UI"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768872,
   "symbols": [
     {
-      "endLine": 925,
-      "endOffset": 34207,
+      "endLine": 1782,
+      "endOffset": 50442,
       "kind": "function",
       "name": "ProviderDiagnostics",
-      "startLine": 839,
-      "startOffset": 31611,
+      "startLine": 1669,
+      "startOffset": 47489,
       "symbolId": "src/components/ProviderDiagnostics.jsx::ProviderDiagnostics::function"
     }
   ]

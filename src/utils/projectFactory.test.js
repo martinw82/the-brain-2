@@ -8,7 +8,7 @@ import {
   calcHealth,
   makeDefaultFiles,
   makeProject,
-} from '../../utils/projectFactory.js';
+} from './projectFactory.js';
 
 describe('Project Factory', () => {
   describe('makeManifest', () => {

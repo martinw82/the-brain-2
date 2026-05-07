@@ -948,11 +948,16 @@ export default async function handler(req, res) {
         let fetchError = null;
 
         try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 30000); // 30s
+
           response = await fetch(requestUrl, {
             method: 'POST',
             headers: activeConfig.headers(activeApiKey),
             body: JSON.stringify(requestBody),
+            signal: controller.signal,
           });
+          clearTimeout(timeout);
         } catch (fetchErr) {
           fetchError = fetchErr;
         }

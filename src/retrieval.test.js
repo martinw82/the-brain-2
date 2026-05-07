@@ -8,11 +8,11 @@ import {
   exploreDirectory,
   retrieveContext,
   formatRetrievalTrace,
-} from '../retrieval.js';
-import { getAgents } from '../agents.js';
+} from './retrieval.js';
+import { getAgents } from './agents.js';
 
 // Mock dependencies
-jest.mock('../agents.js', () => ({
+jest.mock('./agents.js', () => ({
   getAgents: jest.fn(),
 }));
 

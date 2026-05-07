@@ -3,10 +3,10 @@
  */
 
 import { renderHook, act } from '@testing-library/react';
-import useSessionOps from '../../hooks/useSessionOps';
-import { ideas as ideasApi, sessions as sessionsApi } from '../../api.js';
+import useSessionOps from './useSessionOps';
+import { ideas as ideasApi, sessions as sessionsApi } from '../api.js';
 
-jest.mock('../../api.js', () => ({
+jest.mock('../api.js', () => ({
   ideas: {
     create: jest.fn(),
   },

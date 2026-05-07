@@ -6,7 +6,7 @@
       "symbolId": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function"
     }
   ],
-  "contentHash": "03fe83ee142a89ede66f1997b0d48ea4787ffdd04187aef0aa3c7d54ef2e8b2e",
+  "contentHash": "820bd1fcaa1e38a0fb1c38b67a93c467b4aa87b9069d37430562c2d9509a87e6",
   "edges": [
     {
       "from": "src/components/TrustApprovalPanel.jsx::TrustApprovalPanel::function",
@@ -57,6 +57,12 @@
   "file": "src/components/TrustApprovalPanel.jsx",
   "intent": [
     {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
+    {
       "date": "2026-04-02T21:18:32+01:00",
       "hash": "d8bfab3f0ea21be37fc4de7798c5be26840a3643",
       "kind": "commit",
@@ -105,11 +111,11 @@
       "message": "feat: Brain OS v2.2 — REL foundation, Trust Ladder, UAB, and project pipelines"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 397,
-      "endOffset": 12231,
+      "endLine": 432,
+      "endOffset": 13089,
       "kind": "function",
       "name": "TrustApprovalPanel",
       "startLine": 60,

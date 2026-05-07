@@ -1,0 +1,38 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "api/_lib/handlers/competitionPipeline.js::handleCompetitionPipeline::function"
+    }
+  ],
+  "contentHash": "8e8c118bd0f8cc1168a92afedc74fe626d3bbcf01b180ce6964499a4f2c61956",
+  "edges": [],
+  "file": "api/_lib/handlers/competitionPipeline.js",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T08:31:33+08:00",
+      "hash": "2c6ff69b8496127a856c323b177360a9e41393d7",
+      "kind": "commit",
+      "message": "feat(w1-complete): add all W1 handlers for full verification"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 71,
+      "endOffset": 2050,
+      "kind": "function",
+      "name": "handleCompetitionPipeline",
+      "startLine": 5,
+      "startOffset": 144,
+      "symbolId": "api/_lib/handlers/competitionPipeline.js::handleCompetitionPipeline::function"
+    }
+  ]
+}

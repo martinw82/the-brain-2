@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 8,
+      "symbolId": "api/_lib/handlers/synthesisLogs.js::handleSynthesisLogs::function"
+    }
+  ],
+  "contentHash": "d20c474b73129f177cc00556b2c911cda77b882ddf694e504537e06bf6284719",
+  "edges": [],
+  "file": "api/_lib/handlers/synthesisLogs.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 23,
+      "endOffset": 873,
+      "kind": "function",
+      "name": "handleSynthesisLogs",
+      "startLine": 2,
+      "startOffset": 81,
+      "symbolId": "api/_lib/handlers/synthesisLogs.js::handleSynthesisLogs::function"
+    }
+  ]
+}

@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 28,
+      "cyclomatic": 41,
       "symbolId": "src/hooks/useFileCrud.js::useFileCrud::function"
     }
   ],
-  "contentHash": "88341837e0358a32950e8f439b7cfea712d89b56da67d7354b4792adbb4a4fa7",
+  "contentHash": "9fdfcbb194fd3210c6451a75068d18177f9ee375cbd067b3383901b6681442f2",
   "edges": [
     {
       "from": "src/hooks/useFileCrud.js::useFileCrud::function",
@@ -107,17 +113,29 @@
   "file": "src/hooks/useFileCrud.js",
   "intent": [
     {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-04-25T21:16:59+08:00",
+      "hash": "3905732c6cd737d6ab823b47caec6129f8664e5b",
+      "kind": "commit",
+      "message": "[U1-04-26] Alignment to Anchor+Contract: yes — Add file upload button to Hub Editor file tree"
+    },
+    {
       "date": "2026-03-28T13:01:24+00:00",
       "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
       "kind": "commit",
       "message": "refactor: complete P2-P3 architecture audit tasks"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 225,
-      "endOffset": 6498,
+      "endLine": 314,
+      "endOffset": 9294,
       "kind": "function",
       "name": "useFileCrud",
       "startLine": 15,

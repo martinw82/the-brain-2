@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "d0f2ef196088390332a7473ff845fda1a7ddec22818cff7db9b3e5c0908a4e30",
+  "edges": [],
+  "file": "check-ai-usage.js",
+  "intent": [
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    }
+  ],
+  "lastModified": 1777768866,
+  "symbols": []
+}

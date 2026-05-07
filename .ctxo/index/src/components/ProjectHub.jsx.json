@@ -1,7 +1,7 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "c1f5621b5d52fd0b8601f565af1ae9bbcc4c8a044a3cfbd258bba24a225a8dc7",
+  "contentHash": "fff99ecdbc9f1c8d3a0b170cd97b0924e82cc31e97502cbb6cefdd0dd0f157f1",
   "edges": [
     {
       "from": "src/components/ProjectHub.jsx::ProjectHub::variable",
@@ -37,6 +37,18 @@
   "file": "src/components/ProjectHub.jsx",
   "intent": [
     {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
+    {
+      "date": "2026-04-25T20:12:05+08:00",
+      "hash": "cceae981ba432f860835200f52444036d90981f8",
+      "kind": "commit",
+      "message": "[U1-04-22] Alignment to Anchor+Contract: yes — Fix tag input Enter key and clear-on-navigate behavior in Hub Editor"
+    },
+    {
       "date": "2026-03-16T19:34:55+00:00",
       "hash": "283ba8ee4e9f49ab40b26e77c1ff9667213cfe22",
       "kind": "commit",
@@ -49,6 +61,6 @@
       "message": "feat(ui): introduce Editor, FileSystem, ProjectHub components"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768872,
   "symbols": []
 }

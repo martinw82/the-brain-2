@@ -1,0 +1,56 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 16,
+      "symbolId": ".kilo/plans/seed-templates.js::generateFolderIndex::function"
+    },
+    {
+      "cyclomatic": 19,
+      "symbolId": ".kilo/plans/seed-templates.js::generateProjectRelIndex::function"
+    }
+  ],
+  "contentHash": "bb3ea65f36c6d2114ece191e5b2bb29815f041b604d2c33de2ae110a06e2fc02",
+  "edges": [
+    {
+      "from": ".kilo/plans/seed-templates.js::generateProjectRelIndex::function",
+      "kind": "calls",
+      "to": ".kilo/plans/seed-templates.js::now::function"
+    },
+    {
+      "from": ".kilo/plans/seed-templates.js::generateProjectRelIndex::function",
+      "kind": "calls",
+      "to": ".kilo/plans/seed-templates.js::now::function"
+    }
+  ],
+  "file": ".kilo/plans/seed-templates.js",
+  "intent": [
+    {
+      "date": "2026-04-29T01:45:33+01:00",
+      "hash": "b5dfb8f03bf57925da9f150b0093adc914d7e7f1",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": [
+    {
+      "endLine": 163,
+      "endOffset": 6900,
+      "kind": "function",
+      "name": "generateFolderIndex",
+      "startLine": 39,
+      "startOffset": 1393,
+      "symbolId": ".kilo/plans/seed-templates.js::generateFolderIndex::function"
+    },
+    {
+      "endLine": 274,
+      "endOffset": 10862,
+      "kind": "function",
+      "name": "generateProjectRelIndex",
+      "startLine": 168,
+      "startOffset": 6953,
+      "symbolId": ".kilo/plans/seed-templates.js::generateProjectRelIndex::function"
+    }
+  ]
+}

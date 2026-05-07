@@ -64,12 +64,21 @@ import handleAuth from './_lib/handlers/auth.js';
 import handleUpload from './_lib/handlers/upload.js';
 import handleIntegrations from './_lib/handlers/integrations.js';
 import handleNotes from './_lib/handlers/notes.js';
-import handleProviders from './provider-diagnostics.js';
-import { initStartup } from './_lib/startup.js';
+import handleSynthesisLogs from './_lib/handlers/synthesisLogs.js';
+import handleRelApprove from './_lib/handlers/relApprove.js';
+ import handleSmartDumpPreview from './_lib/handlers/smartDumpPreview.js';
+ import handleRunSynthesis from './_lib/handlers/runSynthesis.js';
+ import handleProviders from './provider-diagnostics.js';
+ import { handleEntityContradictions, handleResolveContradiction } from './_lib/handlers/contradictions.js';
+ import handleSynthesisStatus from './_lib/handlers/synthesisStatus.js';
+ import { initStartup } from './_lib/startup.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
   throw new Error('FATAL: JWT_SECRET environment variable is not set');
+
+const SERVICE_TOKEN = process.env.BRAIN_CAPTURE_TOKEN;
+const SERVICE_USER_ID = process.env.SERVICE_USER_ID;
 
 // Lazy startup flag - runs orphan recovery once per instance
 let startupRan = false;
@@ -119,8 +128,8 @@ function addPagination(query, params, req) {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const offset = (page - 1) * limit;
   return {
-    query: `${query} LIMIT ? OFFSET ?`,
-    params: [...params, limit, offset],
+    query: `${query} LIMIT ${limit} OFFSET ${offset}`,
+    params: params,
     pagination: { page, limit, offset },
   };
 }
@@ -139,7 +148,7 @@ function formatPaginatedResponse(items, count, pagination) {
 // ── RATE LIMITING ────────────────────────────────────────────
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60 * 1000;
-const RATE_LIMIT_MAX = 100;
+const RATE_LIMIT_MAX = 200;  // raised from 100 for S2 testing
 
 function checkRateLimit(userId) {
   const now = Date.now();
@@ -152,7 +161,11 @@ function checkRateLimit(userId) {
     record.count++;
   }
   rateLimitMap.set(key, record);
-  return record.count <= RATE_LIMIT_MAX;
+  const allowed = record.count <= RATE_LIMIT_MAX;
+  if (!allowed) {
+    console.log(`[RATE_LIMIT] User ${key || 'anonymous'} exceeded limit: ${record.count} requests in ${Math.round((now - record.windowStart)/1000)}s`);
+  }
+  return allowed;
 }
 
 // ── INPUT SANITIZATION ──────────────────────────────────────
@@ -195,16 +208,11 @@ function sanitizeObject(obj) {
 }
 
 // ── AUTH-EXEMPT RESOURCES ────────────────────────────────────
-// These resources skip JWT check (e.g. login, register)
-const AUTH_EXEMPT = new Set([
-  'auth',
-  'brain-context',
-  'brain-capture',
-  'rel',
-  'staging',
-  'tasks',
-  'synthesis',
-]);
+// These resources skip JWT check. Currently only 'auth' (login/register) is exempt.
+// All other endpoints require either JWT (user) or service token (machine-to-machine).
+ const AUTH_EXEMPT = new Set([
+    'auth',
+  ]);
 
 // ── HANDLER REGISTRY ─────────────────────────────────────────
 const HANDLERS = {
@@ -213,13 +221,13 @@ const HANDLERS = {
   ideas: handleStaging,
 
   // entities
-   rel: handleEntities,
-   entity: handleEntities,
-   'smart-dump': handleEntities,
-   synthesis: handleEntities,
-   temporal: handleEntities,
-   vector: handleEntities,
-   'rel-explorer': handleRelExplorer,
+    rel: handleEntities,
+    entity: handleEntities,
+    'smart-dump': handleEntities,
+    synthesis: handleRunSynthesis,
+    temporal: handleEntities,
+    vector: handleEntities,
+    'rel-explorer': handleRelExplorer,
    areas: handleEntities,
   goals: handleEntities,
   templates: handleEntities,
@@ -231,7 +239,21 @@ const HANDLERS = {
   'rel-relationships': handleEntities,
   'workflow-entity': handleEntities,
 
-  // sessions group
+// synthesis logs
+   'synthesis-logs': handleSynthesisLogs,
+   'synthesis-status': handleSynthesisStatus,
+
+  // rel actions
+  'rel-approve': handleRelApprove,
+
+   // smart dump
+   'smart-dump-preview': handleSmartDumpPreview,
+
+   // contradictions
+   'entity-contradictions': handleEntityContradictions,
+   'resolve-contradiction': handleResolveContradiction,
+
+   // sessions group
   sessions: handleSessions,
   comments: handleSessions,
   'daily-checkins': handleSessions,
@@ -249,61 +271,77 @@ const HANDLERS = {
   'file-summaries': handleFiles,
   scripts: handleFiles,
 
-  // brain - memory loop
-  'brain-capture': async (req, res, ctx) => {
-    const { userId } = ctx;
-    const { content, source, tags, project_uri } = req.body || {};
-    if (!content) return err(res, 'content required');
+   // brain - memory loop
+    'brain-capture': async (req, res, ctx) => {
+      const { userId } = ctx;
+      const { content, source, tags, project_uri } = req.body || {};
+      if (!content) return err(res, 'content required');
 
-    const uri = `chat:capture-${Date.now()}`;
-    const db = await getDb();
+      // Enforce maximum capture size (default 100KB if MAX_CAPTURE_SIZE not set)
+      const maxSize = parseInt(process.env.MAX_CAPTURE_SIZE) || 100000;
+      if (content.length > maxSize) {
+        return res.status(413).json({
+          error: `Payload too large`,
+          message: `Content exceeds maximum allowed size of ${maxSize} characters`,
+          max_size: maxSize,
+          received: content.length,
+        });
+      }
 
-    await db.execute(
-      `INSERT INTO rel_entities (uri, name, type, status, l0_raw, l1_summary, metadata) \n       VALUES (?, ?, 'Chat', 'pending_synthesis', ?, ?, ?)`,
-      [
-        uri,
-        `Session Capture ${new Date().toISOString()}`,
-        content,
-        'pending',
-        JSON.stringify({
-          raw_content: content,
-          source: source || 'manual',
-          tags: tags || [],
-          project_uri: project_uri || 'project:the-brain-2026',
-        }),
-      ]
-    );
+      const uri = `chat:capture-${Date.now()}`;
+      const db = await getDb();
 
-    // Link to project if specified
-    const targetProject = project_uri || 'project:the-brain-2026';
-    if (targetProject) {
-      await db.execute(
-        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
-        [uri, targetProject]
-      );
-    }
+      // effectiveUserId must come from authenticated user (JWT or service token)
+      const effectiveUserId = userId;
+      if (!effectiveUserId) {
+        return err(res, 'Authentication required', 401);
+      }
 
-    // Fallback userId if not authenticated
-    const effectiveUserId = userId || 'system';
+     // Insert Chat entity with full raw text, status pending_synthesis, status_detail='captured'
+     await db.execute(
+       `INSERT INTO rel_entities 
+         (uri, name, type, status, status_detail, l0_raw, l1_summary, user_id, metadata) 
+        VALUES (?, ?, 'Chat', 'pending_synthesis', 'captured', ?, 'pending', ?, ?)`,
+       [
+         uri,
+         `Session Capture ${new Date().toISOString()}`,
+         content,
+         effectiveUserId,
+         JSON.stringify({
+           raw_content: content,
+           source: source || 'manual',
+           tags: tags || [],
+           project_uri: project_uri || null,  // NULL = orphan pool
+           user_id: effectiveUserId
+         }),
+       ]
+     );
 
-    // Also save raw content as a file in the project folder
-    // Derive projectId from project_uri, default to 'root-user' for captures without project assignment
-    const projectUri = project_uri || 'project:the-brain-2026';
-    let projectId = 'root-user';
-    if (projectUri && projectUri.startsWith('project:')) {
-      projectId = projectUri.replace('project:', '');
-    }
-    const dateStr = new Date().toISOString().split('T')[0];
-    const timeStr =
-      new Date()
-        .toISOString()
-        .slice(11, 19)
-        .replace(':', '')
-        .replace(/[T:]/g, '') +
-      '-' +
-      Date.now().toString(36); // HHMMSS-ms + random
-    const filename = `sessions/${dateStr}-${timeStr}.md`;
-    const fileContent = `---
+     // Link to project ONLY if project_uri provided (orphan pool if null)
+     if (project_uri) {
+       await db.execute(
+         `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+         [uri, project_uri]
+       );
+     }
+
+     // Also save raw content as a file in the project folder (backup)
+     // Derive projectId from project_uri if provided; else fallback to 'root-user'
+     let projectId = 'root-user';
+     if (project_uri && project_uri.startsWith('project:')) {
+       projectId = project_uri.replace('project:', '');
+     }
+     const dateStr = new Date().toISOString().split('T')[0];
+     const timeStr =
+       new Date()
+         .toISOString()
+         .slice(11, 19)
+         .replace(':', '')
+         .replace(/[T:]/g, '') +
+       '-' +
+       Date.now().toString(36);
+     const filename = `sessions/${dateStr}-${timeStr}.md`;
+     const fileContent = `---
 source: ${source || 'manual'}
 tags: ${(tags || []).join(', ')}
 captured: ${new Date().toISOString()}
@@ -311,60 +349,66 @@ captured: ${new Date().toISOString()}
 
 ${content}
 `;
-    try {
-      await db.execute(
-        `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
-        [projectId, effectiveUserId, filename, fileContent]
-      );
-    } catch (fileErr) {
-      console.log('[brain-capture] File save skipped:', fileErr.message);
-    }
+     try {
+       await db.execute(
+         `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
+         [projectId, effectiveUserId, filename, fileContent]
+       );
+     } catch (fileErr) {
+       console.log('[brain-capture] File save skipped:', fileErr.message);
+     }
 
-    return ok(res, {
-      uri,
-      status: 'captured',
-      message: 'Session captured, awaiting synthesis',
-      file: filename,
-    });
-  },
-  'brain-context': async (req, res, ctx) => {
-    const db = await getDb();
+     return ok(res, {
+       uri,
+       status: 'captured',
+       message: 'Session captured, awaiting synthesis',
+       file: filename,
+     });
+   },
+   'brain-context': async (req, res, ctx) => {
+     const db = await getDb();
+     const { userId } = ctx;
 
-    // Prime directive
-    const PRIME_DIRECTIVE = `You are talking to Martin. He builds systems that fix his own brain fog.\nHe jumps between projects when context collapses. Keep him focused on P0 items.\nBe direct, kind, and slightly coaching.`;
+     // Prime directive
+     const PRIME_DIRECTIVE = `You are a personal AI assistant. Help the user build systems that improve clarity and focus.\nThey may jump between projects when context collapses. Keep them focused on high-priority items.\nBe direct, kind, and coaching.`;
 
-    // Get active projects
-    const [projects] = await db.execute(
-      `SELECT name, l1_summary FROM rel_entities WHERE type='Project' AND status='complete' ORDER BY updated_at DESC LIMIT 5`
-    );
+     // Get active projects (user-scoped)
+     const [projects] = await db.execute(
+       `SELECT name, l1_summary FROM rel_entities WHERE type='Project' AND status='complete' AND user_id = ? ORDER BY updated_at DESC LIMIT 5`,
+       [userId]
+     );
 
-    // Get pending synthesis count
-    const [pending] = await db.execute(
-      `SELECT COUNT(*) as count FROM rel_entities WHERE status='pending_synthesis'`
-    );
+     // Get pending synthesis count (user-scoped)
+     const [pending] = await db.execute(
+       `SELECT COUNT(*) as count FROM rel_entities WHERE status='pending_synthesis' AND user_id = ?`,
+       [userId]
+     );
 
-    // Get staging area stats
-    const [stagingStats] = await db.execute(
-      `SELECT 
-        COUNT(*) as total,
-        SUM(CASE WHEN status = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
-       FROM rel_entities 
-       WHERE type='Staging' AND domain='intake'`
-    );
+     // Get staging area stats (user-scoped)
+     const [stagingStats] = await db.execute(
+       `SELECT 
+         COUNT(*) as total,
+         SUM(CASE WHEN status = 'pending_synthesis' THEN 1 ELSE 0 END) as pending
+        FROM rel_entities 
+        WHERE type='Staging' AND domain='intake' AND user_id = ?`,
+       [userId]
+     );
 
-    // Get recent activity
-    const [recent] = await db.execute(
-      `SELECT name, type, created_at FROM rel_entities WHERE type IN ('Chat', 'Session', 'Decision') ORDER BY created_at DESC LIMIT 5`
-    );
+     // Get recent activity (user-scoped)
+     const [recent] = await db.execute(
+       `SELECT name, type, created_at FROM rel_entities WHERE type IN ('Chat', 'Session', 'Decision') AND user_id = ? ORDER BY created_at DESC LIMIT 5`,
+       [userId]
+     );
 
-    // Get active tasks
-    const [tasks] = await db.execute(
-      `SELECT uri, l1_summary as title, metadata, domain, status, created_at 
-       FROM rel_entities 
-       WHERE type='Task' AND status != 'complete' AND status != 'done' 
-       ORDER BY created_at DESC LIMIT 50`
-    );
-    const taskCount = tasks.length;
+     // Get active tasks (user-scoped)
+     const [tasks] = await db.execute(
+       `SELECT uri, l1_summary as title, metadata, domain, status, created_at 
+        FROM rel_entities 
+        WHERE type='Task' AND status != 'complete' AND status != 'done' AND user_id = ?
+        ORDER BY created_at DESC LIMIT 50`,
+       [userId]
+     );
+     const taskCount = tasks.length;
 
     // Steering logic
     const pendingCount = pending[0]?.count || 0;
@@ -409,12 +453,13 @@ ${content}
         taskCount > 0
           ? `You have ${taskCount} active tasks. Start with: ${tasks[0]?.title || 'none'}`
           : steering,
-      root_uri: 'project:the-brain-2026',
+      root_uri: 'project:main',
     });
   },
 
   // settings
   settings: handleSettings,
+  'smart-dump-settings': handleSettings,
   'outreach-log': handleSettings,
   'ai-metadata-suggestions': handleSettings,
 
@@ -792,7 +837,7 @@ function getAvailableProviders() {
 async function handleAISettingsInline(req, res, context) {
   let localDb;
   try {
-    console.log('[AI-Settings] Request:', req.method, req.query);
+    console.log('[AI-Settings] Request:', req.method, JSON.stringify(req.query));
     const { userId, ok, err } = context;
     const { providers: listProviders } = req.query;
 
@@ -983,7 +1028,7 @@ async function initTables(db) {
 }
 
 export default async function handler(req, res) {
-  console.log('[DATA-API]', req.method, req.url, req.query);
+  console.log('[DATA-API]', req.method, req.url, JSON.stringify(req.query));
   const CORS = getCorsHeaders(req);
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -1004,10 +1049,22 @@ export default async function handler(req, res) {
     (resource === 'user-ai-settings' ? () => null : undefined);
   if (!handlerFn) return err(res, 'Unknown resource', 400);
 
-  // Auth-exempt resources (e.g. login/register) skip JWT check
-  const isExempt = AUTH_EXEMPT.has(resource);
-  const auth = getAuth(req);
-  if (!auth && !isExempt) return err(res, 'Unauthorised', 401);
+   // Auth: require JWT or service token for all non-exempt resources
+   const isExempt = AUTH_EXEMPT.has(resource);
+   let auth = getAuth(req);
+   if (!auth) {
+     if (isExempt) {
+       // Exempt resources proceed without auth (userId remains null)
+     } else {
+       // Try service token for machine-to-machine access
+       const serviceToken = req.headers['x-brain-token'];
+       if (serviceToken && serviceToken === SERVICE_TOKEN) {
+         auth = { userId: SERVICE_USER_ID };
+       } else {
+         return err(res, 'Unauthorised', 401);
+       }
+     }
+   }
 
   // Rate limiting (use userId if available, else IP-based key)
   const rateLimitKey = auth?.userId || 'anonymous';
@@ -1023,48 +1080,49 @@ export default async function handler(req, res) {
   let db;
   try {
     db = await getDb();
+  } catch (dbErr) {
+    console.error('Database connection error:', dbErr);
+    return err(res, 'Database connection failed', 500);
+  }
 
-    // Run startup orphan recovery if not yet run (lazy init)
-    // This runs once on first request after cold start
-    if (!startupRan) {
-      startupRan = true;
-      // initStartup is fire-and-forget, don't chain .catch() on it (it returns undefined)
-      initStartup(db);
-    }
+  // Run startup orphan recovery if not yet run (lazy init)
+  // This runs once on first request after cold start
+  // TEMP: Disabled startup routines
+  // if (!startupRan) {
+  //   startupRan = true;
+  //   // initStartup is fire-and-forget, don't chain .catch() on it (it returns undefined)
+  //   initStartup(db);
+  // }
 
-    const context = {
-      db,
-      userId: auth?.userId || null,
-      ok,
-      err,
-      safeJson,
-      addPagination,
-      formatPaginatedResponse,
-      captureToREL,
-    };
-    // Handle user-ai-settings entirely inline (GET, PUT, DELETE)
-    if (resource === 'user-ai-settings') {
-      console.log('[DATA-API] Routing to inline handler for user-ai-settings');
-      return handleAISettingsInline(req, res, context);
-    }
+  const context = {
+    db,
+    userId: auth?.userId || null,
+    ok,
+    err,
+    safeJson,
+    addPagination,
+    formatPaginatedResponse,
+    captureToREL,
+  };
+
+  try {
     const result = await handlerFn(req, res, context);
     // If handler returns null, it didn't handle the request (shouldn't happen with proper routing)
     if (result === null) {
       return err(res, 'Resource handler returned no result', 500);
     }
-  } catch (e) {
-    console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
-    console.error(e.stack);
-    // Include more context in error response for debugging
-    const extraDetails = {
-      code: e.code,
-      stack: e.stack?.split('\n').slice(0, 5).join('\n'),
-      resource,
-      method: req.method,
-      userId: auth?.userId || 'anonymous',
-    };
-    return err(res, `Server error: ${e.message}`, 500, extraDetails);
-  } finally {
+   } catch (e) {
+     console.error(`[DATA-API] ERROR [${resource}]:`, e.code, e.message);
+     console.error(e.stack);
+     // Include minimal context in error response; avoid leaking internal details to client
+     const extraDetails = {
+       code: e.code,
+       resource,
+       method: req.method,
+       userId: auth?.userId || 'anonymous',
+     };
+     return err(res, `Server error: ${e.message}`, 500, extraDetails);
+   } finally {
     if (db) {
       try {
         await db.end();

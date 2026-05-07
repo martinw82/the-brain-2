@@ -201,7 +201,7 @@ export async function getGraphStats(db) {
     'SELECT COUNT(*) as total FROM rel_entities'
   );
 
-  // With summary count — try l1_summary, fallback to l0_summary if l1 missing, else 0
+  // Count entities with l1_summary (fast query)
   let withSummary;
   try {
     const [[r]] = await db.execute(
@@ -210,11 +210,11 @@ export async function getGraphStats(db) {
     );
     withSummary = r.c;
   } catch {
-    // Column may not exist — try l0_summary (pre-rename)
+    // If l1_summary column doesn't exist yet, count by l0_raw presence as fallback
     try {
       const [[r2]] = await db.execute(
         `SELECT COUNT(*) as c FROM rel_entities 
-         WHERE (l0_summary IS NOT NULL AND l0_summary != '')`
+         WHERE (l0_raw IS NOT NULL AND l0_raw != '')`
       );
       withSummary = r2.c;
     } catch {

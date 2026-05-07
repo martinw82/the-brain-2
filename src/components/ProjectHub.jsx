@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { C, S } from '../TheBrain.jsx';
+import PropTypes from 'prop-types';
 import QuickTagRow from './QuickTagRow.jsx';
 import HealthBar from './HealthBar.jsx';
 import BadgeStatus from './BadgeStatus.jsx';
@@ -133,6 +133,20 @@ const ProjectHub = ({
       )}
     </div>
   );
+};
+
+ProjectHub.propTypes = {
+  projects: PropTypes.arrayOf(PropTypes.object).isRequired,
+  openHub: PropTypes.func.isRequired,
+  exportProject: PropTypes.func,
+  setModal: PropTypes.func,
+  setShowImportModal: PropTypes.func,
+  userTags: PropTypes.array,
+  relEntityTags: PropTypes.array,
+  attachTag: PropTypes.func,
+  detachTag: PropTypes.func,
+  S: PropTypes.object,
+  C: PropTypes.object,
 };
 
 export default ProjectHub;

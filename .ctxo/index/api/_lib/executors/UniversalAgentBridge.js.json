@@ -26,7 +26,7 @@
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::validateResumeToken::function"
     }
   ],
-  "contentHash": "610ef4be232892c4a606fa9a9ee7b6ec6a5209e57031040d7e78c521d5b6276d",
+  "contentHash": "982dd35701aa756a430e734122bea95b05f5abd870ec7c4aab4e89c81b19b867",
   "edges": [
     {
       "from": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function",
@@ -142,6 +142,12 @@
   "file": "api/_lib/executors/UniversalAgentBridge.js",
   "intent": [
     {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-04-04T19:26:52+01:00",
       "hash": "7a744f4e22cd8c7a7e595c4ce43a85b5630d41bc",
       "kind": "commit",
@@ -178,60 +184,60 @@
       "message": "fix: consolidate API endpoints for Vercel Hobby 12-function limit"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 187,
-      "endOffset": 6162,
+      "endLine": 209,
+      "endOffset": 6310,
       "kind": "function",
       "name": "getTwoWaySyncState",
-      "startLine": 185,
-      "startOffset": 6057,
+      "startLine": 207,
+      "startOffset": 6205,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getTwoWaySyncState::function"
     },
     {
-      "endLine": 199,
-      "endOffset": 6598,
+      "endLine": 221,
+      "endOffset": 6745,
       "kind": "function",
       "name": "isPausedAwaitingBrain",
-      "startLine": 196,
-      "startOffset": 6425,
+      "startLine": 218,
+      "startOffset": 6572,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::isPausedAwaitingBrain::function"
     },
     {
-      "endLine": 284,
-      "endOffset": 9375,
+      "endLine": 310,
+      "endOffset": 9532,
       "kind": "function",
       "name": "resumeWithBrainDecision",
-      "startLine": 212,
-      "startOffset": 7081,
+      "startLine": 234,
+      "startOffset": 7227,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::resumeWithBrainDecision::function"
     },
     {
-      "endLine": 559,
-      "endOffset": 19278,
+      "endLine": 613,
+      "endOffset": 19645,
       "kind": "function",
       "name": "executeViaUAB",
-      "startLine": 317,
-      "startOffset": 10611,
+      "startLine": 348,
+      "startOffset": 10777,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::executeViaUAB::function"
     },
     {
-      "endLine": 582,
-      "endOffset": 19929,
+      "endLine": 636,
+      "endOffset": 20295,
       "kind": "function",
       "name": "getPausedExecutions",
-      "startLine": 567,
-      "startOffset": 19470,
+      "startLine": 621,
+      "startOffset": 19836,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::getPausedExecutions::function"
     },
     {
-      "endLine": 627,
-      "endOffset": 21023,
+      "endLine": 681,
+      "endOffset": 21380,
       "kind": "function",
       "name": "validateResumeToken",
-      "startLine": 592,
-      "startOffset": 20234,
+      "startLine": 646,
+      "startOffset": 20599,
       "symbolId": "api/_lib/executors/UniversalAgentBridge.js::validateResumeToken::function"
     }
   ]

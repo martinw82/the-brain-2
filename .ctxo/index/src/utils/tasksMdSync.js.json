@@ -1,0 +1,172 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 12,
+      "symbolId": "src/utils/tasksMdSync.js::generateTasksMarkdown::function"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/utils/tasksMdSync.js::parseTaskLine::function"
+    },
+    {
+      "cyclomatic": 9,
+      "symbolId": "src/utils/tasksMdSync.js::parseTasksMarkdown::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/utils/tasksMdSync.js::syncTasksToMd::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/utils/tasksMdSync.js::createTaskFromMdLine::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": "src/utils/tasksMdSync.js::syncMdToTasks::function"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/utils/tasksMdSync.js::queueSync::function"
+    }
+  ],
+  "contentHash": "51ae2f3f3a6f15aaa2843f4355a0f1039952ee36ce28de64c64667ea1549460d",
+  "edges": [
+    {
+      "from": "src/utils/tasksMdSync.js::generateTasksMarkdown::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::formatAssignee::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::parseTasksMarkdown::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::parseTaskLine::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::syncTasksToMd::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::generateTasksMarkdown::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::syncMdToTasks::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::parseTasksMarkdown::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::syncMdToTasks::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::createTaskFromMdLine::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::queueSync::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::createDeferred::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::queueSync::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::createDeferred::function"
+    },
+    {
+      "from": "src/utils/tasksMdSync.js::queueSync::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.js::syncTasksToMd::function"
+    }
+  ],
+  "file": "src/utils/tasksMdSync.js",
+  "intent": [
+    {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": [
+    {
+      "endLine": 75,
+      "endOffset": 2687,
+      "kind": "function",
+      "name": "generateTasksMarkdown",
+      "startLine": 27,
+      "startOffset": 1008,
+      "symbolId": "src/utils/tasksMdSync.js::generateTasksMarkdown::function"
+    },
+    {
+      "endLine": 145,
+      "endOffset": 4932,
+      "kind": "function",
+      "name": "parseTaskLine",
+      "startLine": 81,
+      "startOffset": 2872,
+      "symbolId": "src/utils/tasksMdSync.js::parseTaskLine::function"
+    },
+    {
+      "endLine": 163,
+      "endOffset": 5541,
+      "kind": "function",
+      "name": "parseTasksMarkdown",
+      "startLine": 147,
+      "startOffset": 4934,
+      "symbolId": "src/utils/tasksMdSync.js::parseTasksMarkdown::function"
+    },
+    {
+      "endLine": 199,
+      "endOffset": 6668,
+      "kind": "function",
+      "name": "syncTasksToMd",
+      "startLine": 169,
+      "startOffset": 5724,
+      "symbolId": "src/utils/tasksMdSync.js::syncTasksToMd::function"
+    },
+    {
+      "endLine": 270,
+      "endOffset": 8626,
+      "kind": "function",
+      "name": "createTaskFromMdLine",
+      "startLine": 205,
+      "startOffset": 6851,
+      "symbolId": "src/utils/tasksMdSync.js::createTaskFromMdLine::function"
+    },
+    {
+      "endLine": 330,
+      "endOffset": 10733,
+      "kind": "function",
+      "name": "syncMdToTasks",
+      "startLine": 272,
+      "startOffset": 8628,
+      "symbolId": "src/utils/tasksMdSync.js::syncMdToTasks::function"
+    },
+    {
+      "endLine": 379,
+      "endOffset": 12144,
+      "kind": "function",
+      "name": "queueSync",
+      "startLine": 352,
+      "startOffset": 11391,
+      "symbolId": "src/utils/tasksMdSync.js::queueSync::function"
+    },
+    {
+      "endLine": 10,
+      "endOffset": 369,
+      "kind": "variable",
+      "name": "TASKS_PROJECT_ID",
+      "startLine": 10,
+      "startOffset": 327,
+      "symbolId": "src/utils/tasksMdSync.js::TASKS_PROJECT_ID::variable"
+    }
+  ]
+}

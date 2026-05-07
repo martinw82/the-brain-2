@@ -1,12 +1,18 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 12,
+      "cyclomatic": 41,
       "symbolId": "src/hooks/useStagingOps.js::useStagingOps::function"
     }
   ],
-  "contentHash": "f1cc2ea7da31aa31da5612a89f914003b5f56319fed399980ad2c841142bcca6",
+  "contentHash": "643266f5c1960dd5d183ad010030d7da8ea63f568afb2aeabe067cb05e0f0d9a",
   "edges": [
     {
       "from": "src/hooks/useStagingOps.js::useStagingOps::function",
@@ -21,6 +27,24 @@
   ],
   "file": "src/hooks/useStagingOps.js",
   "intent": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-04-25T20:36:23+08:00",
+      "hash": "2573b0e25aabdeadf2531d665a6b8af60b43d09c",
+      "kind": "commit",
+      "message": "[U1-04-24] Fix: allow staging creation without project; add 'No project' option to dropdown"
+    },
+    {
+      "date": "2026-04-25T20:27:38+08:00",
+      "hash": "dab8c09c336ea2292d7938e7457333c6bfb22b78",
+      "kind": "commit",
+      "message": "[U1-04-24] Alignment to Anchor+Contract: yes — Staging approval workflow: project requirement modal and auto-move to folder"
+    },
     {
       "date": "2026-03-25T08:13:59+00:00",
       "hash": "f945fb494978140055a751f304299a80ccc02f13",
@@ -40,15 +64,15 @@
       "message": "refactor: extract useProjectCrud and useStagingOps hooks (Step B1-B2)"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 83,
-      "endOffset": 2308,
+      "endLine": 217,
+      "endOffset": 5924,
       "kind": "function",
       "name": "useStagingOps",
       "startLine": 5,
-      "startOffset": 128,
+      "startOffset": 137,
       "symbolId": "src/hooks/useStagingOps.js::useStagingOps::function"
     }
   ]

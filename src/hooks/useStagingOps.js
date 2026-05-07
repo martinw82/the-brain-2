@@ -104,28 +104,45 @@ export default function useStagingOps(deps) {
       setStaging((prev) =>
         prev.map((s) => (s.id === tmp.id ? { ...s, id: res.id } : s))
       );
+      showToast('✓ Added to staging');
     } catch (e) {
-      console.error('[catch]', e.message);
+      console.error('Add staging error:', e);
       showToast('⚠ Staging save failed');
+      // rollback optimistic addition
+      setStaging((prev) => prev.filter((s) => s.id !== tmp.id));
     }
   };
 
   const updateStagingStatus = async (id, status) => {
+    const prevItem = staging.find((s) => s.id === id);
     setStaging((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
-    await stagingApi
-      .update(id, { status })
-      .catch((e) => console.error('[sync]', e.message));
+    try {
+      await stagingApi.update(id, { status });
+    } catch (e) {
+      console.error('Update staging status error:', e);
+      showToast('Failed to update status');
+      if (prevItem) {
+        setStaging((prev) => prev.map((s) => (s.id === id ? prevItem : s)));
+      }
+    }
   };
 
   const updateStagingProject = async (id, projectId) => {
+    const prevItem = staging.find((s) => s.id === id);
     setStaging((prev) =>
       prev.map((s) =>
         s.id === id ? { ...s, project_id: projectId, project: projectId } : s
       )
     );
-    await stagingApi
-      .update(id, { project_id: projectId })
-      .catch((e) => console.error('[sync]', e.message));
+    try {
+      await stagingApi.update(id, { project_id: projectId });
+    } catch (e) {
+      console.error('Update staging project error:', e);
+      showToast('Failed to update project');
+      if (prevItem) {
+        setStaging((prev) => prev.map((s) => (s.id === id ? prevItem : s)));
+      }
+    }
   };
 
   const moveToFolder = async (stagingId, folderId, itemOverride) => {

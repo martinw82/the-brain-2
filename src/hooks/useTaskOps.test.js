@@ -3,10 +3,10 @@
  */
 
 import { renderHook, act, waitFor } from '@testing-library/react';
-import useTaskOps from '../../hooks/useTaskOps';
-import { tasks as tasksApi } from '../../api.js';
+import useTaskOps from './useTaskOps';
+import { tasks as tasksApi } from '../api.js';
 
-jest.mock('../../api.js', () => ({
+jest.mock('../api.js', () => ({
   tasks: {
     list: jest.fn(),
     myTasks: jest.fn(),

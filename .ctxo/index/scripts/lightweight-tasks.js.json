@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "26c1970e24e7befe93d1db33e1fbc6a0062b18ed482ccbd59c8ac8fe5662704b",
+  "edges": [],
+  "file": "scripts/lightweight-tasks.js",
+  "intent": [
+    {
+      "date": "2026-04-29T19:20:57+08:00",
+      "hash": "50d200213fd398f453385862f29392bbefd918e6",
+      "kind": "commit",
+      "message": "scripts: add task import, project-wide TASKS sync, and cleanup utilities"
+    },
+    {
+      "date": "2026-04-29T18:17:09+08:00",
+      "hash": "22e73274016ae1ad51efb6c0b58cfcc54bd9087b",
+      "kind": "commit",
+      "message": "scripts: add REL link builder, X1 ticket importer, and lightweight TASKS updater"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

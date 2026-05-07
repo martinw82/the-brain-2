@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "18054eb86ba626d8b7a3995bab31da69fe83c9364ad5db9982577d08e431daa2",
+  "edges": [],
+  "file": "scripts/import-x1-tickets.js",
+  "intent": [
+    {
+      "date": "2026-04-29T18:17:09+08:00",
+      "hash": "22e73274016ae1ad51efb6c0b58cfcc54bd9087b",
+      "kind": "commit",
+      "message": "scripts: add REL link builder, X1 ticket importer, and lightweight TASKS updater"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

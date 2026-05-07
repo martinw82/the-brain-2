@@ -6,7 +6,7 @@
       "symbolId": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function"
     }
   ],
-  "contentHash": "25e8457b271663b59aee380ecf91643653d000d937e3f1e6c85521b591b03854",
+  "contentHash": "055f5cc0972db1418d1170d0dfbdf80143fe1a6ba95b4d12eaf93f347f4c38be",
   "edges": [
     {
       "from": "src/components/WeeklyReviewPanel.jsx::WeeklyReviewPanel::function",
@@ -52,6 +52,12 @@
   "file": "src/components/WeeklyReviewPanel.jsx",
   "intent": [
     {
+      "date": "2026-04-25T20:57:50+08:00",
+      "hash": "0db9d1642470a04f3c1ab3fb041197028c0dbc36",
+      "kind": "commit",
+      "message": "[U1-04-23] Alignment to Anchor+Contract: yes — Rename Weekly Review 'Shipped' stat to 'Processed' for staging items"
+    },
+    {
       "date": "2026-03-18T03:21:29+00:00",
       "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
       "kind": "commit",
@@ -70,11 +76,11 @@
       "message": "feat: Phase 2.9 — Weekly Review Automation"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
       "endLine": 492,
-      "endOffset": 14868,
+      "endOffset": 14870,
       "kind": "function",
       "name": "WeeklyReviewPanel",
       "startLine": 173,

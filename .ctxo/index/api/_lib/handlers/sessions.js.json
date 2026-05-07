@@ -2,14 +2,44 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 68,
+      "cyclomatic": 83,
       "symbolId": "api/_lib/handlers/sessions.js::handleSessions::function"
     }
   ],
-  "contentHash": "6596586634a552675b17165319a59d7cc19386a36ee332e6280e5d71bc0a18fb",
+  "contentHash": "b06cd4a134542f252a1d7840f62cb53316183eb62f0966ba9fb3587fdc306899",
   "edges": [],
   "file": "api/_lib/handlers/sessions.js",
   "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-25T20:01:37+08:00",
+      "hash": "3005145215af219546b53aa86c40e7f7133c206d",
+      "kind": "commit",
+      "message": "[U1-03] Main navigation overhaul with 6-tab layout and inner tab containers"
+    },
+    {
+      "date": "2026-04-23T09:38:59+08:00",
+      "hash": "21ff4e37609911719753dff85e070aa054795684",
+      "kind": "commit",
+      "message": "fix: weekly-review returns stats & sessions; define nextMondayStr variable"
+    },
+    {
+      "date": "2026-04-23T09:25:50+08:00",
+      "hash": "65a152537a066a2685050e726e8b4f3c4433e0a6",
+      "kind": "commit",
+      "message": "fix: weekly-review handler returns stats and sessions; fix staging columns mismatch"
+    },
+    {
+      "date": "2026-04-23T09:13:44+08:00",
+      "hash": "9993f19309fcd52caa29a16f963389631bd4cf8a",
+      "kind": "commit",
+      "message": "Fix Weekly Review tab: GET /weekly-review now returns stats and sessions"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -29,11 +59,11 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 177,
-      "endOffset": 8241,
+      "endLine": 396,
+      "endOffset": 12983,
       "kind": "function",
       "name": "handleSessions",
       "startLine": 5,

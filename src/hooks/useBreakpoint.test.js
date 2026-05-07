@@ -3,7 +3,7 @@
  */
 
 import { renderHook } from '@testing-library/react';
-import useBreakpoint from '../../hooks/useBreakpoint';
+import useBreakpoint from './useBreakpoint';
 
 // Mock window.innerWidth
 const mockInnerWidth = (width) => {

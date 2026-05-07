@@ -8,11 +8,11 @@ import {
   setExecutionContext,
   executeFunction,
   formatFunctionResult,
-} from '../agentFunctions.js';
-import { tasks as tasksApi, projects as projectsApi } from '../api.js';
+} from './agentFunctions.js';
+import { tasks as tasksApi, projects as projectsApi } from './api.js';
 
 // Mock API
-jest.mock('../api.js', () => ({
+jest.mock('./api.js', () => ({
   tasks: {
     create: jest.fn(),
     complete: jest.fn(),

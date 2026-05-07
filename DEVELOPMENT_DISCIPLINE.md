@@ -7,16 +7,14 @@
 
 ## Read This First (in order, every session)
 
-1. `AGENTS.md` — how AI agents work (read this first)
-2. `DEVELOPMENT_DISCIPLINE.md` — this file, sections 1-5
-3. `.planning/SESSION.md` — last session summary (1-liner)
-4. `.planning/PAIN_LOG.md` — known issues and observations from previous runs
-5. `.planning/ROADMAP.md` or `.planning/ROADMAP_V2.md` — current sprint/phase
-6. `.planning/STATE.md` — current project state (synced with PHASE_INDEX.md)
+1. `AGENTS.md` — agent protocol + project purpose
+2. `DEVELOPMENT_DISCIPLINE.md` — this file, sections 1-5 (workflow rules)
+3. `.planning/CURRENT_STATE.md` — single source for "what just happened / what now"
+4. `.planning/PAIN_LOG.md` — scan only the top ≤5 active issues (ignore historical)
+5. (Optional) `.planning/X1-TICKETS.md` — only when picking next ticket
+6. `git log --oneline -10` — verify recent commits
 
-Do not start any work without reading these in this order. No exceptions.
-
-**State Sync Rule:** If STATE.md and PHASE_INDEX.md conflict, PHASE_INDEX.md takes precedence. Update STATE.md when this happens.
+Do NOT read CHRONOLOGICAL.md, STATE.md, PHASE_INDEX.md, or any file under `.planning/phases/` unless specifically debugging history.
 
 ---
 
@@ -49,11 +47,21 @@ npm run dev:all   # if available; otherwise use two terminals
 ```bash
 curl http://localhost:3100/api/health
 # Expected: {"status":"ok","mode":"local",...}
-```
 
 ---
 
-## Mandatory Discovery Rule (Critical Anti-Drift Guard)
+## Pre-commit Hooks
+
+Husky enforces two checks on every `git commit`:
+
+1. **Format check** — Runs `npm run format:check` (Prettier). Commit is rejected if code is not formatted. Fix with `npm run format`.
+2. **Secret scanning** — `detect-secrets` scans staged files against the baseline (`.secrets.baseline`). False positives can be audited via `npx detect-secrets audit .secrets.baseline`.
+
+Baseline whitelists safe files (`.env.example`, test fixtures, logs). CI/CD runs these same checks; commits that pass locally will not fail remotely.
+
+---
+
+## Read Before Every Session (continued)
 
 During **any** coding, debugging, or exploration session:
 
@@ -73,58 +81,51 @@ This rule applies to every human developer, coding agent, and AI assistant worki
 
 These are the only living documentation files that matter:
 
-| File                           | Purpose                                            |
-| ------------------------------ | -------------------------------------------------- |
-| `AGENTS.md`                    | How AI agents work this project                    |
-| `DEVELOPMENT_DISCIPLINE.md`    | This file — how to work                            |
-| `.planning/SESSION.md`         | Last session summary (1-liner, crash-safe)         |
-| `.planning/PAIN_LOG.md`        | Observations, failures, known issues (append-only) |
-| `.planning/CHRONOLOGICAL.md`   | Full session history (append-only)                 |
-| `.planning/ROADMAP.md`         | Sprint overview — one-pager with links             |
-| `.planning/ROADMAP_V2.md`      | Updated roadmap (v2.0 from interview)              |
-| `.planning/PHASE_INDEX.md`     | Phase registry with links to all phase plans       |
-| `.planning/phases/{name}/`     | Active phase plans and summaries                   |
-| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails                    |
-| `BRAIN_WORKER_CONTRACT.md`     | Brain/Worker handshake protocol                    |
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | How AI agents work this project |
+| `DEVELOPMENT_DISCIPLINE.md` | This file — how to work |
+| `REF_DOCS/00-INDEX.md` | Primary documentation hub (links to all reference) |
+| `REF_DOCS/SYSTEM_REFERENCE_V3.md` | System overview (stack, patterns, schema) |
+| `REF_DOCS/API_REFERENCE_V3.md` | API endpoints and contracts |
+| `REF_DOCS/REL_DICTIONARY_V3.md` | REL entity model and domains |
+| `REF_DOCS/DEVELOPER_GUIDE_V3.md` | Run, migrate, test, release procedures |
+| `REF_DOCS/TICKETLIST_V3.md` | Deferred backlog reference (historical) |
+| `REF_DOCS/CTXO_AUDIT_SUMMARY.md` | Codebase health and symbol importance |
+| `CODE_ATLAS.md` | Feature-to-implementation mapping (living dictionary) |
+| `.planning/CURRENT_STATE.md` | Current mission snapshot (last completed, active ticket, next, open issues) |
+| `.planning/PAIN_LOG.md` | Observations, failures, known issues (append-only) |
+| `.planning/DEV_LOG.md` | Full session history (append-only) |
+| `.planning/TICKET_ACTIVE.md` | Current working ticket (if present) |
+| `.planning/X1-TICKETS.md` | Active X1 backlog table and status |
+| `.planning/TICKET_ARCHIVE/` | Completed ticket archives (reference) |
+| `BRAIN_ARCHITECTURE_ANCHOR.md` | Immutable vision and guardrails |
+| `BRAIN_WORKER_CONTRACT.md` | Brain/Worker handshake protocol |
 
-**Everything else is archived.** If you need historical context, check `.planning/temp/old/`. Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above.
+**Everything else is archived.** If you need historical context, check `ARCHIVE/` (preserved old docs). Do not create new `.md` files unless content genuinely belongs in one of the canonical documents above.
 
 ---
 
 ## How to Use the Roadmap and Phase Files
 
-`.planning/ROADMAP.md` / `.planning/ROADMAP_V2.md` is a one-pager only. It shows phases, current blockers, and overall success criteria. Nothing else lives there.
+The active deferred backlog is now in `REF_DOCS/TICKETLIST_V3.md` (X1 tickets). Historical roadmaps (`ROADMAP.md`, `ROADMAP_V2.md`) are archived for reference; do not edit them.
 
-Each phase has its own directory in `.planning/phases/`:
-
-- **COMPLETE** — read-only. Do not edit. Permanent record of what was done and why.
-- **ACTIVE** — the current phase. Contains full granular plans and summaries. This is what coding agents work from.
-- **PENDING** — a stub only. Contains the phase name and goal.
-
-### Transitioning a Phase
-
-When a phase completes:
-
-1. Update `.planning/PHASE_INDEX.md` — set phase to COMPLETE
-2. Update `.planning/STATE.md` — set next phase as active
-3. Update `.planning/PAIN_LOG.md` with the transition note
-4. Update `.planning/CHRONOLOGICAL.md` with session summary
-5. Update `.planning/SESSION.md` with next session pickup
-6. Commit with: `[Phase-N complete] Transitioning to Phase-N+1 — [one sentence summary]`
+Each X1 ticket lives in `.planning/phases/X1-cleanup-deferred-work/`. When a ticket is active, its file contains full acceptance criteria and scope. When completed, mark DONE in `REF_DOCS/TICKETLIST_V3.md` and update `.planning/STATE.md` accordingly.
 
 ---
 
 ## Session Start Ritual (mandatory)
 
-Every new session — whether you're a human developer, a coding agent, or Martin starting a fresh conversation — must begin with:
+Every new session — whether you're a human developer, a coding agent, or a developer starting a fresh conversation — must begin:
 
-1. Read `.planning/SESSION.md` — last session summary
-2. Check `.planning/PAIN_LOG.md` for any unresolved issues
-3. Read `.planning/ROADMAP.md` / `.planning/ROADMAP_V2.md` — current phase and next steps
-4. Check `.planning/PHASE_INDEX.md` — phase registry
-5. Check `git log --oneline -10` — verify recent commits
+1. Read `AGENTS.md` (if you're an agent) or `REF_DOCS/00-INDEX.md` (if you're a developer) to understand current system state.
+2. Read `.planning/SESSION.md` — last session summary.
+3. Check `.planning/PAIN_LOG.md` for any unresolved issues.
+4. Check `REF_DOCS/TICKETLIST_V3.md` — current active backlog.
+5. Check `.planning/PHASE_INDEX.md` — phase registry.
+6. Check `git log --oneline -10` — verify recent commits.
 
-State the alignment: _"Working on [phase] in [plan]. Alignment to Anchor + Contract: yes/no — [one sentence]."_
+State the alignment: _"[Ticket-ID] Alignment to Anchor+Contract: yes — [one sentence summary]."_
 
 If you're a coding agent starting a new session, paste the canonical documents into your context. Do not rely on memory of previous sessions.
 
@@ -234,7 +235,7 @@ During the cleanup of `src/TheBrain.jsx` under ticket U1-04-14, the following im
 
 - `BREAKPOINTS` — replaced by `useBreakpoint` hook responsive values
 - `BUIDL_VERSION` — version constant no longer referenced
-- `THAILAND_TARGET` — deprecated target constant
+- `REVENUE_TARGET` — income target constant (default 3000)
 - `BUIDL_PHASES` — phases data moved to `workflows.js`
 - `STANDARD_FOLDER_IDS` — replaced by `STANDARD_FOLDERS` array of folder objects
 - `ITEM_TAGS` — old tag category constants
@@ -262,3 +263,78 @@ During the cleanup of `src/TheBrain.jsx` under ticket U1-04-14, the following im
 - `BootstrapWizard` component — replaced by `OnboardingWizard`
 
 These imports may be reinstated if future features require them. Any re-addition should be preceded by a review of current codebase patterns.
+
+---
+
+## Smart Dump Operations (S2)
+
+### Running the Synthesis Worker Manually
+
+Process all pending Chats:
+
+```bash
+node -e "require('./src/synthesisWorker').runSynthesisWorker(require('./src/db').getDb())"
+```
+
+Process a specific Chat:
+
+```bash
+node scripts/run-synthesis.js --uri=chat:uuid
+```
+
+The worker respects per-user settings and daily cost caps. Check `logs/synthesis.log` for detailed output.
+
+### Schema Migration (S2-00)
+
+The S2 Phase 0 migration adds required columns and tables. Run once (idempotent):
+
+```bash
+node scripts/migrate-s2-phase0.js
+```
+
+This creates:
+- `estimated_cost_usd` on `synthesis_audit`
+- Indexes on `rel_entities` (`confidence`, `user_id`)
+- Tables: `synthesis_chunks`, `synthesis_audit`, `deduplication_log`, `entity_contradictions`
+
+### Cost Cap Tuning
+
+Each user can set daily spend limit via Smart Dump Settings (`smart-dump-settings` endpoint or UI). System-wide default is $5.00. When the day's accumulated `estimated_cost_usd` from `synthesis_audit` reaches the cap, the worker skips further batches until next day.
+
+To adjust: edit user settings, or change `DEFAULT_SETTINGS.daily_cost_cap_usd` in `src/lib/settingsSchema.js`.
+
+### Observability
+
+- **Dashboard widget:** `SynthesisStatusWidget` shows pending count, review queue, last run, today's cost.
+- **Logs:** `logs/synthesis-llm.jsonl` (LLM I/O), console logs for phases.
+- **Database:** Query `synthesis_audit` for runs; `synthesis_logs` for per-Chat debug.
+
+### Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+|---------|--------------|-----|
+| Chat stuck in `processing` for >5 min | Worker crashed or network issue | Check logs; restart worker process; ensure LLM provider keys present |
+| No entities extracted | LLM parse error → `parse_error` status; check `synthesis_llm.jsonl` for raw output | Adjust prompt or provider; verify JSON format |
+| Duplicate entities appear | Dedup thresholds too high or data mismatch | Verify `deduplication_log`; adjust `dedup_window_days` or similarity thresholds in code |
+| Cost cap exceeded unexpectedly | `estimated_cost_usd` per chunk $0.002 but actual provider cost higher | Lower batch size; reassess provider choice; update cost model |
+| Contradictions not flagged | Contradiction detection disabled in settings | Toggle `enable_contradiction_detection` |
+
+---
+
+## Utility Scripts Organization (X1-18)
+
+All command-line utilities and maintenance scripts are centralized under `scripts/`:
+
+| Directory | Purpose |
+|-----------|---------|
+| `scripts/db/` | Database inspection, validation, cleanup, and query utilities |
+| `scripts/maintenance/` | Project bootstrapping, backfills, migrations, seeding |
+| `scripts/dev/` | Development and test utilities (`check-*`, `test-*.js`) |
+| `scripts/checks/` | Health/status checks and token retrieval |
+
+This replaces scattered one-off scripts previously found at the repository root. Runtime artifacts (`logs/`, `*.pid`, `session-token.txt`, `the-brain.db`) are gitignored and cleaned periodically.
+
+---
+
+_End of DEVELOPMENT_DISCIPLINE.md additions (S2-07)_
+

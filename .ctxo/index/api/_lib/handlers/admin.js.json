@@ -2,14 +2,20 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 26,
+      "cyclomatic": 30,
       "symbolId": "api/_lib/handlers/admin.js::handleAdmin::function"
     }
   ],
-  "contentHash": "229ff16090bd92f9b68a7b10b738e7290a896306036b2778b6d17e29340b0ea3",
+  "contentHash": "f3645217993077d034140439923dc58716810a88e26a5c9533582112046d9b96",
   "edges": [],
   "file": "api/_lib/handlers/admin.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:36:25+08:00",
+      "hash": "9307ab930702bb8892119e1182ecde9c3dbafe0c",
+      "kind": "commit",
+      "message": "chore: finalize S2-07 admin tooling and reliability fixes"
+    },
     {
       "date": "2026-03-31T17:37:19+01:00",
       "hash": "8d9beb1fa9c7e478ad8667cfc1cb6b809be5e0eb",
@@ -53,11 +59,11 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 417,
-      "endOffset": 15725,
+      "endLine": 473,
+      "endOffset": 20311,
       "kind": "function",
       "name": "handleAdmin",
       "startLine": 3,

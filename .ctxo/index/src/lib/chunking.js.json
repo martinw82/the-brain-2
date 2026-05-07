@@ -1,0 +1,92 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/lib/chunking.js::sha256::function"
+    },
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/lib/chunking.js::chunkText::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/lib/chunking.js::chunkChat::function"
+    }
+  ],
+  "contentHash": "e5e5a903c76665e7129e5c242a042dcc36e52209b21af6fad22d8bc9e76d4134",
+  "edges": [
+    {
+      "from": "src/lib/chunking.js::chunkText::function",
+      "kind": "calls",
+      "to": "src/lib/chunking.js::sha256::function"
+    },
+    {
+      "from": "src/lib/chunking.js::chunkText::function",
+      "kind": "calls",
+      "to": "src/lib/chunking.js::sha256::function"
+    },
+    {
+      "from": "src/lib/chunking.js::chunkChat::function",
+      "kind": "calls",
+      "to": "src/lib/chunking.js::chunkText::function"
+    }
+  ],
+  "file": "src/lib/chunking.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:14:35+08:00",
+      "hash": "bf1d35e7ea5ecfbee0175db2227b95d256c071f6",
+      "kind": "commit",
+      "message": "[S2-02] Diagnose: add provider-level LLM logging to identify truncation source"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 6,
+      "endOffset": 207,
+      "kind": "function",
+      "name": "sha256",
+      "startLine": 4,
+      "startOffset": 110,
+      "symbolId": "src/lib/chunking.js::sha256::function"
+    },
+    {
+      "endLine": 85,
+      "endOffset": 2299,
+      "kind": "function",
+      "name": "chunkText",
+      "startLine": 30,
+      "startOffset": 775,
+      "symbolId": "src/lib/chunking.js::chunkText::function"
+    },
+    {
+      "endLine": 92,
+      "endOffset": 2463,
+      "kind": "function",
+      "name": "chunkChat",
+      "startLine": 90,
+      "startOffset": 2377,
+      "symbolId": "src/lib/chunking.js::chunkChat::function"
+    }
+  ]
+}

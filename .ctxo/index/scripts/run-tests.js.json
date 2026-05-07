@@ -1,10 +1,16 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "dc9375deade37763ad33f5303d37bb1018cfe423316a511c09d86f8175fe1457",
+  "contentHash": "4b34c72f81f5901ec2ce04c1fd3e83e135bce5075281501c5fa140b0cf5fddbb",
   "edges": [],
   "file": "scripts/run-tests.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-18T02:31:30+00:00",
       "hash": "986524f01586efe567c53ed19e29f60aeb89ab68",
@@ -12,6 +18,6 @@
       "message": "test: implement comprehensive test suite (175+ tests)"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

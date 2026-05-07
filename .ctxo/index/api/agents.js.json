@@ -6,7 +6,7 @@
       "symbolId": "api/agents.js::handler::function"
     }
   ],
-  "contentHash": "8e14853831a60e7b8a5b5edb622df00535ac8e9f3a7e537cde77cbe9e0d2fdb4",
+  "contentHash": "7b9b10fad3f57da5fff362fc45889d34db0cbac4e6c2c81e40faf1a575600952",
   "edges": [
     {
       "from": "api/agents.js::handler::function",
@@ -97,6 +97,18 @@
   "file": "api/agents.js",
   "intent": [
     {
+      "date": "2026-05-01T22:18:59+08:00",
+      "hash": "7b9c5fa8542be7ce54582e8e1395fe7876970f68",
+      "kind": "commit",
+      "message": "[T1-04] Task System Completion & Server Stability + [INFRA] House Cleaning Session: Dependency Mapping System"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-03-18T17:18:48+00:00",
       "hash": "7ee1570e513670e7cd7f1b8a6620ae2de835e96c",
       "kind": "commit",
@@ -109,15 +121,15 @@
       "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
-      "endLine": 455,
-      "endOffset": 16652,
+      "endLine": 570,
+      "endOffset": 17576,
       "kind": "function",
       "name": "handler",
-      "startLine": 244,
-      "startOffset": 8590,
+      "startLine": 305,
+      "startOffset": 8900,
       "symbolId": "api/agents.js::handler::function"
     },
     {

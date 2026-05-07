@@ -1,12 +1,28 @@
 {
-  "antiPatterns": [],
+  "antiPatterns": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:27:18+08:00",
+      "hash": "0450af1f62704d8516eedacb713c2c3636eecb40",
+      "message": "U1-05-02: Project update — atomic transaction, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:20:40+08:00",
+      "hash": "5fc7b73f93c261420bbfc96ce2416eb38cebc799",
+      "message": "U1-05-01: Project creation fixes — transaction, REL status/domain, UI rollback"
+    }
+  ],
   "complexity": [
     {
-      "cyclomatic": 39,
+      "cyclomatic": 53,
       "symbolId": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function"
     }
   ],
-  "contentHash": "96e7925ee6345ec738dc20ab55d58aebfd59eb9bc3a866c91d5d812fe6b3126d",
+  "contentHash": "37846a77bcc478e179d05de3fdb325b953e0a4122408759a0e12090f1ec13f7a",
   "edges": [
     {
       "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
@@ -51,27 +67,12 @@
     {
       "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
       "kind": "calls",
-      "to": "src/utils/frameworkRegistry.ts::getFirstPhase::function"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "calls",
-      "to": "src/utils/frameworkRegistry.ts::getPhaseConfig::function"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "calls",
       "to": "src/utils/projectFactory.ts::makeProject::function"
     },
     {
       "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
       "kind": "calls",
-      "to": "src/utils/frameworkRegistry.ts::getFirstPhase::function"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "calls",
-      "to": "src/utils/frameworkRegistry.ts::getFirstPhase::function"
+      "to": "src/utils/projectFactory.ts::calcHealth::function"
     },
     {
       "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
@@ -101,21 +102,6 @@
     {
       "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
       "kind": "uses",
-      "to": "src/utils/frameworkRegistry.ts::TEMPLATE_TO_FRAMEWORK::variable"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "uses",
-      "to": "src/utils/frameworkRegistry.ts::getFirstPhase::function"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "uses",
-      "to": "src/utils/frameworkRegistry.ts::getPhaseConfig::function"
-    },
-    {
-      "from": "src/hooks/useProjectLifecycle.js::useProjectLifecycle::function",
-      "kind": "uses",
       "to": "src/utils/projectFactory.ts::makeProject::function"
     },
     {
@@ -126,6 +112,36 @@
   ],
   "file": "src/hooks/useProjectLifecycle.js",
   "intent": [
+    {
+      "date": "2026-05-02T03:20:09+08:00",
+      "hash": "ed3f2123bce8449c42b9f058abbaf364535d5a62",
+      "kind": "commit",
+      "message": "U1-05-04: B1 remainder (Files, Import) + B3 Staging — atomicity, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:27:18+08:00",
+      "hash": "0450af1f62704d8516eedacb713c2c3636eecb40",
+      "kind": "commit",
+      "message": "U1-05-02: Project update — atomic transaction, REL sync, UI rollback"
+    },
+    {
+      "date": "2026-05-02T02:20:40+08:00",
+      "hash": "5fc7b73f93c261420bbfc96ce2416eb38cebc799",
+      "kind": "commit",
+      "message": "U1-05-01: Project creation fixes — transaction, REL status/domain, UI rollback"
+    },
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -145,11 +161,11 @@
       "message": "refactor: complete P2-P3 architecture audit tasks"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 303,
-      "endOffset": 8894,
+      "endLine": 386,
+      "endOffset": 11205,
       "kind": "function",
       "name": "useProjectLifecycle",
       "startLine": 15,

@@ -1,0 +1,71 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function"
+    }
+  ],
+  "contentHash": "473d4aa5c03a93814f905dde6cd99147f010c26363ec94c1f183ce8628ffec73",
+  "edges": [
+    {
+      "from": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function",
+      "kind": "imports",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function",
+      "kind": "uses",
+      "to": "src/components/WidgetContainer.tsx::WidgetContainer::class"
+    },
+    {
+      "from": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/widgets/QuickActionsWidget.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T09:23:45+08:00",
+      "hash": "cbc0eb73ccf5814868a79fd0bdddf0fdce8cd2b5",
+      "kind": "commit",
+      "message": "feat(U1-01): align QuickActions with plan — New Task, Quick Dump, Run Workflow, New Idea, New Project"
+    },
+    {
+      "date": "2026-04-25T08:53:00+08:00",
+      "hash": "689c0b63ee63ea6e74482af70b4c2d1180517d96",
+      "kind": "commit",
+      "message": "fix: add missing WidgetContainer import, remove unused S import"
+    },
+    {
+      "date": "2026-04-25T08:33:54+08:00",
+      "hash": "5d0a6e6117681894c52502c4282b9f464b01baba",
+      "kind": "commit",
+      "message": "fix: correct utils/constants import path in widget files"
+    },
+    {
+      "date": "2026-04-25T07:35:59+08:00",
+      "hash": "60744ec0534e98311d8eecef432ad1e88b91a66e",
+      "kind": "commit",
+      "message": "feat(U1-01): Dashboard widgets - Notification, Todo, Quick Actions"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 57,
+      "endOffset": 1929,
+      "kind": "function",
+      "name": "QuickActionsWidget",
+      "startLine": 11,
+      "startOffset": 499,
+      "symbolId": "src/components/widgets/QuickActionsWidget.jsx::QuickActionsWidget::function"
+    }
+  ]
+}

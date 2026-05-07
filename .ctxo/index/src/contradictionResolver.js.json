@@ -1,0 +1,71 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 11,
+      "symbolId": "src/contradictionResolver.js::ContradictionResolver.detectContradictions::method"
+    },
+    {
+      "cyclomatic": 32,
+      "symbolId": "src/contradictionResolver.js::ContradictionResolver.checkPair::method"
+    }
+  ],
+  "contentHash": "de496663920f1125acdb952fc7585748480dec5dccb7d63162f6a183bc824a41",
+  "edges": [
+    {
+      "from": "src/contradictionResolver.js::ContradictionResolver.detectContradictions::method",
+      "kind": "calls",
+      "to": "src/contradictionResolver.js::ContradictionResolver.checkPair::method"
+    },
+    {
+      "from": "src/contradictionResolver.js::ContradictionResolver.detectContradictions::method",
+      "kind": "calls",
+      "to": "src/contradictionResolver.js::ContradictionResolver.checkPair::method"
+    }
+  ],
+  "file": "src/contradictionResolver.js",
+  "intent": [
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 175,
+      "endOffset": 5374,
+      "kind": "class",
+      "name": "ContradictionResolver",
+      "startLine": 2,
+      "startOffset": 68,
+      "symbolId": "src/contradictionResolver.js::ContradictionResolver::class"
+    },
+    {
+      "endLine": 53,
+      "endOffset": 1911,
+      "kind": "method",
+      "name": "ContradictionResolver.detectContradictions",
+      "startLine": 10,
+      "startOffset": 440,
+      "symbolId": "src/contradictionResolver.js::ContradictionResolver.detectContradictions::method"
+    },
+    {
+      "endLine": 174,
+      "endOffset": 5372,
+      "kind": "method",
+      "name": "ContradictionResolver.checkPair",
+      "startLine": 61,
+      "startOffset": 2086,
+      "symbolId": "src/contradictionResolver.js::ContradictionResolver.checkPair::method"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 4,
+      "symbolId": ".kilo/plans/project-factory-update.js::makeDefaultFiles::function"
+    },
+    {
+      "cyclomatic": 8,
+      "symbolId": ".kilo/plans/project-factory-update.js::makeProject::function"
+    }
+  ],
+  "contentHash": "13995491d2689f8a01ad851e89f97afdfd7cecd119ce307c84d11369567ea27d",
+  "edges": [
+    {
+      "from": ".kilo/plans/project-factory-update.js::makeProject::function",
+      "kind": "calls",
+      "to": ".kilo/plans/project-factory-update.js::makeDefaultFiles::function"
+    }
+  ],
+  "file": ".kilo/plans/project-factory-update.js",
+  "intent": [
+    {
+      "date": "2026-04-29T01:45:33+01:00",
+      "hash": "b5dfb8f03bf57925da9f150b0093adc914d7e7f1",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": [
+    {
+      "endLine": 34,
+      "endOffset": 1207,
+      "kind": "function",
+      "name": "makeDefaultFiles",
+      "startLine": 11,
+      "startOffset": 431,
+      "symbolId": ".kilo/plans/project-factory-update.js::makeDefaultFiles::function"
+    },
+    {
+      "endLine": 55,
+      "endOffset": 2012,
+      "kind": "function",
+      "name": "makeProject",
+      "startLine": 36,
+      "startOffset": 1209,
+      "symbolId": ".kilo/plans/project-factory-update.js::makeProject::function"
+    }
+  ]
+}

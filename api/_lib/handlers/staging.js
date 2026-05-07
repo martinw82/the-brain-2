@@ -37,48 +37,60 @@ export default async function handleStaging(
       } = req.body || {};
       if (!name) return err(res, 'name required');
       const newId = id || crypto.randomUUID();
-      await db.execute(
-        'INSERT INTO staging (id, user_id, project_id, name, tag, status, notes, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-          newId,
-          userId,
-          pid || null, // allow null project_id
-          name,
-          tag || 'IDEA_',
-          status || 'in-review',
-          notes || '',
-          added || new Date().toISOString().slice(0, 7),
-        ]
-      );
 
-      // ── REL SHADOW COPY ───────────────────────────────────────
-      const relUri = `brain://staging/${newId}`;
-      await db.execute(
-        `INSERT INTO rel_entities 
-         (uri, name, type, domain, status, status_detail, l0_raw, metadata) 
-         VALUES (?, ?, 'Staging', 'intake', 'complete', 'pending_synthesis', ?, ?)
-         ON DUPLICATE KEY UPDATE l0_raw = VALUES(l0_raw), updated_at = NOW()`,
-        [
-          relUri,
-          name,
-          notes || '',
-          JSON.stringify({
-            project_id: pid,
-            tag: tag || 'IDEA_',
-            status: status || 'in-review',
-            folder_path: null,
-            source: 'staging-ui',
-          }),
-        ]
-      );
-      // Link to project
-      const projectUri = `project:${pid}`;
-      await db.execute(
-        `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
-         VALUES (?, ?, 'part_of')
-         ON DUPLICATE KEY UPDATE relation_type = 'part_of'`,
-        [relUri, projectUri]
-      );
+      await db.execute('BEGIN');
+      try {
+        // Insert staging row
+        await db.execute(
+          'INSERT INTO staging (id, user_id, project_id, name, tag, status, notes, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            newId,
+            userId,
+            pid || null, // allow null project_id
+            name,
+            tag || 'IDEA_',
+            status || 'in-review',
+            notes || '',
+            added || new Date().toISOString().slice(0, 7),
+          ]
+        );
+
+        // ── REL SHADOW COPY ───────────────────────────────────────
+        const relUri = `brain://staging/${newId}`;
+        await db.execute(
+          `INSERT INTO rel_entities 
+           (uri, name, type, domain, status, status_detail, l0_raw, metadata) 
+           VALUES (?, ?, 'Staging', 'intake', 'complete', 'pending_synthesis', ?, ?)
+           ON DUPLICATE KEY UPDATE l0_raw = VALUES(l0_raw), updated_at = NOW()`,
+          [
+            relUri,
+            name,
+            notes || '',
+            JSON.stringify({
+              project_id: pid,
+              tag: tag || 'IDEA_',
+              status: status || 'in-review',
+              folder_path: null,
+              source: 'staging-ui',
+            }),
+          ]
+        );
+        // Link to project if provided
+        if (pid) {
+          const projectUri = `project:${pid}`;
+          await db.execute(
+            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+             VALUES (?, ?, 'part_of')
+             ON DUPLICATE KEY UPDATE relation_type = 'part_of'`,
+            [relUri, projectUri]
+          );
+        }
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        return err(res, 'Staging creation failed: ' + e.message);
+      }
 
       return ok(res, { success: true, id: newId }, 201);
     }
@@ -117,55 +129,64 @@ export default async function handleStaging(
             [stagingItem.project_id, `staging/${stagingItem.name}`]
           );
 
-          if (stagingFileRows.length > 0) {
-            const stagingFile = stagingFileRows[0];
+          // Begin atomic transaction
+          await db.execute('BEGIN');
+          try {
+            // Move file: insert into project target, delete from staging
+            if (stagingFileRows.length > 0) {
+              const stagingFile = stagingFileRows[0];
+              await db.execute(
+                'INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?)',
+                [stagingItem.project_id, userId, finalPath, stagingFile.content]
+              );
+              await db.execute(
+                'DELETE FROM project_files WHERE project_id = ? AND path = ?',
+                [stagingItem.project_id, `staging/${stagingItem.name}`]
+              );
+            }
+
+            const filedAt = new Date().toISOString();
             await db.execute(
-              'INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?)',
-              [stagingItem.project_id, userId, finalPath, stagingFile.content]
+              'UPDATE staging SET folder_path = ?, filed_at = ? WHERE id = ? AND user_id = ?',
+              [finalPath, filedAt, resourceId, userId]
             );
+
+            // Create/update REL entity for the file
+            const filePath = finalPath.replace(/^\//, '');
+            await ensureFileEntity(db, {
+              projectId: stagingItem.project_id,
+              filePath: filePath,
+              type: 'file',
+              metadata: {
+                staging_id: resourceId,
+                filed_at: filedAt,
+                original_name: stagingItem.name,
+              },
+            });
+
+            // Update staging REL entity
+            const relUri = `staging:${resourceId}`;
             await db.execute(
-              'DELETE FROM project_files WHERE project_id = ? AND path = ?',
-              [stagingItem.project_id, `staging/${stagingItem.name}`]
+              `UPDATE rel_entities 
+               SET status_detail = 'pending_synthesis', 
+                   metadata = JSON_SET(metadata, '$.folder_path', ?, '$.filed_at', ?)
+               WHERE uri = ?`,
+              [finalPath, filedAt, relUri]
             );
+
+            // Auto-categorize content (may create note entity and links)
+            await autoCategorizeStagingContent(
+              db,
+              stagingItem,
+              stagingFileRows[0],
+              relUri
+            );
+
+            await db.execute('COMMIT');
+          } catch (e) {
+            await db.execute('ROLLBACK');
+            throw e;
           }
-
-          const filedAt = new Date().toISOString();
-          await db.execute(
-            'UPDATE staging SET folder_path = ?, filed_at = ? WHERE id = ? AND user_id = ?',
-            [finalPath, filedAt, resourceId, userId]
-          );
-
-          // Create REL entity for the moved file
-          // Strip leading slash if present
-          const filePath = finalPath.replace(/^\//, '');
-          await ensureFileEntity(db, {
-            projectId: stagingItem.project_id,
-            filePath: filePath,
-            type: 'file',
-            metadata: {
-              staging_id: resourceId,
-              filed_at: filedAt,
-              original_name: stagingItem.name,
-            },
-          });
-
-          // ── REL UPDATE + MARK FOR SYNTHESIS ───────────────────────
-          const relUri = `staging:${resourceId}`;
-          await db.execute(
-            `UPDATE rel_entities 
-             SET status_detail = 'pending_synthesis', 
-                 metadata = JSON_SET(metadata, '$.folder_path', ?, '$.filed_at', ?)
-             WHERE uri = ?`,
-            [finalPath, filedAt, relUri]
-          );
-
-          // ── AUTO-CATEGORIZE STAGING CONTENT ─────────────────────
-          await autoCategorizeStagingContent(
-            db,
-            stagingItem,
-            stagingFileRows[0],
-            relUri
-          );
 
           return ok(res, {
             success: true,
@@ -193,19 +214,68 @@ export default async function handleStaging(
         values.push(project_id);
       }
       if (fields.length) {
-        values.push(resourceId, userId);
-        await db.execute(
-          `UPDATE staging SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
-          values
-        );
+        await db.execute('BEGIN');
+        try {
+          values.push(resourceId, userId);
+          await db.execute(
+            `UPDATE staging SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
+            values
+          );
+
+          // Sync to REL shadow entity
+          const relUri = `brain://staging/${resourceId}`;
+          const relUpdates = [];
+          const relValues = [];
+          if (status !== undefined) {
+            relUpdates.push(
+              'metadata = JSON_SET(COALESCE(metadata, "{}"), "$.status", ?)'
+            );
+            relValues.push(status);
+          }
+          if (project_id !== undefined) {
+            relUpdates.push(
+              'metadata = JSON_SET(COALESCE(metadata, "{}"), "$.project_id", ?)'
+            );
+            relValues.push(project_id || null);
+          }
+          if (notes !== undefined) {
+            relUpdates.push('l0_raw = ?');
+            relValues.push(notes || '');
+          }
+          if (relUpdates.length) {
+            await db.execute(
+              `UPDATE rel_entities SET ${relUpdates.join(', ')} WHERE uri = ?`,
+              [...relValues, relUri]
+            );
+          }
+
+          await db.execute('COMMIT');
+        } catch (e) {
+          await db.execute('ROLLBACK');
+          return err(res, 'Staging update failed: ' + e.message);
+        }
       }
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      await db.execute('DELETE FROM staging WHERE id = ? AND user_id = ?', [
-        resourceId,
-        userId,
-      ]);
+      await db.execute('BEGIN');
+      try {
+        await db.execute('DELETE FROM staging WHERE id = ? AND user_id = ?', [
+          resourceId,
+          userId,
+        ]);
+        const relUri = `staging:${resourceId}`;
+        await db.execute(
+          'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
+          [relUri, relUri]
+        );
+        await db.execute('DELETE FROM rel_entity_tags WHERE uri = ?', [relUri]);
+        await db.execute('DELETE FROM rel_entities WHERE uri = ?', [relUri]);
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
+      }
       return ok(res, { success: true });
     }
   }
@@ -231,23 +301,24 @@ export default async function handleStaging(
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
 
-      // Insert into ideas table (content may be null)
-      await db.execute(
-        'INSERT INTO ideas (id, user_id, project_id, title, content, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-          newId,
-          userId,
-          project_id || null,
-          title,
-          content || null,
-          score || 5,
-          JSON.stringify(tags || []),
-          added || new Date().toISOString().slice(0, 7),
-        ]
-      );
-
-      // ── SYNC TO REL ───────────────────────────────────────────
+      await db.execute('BEGIN');
       try {
+        // Insert into ideas table (content may be null)
+        await db.execute(
+          'INSERT INTO ideas (id, user_id, project_id, title, content, score, tags, added) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            newId,
+            userId,
+            project_id || null,
+            title,
+            content || null,
+            score || 5,
+            JSON.stringify(tags || []),
+            added || new Date().toISOString().slice(0, 7),
+          ]
+        );
+
+        // ── SYNC TO REL ───────────────────────────────────────────
         const ideaUri = `brain://idea/${newId}`;
 
         // Insert REL entity
@@ -280,9 +351,11 @@ export default async function handleStaging(
             );
           }
         }
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea sync failed:', e.message);
-        // Do not fail the request — best effort
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea creation failed: ' + e.message);
       }
 
       return ok(res, { success: true, id: newId }, 201);
@@ -315,14 +388,15 @@ export default async function handleStaging(
 
       if (updates.length === 0) return err(res, 'No fields to update');
 
-      values.push(resourceId, userId);
-      await db.execute(
-        `UPDATE ideas SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
-        values
-      );
-
-      // ── UPDATE REL ENTITY ────────────────────────────────────
+      await db.execute('BEGIN');
       try {
+        values.push(resourceId, userId);
+        await db.execute(
+          `UPDATE ideas SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`,
+          values
+        );
+
+        // ── UPDATE REL ENTITY ────────────────────────────────────
         const relUri = `brain://idea/${resourceId}`;
         const relUpdates = [];
         const relValues = [];
@@ -379,21 +453,25 @@ export default async function handleStaging(
             }
           }
         }
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea update sync failed:', e.message);
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea update failed: ' + e.message);
       }
 
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      // Delete from ideas
-      await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
-        resourceId,
-        userId,
-      ]);
-
-      // Clean up REL entity and its links/tags
+      await db.execute('BEGIN');
       try {
+        // Delete from ideas
+        await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
+          resourceId,
+          userId,
+        ]);
+
+        // Clean up REL entity and its links/tags
         const ideaUri = `brain://idea/${resourceId}`;
         await db.execute(
           'DELETE FROM rel_entity_links WHERE source_uri = ? OR target_uri = ?',
@@ -401,8 +479,11 @@ export default async function handleStaging(
         );
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [ideaUri]);
         // tags cascade via FK
+
+        await db.execute('COMMIT');
       } catch (e) {
-        console.error('[REL] Idea delete cleanup failed:', e.message);
+        await db.execute('ROLLBACK');
+        return err(res, 'Idea delete failed: ' + e.message);
       }
 
       return ok(res, { success: true });

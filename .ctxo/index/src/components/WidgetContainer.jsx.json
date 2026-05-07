@@ -1,0 +1,81 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 14,
+      "symbolId": "src/components/WidgetContainer.jsx::WidgetContainer::function"
+    }
+  ],
+  "contentHash": "b4dfff8cb0b2289ad3b16095c5c95220b3a538d86e8063a059a251c0bf7670e2",
+  "edges": [
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "imports",
+      "to": "src/components/WidgetDragHandle.tsx::WidgetDragHandle::class"
+    },
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "uses",
+      "to": "src/components/WidgetDragHandle.tsx::WidgetDragHandle::class"
+    },
+    {
+      "from": "src/components/WidgetContainer.jsx::WidgetContainer::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/WidgetContainer.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T09:34:26+08:00",
+      "hash": "f3e5c061c35706060e14703c2850f1c7cf3b5e51",
+      "kind": "commit",
+      "message": "[U1-02] Alignment to Anchor+Contract: yes — Implement widget registry, drag-drop reordering, and settings panel"
+    },
+    {
+      "date": "2026-04-25T08:41:31+08:00",
+      "hash": "8828aa12cf585146b72420ea75fc1a118efb2d3f",
+      "kind": "commit",
+      "message": "fix: WidgetContainer constants import path (../ not ../../)"
+    },
+    {
+      "date": "2026-04-25T08:33:54+08:00",
+      "hash": "5d0a6e6117681894c52502c4282b9f464b01baba",
+      "kind": "commit",
+      "message": "fix: correct utils/constants import path in widget files"
+    },
+    {
+      "date": "2026-04-25T07:35:59+08:00",
+      "hash": "60744ec0534e98311d8eecef432ad1e88b91a66e",
+      "kind": "commit",
+      "message": "feat(U1-01): Dashboard widgets - Notification, Todo, Quick Actions"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 142,
+      "endOffset": 4018,
+      "kind": "function",
+      "name": "WidgetContainer",
+      "startLine": 18,
+      "startOffset": 762,
+      "symbolId": "src/components/WidgetContainer.jsx::WidgetContainer::function"
+    }
+  ]
+}

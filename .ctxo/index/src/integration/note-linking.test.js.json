@@ -1,0 +1,29 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "aacf9ed9b9122b4eeb6d3c76a9280309d7ccfa6cdea5566af785200522e52479",
+  "edges": [
+    {
+      "from": "src/integration/note-linking.test.js::note-linking.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::notes::function"
+    }
+  ],
+  "file": "src/integration/note-linking.test.js",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T07:42:36+08:00",
+      "hash": "4a5de176ade64d60a7a12472d4fa4dddd07e9fda",
+      "kind": "commit",
+      "message": "test(S1-04-T3): add unit and integration tests for auto-linking"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": []
+}

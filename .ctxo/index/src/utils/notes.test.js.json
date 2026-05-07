@@ -1,0 +1,45 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "459d6b0caf591fd22a7ffd7fa96aa52116af003763b8c0ff9cfc1f4fc2162a2c",
+  "edges": [
+    {
+      "from": "src/utils/notes.test.js::notes.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::notes::function"
+    },
+    {
+      "from": "src/utils/notes.test.js::notes.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::extractDump::function"
+    },
+    {
+      "from": "src/utils/notes.test.js::notes.test::variable",
+      "kind": "imports",
+      "to": "src/api.ts::linkNotes::function"
+    }
+  ],
+  "file": "src/utils/notes.test.js",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T07:42:36+08:00",
+      "hash": "4a5de176ade64d60a7a12472d4fa4dddd07e9fda",
+      "kind": "commit",
+      "message": "test(S1-04-T3): add unit and integration tests for auto-linking"
+    },
+    {
+      "date": "2026-04-22T07:06:21+08:00",
+      "hash": "120159ac1fd92b3301ddd99a61cc66ba937c4e06",
+      "kind": "commit",
+      "message": "feat(s1-01): implement Hybrid Dump Parser with TDD"
+    }
+  ],
+  "lastModified": 1777768875,
+  "symbols": []
+}

@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "58d4decf8c9238568b1ea1e81c3f0587458bbb46cddac96f50f33aae232c4939",
+  "edges": [],
+  "file": "ARCHIVE/.planning/phases/S2-smart-dump-reconciliation/debug-parse-error.js",
+  "intent": [
+    {
+      "date": "2026-05-03T08:40:30+08:00",
+      "hash": "9c73a2f0de175a24e29bfae997b8c8602969f3b4",
+      "kind": "commit",
+      "message": "X1-17: update DEVELOPMENT_DISCIPLINE.md to reference REF_DOCS"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": []
+}

@@ -6,7 +6,7 @@
       "symbolId": "src/App.jsx::App::function"
     }
   ],
-  "contentHash": "6ec37920f6d14a2798b71a314a0b95d9a2157ff6e27e680b9daf0f690a16243a",
+  "contentHash": "9e7bfba91c12c490dbbd824563a48fd054fdec90243742481284fb1d75467733",
   "edges": [
     {
       "from": "src/App.jsx::App::function",
@@ -157,6 +157,18 @@
   "file": "src/App.jsx",
   "intent": [
     {
+      "date": "2026-04-29T06:36:25+08:00",
+      "hash": "9307ab930702bb8892119e1182ecde9c3dbafe0c",
+      "kind": "commit",
+      "message": "chore: finalize S2-07 admin tooling and reliability fixes"
+    },
+    {
+      "date": "2026-04-25T06:12:40+08:00",
+      "hash": "969a9acfb65e45ee3379a82a6814ef42e364cdb8",
+      "kind": "commit",
+      "message": "feat(tags): Phase 10 - standardize REL URIs to brain://, add migration, refactor to REL-only"
+    },
+    {
       "date": "2026-03-28T13:01:24+00:00",
       "hash": "ae3265f3fdaa40f83c31735795b1863287a95189",
       "kind": "commit",
@@ -223,11 +235,11 @@
       "message": "Add files via upload"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768871,
   "symbols": [
     {
-      "endLine": 193,
-      "endOffset": 5924,
+      "endLine": 201,
+      "endOffset": 6261,
       "kind": "function",
       "name": "App",
       "startLine": 24,

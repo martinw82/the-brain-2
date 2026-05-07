@@ -14,10 +14,16 @@
       "symbolId": "api/_lib/storage/index.js::isStorageConfigured::function"
     }
   ],
-  "contentHash": "5d1630125919593385f2dcc3f3bdf2f02c4bdfeb3e06532ab2dbdab5295cf376",
+  "contentHash": "a006a324d63c1d6830c06a43b5bdbe514492cd1a25b0f4cb96f255587b43b2ab",
   "edges": [],
   "file": "api/_lib/storage/index.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-28T13:50:09+00:00",
       "hash": "c422182869e7671e7a9a1cb4b01d2168ff2c35a5",
@@ -25,33 +31,33 @@
       "message": "feat: complete Phase 1B - video upload and UI integration"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
-      "endLine": 61,
-      "endOffset": 1865,
+      "endLine": 66,
+      "endOffset": 1864,
       "kind": "function",
       "name": "generatePresignedUrl",
       "startLine": 16,
-      "startOffset": 490,
+      "startOffset": 488,
       "symbolId": "api/_lib/storage/index.js::generatePresignedUrl::function"
     },
     {
-      "endLine": 70,
-      "endOffset": 2166,
+      "endLine": 75,
+      "endOffset": 2165,
       "kind": "function",
       "name": "generateArtifactKey",
-      "startLine": 66,
-      "startOffset": 1916,
+      "startLine": 71,
+      "startOffset": 1915,
       "symbolId": "api/_lib/storage/index.js::generateArtifactKey::function"
     },
     {
-      "endLine": 81,
-      "endOffset": 2375,
+      "endLine": 86,
+      "endOffset": 2374,
       "kind": "function",
       "name": "isStorageConfigured",
-      "startLine": 75,
-      "startOffset": 2210,
+      "startLine": 80,
+      "startOffset": 2209,
       "symbolId": "api/_lib/storage/index.js::isStorageConfigured::function"
     }
   ]

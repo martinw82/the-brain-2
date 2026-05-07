@@ -6,7 +6,7 @@
       "symbolId": "api/worker.js::handler::function"
     }
   ],
-  "contentHash": "a51a4a0f2e8b38f93d15cfe519cd953e63321f63a49c6af87540d4a4362524b8",
+  "contentHash": "7ad52a19f95db2007de75534730740b5fb6a18b5f8c8ee1e233a04d47efcf4cb",
   "edges": [
     {
       "from": "api/worker.js::handler::function",
@@ -101,6 +101,12 @@
   ],
   "file": "api/worker.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-04-05T22:37:38+01:00",
       "hash": "a15a5d6bb18fdb97afc2cdb7764fd525b0353373",
@@ -216,15 +222,15 @@
       "message": "feat: add Spine Desktop Worker system (Phase 1A)"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768866,
   "symbols": [
     {
-      "endLine": 243,
-      "endOffset": 7758,
+      "endLine": 247,
+      "endOffset": 7781,
       "kind": "function",
       "name": "handler",
-      "startLine": 195,
-      "startOffset": 6202,
+      "startLine": 196,
+      "startOffset": 6194,
       "symbolId": "api/worker.js::handler::function"
     }
   ]

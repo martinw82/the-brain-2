@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "ef3d07d983504f79697c60e09b1d9f7035a68de18d00b4f684037459ac10fa6b",
+  "edges": [],
+  "file": "scripts/check-workflows.js",
+  "intent": [
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

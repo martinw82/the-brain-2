@@ -2,11 +2,11 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 40,
+      "cyclomatic": 26,
       "symbolId": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function"
     }
   ],
-  "contentHash": "792b4deede4946a996a81f2cad80e7a26d3db2464929bf6b3629eb8f108846a6",
+  "contentHash": "cad634ad6e09e641f46d00eafaf4cb88672be9f547dcd026466473ab6bf56488",
   "edges": [
     {
       "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
@@ -41,22 +41,12 @@
     {
       "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
       "kind": "calls",
-      "to": "src/utils/projectFactory.ts::makeManifest::function"
-    },
-    {
-      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
-      "kind": "calls",
       "to": "src/utils/projectFactory.ts::makeProject::function"
     },
     {
       "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
       "kind": "uses",
       "to": "src/api.ts::projects::function"
-    },
-    {
-      "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
-      "kind": "uses",
-      "to": "src/utils/projectFactory.ts::makeManifest::function"
     },
     {
       "from": "src/hooks/useProjectBootstrap.js::useProjectBootstrap::function",
@@ -71,6 +61,18 @@
   ],
   "file": "src/hooks/useProjectBootstrap.js",
   "intent": [
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -90,11 +92,11 @@
       "message": "refactor: complete P2-P3 architecture audit tasks"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 236,
-      "endOffset": 8281,
+      "endLine": 181,
+      "endOffset": 4836,
       "kind": "function",
       "name": "useProjectBootstrap",
       "startLine": 11,

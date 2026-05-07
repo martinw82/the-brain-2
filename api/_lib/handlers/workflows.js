@@ -181,27 +181,34 @@ export default async function handleWorkflows(
         })
       );
 
-      // 04-01: Load edges for each template (D-03: load edges with workflow)
-      for (const template of parsedTemplates) {
-        try {
-          const [edges] = await db.execute(
-            `SELECT from_step_index, to_step_index, condition, edge_type 
-             FROM workflow_edges WHERE workflow_template_id = ?`,
-            [template.id]
-          );
-          if (edges.length > 0) {
-            template.edges = edges.map((e) => ({
-              from_step_index: e.from_step_index,
-              to_step_index: e.to_step_index,
-              condition: safeJson(e.condition, null),
-              edge_type: e.edge_type,
-            }));
-          }
-        } catch (edgeErr) {
-          // workflow_edges table might not exist yet - skip edges
-          console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
-        }
-      }
+       // 04-01: Load edges for all templates in one batch (D-03: batch fetch)
+       try {
+         const templateIds = parsedTemplates.map(t => t.id);
+         const [allEdges] = await db.execute(
+           `SELECT * FROM workflow_edges WHERE workflow_template_id IN (?)`,
+           [templateIds]
+         );
+         // Group edges by template_id
+         const edgesByTemplate = allEdges.reduce((acc, e) => {
+           (acc[e.workflow_template_id] = acc[e.workflow_template_id] || []).push(e);
+           return acc;
+         }, {});
+         // Attach to each template
+         for (const template of parsedTemplates) {
+           const edges = edgesByTemplate[template.id] || [];
+           if (edges.length > 0) {
+             template.edges = edges.map((e) => ({
+               from_step_index: e.from_step_index,
+               to_step_index: e.to_step_index,
+               condition: safeJson(e.condition, null),
+               edge_type: e.edge_type,
+             }));
+           }
+         }
+       } catch (edgeErr) {
+         // workflow_edges table might not exist yet - skip edges
+         console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
+       }
       console.log(
         `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
         JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
@@ -266,29 +273,30 @@ export default async function handleWorkflows(
         'inputs'
       );
 
-      // 04-01: Insert workflow edges (D-03: separate edge table)
-      if (edges && Array.isArray(edges) && edges.length > 0) {
-        // Clear existing edges for this template (upsert behavior)
-        await db.execute(
-          'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
-          [wfId]
-        );
+       // 04-01: Insert workflow edges in batch (D-03: batch insert)
+       if (edges && Array.isArray(edges) && edges.length > 0) {
+         // Clear existing edges for this template (upsert behavior)
+         await db.execute(
+           'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
+           [wfId]
+         );
 
-        for (const edge of edges) {
-          await db.execute(
-            `INSERT INTO workflow_edges 
-             (workflow_template_id, from_step_index, to_step_index, condition, edge_type)
-             VALUES (?, ?, ?, ?, ?)`,
-            [
-              wfId,
-              edge.from_step_index,
-              edge.to_step_index,
-              edge.condition ? JSON.stringify(edge.condition) : null,
-              edge.edge_type || 'sequential',
-            ]
-          );
-        }
-      }
+         // Batch insert all edges in one query
+         const values = edges.flatMap((edge) => [
+           wfId,
+           edge.from_step_index,
+           edge.to_step_index,
+           edge.condition ? JSON.stringify(edge.condition) : null,
+           edge.edge_type || 'sequential',
+         ]);
+         const placeholders = edges.map(() => '(?, ?, ?, ?, ?)').join(',');
+         await db.execute(
+           `INSERT INTO workflow_edges 
+            (workflow_template_id, from_step_index, to_step_index, condition, edge_type)
+            VALUES ${placeholders}`,
+           values
+         );
+       }
 
       // 05-02: Create version record on save
       try {
@@ -1137,23 +1145,7 @@ export default async function handleWorkflows(
         return err(res, 'step_index required for reset-step');
       }
 
-      // Reset the step: clear pause_type, reset retry_count, clear last_error
-      // For workflow_steps table
-      try {
-        await db.execute(
-          `UPDATE workflow_steps 
-           SET retry_count = 0, last_error = NULL, retry_status = NULL 
-           WHERE workflow_instance_id = ? AND step_index = ?`,
-          [id, parseInt(step_index, 10)]
-        );
-      } catch (stepErr) {
-        console.warn(
-          '[WorkflowAPI] workflow_steps table update skipped:',
-          stepErr.message
-        );
-      }
-
-      // For workflow_instances: clear pause_type for this workflow
+      // Reset step: clear pause_type and reset status
       try {
         await db.execute(
           `UPDATE workflow_instances 
@@ -1188,22 +1180,7 @@ export default async function handleWorkflows(
         return err(res, 'Instance not found', 404);
       }
 
-      // Reset all steps: clear retry counts and errors
-      try {
-        await db.execute(
-          `UPDATE workflow_steps 
-           SET retry_count = 0, last_error = NULL, retry_status = NULL 
-           WHERE workflow_instance_id = ?`,
-          [id]
-        );
-      } catch (stepErr) {
-        console.warn(
-          '[WorkflowAPI] workflow_steps table update skipped:',
-          stepErr.message
-        );
-      }
-
-      // Reset workflow instance: clear pause_type, reset status
+      // Reset entire workflow: clear pause state and reset progress
       try {
         await db.execute(
           `UPDATE workflow_instances 

@@ -1,0 +1,64 @@
+{
+  "antiPatterns": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
+  "complexity": [
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/components/BulkActionBar.jsx::BulkActionBar::function"
+    }
+  ],
+  "contentHash": "aa355e3ccd726b3ac10280ad65d805177c5b2f6dbde68ad1831857744960cb8c",
+  "edges": [
+    {
+      "from": "src/components/BulkActionBar.jsx::BulkActionBar::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/BulkActionBar.jsx::BulkActionBar::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/BulkActionBar.jsx::BulkActionBar::function",
+      "kind": "imports",
+      "to": "src/components/UI/SmallComponents.tsx::TagPill::class"
+    },
+    {
+      "from": "src/components/BulkActionBar.jsx::BulkActionBar::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/BulkActionBar.jsx::BulkActionBar::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/BulkActionBar.jsx",
+  "intent": [
+    {
+      "date": "2026-04-26T00:31:29+08:00",
+      "hash": "363cdc67a8c6ac4b79b7784c5fbb90e412f1f1d9",
+      "kind": "commit",
+      "message": "[U1-04-07] Alignment to Anchor+Contract: yes — Implement bulk tag/link operations with undo support across staging, ideas, and tasks panels"
+    }
+  ],
+  "lastModified": 1777768871,
+  "symbols": [
+    {
+      "endLine": 104,
+      "endOffset": 2632,
+      "kind": "function",
+      "name": "BulkActionBar",
+      "startLine": 13,
+      "startOffset": 385,
+      "symbolId": "src/components/BulkActionBar.jsx::BulkActionBar::function"
+    }
+  ]
+}

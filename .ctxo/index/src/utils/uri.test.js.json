@@ -1,66 +1,78 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "e802dab7f43335a58d5c6cf72951ea59d693a847ff4330ff54de5216384640ba",
+  "contentHash": "feba2a9e6b1c9c062d9e71370d97fc308627d49f7b9992c6a5ad5b5197d6fb49",
   "edges": [
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::parseURI::function"
+      "to": "src/uri.ts::parseURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::generateURI::function"
+      "to": "src/uri.ts::generateURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::fileURI::function"
+      "to": "src/uri.ts::fileURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::projectURI::function"
+      "to": "src/uri.ts::projectURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::taskURI::function"
+      "to": "src/uri.ts::taskURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::goalURI::function"
+      "to": "src/uri.ts::goalURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::isValidURI::function"
+      "to": "src/uri.ts::isValidURI::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::extractURIs::function"
+      "to": "src/uri.ts::extractURIs::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::uriToNavigation::function"
+      "to": "src/uri.ts::uriToNavigation::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::resolveLabel::function"
+      "to": "src/uri.ts::resolveLabel::function"
     },
     {
       "from": "src/utils/uri.test.js::uri.test::variable",
       "kind": "imports",
-      "to": "uri.ts::contentHash::function"
+      "to": "src/uri.ts::contentHash::function"
     }
   ],
   "file": "src/utils/uri.test.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
     {
       "date": "2026-03-28T11:54:59+00:00",
       "hash": "0dce87175efab3c2733399fc74ca33692f324639",
@@ -68,6 +80,6 @@
       "message": "refactor: complete architecture audit P0-P2 items"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": []
 }

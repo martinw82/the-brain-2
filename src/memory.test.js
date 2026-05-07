@@ -10,7 +10,7 @@ import {
   getMemoryContext,
   MEMORY_CATEGORIES,
   MEMORY_SOURCES,
-} from '../memory.js';
+} from './memory.js';
 
 // Mock fetch
 global.fetch = jest.fn();

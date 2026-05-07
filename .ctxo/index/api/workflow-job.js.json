@@ -6,7 +6,7 @@
       "symbolId": "api/workflow-job.js::handler::function"
     }
   ],
-  "contentHash": "5abfc964cb56463573dfc206821dc6065b9645066eb452ef54ab4f8ea02c2a6d",
+  "contentHash": "c90ece048a4263be3cde71b6bbea8188a70bede60c4b781ea988e3a389c92108",
   "edges": [
     {
       "from": "api/workflow-job.js::handler::function",
@@ -51,6 +51,12 @@
   ],
   "file": "api/workflow-job.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-04-05T23:28:55+01:00",
       "hash": "175395e6727bda78ee826d78ede968443f4dcd3b",
@@ -136,15 +142,15 @@
       "message": "feat: add Spine Desktop Worker system (Phase 1A)"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768866,
   "symbols": [
     {
-      "endLine": 213,
-      "endOffset": 6639,
+      "endLine": 239,
+      "endOffset": 6757,
       "kind": "function",
       "name": "handler",
-      "startLine": 178,
-      "startOffset": 5415,
+      "startLine": 202,
+      "startOffset": 5525,
       "symbolId": "api/workflow-job.js::handler::function"
     }
   ]

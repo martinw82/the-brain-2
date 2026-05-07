@@ -51,9 +51,13 @@ export default function App() {
       setUser(user);
 
       // Load all data with individual error handling to prevent one failure from blocking all
+      // Each API call gets a 10s timeout to avoid indefinite hangs
       const safeFetch = async (apiCall, fallback) => {
         try {
-          return await apiCall();
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Request timeout')), 10000)
+          );
+          return await Promise.race([apiCall(), timeoutPromise]);
         } catch (e) {
           console.error('Bootstrap fetch error:', e);
           // Try cache fallback for non-auth errors
@@ -147,21 +151,22 @@ export default function App() {
         style={{
           fontFamily: "'JetBrains Mono','Fira Code',monospace",
           background: '#070b14',
-          color: '#334155',
+          color: '#e2e8f0',
           minHeight: '100vh',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'column',
-          gap: 12,
+          gap: 16,
         }}
       >
-        <div style={{ fontSize: 36 }}>🧠</div>
+        <div style={{ fontSize: 64 }}>🧠</div>
         <div
           style={{
-            fontSize: 9,
+            fontSize: 16,
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
+            fontWeight: 600,
           }}
         >
           Loading...

@@ -2,12 +2,14 @@
 // Extracted from api/data.js
 
 import crypto from 'crypto';
+import { queueSync } from '../../../src/utils/tasksMdSync.js';
 
 export default async function handleTasks(
   req,
   res,
   { db, userId, ok, err, safeJson }
 ) {
+
   const { resource, id: resourceId, action } = req.query;
 
   // ── TASKS (Phase 5.4) ─────────────────────────────────────────
@@ -70,102 +72,68 @@ export default async function handleTasks(
       } = req.body || {};
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
-      await db.execute(
-        `INSERT INTO tasks (id, user_id, project_id, title, description, priority, assignee_type, assignee_id, due_date, workflow_instance_id, workflow_step_id, assigned_by, assignment_reason) 
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          newId,
-          userId,
-          pid || null,
-          title,
-          description || '',
-          priority || 'medium',
-          assignee_type || 'human',
-          assignee_id || 'user',
-          due_date || null,
-          workflow_instance_id || null,
-          workflow_step_id || null,
-          assigned_by || 'user',
-          assignment_reason || '',
-        ]
-      );
 
-      // Dual-write to REL: create Task entity in knowledge graph
-      const relUri = `task:${newId}`;
-      const metadata = {
-        source_table: 'tasks',
-        source_id: newId,
-        assignee_type,
-        assignee_id,
-        priority,
-        due_date,
-        workflow_instance_id,
-        workflow_step_id,
-      };
-      await db.execute(
-        `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, domain, l1_summary)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          relUri,
-          'Task',
-          'pending',
-          'from_ui',
-          JSON.stringify(metadata),
-          pid || 'general',
-          title.substring(0, 200),
-        ]
-      );
-
-      // AUTO-LINK TO WORKFLOW based on project domain
-      let autoLinkedWorkflow = null;
-      if (!workflow_instance_id && pid) {
-        const [wfRows] = await db.execute(
-          `SELECT id FROM workflow_templates WHERE is_system = 1 AND (project_id = ? OR project_id IS NULL OR project_id = '') ORDER BY created_at DESC LIMIT 1`,
-          [pid]
+      // Begin transaction: insert task + REL atomically
+      await db.execute('BEGIN');
+      try {
+        // Insert task row
+        await db.execute(
+          `INSERT INTO tasks (id, user_id, project_id, title, description, priority, assignee_type, assignee_id, due_date, workflow_instance_id, workflow_step_id, assigned_by, assignment_reason) 
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            newId,
+            userId,
+            pid || null,
+            title,
+            description || '',
+            priority || 'medium',
+            assignee_type || 'human',
+            assignee_id || 'user',
+            due_date || null,
+            workflow_instance_id || null,
+            workflow_step_id || null,
+            assigned_by || 'user',
+            assignment_reason || '',
+          ]
         );
-        if (wfRows.length > 0) {
-          autoLinkedWorkflow = wfRows[0].id;
-        }
+
+        // Dual-write to REL: create Task entity in knowledge graph
+        const relUri = `task:${newId}`;
+        const metadata = {
+          source_table: 'tasks',
+          source_id: newId,
+          assignee_type,
+          assignee_id,
+          priority,
+          due_date,
+          workflow_instance_id,
+          workflow_step_id,
+        };
+        await db.execute(
+          `INSERT INTO rel_entities (uri, type, status, status_detail, metadata, domain, l1_summary)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [
+            relUri,
+            'Task',
+            'pending',
+            'from_ui',
+            JSON.stringify(metadata),
+            pid || 'general',
+            title.substring(0, 200),
+          ]
+        );
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
       }
 
-      // SYNC TO TASKS.md FILE
+      // SYNC TO TASKS.md FILE (decoupled) — after commit
       try {
-        const [fileRows] = await db.execute(
-          `SELECT content FROM project_files WHERE project_id = 'the-brain-2026' AND path = 'TASKS.md' AND deleted_at IS NULL`
-        );
-        let tasksMd =
-          fileRows[0]?.content ||
-          `# TASKS - The Brain 2026
-
-> Auto-generated from REL - Do not edit manually
-
-## Active Tasks
-
-`;
-        const taskLine = `- [ ] **${title}** (${pid || 'general'})
-  - URI: ${relUri}
-  - Priority: ${priority || 'medium'}
-  - Workflow: ${autoLinkedWorkflow || 'none'}
-  - Assignee: ${assignee_type || 'human'}:${assignee_id || 'user'}
-${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
-        // Insert after "## Active Tasks" line
-        const activeSection = tasksMd.indexOf('## Active Tasks');
-        if (activeSection > -1) {
-          const insertAfter = tasksMd.indexOf('\n', activeSection + 16);
-          if (insertAfter > -1) {
-            tasksMd =
-              tasksMd.slice(0, insertAfter + 1) +
-              taskLine +
-              tasksMd.slice(insertAfter + 1);
-          }
-        }
-        await db.execute(
-          `INSERT INTO project_files (project_id, user_id, path, content) VALUES ('the-brain-2026', ?, 'TASKS.md', ?)
-           ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = CURRENT_TIMESTAMP`,
-          [userId, tasksMd]
-        );
-      } catch (fileErr) {
-        console.error('TASKS.md sync error:', fileErr.message);
+        await queueSync(db, userId);
+      } catch (syncErr) {
+        console.error('TASKS.md sync error:', syncErr.message);
       }
 
       return ok(res, { success: true, id: newId, rel_uri: relUri }, 201);
@@ -183,13 +151,32 @@ ${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
       return ok(res, { success: true, message: 'All tasks reset to pending' });
     }
     if (req.method === 'PUT' && resourceId) {
-      if (action === 'start') {
-        await db.execute(
-          'UPDATE tasks SET status = ?, started_at = NOW() WHERE id = ? AND user_id = ?',
-          ['in_progress', resourceId, userId]
-        );
-        return ok(res, { success: true });
-      }
+       if (action === 'start') {
+         await db.execute('BEGIN');
+         try {
+           await db.execute(
+             'UPDATE tasks SET status = ?, started_at = NOW() WHERE id = ? AND user_id = ?',
+             ['in_progress', resourceId, userId]
+           );
+           const relUri = `task:${resourceId}`;
+           await db.execute(
+             `UPDATE rel_entities SET status = 'in_progress', status_detail = 'started_via_ui', updated_at = NOW()
+              WHERE uri = ?`,
+             [relUri]
+           );
+           await db.execute('COMMIT');
+         } catch (e) {
+           await db.execute('ROLLBACK');
+           throw e;
+         }
+         // SYNC TO TASKS.md FILE (decoupled)
+         try {
+           await queueSync(db, userId);
+         } catch (syncErr) {
+           console.error('TASKS.md sync error:', syncErr.message);
+         }
+         return ok(res, { success: true });
+       }
       if (action === 'complete') {
         const { result_summary, output_uris } = req.body || {};
 
@@ -226,67 +213,68 @@ ${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
           [relUri, `%${resourceId}%`]
         );
 
-        // AUTO-SYNC: Update source file with completion
-        if (task.title && task.project_id) {
-          const today = new Date().toISOString().split('T')[0];
-          // Use SQL REPLACE to find and update the TODO line
-          await db.execute(
-            `UPDATE project_files SET content = REPLACE(content, ?,?), updated_at = NOW()
-             WHERE project_id = ? AND deleted_at IS NULL AND (path LIKE '%DEVLOG%' OR path LIKE '%TASKS%')`,
-            [
-              `TODO: ${task.title}`,
-              `✅ DONE ${today}: ${task.title}`,
-              task.project_id,
-            ]
-          );
-        }
+         // AUTO-SYNC: Update source file with completion
+         if (task.title && task.project_id) {
+           const today = new Date().toISOString().split('T')[0];
+           // Use SQL REPLACE to find and update the TODO line
+           await db.execute(
+             `UPDATE project_files SET content = REPLACE(content, ?,?), updated_at = NOW()
+              WHERE project_id = ? AND deleted_at IS NULL AND (path LIKE '%DEVLOG%' OR path LIKE '%TASKS%')`,
+             [
+               `TODO: ${task.title}`,
+               `✅ DONE ${today}: ${task.title}`,
+               task.project_id,
+             ]
+           );
+         }
 
-        // SYNC TO TASKS.md: Move task from Active to Completed
-        try {
-          const [fileRows] = await db.execute(
-            `SELECT content FROM project_files WHERE project_id = 'the-brain-2026' AND path = 'TASKS.md' AND deleted_at IS NULL`
-          );
-          if (fileRows[0]?.content) {
-            let tasksMd = fileRows[0].content;
-            const activeTaskPattern = new RegExp(
-              `- \\[ \\] \\*\\*${task.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\*\\*.*?(?=\n- \\[|$)`,
-              's'
-            );
-            const completedTaskLine = `- [x] **${task.title}** (${task.project_id || 'general'})`;
-            tasksMd = tasksMd.replace(activeTaskPattern, completedTaskLine);
-            // Move to completed section if not already there
-            if (!tasksMd.includes(completedTaskLine)) {
-              tasksMd = tasksMd.replace(
-                '## Completed Tasks\n',
-                `## Completed Tasks\n\n${completedTaskLine}\n`
-              );
-            }
-            await db.execute(
-              `INSERT INTO project_files (project_id, user_id, path, content) VALUES ('the-brain-2026', ?, 'TASKS.md', ?)
-               ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = CURRENT_TIMESTAMP`,
-              [userId, tasksMd]
-            );
-          }
-        } catch (fileErr) {
-          console.error('TASKS.md completion sync error:', fileErr.message);
-        }
+         // SYNC TO TASKS.md FILE (decoupled)
+         try {
+           await queueSync(db, userId);
+         } catch (syncErr) {
+           console.error('TASKS.md sync error:', syncErr.message);
+         }
 
-        return ok(res, { success: true });
+         return ok(res, { success: true });
       }
-      if (action === 'block') {
-        const { reason } = req.body || {};
-        await db.execute(
-          'UPDATE tasks SET status = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
-          ['blocked', reason || '', resourceId, userId]
-        );
-        return ok(res, { success: true });
-      }
+       if (action === 'block') {
+         const { reason } = req.body || {};
+         await db.execute('BEGIN');
+         try {
+           await db.execute(
+             'UPDATE tasks SET status = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
+             ['blocked', reason || '', resourceId, userId]
+           );
+           const relUri = `task:${resourceId}`;
+           await db.execute(
+             `UPDATE rel_entities SET status = 'blocked', status_detail = 'blocked_via_ui', updated_at = NOW() WHERE uri = ?`,
+             [relUri]
+           );
+           await db.execute('COMMIT');
+         } catch (e) {
+           await db.execute('ROLLBACK');
+           throw e;
+         }
+         return ok(res, { success: true });
+       }
       if (action === 'assign') {
         const { assignee_type: at, assignee_id: aid, reason } = req.body || {};
-        await db.execute(
-          'UPDATE tasks SET assignee_type = ?, assignee_id = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
-          [at, aid, reason || '', resourceId, userId]
-        );
+        await db.execute('BEGIN');
+        try {
+          await db.execute(
+            'UPDATE tasks SET assignee_type = ?, assignee_id = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
+            [at, aid, reason || '', resourceId, userId]
+          );
+          const relUri = `task:${resourceId}`;
+          await db.execute(
+            `UPDATE rel_entities SET metadata = JSON_SET(metadata, '$.assignee_type', ?, '$.assignee_id', ?) WHERE uri = ?`,
+            [at, aid, relUri]
+          );
+          await db.execute('COMMIT');
+        } catch (e) {
+          await db.execute('ROLLBACK');
+          throw e;
+        }
         return ok(res, { success: true });
       }
       // Regular update
@@ -297,6 +285,9 @@ ${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
         'status',
         'priority',
         'due_date',
+        'project_id',
+        'assignee_type',
+        'assignee_id',
       ];
       const fields = [],
         values = [];
@@ -306,20 +297,115 @@ ${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
           values.push(updates[key]);
         }
       }
-      if (fields.length) {
-        values.push(resourceId, userId);
-        await db.execute(
-          `UPDATE tasks SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
-          values
-        );
+
+      const relUri = `task:${resourceId}`;
+
+      // Read existing metadata before transaction
+      const relRow = await db.execute('SELECT metadata FROM rel_entities WHERE uri = ?', [relUri]);
+
+      // Begin transaction for atomic task + REL updates
+      await db.execute('BEGIN');
+      try {
+        if (fields.length) {
+          values.push(resourceId, userId);
+          await db.execute(
+            `UPDATE tasks SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`,
+            values
+          );
+        }
+
+        // Handle status change if present
+        if (updates.status !== undefined) {
+          let statusDetail = null;
+          if (updates.status === 'complete') {
+            statusDetail = 'completed_via_ui';
+          } else if (updates.status === 'in_progress') {
+            statusDetail = 'started_via_ui';
+          } else if (updates.status === 'pending') {
+            statusDetail = 'reset_via_ui';
+          } else {
+            statusDetail = 'updated_via_ui';
+          }
+          if (statusDetail) {
+            await db.execute(
+              `UPDATE rel_entities SET status = ?, status_detail = ?, updated_at = NOW() WHERE uri = ?`,
+              [updates.status, statusDetail, relUri]
+            );
+          } else {
+            await db.execute(`UPDATE rel_entities SET status = ?, updated_at = NOW() WHERE uri = ?`, [updates.status, relUri]);
+          }
+        }
+
+        // Sync metadata fields (priority, due_date, project_id, assignee info)
+        if (relRow[0].length > 0) {
+          const metadata = JSON.parse(relRow[0][0].metadata || '{}');
+          let changed = false;
+          if (updates.priority !== undefined) {
+            metadata.priority = updates.priority;
+            changed = true;
+          }
+          if (updates.due_date !== undefined) {
+            metadata.due_date = updates.due_date;
+            changed = true;
+          }
+          if (updates.project_id !== undefined) {
+            metadata.project_id = updates.project_id;
+            changed = true;
+            // Update domain for routing
+            await db.execute('UPDATE rel_entities SET domain = ?, updated_at = NOW() WHERE uri = ?', [updates.project_id || 'general', relUri]);
+          }
+          if (updates.assignee_type !== undefined) {
+            metadata.assignee_type = updates.assignee_type;
+            changed = true;
+          }
+          if (updates.assignee_id !== undefined) {
+            metadata.assignee_id = updates.assignee_id;
+            changed = true;
+          }
+          if (changed) {
+            await db.execute('UPDATE rel_entities SET metadata = ?, updated_at = NOW() WHERE uri = ?', [
+              JSON.stringify(metadata),
+              relUri,
+            ]);
+          }
+        }
+
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
       }
+
+      // SYNC TO TASKS.md FILE (decoupled)
+      try {
+        await queueSync(db, userId);
+      } catch (syncErr) {
+        console.error('TASKS.md sync error:', syncErr.message);
+      }
+
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      await db.execute('DELETE FROM tasks WHERE id = ? AND user_id = ?', [
-        resourceId,
-        userId,
-      ]);
+      // Delete from tasks table and REL atomically
+      await db.execute('BEGIN');
+      try {
+        await db.execute('DELETE FROM tasks WHERE id = ? AND user_id = ?', [
+          resourceId,
+          userId,
+        ]);
+        const relUri = `task:${resourceId}`;
+        await db.execute('DELETE FROM rel_entities WHERE uri = ?', [relUri]);
+        await db.execute('COMMIT');
+      } catch (e) {
+        await db.execute('ROLLBACK');
+        throw e;
+      }
+      // SYNC TO TASKS.md FILE (decoupled)
+      try {
+        await queueSync(db, userId);
+      } catch (syncErr) {
+        console.error('TASKS.md sync error:', syncErr.message);
+      }
       return ok(res, { success: true });
     }
 
@@ -401,86 +487,21 @@ ${due_date ? `  - Due: ${due_date}\n` : '\n'}`;
     }
   }
 
-  // ── SYNC FROM TASKS.MD FILE TO REL ─────────────────────
-  if (resource === 'tasks-sync-file' && req.method === 'POST') {
-    try {
-      const [fileRows] = await db.execute(
-        `SELECT content FROM project_files WHERE project_id = 'the-brain-2026' AND path = 'TASKS.md' AND deleted_at IS NULL`
-      );
-      const content = fileRows[0]?.content || '';
-      if (!content) {
-        return ok(res, {
-          success: true,
-          message: 'No TASKS.md found',
-          synced: 0,
-        });
-      }
-
-      // Parse Active Tasks section
-      let syncedCount = 0;
-      const activeRegex = /- \[ \] \*\*([^*]+)\*\* \(([^)]+)\)/g;
-      let match;
-
-      // Extract active tasks
-      const activeMatch = content.match(
-        /## Active Tasks\n([\s\S]*?)(?:## |---)/
-      );
-      const activeSection = activeMatch ? activeMatch[1] : '';
-
-      while ((match = activeRegex.exec(activeSection))) {
-        const title = match[1].trim();
-        const domain = match[2].trim();
-
-        // Check if already exists
-        const [existing] = await db.execute(
-          `SELECT uri FROM rel_entities WHERE type = 'Task' AND l1_summary = ?`,
-          [title]
-        );
-        if (existing.length === 0) {
-          const uri = `task:${crypto.randomUUID().slice(0, 8)}`;
-          await db.execute(
-            `INSERT INTO rel_entities (uri, type, status, status_detail, domain, l1_summary, metadata)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [
-              uri,
-              'Task',
-              'pending',
-              'from_file',
-              domain,
-              title,
-              JSON.stringify({
-                source: 'file',
-                synced_at: new Date().toISOString(),
-              }),
-            ]
-          );
-          syncedCount++;
-        }
-      }
-
-      // Mark completed tasks in REL
-      const completedMatch = content.match(/## Completed Tasks\n([\s\S]*)$/);
-      if (completedMatch) {
-        const doneRegex = /- \[x\] \*\*([^*]+)\*\* \(([^)]+)\)/g;
-        while ((match = doneRegex.exec(completedMatch[1]))) {
-          const title = match[1].trim();
-          await db.execute(
-            `UPDATE rel_entities SET status = 'complete', status_detail = 'completed_via_file', updated_at = NOW()
-             WHERE type = 'Task' AND l1_summary = ? AND status != 'complete'`,
-            [title]
-          );
-        }
-      }
-
-      return ok(res, {
-        success: true,
-        synced: syncedCount,
-        message: `Synced ${syncedCount} tasks from TASKS.md`,
-      });
-    } catch (e) {
-      return err(res, 'Sync failed: ' + e.message);
-    }
-  }
+   // ── SYNC FROM TASKS.MD FILE TO REL/TASKS ─────────────────────
+   if (resource === 'tasks-sync-file' && req.method === 'POST') {
+     try {
+       const result = await syncMdToTasks(db, TASKS_PROJECT_ID, userId);
+       return ok(res, {
+         success: true,
+         synced: result.synced,
+         completed: result.completed,
+         message: result.message,
+       });
+     } catch (e) {
+       console.error('tasks-sync-file error:', e);
+       return err(res, 'Sync failed: ' + e.message, 500);
+     }
+   }
 
   return null; // Not handled
 }

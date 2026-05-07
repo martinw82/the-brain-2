@@ -390,6 +390,65 @@ export const tags = {
     }),
 };
 
+// ── SMART DUMP ────────────────────────────────────────────────────
+export const smartDump = {
+  // Capture raw content for synthesis
+  capture: (body) => post(`${BASE}/api/data?resource=brain-capture`, body),
+
+  // Get pending synthesis Chats (awaiting processing)
+  getPending: () =>
+    get(`${BASE}/api/data?resource=rel&status=pending_synthesis&type=Chat`),
+
+  // Run synthesis worker on specific Chat or all pending
+  runSynthesis: (uri) =>
+    get(
+      `${BASE}/api/data?resource=synthesis&run=true${uri ? '&uri=' + encodeURIComponent(uri) : ''}`
+    ),
+
+  // Get review queue (entities pending human approval)
+  getReviewQueue: (filters = {}) => {
+    const qs = new URLSearchParams({
+      status: 'pending_review',
+      ...filters,
+    });
+    // 'all' is not a valid type — remove it if present
+    if (qs.get('type') === 'all') qs.delete('type');
+    return get(`${BASE}/api/data?resource=rel&${qs.toString()}`);
+  },
+
+  // Approve an entity (optionally with edits)
+  approveEntity: (uri, edits = {}) =>
+    post(`${BASE}/api/data?resource=rel-approve`, {
+      action: 'approve',
+      uri,
+      ...edits,
+    }),
+
+  // Dismiss (reject) an entity
+  dismissEntity: (uri) =>
+    post(`${BASE}/api/data?resource=rel-approve`, { action: 'dismiss', uri }),
+
+  // Preview extraction without creating entities
+  preview: (body) => post(`${BASE}/api/data?resource=smart-dump-preview`, body),
+
+  // Get full entity details by URI
+  getEntity: (uri) =>
+    get(`${BASE}/api/data?resource=entity&uri=${encodeURIComponent(uri)}`),
+
+  // Get pending contradictions for an entity
+  getEntityContradictions: (uri) =>
+    get(
+      `${BASE}/api/data?resource=entity-contradictions&uri=${encodeURIComponent(uri)}`
+    ),
+
+  // Resolve a contradiction
+  resolveContradiction: (data) =>
+    post(`${BASE}/api/data?resource=resolve-contradiction`, data),
+
+  // Sync TASKS.md from file to DB (manual trigger)
+  syncTasksMd: () => post(`${BASE}/api/data?resource=tasks-sync-file`, {}),
+};
+
 // ── LINKS ─────────────────────────────────────────────────────
 export const links = {
   query: (entityType, entityId) =>
@@ -420,6 +479,13 @@ export const settings = {
     post(`${BASE}/api/data?resource=wipe-user`, {
       confirm: 'DELETE_ALL_MY_DATA',
     }),
+};
+
+// ── SMART DUMP SETTINGS ───────────────────────────────────────
+export const smartDumpSettings = {
+  get: () => get(`${BASE}/api/data?resource=smart-dump-settings`),
+  update: (settings) =>
+    put(`${BASE}/api/data?resource=smart-dump-settings`, settings),
 };
 
 // ── DAILY CHECKINS (Phase 2.5) ────────────────────────────────

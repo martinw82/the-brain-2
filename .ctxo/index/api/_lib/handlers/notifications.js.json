@@ -2,14 +2,20 @@
   "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 16,
+      "cyclomatic": 18,
       "symbolId": "api/_lib/handlers/notifications.js::handleNotifications::function"
     }
   ],
-  "contentHash": "c88350d71b175ce89fd31944645b8ae95410bee941349591896c03b0eb018abd",
+  "contentHash": "841e3e83abd202019a2867fd1f3b90d2901b6eb2a98453a324f0e2e14009a771",
   "edges": [],
   "file": "api/_lib/handlers/notifications.js",
   "intent": [
+    {
+      "date": "2026-04-25T07:35:59+08:00",
+      "hash": "60744ec0534e98311d8eecef432ad1e88b91a66e",
+      "kind": "commit",
+      "message": "feat(U1-01): Dashboard widgets - Notification, Todo, Quick Actions"
+    },
     {
       "date": "2026-03-31T15:01:31+01:00",
       "hash": "75fdc5d1222ac8e14fc91ad8e7378e8edf523d32",
@@ -29,11 +35,11 @@
       "message": "fix: add notifications handler and register in data.js"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 57,
-      "endOffset": 1729,
+      "endLine": 66,
+      "endOffset": 2049,
       "kind": "function",
       "name": "handleNotifications",
       "startLine": 2,

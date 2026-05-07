@@ -1,0 +1,79 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 48,
+      "symbolId": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function"
+    }
+  ],
+  "contentHash": "fa94a164ec54f49f1f964bc5941719bd7884186ff4c2c9f98c1fefea2a2e3f8f",
+  "edges": [
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "imports",
+      "to": "src/utils/relRegistry.ts::REL_RELATIONS::variable"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::token::function"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function",
+      "kind": "uses",
+      "to": "src/utils/relRegistry.ts::REL_RELATIONS::variable"
+    }
+  ],
+  "file": "src/components/RelExplorerPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T22:05:01+08:00",
+      "hash": "db78e690062f9280efe55b867b7f6374838529d1",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Fix REL Explorer crashes: duplicate JSX, schema resilience, import path, LIMIT placeholder"
+    },
+    {
+      "date": "2026-04-25T21:35:52+08:00",
+      "hash": "b2bfdcde413017f1a2b24cb6729ec2b5d06dd344",
+      "kind": "commit",
+      "message": "[U1-04-06] Alignment to Anchor+Contract: yes — Add REL Explorer with health report, orphan analysis, link pruning, and filters"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 489,
+      "endOffset": 15423,
+      "kind": "function",
+      "name": "RelExplorerPanel",
+      "startLine": 5,
+      "startOffset": 191,
+      "symbolId": "src/components/RelExplorerPanel.jsx::RelExplorerPanel::function"
+    }
+  ]
+}

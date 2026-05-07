@@ -1,34 +1,58 @@
 {
   "version": 1,
-  "timestamp": 1776715990,
+  "timestamp": 1777768886,
   "entries": [
     {
       "file1": "api/_lib/executors/OpenClawAdapter.js",
       "file2": "api/_lib/executors/UniversalAgentBridge.js",
+      "sharedCommits": 6,
+      "frequency": 1
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 6,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useProjectBootstrap.js",
+      "file2": "src/hooks/useProjectLifecycle.js",
       "sharedCommits": 5,
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useAI.js",
-      "file2": "src/hooks/useSessionOps.js",
+      "file1": "src/deduplicationEngine.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 5,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
+      "file2": "api/_lib/executors/OpenClawAdapter.js",
       "sharedCommits": 4,
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useAI.js",
-      "file2": "src/hooks/useTaskOps.js",
+      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
+      "file2": "api/_lib/executors/UniversalAgentBridge.js",
       "sharedCommits": 4,
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useSessionOps.js",
-      "file2": "src/hooks/useTaskOps.js",
+      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
+      "file2": "api/_lib/trustLadder.js",
       "sharedCommits": 4,
       "frequency": 1
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/_lib/handlers/staging.js",
+      "file1": "api/agent-execute.js",
+      "file2": "api/provider-test.js",
+      "sharedCommits": 4,
+      "frequency": 1
+    },
+    {
+      "file1": "src/deduplication.test.js",
+      "file2": "src/synthesisWorker.js",
       "sharedCommits": 4,
       "frequency": 1
     },
@@ -1024953,86 +1024977,38 @@
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useAI.js",
-      "file2": "src/hooks/useStagingOps.js",
-      "sharedCommits": 3,
+      "file1": "src/lib/chunking.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 4,
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useSessionOps.js",
-      "file2": "src/hooks/useStagingOps.js",
-      "sharedCommits": 3,
+      "file1": "src/components/Editor.jsx",
+      "file2": "src/components/ProjectHub.jsx",
+      "sharedCommits": 4,
       "frequency": 1
     },
     {
-      "file1": "src/hooks/useStagingOps.js",
-      "file2": "src/hooks/useTaskOps.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
-      "file2": "api/_lib/executors/OpenClawAdapter.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
-      "file2": "api/_lib/executors/UniversalAgentBridge.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/executors/ClaudeCodeAdapter.js",
-      "file2": "api/_lib/trustLadder.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/_lib/handlers/sessions.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/handlers/sessions.js",
+      "file1": "api/_lib/handlers/files.js",
       "file2": "api/_lib/handlers/staging.js",
       "sharedCommits": 3,
       "frequency": 1
     },
     {
-      "file1": "api/_lib/handlers/sessions.js",
-      "file2": "api/_lib/handlers/tasks.js",
+      "file1": "src/utils/constants.test.js",
+      "file2": "src/utils/uri.test.js",
       "sharedCommits": 3,
       "frequency": 1
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/hooks/useProjectBootstrap.js",
+      "file1": "src/utils/frameworkRegistry.js",
+      "file2": "src/utils/relRegistry.js",
       "sharedCommits": 3,
       "frequency": 1
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/hooks/useProjectLifecycle.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "src/components/panels/BrainTabsPanel.jsx",
-      "file2": "src/hooks/useProjectBootstrap.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "src/components/panels/BrainTabsPanel.jsx",
-      "file2": "src/hooks/useProjectLifecycle.js",
-      "sharedCommits": 3,
-      "frequency": 1
-    },
-    {
-      "file1": "src/hooks/useProjectBootstrap.js",
-      "file2": "src/hooks/useProjectLifecycle.js",
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "api/data.js",
       "sharedCommits": 3,
       "frequency": 1
     },
@@ -2039517,15 +2039493,39 @@
       "frequency": 1
     },
     {
-      "file1": "api/_lib/providers.js",
-      "file2": "api/provider-test.js",
+      "file1": "src/synthesisWorker.js",
+      "file2": "src/utils/synthesisLogger.js",
       "sharedCommits": 3,
       "frequency": 1
     },
     {
-      "file1": "api/agent-execute.js",
-      "file2": "api/provider-test.js",
-      "sharedCommits": 3,
+      "file1": "add-brain-docs.js",
+      "file2": "create-brain-project.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "add-brain-docs.js",
+      "file2": "insert-setup-note.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "create-brain-project.js",
+      "file2": "insert-setup-note.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/cors.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/crypto.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 2,
       "frequency": 1
     },
     {
@@ -2039679,6 +2039679,54 @@
       "frequency": 1
     },
     {
+      "file1": "api/_lib/handlers/auth.js",
+      "file2": "api/_lib/handlers/integrations.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/auth.js",
+      "file2": "api/_lib/handlers/upload.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/integrations.js",
+      "file2": "api/_lib/handlers/upload.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/integrations.js",
+      "file2": "api/worker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/integrations.js",
+      "file2": "api/workflow-job.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/upload.js",
+      "file2": "api/worker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/upload.js",
+      "file2": "api/workflow-job.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "scripts/backup.js",
+      "file2": "scripts/test-critical.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
       "file1": "api/_lib/executors/MCPAdapter.js",
       "file2": "api/_lib/executors/OpenClawAdapter.js",
       "sharedCommits": 2,
@@ -2039691,14 +2039739,626 @@
       "frequency": 1
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/_lib/handlers/files.js",
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/agents.test.js",
       "sharedCommits": 2,
       "frequency": 1
     },
     {
-      "file1": "api/_lib/handlers/files.js",
-      "file2": "api/_lib/handlers/staging.js",
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/entityGraph.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/hooks/useBreakpoint.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/hooks/useSessionOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/hooks/useTaskOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agentFunctions.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/entityGraph.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/hooks/useBreakpoint.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/hooks/useSessionOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/hooks/useTaskOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/agents.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/hooks/useBreakpoint.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/hooks/useSessionOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/hooks/useTaskOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/entityGraph.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/hooks/useSessionOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/hooks/useTaskOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useBreakpoint.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/hooks/useTaskOps.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useSessionOps.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/hooks/useUndoRedo.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useTaskOps.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/memory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/hooks/useUndoRedo.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/retrieval.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/memory.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/summaries.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/retrieval.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/summaries.test.js",
+      "file2": "src/utils/constants.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/summaries.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/summaries.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/summaries.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/summaries.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/constants.test.js",
+      "file2": "src/utils/modeHelper.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/constants.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/constants.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/modeHelper.test.js",
+      "file2": "src/utils/projectFactory.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/modeHelper.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/modeHelper.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/projectFactory.test.js",
+      "file2": "src/utils/uri.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/projectFactory.test.js",
+      "file2": "src/workflows.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/uri.test.js",
+      "file2": "src/workflows.test.js",
       "sharedCommits": 2,
       "frequency": 1
     },
@@ -2039715,18 +2040375,6 @@
       "frequency": 1
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/contexts/UserContext.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/components/panels/BrainTabsPanel.jsx",
-      "file2": "src/contexts/UserContext.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
       "file1": "src/contexts/UserContext.jsx",
       "file2": "src/hooks/useProjectBootstrap.js",
       "sharedCommits": 2,
@@ -2039739,50 +2040387,356 @@
       "frequency": 1
     },
     {
-      "file1": "scripts/local-server.js",
-      "file2": "vite.config.js",
+      "file1": "api/_lib/handlers/competitionPipeline.js",
+      "file2": "api/_lib/handlers/contentFactory.js",
       "sharedCommits": 2,
       "frequency": 1
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/components/WorkflowImportExport.jsx",
+      "file1": "api/_lib/handlers/competitionPipeline.js",
+      "file2": "api/_lib/handlers/workflowHandoff.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/contentFactory.js",
+      "file2": "api/_lib/handlers/workflowHandoff.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/integration/dump-parser.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "debug_count.js",
+      "file2": "scripts/local-server.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "debug_count.js",
+      "file2": "scripts/sync-tasks-to-file.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "debug_count.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "debug_count.js",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/integration/dump-parser.test.js",
+      "file2": "src/utils/notes.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/integration/note-linking.test.js",
+      "file2": "src/utils/notes.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/utils/w1-workflows.test.js",
+      "file2": "src/utils/workflow-e2e.test.js",
       "sharedCommits": 2,
       "frequency": 1
     },
     {
       "file1": "src/api.js",
-      "file2": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
       "sharedCommits": 2,
       "frequency": 1
     },
     {
-      "file1": "src/components/WorkflowImportExport.jsx",
+      "file1": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
+      "file2": "src/deduplication.test.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ContradictionResolutionModal.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "scripts/migrate-s2-phase0.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "scripts/migrate-s2-phase0.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "scripts/migrate-s2-phase0.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "scripts/migrate-s2-phase0.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "scripts/migrate-s2-phase0.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "scripts/migrate-s2-phase0.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel.jsx",
+      "file2": "src/components/SmartDumpPanel/CaptureTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel.jsx",
+      "file2": "src/components/SmartDumpPanel/QueuedTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel.jsx",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel.jsx",
       "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/CaptureTab.jsx",
+      "file2": "src/components/SmartDumpPanel/QueuedTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/CaptureTab.jsx",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/CaptureTab.jsx",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/CaptureTab.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/QueuedTab.jsx",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/QueuedTab.jsx",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/QueuedTab.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/contradictionResolver.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/contradictionResolver.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/Dashboard.jsx",
+      "file2": "src/components/WidgetContainer.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/relExplorer.js",
+      "file2": "src/components/RelExplorerPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "api/_lib/handlers/relExplorer.js",
+      "file2": "src/relExplorer.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/RelExplorerPanel.jsx",
+      "file2": "src/relExplorer.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/lib/settings.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/lib/settingsSchema.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/utils/settingsStore.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "file2": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "file2": "src/lib/settings.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "file2": "src/lib/settingsSchema.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "file2": "src/utils/settingsStore.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "file2": "src/lib/settings.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "file2": "src/lib/settingsSchema.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/components/widgets/SynthesisStatusWidget.jsx",
+      "file2": "src/utils/settingsStore.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/lib/settings.js",
+      "file2": "src/lib/settingsSchema.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/lib/settings.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/lib/settings.js",
+      "file2": "src/utils/settingsStore.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/lib/settingsSchema.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/lib/settingsSchema.js",
+      "file2": "src/utils/settingsStore.js",
+      "sharedCommits": 2,
+      "frequency": 1
+    },
+    {
+      "file1": "src/synthesisWorker.js",
+      "file2": "src/utils/settingsStore.js",
       "sharedCommits": 2,
       "frequency": 1
     },
     {
       "file1": "api/_lib/handlers/workflows.js",
       "file2": "api/_lib/startup.js",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "api/_lib/providers.js",
-      "file2": "src/components/ProviderTest.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "api/agent-execute.js",
-      "file2": "src/components/ProviderTest.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "api/provider-test.js",
-      "file2": "src/components/ProviderTest.jsx",
       "sharedCommits": 2,
       "frequency": 1
     },
@@ -2039795,12 +2040749,6 @@
     {
       "file1": "src/components/AgentManager.jsx",
       "file2": "src/modeHelper.js",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/modeHelper.js",
-      "file2": "src/workflows.js",
       "sharedCommits": 2,
       "frequency": 1
     },
@@ -2059648,12 +2060596,6 @@
     },
     {
       "file1": "src/App.jsx",
-      "file2": "src/AuthScreen.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/App.jsx",
       "file2": "src/main.jsx",
       "sharedCommits": 2,
       "frequency": 1
@@ -2059661,12 +2060603,6 @@
     {
       "file1": "src/AuthScreen.jsx",
       "file2": "src/main.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/cache.js",
-      "file2": "src/sync.js",
       "sharedCommits": 2,
       "frequency": 1
     },
@@ -2059713,24 +2060649,6 @@
       "frequency": 1
     },
     {
-      "file1": "src/components/AICoach.jsx",
-      "file2": "src/components/ProgressTrends.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/components/Editor.jsx",
-      "file2": "src/components/ProjectHub.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
-      "file1": "src/components/FileSystem.jsx",
-      "file2": "src/components/ProjectHub.jsx",
-      "sharedCommits": 2,
-      "frequency": 1
-    },
-    {
       "file1": "src/components/FileTree.jsx",
       "file2": "src/components/ProgressTrends.jsx",
       "sharedCommits": 2,
@@ -2059743,38 +2060661,116 @@
       "frequency": 1
     },
     {
-      "file1": "api/_lib/executors/OpenClawAdapter.js",
-      "file2": "api/_lib/trustLadder.js",
+      "file1": "src/hooks/useAI.js",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 4,
+      "frequency": 0.8
+    },
+    {
+      "file1": "src/hooks/useAI.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 4,
+      "frequency": 0.8
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 4,
+      "frequency": 0.8
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/api.js",
+      "sharedCommits": 4,
+      "frequency": 0.8
+    },
+    {
+      "file1": "src/components/widgets/NotificationWidget.jsx",
+      "file2": "src/components/widgets/TodoSummaryWidget.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.8
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "src/components/ProviderTest.jsx",
       "sharedCommits": 3,
       "frequency": 0.75
     },
     {
-      "file1": "api/_lib/executors/UniversalAgentBridge.js",
-      "file2": "api/_lib/trustLadder.js",
+      "file1": "api/data.js",
+      "file2": "scripts/sync-tasks-to-file.js",
       "sharedCommits": 3,
       "frequency": 0.75
     },
     {
-      "file1": "api/_lib/handlers/staging.js",
-      "file2": "api/_lib/handlers/tasks.js",
+      "file1": "src/api.js",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "src/components/widgets/QuickActionsWidget.jsx",
+      "file2": "src/components/widgets/TodoSummaryWidget.jsx",
       "sharedCommits": 3,
       "frequency": 0.75
     },
     {
       "file1": "api/_lib/providers.js",
-      "file2": "api/agent-execute.js",
-      "sharedCommits": 9,
-      "frequency": 0.692
+      "file2": "api/provider-test.js",
+      "sharedCommits": 3,
+      "frequency": 0.75
     },
     {
-      "file1": "src/App.jsx",
-      "file2": "src/components/ScriptRunner.jsx",
+      "file1": "src/components/WorkerManagement.jsx",
+      "file2": "src/components/WorkerStatusPanel.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.75
+    },
+    {
+      "file1": "api/_lib/executors/OpenClawAdapter.js",
+      "file2": "api/_lib/trustLadder.js",
+      "sharedCommits": 4,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/executors/UniversalAgentBridge.js",
+      "file2": "api/_lib/trustLadder.js",
+      "sharedCommits": 4,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/workflows.js",
+      "file2": "src/components/WorkflowStatusBadge.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
       "file1": "src/App.jsx",
-      "file2": "src/components/WeeklyReviewPanel.jsx",
+      "file2": "src/components/ScriptRunner.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2059785,26 +2060781,8 @@
       "frequency": 0.667
     },
     {
-      "file1": "src/App.jsx",
-      "file2": "src/hooks/useMetadata.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/App.jsx",
-      "file2": "src/hooks/useStagingOps.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
       "file1": "src/components/AgentManager.jsx",
       "file2": "src/components/ScriptRunner.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/components/AgentManager.jsx",
-      "file2": "src/components/WeeklyReviewPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2059815,50 +2060793,14 @@
       "frequency": 0.667
     },
     {
-      "file1": "src/components/AgentManager.jsx",
-      "file2": "src/hooks/useMetadata.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/components/AgentManager.jsx",
-      "file2": "src/hooks/useStagingOps.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
       "file1": "src/components/FileSystem.jsx",
       "file2": "src/components/ScriptRunner.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/components/FileSystem.jsx",
-      "file2": "src/hooks/useMetadata.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/components/FileSystem.jsx",
-      "file2": "src/hooks/useStagingOps.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
       "file1": "src/components/Modals/AIProviderSettings.jsx",
       "file2": "src/components/ScriptRunner.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/components/Modals/AIProviderSettings.jsx",
-      "file2": "src/hooks/useMetadata.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/components/Modals/AIProviderSettings.jsx",
-      "file2": "src/hooks/useStagingOps.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2059905,38 +2060847,44 @@
       "frequency": 0.667
     },
     {
-      "file1": "src/components/panels/HubEditorPanel.jsx",
-      "file2": "src/hooks/useMetadata.js",
+      "file1": "api/_lib/handlers/auth.js",
+      "file2": "api/worker.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/components/panels/HubEditorPanel.jsx",
-      "file2": "src/hooks/useStagingOps.js",
+      "file1": "api/_lib/handlers/auth.js",
+      "file2": "api/workflow-job.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/hooks/useAI.js",
-      "file2": "src/hooks/useMetadata.js",
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "scripts/migrate-entity-tags.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/hooks/useMetadata.js",
-      "file2": "src/hooks/useSessionOps.js",
+      "file1": "api/data.js",
+      "file2": "scripts/migrate-entity-tags.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/hooks/useMetadata.js",
-      "file2": "src/hooks/useStagingOps.js",
+      "file1": "api/projects.js",
+      "file2": "scripts/migrate-entity-tags.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/hooks/useMetadata.js",
-      "file2": "src/hooks/useTaskOps.js",
+      "file1": "scripts/migrate-entity-tags.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "scripts/migrate-entity-tags.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2059947,26 +2060895,8 @@
       "frequency": 0.667
     },
     {
-      "file1": "api/_lib/handlers/sessions.js",
-      "file2": "api/_lib/handlers/settings.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/agents.js",
-      "file2": "src/components/Editor.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/api.js",
-      "file2": "src/hooks/useProjectBootstrap.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "src/api.js",
-      "file2": "src/hooks/useProjectLifecycle.js",
+      "file1": "api/_lib/handlers/settings.js",
+      "file2": "src/components/panels/SmartDumpSettingsTab.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2059983,38 +2060913,68 @@
       "frequency": 0.667
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "src/relExplorer.js",
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/utils/notes.test.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
+      "file1": "scripts/local-server.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "scripts/local-server.js",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "scripts/sync-tasks-to-file.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "scripts/sync-tasks-to-file.js",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/App.jsx",
+      "file2": "src/cache.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/data.js",
       "file2": "src/temporalGovernance.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "src/vectorSearch.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "api/data.js",
-      "file2": "src/relExplorer.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "api/data.js",
-      "file2": "src/temporalGovernance.js",
-      "sharedCommits": 2,
-      "frequency": 0.667
-    },
-    {
-      "file1": "api/data.js",
-      "file2": "src/vectorSearch.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2061465,8 +2062425,98 @@
       "frequency": 0.667
     },
     {
-      "file1": "scripts/migrate.js",
-      "file2": "src/vectorSearch.js",
+      "file1": "src/api.js",
+      "file2": "src/components/WorkflowImportExport.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/components/WorkflowImportExport.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/WorkflowImportExport.jsx",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/hooks/useProjectBootstrap.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/hooks/useProjectBootstrap.js",
+      "file2": "src/utils/relRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/hooks/useProjectLifecycle.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/hooks/useProjectLifecycle.js",
+      "file2": "src/utils/relRegistry.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2061477,8 +2062527,14 @@
       "frequency": 0.667
     },
     {
-      "file1": "src/relExplorer.js",
-      "file2": "src/vectorSearch.js",
+      "file1": "src/synthesisWorker.js",
+      "file2": "src/utils/frameworkRegistry.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/synthesisWorker.js",
+      "file2": "src/utils/relRegistry.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2061489,8 +2062545,92 @@
       "frequency": 0.667
     },
     {
+      "file1": "api/_lib/handlers/files.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/hooks/useFileCrud.js",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/relApprove.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/relApprove.js",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/relApprove.js",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/relApprove.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/relApprove.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/smartDumpPreview.js",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/utils/tasksMdSync.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/panels/SynthesisInboxTab.jsx",
+      "file2": "src/utils/tasksMdSync.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/components/panels/SmartDumpSettingsTab.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
       "file1": "api/data.js",
-      "file2": "api/provider-test.js",
+      "file2": "src/utils/tasksMdSync.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/utils/tasksMdSync.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2061501,14 +2062641,20 @@
       "frequency": 0.667
     },
     {
-      "file1": "api/worker.js",
-      "file2": "src/components/WorkerManagement.jsx",
+      "file1": "src/components/OnboardingWizard.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/components/WorkerManagement.jsx",
-      "file2": "src/components/WorkerStatusPanel.jsx",
+      "file1": "src/components/OnboardingWizard.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
+      "file1": "src/App.jsx",
+      "file2": "src/AuthScreen.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
     },
@@ -2061519,16 +2062665,46 @@
       "frequency": 0.667
     },
     {
+      "file1": "src/cache.js",
+      "file2": "src/sync.js",
+      "sharedCommits": 2,
+      "frequency": 0.667
+    },
+    {
       "file1": "src/components/AgentManager.jsx",
       "file2": "src/setupTests.js",
       "sharedCommits": 2,
       "frequency": 0.667
     },
     {
-      "file1": "src/components/Editor.jsx",
-      "file2": "src/components/FileSystem.jsx",
+      "file1": "src/components/AICoach.jsx",
+      "file2": "src/components/ProgressTrends.jsx",
       "sharedCommits": 2,
       "frequency": 0.667
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 5,
+      "frequency": 0.625
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "api/agent-execute.js",
+      "sharedCommits": 9,
+      "frequency": 0.6
+    },
+    {
+      "file1": "api/provider-diagnostics.js",
+      "file2": "src/api.js",
+      "sharedCommits": 3,
+      "frequency": 0.6
+    },
+    {
+      "file1": "api/provider-diagnostics.js",
+      "file2": "src/components/ProviderDiagnostics.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.6
     },
     {
       "file1": "src/App.jsx",
@@ -2061537,38 +2062713,116 @@
       "frequency": 0.6
     },
     {
-      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file1": "src/App.jsx",
+      "file2": "src/hooks/useMetadata.js",
+      "sharedCommits": 3,
+      "frequency": 0.6
+    },
+    {
+      "file1": "src/hooks/useAI.js",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.6
+    },
+    {
+      "file1": "src/hooks/useMetadata.js",
       "file2": "src/hooks/useTaskOps.js",
       "sharedCommits": 3,
       "frequency": 0.6
     },
     {
-      "file1": "api/worker.js",
-      "file2": "src/components/WorkerStatusPanel.jsx",
+      "file1": "api/data.js",
+      "file2": "src/deduplicationEngine.js",
       "sharedCommits": 3,
       "frequency": 0.6
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/components/panels/HubEditorPanel.jsx",
-      "sharedCommits": 5,
-      "frequency": 0.556
-    },
-    {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
-      "sharedCommits": 8,
-      "frequency": 0.533
-    },
-    {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/_lib/handlers/tasks.js",
+      "file1": "scripts/local-server.js",
+      "file2": "vite.config.js",
       "sharedCommits": 3,
+      "frequency": 0.6
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "api/data.js",
+      "sharedCommits": 3,
+      "frequency": 0.6
+    },
+    {
+      "file1": "src/hooks/useSessionOps.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 4,
+      "frequency": 0.571
+    },
+    {
+      "file1": "src/components/QuickTagRow.jsx",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.571
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/api.js",
+      "sharedCommits": 10,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 5,
       "frequency": 0.5
     },
     {
       "file1": "src/api.js",
       "file2": "src/components/ProviderDiagnostics.jsx",
+      "sharedCommits": 5,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/hooks/useSessionOps.js",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/hooks/useStagingOps.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/TasksPanel.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/relExplorer.js",
+      "sharedCommits": 3,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/hooks/useStagingOps.js",
       "sharedCommits": 3,
       "frequency": 0.5
     },
@@ -2061580,13 +2062834,7 @@
     },
     {
       "file1": "src/App.jsx",
-      "file2": "src/hooks/useAI.js",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
-      "file1": "src/App.jsx",
-      "file2": "src/hooks/useSessionOps.js",
+      "file2": "src/components/WeeklyReviewPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.5
     },
@@ -2061598,13 +2062846,7 @@
     },
     {
       "file1": "src/components/AgentManager.jsx",
-      "file2": "src/hooks/useAI.js",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
-      "file1": "src/components/AgentManager.jsx",
-      "file2": "src/hooks/useSessionOps.js",
+      "file2": "src/components/WeeklyReviewPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.5
     },
@@ -2061628,7 +2062870,19 @@
     },
     {
       "file1": "src/components/FileSystem.jsx",
+      "file2": "src/hooks/useMetadata.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/FileSystem.jsx",
       "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/FileSystem.jsx",
+      "file2": "src/hooks/useStagingOps.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
@@ -2061639,38 +2062893,98 @@
       "frequency": 0.5
     },
     {
-      "file1": "src/components/Modals/AIProviderSettings.jsx",
-      "file2": "src/hooks/useAI.js",
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "scripts/sync-tasks-to-file.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
     {
-      "file1": "src/components/Modals/AIProviderSettings.jsx",
-      "file2": "src/hooks/useSessionOps.js",
+      "file1": "api/agent-execute.js",
+      "file2": "scripts/sync-tasks-to-file.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
     {
-      "file1": "src/components/panels/HubEditorPanel.jsx",
-      "file2": "src/hooks/useAI.js",
+      "file1": "api/agents.js",
+      "file2": "api/data.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
     {
-      "file1": "src/components/panels/HubEditorPanel.jsx",
-      "file2": "src/hooks/useSessionOps.js",
+      "file1": "api/agents.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.5
     },
     {
-      "file1": "api/_lib/handlers/settings.js",
-      "file2": "api/_lib/handlers/staging.js",
+      "file1": "api/projects.js",
+      "file2": "scripts/sync-tasks-to-file.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
     {
-      "file1": "api/_lib/handlers/staging.js",
-      "file2": "api/projects.js",
+      "file1": "scripts/sync-tasks-to-file.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "scripts/local-server.js",
+      "file2": "scripts/sync-tasks-to-file.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/deduplication.test.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "file2": "src/deduplication.test.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/deduplication.test.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/hooks/useDataSync.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/hooks/useDataSync.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/hooks/useDataSync.js",
+      "file2": "src/hooks/useMetadata.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/vectorSearch.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/vectorSearch.js",
       "sharedCommits": 2,
       "frequency": 0.5
     },
@@ -2065185,30 +2066499,6 @@
       "frequency": 0.5
     },
     {
-      "file1": "api/provider-diagnostics.js",
-      "file2": "src/TheBrain.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
-      "file1": "api/provider-diagnostics.js",
-      "file2": "src/api.js",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
-      "file1": "api/provider-diagnostics.js",
-      "file2": "src/components/ProviderDiagnostics.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
-      "file1": "api/provider-diagnostics.js",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.5
-    },
-    {
       "file1": "node_modules/caniuse-lite/data/agents.js",
       "file2": "scripts/migrate.js",
       "sharedCommits": 2,
@@ -2068719,16 +2070009,250 @@
       "frequency": 0.5
     },
     {
-      "file1": "api/_lib/handlers/admin.js",
-      "file2": "src/components/WorkflowRunner.jsx",
+      "file1": "scripts/migrate.js",
+      "file2": "src/vectorSearch.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/vectorSearch.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/relExplorer.js",
+      "file2": "src/vectorSearch.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/_lib/relTracking.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/SmartDumpPanel/ReviewTab.jsx",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/SynthesisInboxTab.jsx",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/SynthesisInboxTab.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/deduplicationEngine.js",
+      "file2": "src/lib/chunking.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/WidgetContainer.jsx",
+      "file2": "src/components/widgets/NotificationWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/WidgetContainer.jsx",
+      "file2": "src/components/widgets/QuickActionsWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/WidgetContainer.jsx",
+      "file2": "src/components/widgets/TodoSummaryWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/widgets/QuickActionsWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/widgets/NotificationWidget.jsx",
+      "file2": "src/components/widgets/QuickActionsWidget.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/agents.js",
+      "file2": "api/ai.js",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/panels/SynthesisInboxTab.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/ProjectHub.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/ProjectHub.jsx",
+      "file2": "src/components/QuickTagRow.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/ProjectHub.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/ProjectHub.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/agent-execute.js",
+      "file2": "src/components/ProviderTest.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/provider-test.js",
+      "file2": "src/components/ProviderTest.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/components/Modals/MetadataEditor.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "api/worker.js",
+      "file2": "src/components/WorkerManagement.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/Editor.jsx",
+      "file2": "src/components/FileSystem.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/FileSystem.jsx",
+      "file2": "src/components/ProjectHub.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.5
+    },
+    {
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/workflows.js",
+      "sharedCommits": 4,
+      "frequency": 0.444
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/QuickTagRow.jsx",
       "sharedCommits": 3,
       "frequency": 0.429
     },
     {
-      "file1": "api/_lib/handlers/admin.js",
-      "file2": "src/workflows.js",
+      "file1": "src/components/QuickTagRow.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
       "sharedCommits": 3,
       "frequency": 0.429
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 8,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/components/ProviderDiagnostics.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 4,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 4,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "api/provider-diagnostics.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "api/provider-diagnostics.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/provider-diagnostics.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
     },
     {
       "file1": "api/ai.js",
@@ -2068738,13 +2070262,13 @@
     },
     {
       "file1": "api/projects.js",
-      "file2": "src/hooks/useTaskOps.js",
+      "file2": "src/hooks/useMetadata.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
       "file1": "src/App.jsx",
-      "file2": "src/hooks/useTaskOps.js",
+      "file2": "src/hooks/useAI.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
@@ -2068762,147 +2070286,519 @@
     },
     {
       "file1": "src/components/AgentManager.jsx",
+      "file2": "src/hooks/useAI.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/AgentManager.jsx",
+      "file2": "src/hooks/useMetadata.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/AgentManager.jsx",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/AgentManager.jsx",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/AgentManager.jsx",
       "file2": "src/hooks/useTaskOps.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
       "file1": "src/components/Modals/AIProviderSettings.jsx",
-      "file2": "src/hooks/useTaskOps.js",
+      "file2": "src/hooks/useAI.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "api/workflow-job.js",
-      "file2": "src/components/WorkerStatusPanel.jsx",
+      "file1": "src/components/Modals/AIProviderSettings.jsx",
+      "file2": "src/hooks/useMetadata.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/components/WorkerStatusPanel.jsx",
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useAI.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "src/api.js",
-      "file2": "src/components/WorkerStatusPanel.jsx",
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useMetadata.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "src/components/WorkerStatusPanel.jsx",
-      "file2": "src/components/WorkflowRunner.jsx",
+      "file1": "src/hooks/useAI.js",
+      "file2": "src/hooks/useMetadata.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/hooks/useTaskOps.js",
+      "file1": "src/hooks/useMetadata.js",
+      "file2": "src/hooks/useSessionOps.js",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
-      "file1": "src/components/AgentManager.jsx",
-      "file2": "src/workflows.js",
+      "file1": "src/hooks/useMetadata.js",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/uri.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/components/Editor.jsx",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
       "file1": "src/agents.js",
-      "file2": "src/api.js",
+      "file2": "src/components/Editor.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/WorkerStatusPanel.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/hooks/useProjectBootstrap.js",
+      "file2": "src/workflows.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/hooks/useTagOps.jsx",
       "sharedCommits": 2,
       "frequency": 0.4
     },
     {
       "file1": "src/TheBrain.jsx",
-      "file2": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/hooks/useMetadata.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/hooks/useMetadata.js",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/hooks/useTagOps.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "src/components/BootstrapWizard.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "scripts/local-server.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "scripts/local-server.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "scripts/local-server.js",
+      "file2": "scripts/migrate.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "scripts/local-server.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/components/BootstrapWizard.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/BootstrapWizard.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useProjectBootstrap.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/hooks/useProjectBootstrap.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/deduplicationEngine.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/notes.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/components/Editor.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/Editor.jsx",
+      "file2": "src/components/QuickTagRow.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/Editor.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/Editor.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/QuickTagRow.jsx",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/hooks/useTagOps.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.4
+    },
+    {
+      "file1": "api/_lib/handlers/admin.js",
+      "file2": "api/_lib/handlers/settings.js",
       "sharedCommits": 3,
       "frequency": 0.375
     },
     {
-      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file1": "api/_lib/handlers/admin.js",
       "file2": "src/components/WorkflowRunner.jsx",
       "sharedCommits": 3,
       "frequency": 0.375
     },
     {
-      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file1": "api/_lib/handlers/admin.js",
       "file2": "src/workflows.js",
       "sharedCommits": 3,
       "frequency": 0.375
     },
     {
-      "file1": "src/api.js",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "api/_lib/handlers/staging.js",
+      "sharedCommits": 3,
+      "frequency": 0.375
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "api/_lib/handlers/tasks.js",
+      "sharedCommits": 3,
+      "frequency": 0.375
+    },
+    {
+      "file1": "api/worker.js",
+      "file2": "src/components/WorkerStatusPanel.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.375
+    },
+    {
+      "file1": "api/worker.js",
+      "file2": "api/workflow-job.js",
       "sharedCommits": 5,
       "frequency": 0.333
     },
     {
-      "file1": "api/ai.js",
+      "file1": "api/_lib/handlers/staging.js",
       "file2": "api/projects.js",
       "sharedCommits": 4,
       "frequency": 0.333
     },
     {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "scripts/migrate.js",
+      "sharedCommits": 4,
+      "frequency": 0.333
+    },
+    {
       "file1": "api/ai.js",
       "file2": "src/components/Modals/AIProviderSettings.jsx",
       "sharedCommits": 3,
       "frequency": 0.333
     },
     {
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/components/WorkflowRunner.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.333
+    },
+    {
       "file1": "api/_lib/providers.js",
       "file2": "src/components/Modals/AIProviderSettings.jsx",
       "sharedCommits": 3,
       "frequency": 0.333
     },
     {
-      "file1": "api/_lib/handlers/settings.js",
-      "file2": "api/_lib/handlers/tasks.js",
+      "file1": "api/projects.js",
+      "file2": "src/hooks/useStagingOps.js",
       "sharedCommits": 2,
       "frequency": 0.333
     },
     {
-      "file1": "api/_lib/handlers/tasks.js",
+      "file1": "src/App.jsx",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "src/components/Modals/AIProviderSettings.jsx",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/_lib/trustLadder.js",
+      "file2": "api/data.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/_lib/trustLadder.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/_lib/trustLadder.js",
       "file2": "src/api.js",
       "sharedCommits": 2,
       "frequency": 0.333
     },
     {
-      "file1": "src/TheBrain.jsx",
-      "file2": "src/components/ProviderDiagnostics.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.333
-    },
-    {
-      "file1": "src/components/ProviderDiagnostics.jsx",
+      "file1": "api/_lib/trustLadder.js",
       "file2": "src/components/panels/BrainTabsPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.333
     },
     {
-      "file1": "api/_lib/handlers/tasks.js",
-      "file2": "src/components/WorkflowRunner.jsx",
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/relExplorer.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "src/relExplorer.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/relExplorer.js",
       "sharedCommits": 2,
       "frequency": 0.333
     },
     {
       "file1": "api/_lib/handlers/tasks.js",
-      "file2": "src/workflows.js",
+      "file2": "src/components/panels/TasksPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.333
     },
     {
-      "file1": "api/_lib/providers.js",
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/hooks/useStagingOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "src/components/QuickTagRow.jsx",
+      "file2": "src/components/panels/TasksPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.333
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/App.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.308
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
       "file2": "api/data.js",
-      "sharedCommits": 4,
-      "frequency": 0.308
+      "sharedCommits": 6,
+      "frequency": 0.3
     },
     {
-      "file1": "api/_lib/providers.js",
-      "file2": "src/api.js",
-      "sharedCommits": 4,
-      "frequency": 0.308
+      "file1": "src/api.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 6,
+      "frequency": 0.3
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.3
+    },
+    {
+      "file1": "src/App.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.3
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.3
     },
     {
       "file1": "api/_lib/handlers/trust.js",
@@ -2068911,92 +2070807,230 @@
       "frequency": 0.3
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/data.js",
-      "sharedCommits": 5,
-      "frequency": 0.294
+      "file1": "scripts/migrate.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.3
     },
     {
-      "file1": "api/worker.js",
-      "file2": "api/workflow-job.js",
-      "sharedCommits": 4,
-      "frequency": 0.286
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 3,
+      "frequency": 0.3
     },
     {
-      "file1": "api/_lib/handlers/admin.js",
-      "file2": "api/_lib/handlers/settings.js",
+      "file1": "src/App.jsx",
+      "file2": "src/hooks/useSessionOps.js",
       "sharedCommits": 2,
       "frequency": 0.286
+    },
+    {
+      "file1": "src/components/Modals/AIProviderSettings.jsx",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.286
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.286
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.286
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/hooks/useSessionOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.286
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "api/_lib/handlers/tasks.js",
+      "sharedCommits": 3,
+      "frequency": 0.273
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "api/data.js",
+      "sharedCommits": 3,
+      "frequency": 0.273
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/api.js",
+      "sharedCommits": 3,
+      "frequency": 0.273
+    },
+    {
+      "file1": "api/ai.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 4,
+      "frequency": 0.267
     },
     {
       "file1": "src/components/WorkflowRunner.jsx",
       "file2": "src/workflows.js",
       "sharedCommits": 5,
-      "frequency": 0.278
-    },
-    {
-      "file1": "api/projects.js",
-      "file2": "src/App.jsx",
-      "sharedCommits": 3,
-      "frequency": 0.273
+      "frequency": 0.263
     },
     {
       "file1": "src/TheBrain.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 5,
+      "frequency": 0.263
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 5,
+      "frequency": 0.263
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
       "file2": "src/api.js",
       "sharedCommits": 5,
       "frequency": 0.25
     },
     {
-      "file1": "api/agent-execute.js",
-      "file2": "api/data.js",
+      "file1": "api/data.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 5,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 5,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "scripts/migrate.js",
       "sharedCommits": 5,
       "frequency": 0.25
     },
     {
       "file1": "api/_lib/handlers/entities.js",
-      "file2": "src/synthesisWorker.js",
-      "sharedCommits": 4,
+      "file2": "api/_lib/handlers/staging.js",
+      "sharedCommits": 3,
       "frequency": 0.25
     },
     {
-      "file1": "scripts/migrate.js",
-      "file2": "src/components/TrustApprovalPanel.jsx",
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "api/_lib/handlers/settings.js",
       "sharedCommits": 2,
       "frequency": 0.25
     },
     {
-      "file1": "api/_lib/handlers/trust.js",
-      "file2": "src/components/TrustApprovalPanel.jsx",
+      "file1": "api/workflow-job.js",
+      "file2": "src/components/WorkerStatusPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.25
     },
     {
-      "file1": "api/worker.js",
-      "file2": "src/components/TrustApprovalPanel.jsx",
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/components/WorkerStatusPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.25
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/components/WorkerStatusPanel.jsx",
+      "file2": "src/components/WorkflowRunner.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/components/WorkerStatusPanel.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/components/WorkerStatusPanel.jsx",
+      "file2": "src/workflows.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/hooks/useProjectLifecycle.js",
+      "file2": "src/workflows.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "api/data.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
       "file2": "scripts/migrate.js",
-      "sharedCommits": 4,
-      "frequency": 0.235
+      "sharedCommits": 2,
+      "frequency": 0.25
     },
     {
-      "file1": "api/projects.js",
-      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "src/api.js",
       "sharedCommits": 2,
-      "frequency": 0.222
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "src/components/ProviderDiagnostics.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/hooks/useProjectLifecycle.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "src/hooks/useProjectLifecycle.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.25
+    },
+    {
+      "file1": "api/_lib/handlers/sessions.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.25
     },
     {
       "file1": "src/App.jsx",
       "file2": "src/components/Modals/AIProviderSettings.jsx",
-      "sharedCommits": 2,
-      "frequency": 0.222
-    },
-    {
-      "file1": "src/App.jsx",
-      "file2": "src/components/panels/HubEditorPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.222
     },
@@ -2069007,39 +2071041,99 @@
       "frequency": 0.222
     },
     {
+      "file1": "src/components/Modals/AIProviderSettings.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.222
+    },
+    {
+      "file1": "api/_lib/handlers/trust.js",
+      "file2": "src/components/TrustApprovalPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.222
+    },
+    {
+      "file1": "api/worker.js",
+      "file2": "src/components/TrustApprovalPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.222
+    },
+    {
       "file1": "api/_lib/handlers/settings.js",
       "file2": "src/components/Modals/AIProviderSettings.jsx",
       "sharedCommits": 2,
       "frequency": 0.222
     },
     {
-      "file1": "src/api.js",
-      "file2": "src/components/Modals/AIProviderSettings.jsx",
+      "file1": "src/components/TrustApprovalPanel.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.222
     },
     {
-      "file1": "api/ai.js",
-      "file2": "api/data.js",
-      "sharedCommits": 3,
-      "frequency": 0.214
+      "file1": "api/data.js",
+      "file2": "api/projects.js",
+      "sharedCommits": 4,
+      "frequency": 0.211
     },
     {
-      "file1": "api/worker.js",
-      "file2": "src/workflows.js",
+      "file1": "api/projects.js",
+      "file2": "src/api.js",
       "sharedCommits": 4,
       "frequency": 0.211
     },
     {
       "file1": "src/api.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.2
+    },
+    {
+      "file1": "api/worker.js",
       "file2": "src/workflows.js",
       "sharedCommits": 4,
       "frequency": 0.2
     },
     {
-      "file1": "api/data.js",
+      "file1": "api/_lib/handlers/entities.js",
       "file2": "scripts/migrate.js",
       "sharedCommits": 4,
+      "frequency": 0.2
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/TheBrain.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.2
+    },
+    {
+      "file1": "api/data.js",
+      "file2": "src/TheBrain.jsx",
+      "sharedCommits": 4,
+      "frequency": 0.2
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "src/components/ProviderDiagnostics.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.2
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.2
+    },
+    {
+      "file1": "src/components/ProviderDiagnostics.jsx",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
+      "frequency": 0.2
+    },
+    {
+      "file1": "api/ai.js",
+      "file2": "src/hooks/useTaskOps.js",
+      "sharedCommits": 2,
       "frequency": 0.2
     },
     {
@@ -2069049,26 +2071143,26 @@
       "frequency": 0.2
     },
     {
-      "file1": "api/_lib/handlers/trust.js",
-      "file2": "src/TheBrain.jsx",
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/hooks/useTaskOps.js",
       "sharedCommits": 2,
       "frequency": 0.2
     },
     {
-      "file1": "api/_lib/handlers/trust.js",
-      "file2": "src/api.js",
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/hooks/useTaskOps.js",
       "sharedCommits": 2,
       "frequency": 0.2
     },
     {
-      "file1": "api/_lib/handlers/trust.js",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "file1": "api/projects.js",
+      "file2": "src/components/ProviderDiagnostics.jsx",
       "sharedCommits": 2,
       "frequency": 0.2
     },
     {
-      "file1": "api/_lib/handlers/trust.js",
-      "file2": "api/data.js",
+      "file1": "src/components/ProviderDiagnostics.jsx",
+      "file2": "src/synthesisWorker.js",
       "sharedCommits": 2,
       "frequency": 0.2
     },
@@ -2069079,80 +2071173,152 @@
       "frequency": 0.2
     },
     {
-      "file1": "api/ai.js",
-      "file2": "src/App.jsx",
+      "file1": "api/_lib/handlers/settings.js",
+      "file2": "api/_lib/handlers/tasks.js",
       "sharedCommits": 2,
       "frequency": 0.182
     },
     {
-      "file1": "src/App.jsx",
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "scripts/migrate.js",
+      "sharedCommits": 2,
+      "frequency": 0.182
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.182
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
       "file2": "src/TheBrain.jsx",
       "sharedCommits": 2,
       "frequency": 0.182
     },
     {
-      "file1": "api/_lib/handlers/workflows.js",
+      "file1": "api/_lib/handlers/tasks.js",
       "file2": "src/components/WorkflowRunner.jsx",
-      "sharedCommits": 3,
+      "sharedCommits": 2,
+      "frequency": 0.182
+    },
+    {
+      "file1": "api/_lib/handlers/tasks.js",
+      "file2": "src/workflows.js",
+      "sharedCommits": 2,
+      "frequency": 0.182
+    },
+    {
+      "file1": "api/_lib/handlers/settings.js",
+      "file2": "api/_lib/handlers/staging.js",
+      "sharedCommits": 2,
+      "frequency": 0.167
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "api/data.js",
+      "sharedCommits": 2,
+      "frequency": 0.167
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/TheBrain.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.167
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.167
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.167
+    },
+    {
+      "file1": "api/_lib/handlers/staging.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
       "frequency": 0.167
     },
     {
       "file1": "api/_lib/handlers/entities.js",
       "file2": "api/projects.js",
-      "sharedCommits": 2,
-      "frequency": 0.167
-    },
-    {
-      "file1": "api/worker.js",
-      "file2": "src/api.js",
       "sharedCommits": 3,
       "frequency": 0.158
     },
     {
-      "file1": "api/_lib/providers.js",
-      "file2": "src/TheBrain.jsx",
+      "file1": "api/ai.js",
+      "file2": "src/App.jsx",
       "sharedCommits": 2,
       "frequency": 0.154
     },
     {
-      "file1": "api/_lib/providers.js",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "file1": "src/App.jsx",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.154
     },
     {
-      "file1": "api/_lib/handlers/settings.js",
-      "file2": "api/_lib/providers.js",
-      "sharedCommits": 2,
-      "frequency": 0.154
-    },
-    {
-      "file1": "api/_lib/providers.js",
-      "file2": "api/ai.js",
-      "sharedCommits": 2,
-      "frequency": 0.154
-    },
-    {
-      "file1": "scripts/migrate.js",
+      "file1": "api/_lib/handlers/workflows.js",
       "file2": "src/api.js",
       "sharedCommits": 3,
       "frequency": 0.15
     },
     {
-      "file1": "api/workflow-job.js",
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/TheBrain.jsx",
+      "sharedCommits": 3,
+      "frequency": 0.15
+    },
+    {
+      "file1": "src/TheBrain.jsx",
+      "file2": "src/api.js",
+      "sharedCommits": 3,
+      "frequency": 0.15
+    },
+    {
+      "file1": "src/components/panels/BrainTabsPanel.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 3,
+      "frequency": 0.15
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "api/data.js",
+      "sharedCommits": 2,
+      "frequency": 0.133
+    },
+    {
+      "file1": "api/_lib/providers.js",
       "file2": "src/api.js",
       "sharedCommits": 2,
-      "frequency": 0.143
+      "frequency": 0.133
     },
     {
       "file1": "api/workflow-job.js",
       "file2": "src/workflows.js",
       "sharedCommits": 2,
-      "frequency": 0.143
+      "frequency": 0.133
     },
     {
-      "file1": "api/agent-execute.js",
-      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "file1": "api/_lib/providers.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.133
+    },
+    {
+      "file1": "api/_lib/handlers/settings.js",
+      "file2": "api/_lib/providers.js",
+      "sharedCommits": 2,
+      "frequency": 0.133
+    },
+    {
+      "file1": "api/_lib/providers.js",
+      "file2": "api/ai.js",
       "sharedCommits": 2,
       "frequency": 0.133
     },
@@ -2069163,50 +2071329,116 @@
       "frequency": 0.133
     },
     {
-      "file1": "api/data.js",
-      "file2": "src/synthesisWorker.js",
+      "file1": "api/projects.js",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
       "sharedCommits": 2,
-      "frequency": 0.125
+      "frequency": 0.105
     },
     {
-      "file1": "scripts/migrate.js",
-      "file2": "src/synthesisWorker.js",
+      "file1": "api/agent-execute.js",
+      "file2": "api/projects.js",
       "sharedCommits": 2,
-      "frequency": 0.125
+      "frequency": 0.105
     },
     {
-      "file1": "api/_lib/handlers/entities.js",
-      "file2": "api/_lib/handlers/settings.js",
+      "file1": "api/projects.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
       "sharedCommits": 2,
-      "frequency": 0.118
+      "frequency": 0.105
     },
     {
       "file1": "api/worker.js",
       "file2": "src/components/WorkflowRunner.jsx",
       "sharedCommits": 2,
-      "frequency": 0.111
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "src/api.js",
+      "file2": "src/components/panels/HubEditorPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "scripts/migrate.js",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/TheBrain.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/projects.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "src/components/panels/HubEditorPanel.jsx",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/_lib/handlers/workflows.js",
+      "file2": "src/components/WorkflowRunner.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.105
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "api/agent-execute.js",
+      "sharedCommits": 2,
+      "frequency": 0.1
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
+      "sharedCommits": 2,
+      "frequency": 0.1
     },
     {
       "file1": "api/agent-execute.js",
-      "file2": "src/TheBrain.jsx",
+      "file2": "api/data.js",
       "sharedCommits": 2,
       "frequency": 0.1
     },
     {
       "file1": "api/agent-execute.js",
       "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.1
+    },
+    {
+      "file1": "api/_lib/handlers/entities.js",
+      "file2": "src/synthesisWorker.js",
+      "sharedCommits": 2,
+      "frequency": 0.1
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/api.js",
+      "sharedCommits": 2,
+      "frequency": 0.1
+    },
+    {
+      "file1": "scripts/migrate.js",
+      "file2": "src/components/panels/BrainTabsPanel.jsx",
       "sharedCommits": 2,
       "frequency": 0.1
     },
     {
       "file1": "scripts/migrate.js",
       "file2": "src/workflows.js",
-      "sharedCommits": 2,
-      "frequency": 0.1
-    },
-    {
-      "file1": "api/_lib/handlers/workflows.js",
-      "file2": "src/api.js",
       "sharedCommits": 2,
       "frequency": 0.1
     }

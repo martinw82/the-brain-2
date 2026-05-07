@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/hooks/useInterval.js::useInterval::function"
+    }
+  ],
+  "contentHash": "7f0b3a75ceb4c82099bb780aa6d293bd0b971b637a8a8a1b310d843219d2a2c9",
+  "edges": [],
+  "file": "src/hooks/useInterval.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 25,
+      "endOffset": 706,
+      "kind": "function",
+      "name": "useInterval",
+      "startLine": 7,
+      "startOffset": 272,
+      "symbolId": "src/hooks/useInterval.js::useInterval::function"
+    }
+  ]
+}

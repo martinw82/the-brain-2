@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "8cc38195a45f85954ed78969c0fa70a608ab6ae5a8fbdd30d7a484da9e221b49",
+  "edges": [],
+  "file": "scripts/migrate-s2-add-cost-column.js",
+  "intent": [
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

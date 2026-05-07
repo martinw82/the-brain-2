@@ -8,12 +8,12 @@ import {
   onTaskComplete,
   getProgress,
   formatExecutionLog,
-} from '../workflows.js';
-import { workflowInstances, tasks } from '../api.js';
-import { selectAgent } from '../agents.js';
+} from './workflows.js';
+import { workflowInstances, tasks } from './api.js';
+import { selectAgent } from './agents.js';
 
 // Mock dependencies
-jest.mock('../api.js', () => ({
+jest.mock('./api.js', () => ({
   workflowInstances: {
     start: jest.fn(),
     get: jest.fn(),
@@ -25,7 +25,7 @@ jest.mock('../api.js', () => ({
   },
 }));
 
-jest.mock('../agents.js', () => ({
+jest.mock('./agents.js', () => ({
   selectAgent: jest.fn(),
 }));
 

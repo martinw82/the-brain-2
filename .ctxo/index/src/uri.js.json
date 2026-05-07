@@ -35,7 +35,15 @@
     },
     {
       "cyclomatic": 1,
+      "symbolId": "src/uri.js::areaURI::function"
+    },
+    {
+      "cyclomatic": 1,
       "symbolId": "src/uri.js::agentURI::function"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/uri.js::entityURI::function"
     },
     {
       "cyclomatic": 2,
@@ -86,7 +94,7 @@
       "symbolId": "src/uri.js::contentHash::function"
     }
   ],
-  "contentHash": "f4214015ec15d6d4926feb3c66649bfbf5d52b60f310db86b9cc735994562e41",
+  "contentHash": "70968df0a284c6d348e059d99ee40232d76372fc16ee1c111269a125984514c1",
   "edges": [
     {
       "from": "src/uri.js::projectURI::function",
@@ -119,7 +127,42 @@
       "to": "src/uri.js::generateURI::function"
     },
     {
+      "from": "src/uri.js::areaURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
       "from": "src/uri.js::agentURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::generateURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::projectURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::stagingURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::ideaURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::goalURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
+      "kind": "calls",
+      "to": "src/uri.js::areaURI::function"
+    },
+    {
+      "from": "src/uri.js::entityURI::function",
       "kind": "calls",
       "to": "src/uri.js::generateURI::function"
     },
@@ -192,6 +235,18 @@
   "file": "src/uri.js",
   "intent": [
     {
+      "date": "2026-04-26T02:46:27+08:00",
+      "hash": "ec3c9dd97cf8492e4fa28f1b65c9edd8210ed0ae",
+      "kind": "commit",
+      "message": "[U1-04-19] Alignment to Anchor+Contract: yes — Standardize entity URI builders: add entityURI/areaURI to uri.js, replace duplicate builders and hardcoded URIs in useTagOps, QuickTagRow, BrainTabsPanel, HubEditorPanel; docs updated; build passes"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-03-15T13:33:09+00:00",
       "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
       "kind": "commit",
@@ -210,195 +265,213 @@
       "message": "Phase 5.1 + 5.4: URI Scheme and Task Delegation System"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
-      "endLine": 73,
-      "endOffset": 2386,
+      "endLine": 74,
+      "endOffset": 2443,
       "kind": "function",
       "name": "parseURI",
-      "startLine": 25,
-      "startOffset": 1009,
+      "startLine": 26,
+      "startOffset": 1066,
       "symbolId": "src/uri.js::parseURI::function"
     },
     {
-      "endLine": 99,
-      "endOffset": 3093,
+      "endLine": 100,
+      "endOffset": 3150,
       "kind": "function",
       "name": "generateURI",
-      "startLine": 84,
-      "startOffset": 2773,
+      "startLine": 85,
+      "startOffset": 2830,
       "symbolId": "src/uri.js::generateURI::function"
     },
     {
-      "endLine": 108,
-      "endOffset": 3314,
+      "endLine": 109,
+      "endOffset": 3371,
       "kind": "function",
       "name": "projectURI",
-      "startLine": 106,
-      "startOffset": 3215,
+      "startLine": 107,
+      "startOffset": 3272,
       "symbolId": "src/uri.js::projectURI::function"
     },
     {
-      "endLine": 125,
-      "endOffset": 3810,
+      "endLine": 126,
+      "endOffset": 3867,
       "kind": "function",
       "name": "fileURI",
-      "startLine": 116,
-      "startOffset": 3500,
+      "startLine": 117,
+      "startOffset": 3557,
       "symbolId": "src/uri.js::fileURI::function"
     },
     {
-      "endLine": 140,
-      "endOffset": 4155,
+      "endLine": 141,
+      "endOffset": 4212,
       "kind": "function",
       "name": "taskURI",
-      "startLine": 133,
-      "startOffset": 3986,
+      "startLine": 134,
+      "startOffset": 4043,
       "symbolId": "src/uri.js::taskURI::function"
     },
     {
-      "endLine": 149,
-      "endOffset": 4367,
+      "endLine": 150,
+      "endOffset": 4424,
       "kind": "function",
       "name": "goalURI",
-      "startLine": 147,
-      "startOffset": 4272,
+      "startLine": 148,
+      "startOffset": 4329,
       "symbolId": "src/uri.js::goalURI::function"
     },
     {
-      "endLine": 158,
-      "endOffset": 4613,
+      "endLine": 159,
+      "endOffset": 4670,
       "kind": "function",
       "name": "stagingURI",
-      "startLine": 156,
-      "startOffset": 4506,
+      "startLine": 157,
+      "startOffset": 4563,
       "symbolId": "src/uri.js::stagingURI::function"
     },
     {
-      "endLine": 167,
-      "endOffset": 4826,
+      "endLine": 168,
+      "endOffset": 4883,
       "kind": "function",
       "name": "ideaURI",
-      "startLine": 165,
-      "startOffset": 4731,
+      "startLine": 166,
+      "startOffset": 4788,
       "symbolId": "src/uri.js::ideaURI::function"
     },
     {
-      "endLine": 176,
-      "endOffset": 5063,
+      "endLine": 177,
+      "endOffset": 5096,
+      "kind": "function",
+      "name": "areaURI",
+      "startLine": 175,
+      "startOffset": 5001,
+      "symbolId": "src/uri.js::areaURI::function"
+    },
+    {
+      "endLine": 186,
+      "endOffset": 5333,
       "kind": "function",
       "name": "agentURI",
-      "startLine": 174,
-      "startOffset": 4972,
+      "startLine": 184,
+      "startOffset": 5242,
       "symbolId": "src/uri.js::agentURI::function"
     },
     {
-      "endLine": 194,
-      "endOffset": 5569,
+      "endLine": 214,
+      "endOffset": 6172,
+      "kind": "function",
+      "name": "entityURI",
+      "startLine": 195,
+      "startOffset": 5646,
+      "symbolId": "src/uri.js::entityURI::function"
+    },
+    {
+      "endLine": 232,
+      "endOffset": 6678,
       "kind": "function",
       "name": "workflowURI",
-      "startLine": 184,
-      "startOffset": 5284,
+      "startLine": 222,
+      "startOffset": 6393,
       "symbolId": "src/uri.js::workflowURI::function"
     },
     {
-      "endLine": 204,
-      "endOffset": 5947,
+      "endLine": 242,
+      "endOffset": 7056,
       "kind": "function",
       "name": "contextURI",
-      "startLine": 202,
-      "startOffset": 5812,
+      "startLine": 240,
+      "startOffset": 6921,
       "symbolId": "src/uri.js::contextURI::function"
     },
     {
-      "endLine": 250,
-      "endOffset": 7265,
+      "endLine": 288,
+      "endOffset": 8374,
       "kind": "function",
       "name": "resolveLabel",
-      "startLine": 212,
-      "startOffset": 6154,
+      "startLine": 250,
+      "startOffset": 7263,
       "symbolId": "src/uri.js::resolveLabel::function"
     },
     {
-      "endLine": 262,
-      "endOffset": 7577,
+      "endLine": 300,
+      "endOffset": 8686,
       "kind": "function",
       "name": "extractURIs",
-      "startLine": 257,
-      "startOffset": 7400,
+      "startLine": 295,
+      "startOffset": 8509,
       "symbolId": "src/uri.js::extractURIs::function"
     },
     {
-      "endLine": 297,
-      "endOffset": 8502,
+      "endLine": 335,
+      "endOffset": 9611,
       "kind": "function",
       "name": "renderURIs",
-      "startLine": 271,
-      "startOffset": 7881,
+      "startLine": 309,
+      "startOffset": 8990,
       "symbolId": "src/uri.js::renderURIs::function"
     },
     {
-      "endLine": 362,
-      "endOffset": 9911,
+      "endLine": 400,
+      "endOffset": 11020,
       "kind": "function",
       "name": "uriToNavigation",
-      "startLine": 304,
-      "startOffset": 8675,
+      "startLine": 342,
+      "startOffset": 9784,
       "symbolId": "src/uri.js::uriToNavigation::function"
     },
     {
-      "endLine": 373,
-      "endOffset": 10239,
+      "endLine": 411,
+      "endOffset": 11348,
       "kind": "function",
       "name": "fileToURI",
-      "startLine": 370,
-      "startOffset": 10108,
+      "startLine": 408,
+      "startOffset": 11217,
       "symbolId": "src/uri.js::fileToURI::function"
     },
     {
-      "endLine": 382,
-      "endOffset": 10465,
+      "endLine": 420,
+      "endOffset": 11574,
       "kind": "function",
       "name": "projectToURI",
-      "startLine": 380,
-      "startOffset": 10375,
+      "startLine": 418,
+      "startOffset": 11484,
       "symbolId": "src/uri.js::projectToURI::function"
     },
     {
-      "endLine": 400,
-      "endOffset": 10914,
+      "endLine": 438,
+      "endOffset": 12023,
       "kind": "function",
       "name": "isValidURI",
-      "startLine": 389,
-      "startOffset": 10589,
+      "startLine": 427,
+      "startOffset": 11698,
       "symbolId": "src/uri.js::isValidURI::function"
     },
     {
-      "endLine": 417,
-      "endOffset": 11307,
+      "endLine": 455,
+      "endOffset": 12416,
       "kind": "function",
       "name": "getParentURI",
-      "startLine": 407,
-      "startOffset": 11058,
+      "startLine": 445,
+      "startOffset": 12167,
       "symbolId": "src/uri.js::getParentURI::function"
     },
     {
-      "endLine": 437,
-      "endOffset": 11725,
+      "endLine": 475,
+      "endOffset": 12834,
       "kind": "function",
       "name": "compareURIs",
-      "startLine": 425,
-      "startOffset": 11445,
+      "startLine": 463,
+      "startOffset": 12554,
       "symbolId": "src/uri.js::compareURIs::function"
     },
     {
-      "endLine": 477,
-      "endOffset": 12645,
+      "endLine": 517,
+      "endOffset": 13792,
       "kind": "function",
       "name": "contentHash",
-      "startLine": 468,
-      "startOffset": 12354,
+      "startLine": 508,
+      "startOffset": 13501,
       "symbolId": "src/uri.js::contentHash::function"
     }
   ]

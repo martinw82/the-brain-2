@@ -1,0 +1,48 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/components/UI/TextArea.jsx::TextArea::function"
+    }
+  ],
+  "contentHash": "446453422e168499f48fe1f9f6f2d17e9efc82097d7d1267b92d6c654ea5fdaf",
+  "edges": [
+    {
+      "from": "src/components/UI/TextArea.jsx::TextArea::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/UI/TextArea.jsx::TextArea::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/UI/TextArea.jsx::TextArea::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    }
+  ],
+  "file": "src/components/UI/TextArea.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 103,
+      "endOffset": 2698,
+      "kind": "function",
+      "name": "TextArea",
+      "startLine": 13,
+      "startOffset": 365,
+      "symbolId": "src/components/UI/TextArea.jsx::TextArea::function"
+    }
+  ]
+}

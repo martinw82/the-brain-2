@@ -275,19 +275,38 @@ export async function propagateTags(db, uri) {
     [uri]
   );
 
-  let count = 0;
+  // Batch propagate tags to all children in one query (C×T → 1 query)
+  const values = [];
   for (const child of children) {
     for (const { tag } of sourceTags) {
-      try {
-        await db.execute(
-          `INSERT INTO rel_entity_tags (uri, tag, inherited)
-           VALUES (?, ?, TRUE)
-           ON DUPLICATE KEY UPDATE inherited = TRUE`,
-          [child.uri, tag]
-        );
-        count++;
-      } catch {
-        // Skip duplicates
+      values.push([child.uri, tag]);
+    }
+  }
+  if (values.length > 0) {
+    try {
+      const placeholders = values
+        .map(() => '(?, ?, TRUE) ON DUPLICATE KEY UPDATE inherited = TRUE')
+        .join(',');
+      const flat = values.flat();
+      await db.execute(
+        `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES ${placeholders}`,
+        flat
+      );
+      count = values.length;
+    } catch (batchErr) {
+      console.warn(
+        '[entityGraph] Batch tag propagation failed, falling back to per-row:',
+        batchErr.message
+      );
+      // Fallback: original per-row insert
+      for (const [childUri, tag] of values) {
+        try {
+          await db.execute(
+            `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, TRUE) ON DUPLICATE KEY UPDATE inherited = TRUE`,
+            [childUri, tag]
+          );
+          count++;
+        } catch {}
       }
     }
   }

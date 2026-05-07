@@ -1,10 +1,28 @@
 {
   "antiPatterns": [],
   "complexity": [],
-  "contentHash": "0a148d5afa9c04f1c01d56a6227522b49082f416e4cb71238488851f529b982f",
+  "contentHash": "1350d7ae29840e84726fbdda3e9a45a4baa990dcad252ff9a4a8b7b365cfa9bd",
   "edges": [],
   "file": "scripts/sync-tasks-to-file.js",
   "intent": [
+    {
+      "date": "2026-04-29T06:57:59+08:00",
+      "hash": "5fe3caf462fe9767bf0867f4d0406ead147a8dc1",
+      "kind": "commit",
+      "message": "refactor: depersonalize codebase for public sharing"
+    },
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -12,6 +30,6 @@
       "message": "Update Brain 2026 - v3 synthesis, REL registry, workflow integration"
     }
   ],
-  "lastModified": 1776715982,
+  "lastModified": 1777768870,
   "symbols": []
 }

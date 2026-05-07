@@ -1,0 +1,73 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 35,
+      "symbolId": "src/components/ProjectGrid.jsx::ProjectGrid::function"
+    }
+  ],
+  "contentHash": "0003638d72ba4fc5b99dccac2c9163399aaee97039bfcc5f49c9ee260b7902c5",
+  "edges": [
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "imports",
+      "to": "src/components/ProjectCard.tsx::ProjectCard::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "imports",
+      "to": "src/components/ProjectFilters.tsx::ProjectFilters::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "uses",
+      "to": "src/components/ProjectFilters.tsx::ProjectFilters::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/ProjectGrid.jsx::ProjectGrid::function",
+      "kind": "uses",
+      "to": "src/components/ProjectCard.tsx::ProjectCard::class"
+    }
+  ],
+  "file": "src/components/ProjectGrid.jsx",
+  "intent": [
+    {
+      "date": "2026-04-26T05:01:25+08:00",
+      "hash": "68316a2a732cec89a964bd90ec9663c78d9a7310",
+      "kind": "commit",
+      "message": "U1-05: Project Grid with filtering, sorting, quick actions + S2 design doc"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 212,
+      "endOffset": 5983,
+      "kind": "function",
+      "name": "ProjectGrid",
+      "startLine": 17,
+      "startOffset": 687,
+      "symbolId": "src/components/ProjectGrid.jsx::ProjectGrid::function"
+    }
+  ]
+}

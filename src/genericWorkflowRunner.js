@@ -568,27 +568,7 @@ async function executeStepWithRetry(executionPackage, options = {}) {
           `[WorkflowRunner] Step ${step?.id} failed (attempt ${attempt + 1}/${maxRetries}), retrying in ${delay}ms...`
         );
         await sleep(delay);
-
-        // Update retry_count in database if available (for tracking across cold starts)
-        if (db && executionState?.instanceId) {
-          try {
-            await db.query(
-              'UPDATE workflow_steps SET retry_count = ?, last_error = ?, retry_status = ? WHERE workflow_instance_id = ? AND step_index = ?',
-              [
-                attempt,
-                lastError,
-                'retrying',
-                executionState.instanceId,
-                stepIndex,
-              ]
-            );
-          } catch (dbErr) {
-            console.warn(
-              '[WorkflowRunner] Failed to update retry state in DB:',
-              dbErr.message
-            );
-          }
-        }
+        // Retry state is tracked in-memory; workflow_steps table removed (X1-31)
         continue;
       }
 

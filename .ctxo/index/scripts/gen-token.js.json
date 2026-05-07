@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "413209f39b31229c5a1f3b6f69dacc73437c526b46e206612153769b9a29b1ee",
+  "edges": [],
+  "file": "scripts/gen-token.js",
+  "intent": [
+    {
+      "date": "2026-04-23T09:38:59+08:00",
+      "hash": "21ff4e37609911719753dff85e070aa054795684",
+      "kind": "commit",
+      "message": "fix: weekly-review returns stats & sessions; define nextMondayStr variable"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

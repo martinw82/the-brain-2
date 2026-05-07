@@ -54,7 +54,7 @@
       "symbolId": "api/_lib/providers.js::logProviderForensic::function"
     }
   ],
-  "contentHash": "d93add7a8f510abddfa3b1f68853580fffaa1bc5882949b76663b22d0f8508c5",
+  "contentHash": "a2f9761ddd3a34cf3115bf314722ac601dc120ba4b07a37b38a7e37b96960bbe",
   "edges": [
     {
       "from": "api/_lib/providers.js::checkMultipleProviders::function",
@@ -74,6 +74,18 @@
   ],
   "file": "api/_lib/providers.js",
   "intent": [
+    {
+      "date": "2026-04-28T05:15:47+08:00",
+      "hash": "ef8e648cc816c14f85d69d2a894995a0c6b44f79",
+      "kind": "commit",
+      "message": "[S2-02] Massive cascade update: add NVIDIA provider, expand models, reorder"
+    },
+    {
+      "date": "2026-04-23T08:49:30+08:00",
+      "hash": "f3995c41f380b2ca47351c90c499aa8fc3b40c79",
+      "kind": "commit",
+      "message": "Sprint 1.6: Restore provider diagnostics, fix pagination, enhance error handling"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -153,128 +165,128 @@
       "message": "feat: comprehensive AI provider management with 10+ providers and free tier support"
     }
   ],
-  "lastModified": 1776715979,
+  "lastModified": 1777768865,
   "symbols": [
     {
-      "endLine": 764,
-      "endOffset": 22268,
+      "endLine": 1191,
+      "endOffset": 34777,
       "kind": "function",
       "name": "getProvider",
-      "startLine": 762,
-      "startOffset": 22196,
+      "startLine": 1189,
+      "startOffset": 34705,
       "symbolId": "api/_lib/providers.js::getProvider::function"
     },
     {
-      "endLine": 777,
-      "endOffset": 22581,
+      "endLine": 1204,
+      "endOffset": 35090,
       "kind": "function",
       "name": "getAllProviders",
-      "startLine": 767,
-      "startOffset": 22300,
+      "startLine": 1194,
+      "startOffset": 34809,
       "symbolId": "api/_lib/providers.js::getAllProviders::function"
     },
     {
-      "endLine": 786,
-      "endOffset": 22886,
+      "endLine": 1213,
+      "endOffset": 35395,
       "kind": "function",
       "name": "getCheapestProvider",
-      "startLine": 780,
-      "startOffset": 22619,
+      "startLine": 1207,
+      "startOffset": 35128,
       "symbolId": "api/_lib/providers.js::getCheapestProvider::function"
     },
     {
-      "endLine": 797,
-      "endOffset": 23162,
+      "endLine": 1224,
+      "endOffset": 35671,
       "kind": "function",
       "name": "getFreeTierProviders",
-      "startLine": 789,
-      "startOffset": 22915,
+      "startLine": 1216,
+      "startOffset": 35424,
       "symbolId": "api/_lib/providers.js::getFreeTierProviders::function"
     },
     {
-      "endLine": 952,
-      "endOffset": 28446,
+      "endLine": 1379,
+      "endOffset": 40955,
       "kind": "function",
       "name": "checkProviderHealth",
-      "startLine": 811,
-      "startOffset": 23697,
+      "startLine": 1238,
+      "startOffset": 36206,
       "symbolId": "api/_lib/providers.js::checkProviderHealth::function"
     },
     {
-      "endLine": 968,
-      "endOffset": 29042,
+      "endLine": 1395,
+      "endOffset": 41551,
       "kind": "function",
       "name": "checkMultipleProviders",
-      "startLine": 960,
-      "startOffset": 28754,
+      "startLine": 1387,
+      "startOffset": 41263,
       "symbolId": "api/_lib/providers.js::checkMultipleProviders::function"
     },
     {
-      "endLine": 1126,
-      "endOffset": 34117,
+      "endLine": 1553,
+      "endOffset": 46626,
       "kind": "function",
       "name": "classifyProviderError",
-      "startLine": 991,
-      "startOffset": 29889,
+      "startLine": 1418,
+      "startOffset": 42398,
       "symbolId": "api/_lib/providers.js::classifyProviderError::function"
     },
     {
-      "endLine": 1161,
-      "endOffset": 35306,
+      "endLine": 1588,
+      "endOffset": 47815,
       "kind": "function",
       "name": "formatProviderLog",
-      "startLine": 1136,
-      "startOffset": 34418,
+      "startLine": 1563,
+      "startOffset": 46927,
       "symbolId": "api/_lib/providers.js::formatProviderLog::function"
     },
     {
-      "endLine": 1184,
-      "endOffset": 36001,
+      "endLine": 1611,
+      "endOffset": 48510,
       "kind": "function",
       "name": "modelSupportsTools",
-      "startLine": 1169,
-      "startOffset": 35491,
+      "startLine": 1596,
+      "startOffset": 48000,
       "symbolId": "api/_lib/providers.js::modelSupportsTools::function"
     },
     {
-      "endLine": 1210,
-      "endOffset": 36927,
+      "endLine": 1637,
+      "endOffset": 49436,
       "kind": "function",
       "name": "getNextToolCapableModel",
-      "startLine": 1192,
-      "startOffset": 36241,
+      "startLine": 1619,
+      "startOffset": 48750,
       "symbolId": "api/_lib/providers.js::getNextToolCapableModel::function"
     },
     {
-      "endLine": 1220,
-      "endOffset": 37250,
+      "endLine": 1647,
+      "endOffset": 49759,
       "kind": "function",
       "name": "maskProviderUrl",
-      "startLine": 1217,
-      "startOffset": 37131,
+      "startLine": 1644,
+      "startOffset": 49640,
       "symbolId": "api/_lib/providers.js::maskProviderUrl::function"
     },
     {
-      "endLine": 1231,
-      "endOffset": 37558,
+      "endLine": 1658,
+      "endOffset": 50067,
       "kind": "function",
       "name": "maskApiKey",
-      "startLine": 1227,
-      "startOffset": 37400,
+      "startLine": 1654,
+      "startOffset": 49909,
       "symbolId": "api/_lib/providers.js::maskApiKey::function"
     },
     {
-      "endLine": 1272,
-      "endOffset": 39182,
+      "endLine": 1699,
+      "endOffset": 51691,
       "kind": "function",
       "name": "logProviderForensic",
-      "startLine": 1247,
-      "startOffset": 38255,
+      "startLine": 1674,
+      "startOffset": 50764,
       "symbolId": "api/_lib/providers.js::logProviderForensic::function"
     },
     {
-      "endLine": 759,
-      "endOffset": 22170,
+      "endLine": 1186,
+      "endOffset": 34679,
       "kind": "variable",
       "name": "AI_PROVIDERS",
       "startLine": 3,
@@ -282,12 +294,12 @@
       "symbolId": "api/_lib/providers.js::AI_PROVIDERS::variable"
     },
     {
-      "endLine": 981,
-      "endOffset": 29457,
+      "endLine": 1408,
+      "endOffset": 41966,
       "kind": "variable",
       "name": "PROVIDER_ERROR_TYPES",
-      "startLine": 971,
-      "startOffset": 29109,
+      "startLine": 1398,
+      "startOffset": 41618,
       "symbolId": "api/_lib/providers.js::PROVIDER_ERROR_TYPES::variable"
     }
   ]

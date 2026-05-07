@@ -1,0 +1,67 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 6,
+      "symbolId": "src/lib/settings.js::getSettings::function"
+    },
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/lib/settings.js::updateSetting::function"
+    }
+  ],
+  "contentHash": "67f002d4ad7803c61c3a2827e0bbc1e847cd96ddae1d4d96d2d7c1b4b81f25b0",
+  "edges": [
+    {
+      "from": "src/lib/settings.js::getSettings::function",
+      "kind": "imports",
+      "to": "src/lib/settingsSchema.ts::DEFAULT_SETTINGS::variable"
+    },
+    {
+      "from": "src/lib/settings.js::updateSetting::function",
+      "kind": "calls",
+      "to": "src/lib/settings.js::getSettings::function"
+    },
+    {
+      "from": "src/lib/settings.js::getSettings::function",
+      "kind": "uses",
+      "to": "src/lib/settingsSchema.ts::DEFAULT_SETTINGS::variable"
+    }
+  ],
+  "file": "src/lib/settings.js",
+  "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 35,
+      "endOffset": 930,
+      "kind": "function",
+      "name": "getSettings",
+      "startLine": 10,
+      "startOffset": 262,
+      "symbolId": "src/lib/settings.js::getSettings::function"
+    },
+    {
+      "endLine": 59,
+      "endOffset": 1560,
+      "kind": "function",
+      "name": "updateSetting",
+      "startLine": 40,
+      "startOffset": 990,
+      "symbolId": "src/lib/settings.js::updateSetting::function"
+    }
+  ]
+}

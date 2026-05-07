@@ -8,7 +8,10 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const JWT_SECRET = process.env.JWT_SECRET || 'change-this-secret';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('FATAL: JWT_SECRET environment variable is not set');
+}
 
 // Vercel Pro: allow up to 60s for agent execution
 export const config = { maxDuration: 60 };
@@ -498,14 +501,15 @@ export default async function handler(req, res) {
         // Log AI usage
         const today = new Date().toISOString().split('T')[0];
         await db.execute(
-          `INSERT INTO ai_usage (id, user_id, date, input_tokens, output_tokens, estimated_cost_usd, model)
-           VALUES (UUID(), ?, ?, ?, ?, ?, ?)
+          `INSERT INTO ai_usage (user_id, date, provider, input_tokens, output_tokens, estimated_cost_usd, model)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE input_tokens = input_tokens + VALUES(input_tokens),
            output_tokens = output_tokens + VALUES(output_tokens),
            estimated_cost_usd = estimated_cost_usd + VALUES(estimated_cost_usd)`,
           [
             auth.userId,
             today,
+            provider,
             result.usage.input_tokens,
             result.usage.output_tokens,
             cost,

@@ -1,63 +1,286 @@
 {
-  "antiPatterns": [
-    {
-      "date": "2026-04-11T04:00:37+01:00",
-      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
-      "message": "revert: back to working version"
-    }
-  ],
+  "antiPatterns": [],
   "complexity": [
     {
-      "cyclomatic": 12,
-      "symbolId": "src/synthesisWorker.js::analyzeContentComplexity::function"
+      "cyclomatic": 1,
+      "symbolId": "src/synthesisWorker.js::generateL1FromChunkSummaries::function"
     },
     {
-      "cyclomatic": 68,
+      "cyclomatic": 3,
+      "symbolId": "src/synthesisWorker.js::generateL2Insights::function"
+    },
+    {
+      "cyclomatic": 21,
+      "symbolId": "src/synthesisWorker.js::mergeCrossChunkDuplicates::function"
+    },
+    {
+      "cyclomatic": 60,
       "symbolId": "src/synthesisWorker.js::runSynthesisWorker::function"
-    },
-    {
-      "cyclomatic": 1,
-      "symbolId": "src/synthesisWorker.js::getPendingCount::function"
-    },
-    {
-      "cyclomatic": 1,
-      "symbolId": "src/synthesisWorker.js::bulkApproveTrusted::function"
-    },
-    {
-      "cyclomatic": 1,
-      "symbolId": "src/synthesisWorker.js::dismissLowImportance::function"
     }
   ],
-  "contentHash": "019b10180fc238985717e90cb8d9f5490a489a44afaf3be7266bd425f0650a9b",
+  "contentHash": "d9f93afd44698a5b1fa0f55dd8bf76fd3d192385a7fc910ff8ae22d8447380a7",
   "edges": [
     {
-      "from": "src/synthesisWorker.js::analyzeContentComplexity::function",
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
       "kind": "imports",
-      "to": "src/entityGraph.ts::createNode::function"
+      "to": "src/lib/chunking.ts::chunkText::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "src/utils/synthesisLogger.ts::logSynthesisAttempt::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "src/contradictionResolver.ts::ContradictionResolver::class"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "api/_lib/providers.ts::AI_PROVIDERS::variable"
+    },
+    {
+      "from": "src/synthesisWorker.js::generateL1FromChunkSummaries::function",
+      "kind": "imports",
+      "to": "src/lib/settings.ts::getSettings::function"
     },
     {
       "from": "src/synthesisWorker.js::runSynthesisWorker::function",
       "kind": "calls",
-      "to": "src/synthesisWorker.js::analyzeContentComplexity::function"
+      "to": "src/lib/settings.ts::getSettings::function"
     },
     {
       "from": "src/synthesisWorker.js::runSynthesisWorker::function",
       "kind": "calls",
-      "to": "src/synthesisWorker.js::writeSyncLog::function"
+      "to": "src/synthesisWorker.js::logPhase::function"
     },
     {
       "from": "src/synthesisWorker.js::runSynthesisWorker::function",
       "kind": "calls",
-      "to": "src/synthesisWorker.js::lightExtract::function"
+      "to": "src/synthesisWorker.js::logPhase::function"
     },
     {
       "from": "src/synthesisWorker.js::runSynthesisWorker::function",
       "kind": "calls",
-      "to": "src/synthesisWorker.js::lightExtract::function"
+      "to": "src/lib/chunking.ts::chunkText::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::getExistingProjects::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::sleep::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::mergeCrossChunkDuplicates::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::createDerivedEntity::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::createContradictionEntity::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::generateL1FromChunkSummaries::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::generateL2Insights::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.js::logPhase::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "uses",
+      "to": "src/lib/settings.ts::getSettings::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "uses",
+      "to": "src/deduplicationEngine.ts::DeduplicationEngine::class"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "uses",
+      "to": "src/contradictionResolver.ts::ContradictionResolver::class"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "uses",
+      "to": "src/lib/chunking.ts::chunkText::function"
+    },
+    {
+      "from": "src/synthesisWorker.js::runSynthesisWorker::function",
+      "kind": "uses",
+      "to": "src/utils/tasksMdSync.ts::queueSync::function"
     }
   ],
   "file": "src/synthesisWorker.js",
   "intent": [
+    {
+      "date": "2026-04-28T19:31:03+08:00",
+      "hash": "4f0ba435f6747dac563e64b9a2cbbd3f9920eca0",
+      "kind": "commit",
+      "message": "S2-07: Testing, Documentation & Acceptance — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T08:28:40+08:00",
+      "hash": "85f865ad7feea4cdb19c874271ddf5a49a58d1d4",
+      "kind": "commit",
+      "message": "S2-06: Settings, Monitoring & Revenue Guardrails — COMPLETE"
+    },
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    },
+    {
+      "date": "2026-04-28T05:15:47+08:00",
+      "hash": "ef8e648cc816c14f85d69d2a894995a0c6b44f79",
+      "kind": "commit",
+      "message": "[S2-02] Massive cascade update: add NVIDIA provider, expand models, reorder"
+    },
+    {
+      "date": "2026-04-28T01:57:57+08:00",
+      "hash": "bb6f9b6c6bbf2823db124efabbe600f95a1b0da1",
+      "kind": "commit",
+      "message": "Fix formatting"
+    },
+    {
+      "date": "2026-04-28T01:53:32+08:00",
+      "hash": "9a5216d75d80f5987e03d9eadccc79f51f963f26",
+      "kind": "commit",
+      "message": "[S2-02] Add 429 rate-limit retry to cascadeLLMCall"
+    },
+    {
+      "date": "2026-04-28T01:51:48+08:00",
+      "hash": "b60cef5f539889337a5c7e3f7f20512f94b7f88e",
+      "kind": "commit",
+      "message": "[S2-02] Fix cascade: reduce max_tokens to 8000; simplify to google lite + kilocode"
+    },
+    {
+      "date": "2026-04-27T23:47:06+08:00",
+      "hash": "a04a4eba9259a2ce3a923234f3fec90598bcc8b0",
+      "kind": "commit",
+      "message": "[S2-02] Optimize FREE_CASCADE order: prioritize high-output providers"
+    },
+    {
+      "date": "2026-04-27T22:48:22+08:00",
+      "hash": "13d29e266530309d183daf865afa66c301f3e6bd",
+      "kind": "commit",
+      "message": "[S2-02] Add file-based logging for synthesis LLM attempts"
+    },
+    {
+      "date": "2026-04-27T22:20:27+08:00",
+      "hash": "dac2d56c598bbb080356da4750bade054f8ffa15",
+      "kind": "commit",
+      "message": "[S2-02] Fix: validate LLM JSON before accepting; increase max_tokens to 16000"
+    },
+    {
+      "date": "2026-04-27T22:14:35+08:00",
+      "hash": "bf1d35e7ea5ecfbee0175db2227b95d256c071f6",
+      "kind": "commit",
+      "message": "[S2-02] Diagnose: add provider-level LLM logging to identify truncation source"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T10:15:19+08:00",
+      "hash": "c68c986e63d55ed15506c0b4397291f4713e7d2c",
+      "kind": "commit",
+      "message": "[S2-01] Complete synthesisWorker v3: correct AI_PROVIDERS cascade, dedup logging, unit tests (41 passing), integration script; advance planning to S2-02"
+    },
+    {
+      "date": "2026-04-26T09:40:53+08:00",
+      "hash": "e4d22d1b8ba3b2ad70cab24f6e701ff940ee6db2",
+      "kind": "commit",
+      "message": "[S2-01] Fix LLM cascade to use AI_PROVIDERS registry; add deduplication logging; lint fixes"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    },
+    {
+      "date": "2026-04-26T05:17:29+08:00",
+      "hash": "8675bbbbf7786448d3738491db871e7d6f0c65e0",
+      "kind": "commit",
+      "message": "Fix l0/l1/l2 column inconsistencies"
+    },
+    {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
     {
       "date": "2026-04-21T03:40:29+08:00",
       "hash": "5eb9bcd7488def562737f878fc8506878063cc5c",
@@ -69,138 +292,45 @@
       "hash": "71ecb4e9e5f658c839bd200ef5e86524061cfcc8",
       "kind": "commit",
       "message": "Fix skip logic and enhance LLM cascade handling"
-    },
-    {
-      "date": "2026-04-11T16:01:05+01:00",
-      "hash": "530193bc1149977033c0888c19875a5883ae1e64",
-      "kind": "commit",
-      "message": "fix: remove duplicate code"
-    },
-    {
-      "date": "2026-04-11T15:47:42+01:00",
-      "hash": "fc5cfddaae96f3e0f6a8ad9bdb832ed827ed2624",
-      "kind": "commit",
-      "message": "fix: proper synthesis with aiCall support"
-    },
-    {
-      "date": "2026-04-11T04:00:37+01:00",
-      "hash": "53b487e2f0aa4ffc24fae31050fac28799ca798d",
-      "kind": "commit",
-      "message": "revert: back to working version"
-    },
-    {
-      "date": "2026-04-11T03:54:43+01:00",
-      "hash": "0b939b0ec7c4ebe3ee5f7cb9fc724dd0396e43f4",
-      "kind": "commit",
-      "message": "fix: proper braces in synthesis"
-    },
-    {
-      "date": "2026-04-11T03:43:06+01:00",
-      "hash": "4fb368053cc50c946f3b90d0510450349d4df43a",
-      "kind": "commit",
-      "message": "feat: add internal synthesis with server LLM"
-    },
-    {
-      "date": "2026-04-11T03:21:27+01:00",
-      "hash": "f1012d57b59d0494cf8218981f5e6f01643c3ac2",
-      "kind": "commit",
-      "message": "fix: clean synthesis code using /api/agents"
-    },
-    {
-      "date": "2026-04-11T03:18:59+01:00",
-      "hash": "6e3ea3624a55be53a99186a1b0a5c8c4973ac68d",
-      "kind": "commit",
-      "message": "fix: use /api/agents endpoint for synthesis"
-    },
-    {
-      "date": "2026-04-11T03:09:01+01:00",
-      "hash": "c0c3555a1e05440e6d70bf5b2624e08192885f43",
-      "kind": "commit",
-      "message": "fix: properly structured synthesis with provider cascade"
-    },
-    {
-      "date": "2026-04-11T03:05:24+01:00",
-      "hash": "70f3e2ff5af4b15b61168bf2486834922430eef7",
-      "kind": "commit",
-      "message": "fix: proper synthesis code structure"
-    },
-    {
-      "date": "2026-04-11T03:01:23+01:00",
-      "hash": "5c323b77c859d53777e7fcd86b5faeb5d3ed9563",
-      "kind": "commit",
-      "message": "fix: use provider cascade from providers.js"
-    },
-    {
-      "date": "2026-04-11T02:52:38+01:00",
-      "hash": "b08ff99ca388b994921ebc2271eea9e07b41b3ba",
-      "kind": "commit",
-      "message": "fix: synthesize L1 even when L0 exists"
-    },
-    {
-      "date": "2026-04-11T02:48:33+01:00",
-      "hash": "8a63f5a8822385f3b0c24dfb9c418714fb3dc2bd",
-      "kind": "commit",
-      "message": "fix: integrate LLM calls into synthesis worker using established provider pattern"
-    },
-    {
-      "date": "2026-04-11T02:25:01+01:00",
-      "hash": "dccc6e36ea56830cea76508607c628d3d36d4245",
-      "kind": "commit",
-      "message": "fix: correct LIMIT clause in synthesisWorker"
-    },
-    {
-      "date": "2026-04-10T18:41:47+01:00",
-      "hash": "a55444a35dbdb4866c336b48b7cf72bc1139a5dd",
-      "kind": "commit",
-      "message": "Phase 9: REL Hardening - 09-01, 09-02, 09-03 implementation"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768874,
   "symbols": [
     {
-      "endLine": 220,
-      "endOffset": 8461,
+      "endLine": 356,
+      "endOffset": 13023,
       "kind": "function",
-      "name": "analyzeContentComplexity",
-      "startLine": 206,
-      "startOffset": 7554,
-      "symbolId": "src/synthesisWorker.js::analyzeContentComplexity::function"
+      "name": "generateL1FromChunkSummaries",
+      "startLine": 354,
+      "startOffset": 12920,
+      "symbolId": "src/synthesisWorker.js::generateL1FromChunkSummaries::function"
     },
     {
-      "endLine": 468,
-      "endOffset": 19428,
+      "endLine": 364,
+      "endOffset": 13292,
+      "kind": "function",
+      "name": "generateL2Insights",
+      "startLine": 358,
+      "startOffset": 13025,
+      "symbolId": "src/synthesisWorker.js::generateL2Insights::function"
+    },
+    {
+      "endLine": 397,
+      "endOffset": 14443,
+      "kind": "function",
+      "name": "mergeCrossChunkDuplicates",
+      "startLine": 366,
+      "startOffset": 13294,
+      "symbolId": "src/synthesisWorker.js::mergeCrossChunkDuplicates::function"
+    },
+    {
+      "endLine": 1026,
+      "endOffset": 35743,
       "kind": "function",
       "name": "runSynthesisWorker",
-      "startLine": 307,
-      "startOffset": 11438,
+      "startLine": 591,
+      "startOffset": 20919,
       "symbolId": "src/synthesisWorker.js::runSynthesisWorker::function"
-    },
-    {
-      "endLine": 477,
-      "endOffset": 19691,
-      "kind": "function",
-      "name": "getPendingCount",
-      "startLine": 472,
-      "startOffset": 19498,
-      "symbolId": "src/synthesisWorker.js::getPendingCount::function"
-    },
-    {
-      "endLine": 489,
-      "endOffset": 20093,
-      "kind": "function",
-      "name": "bulkApproveTrusted",
-      "startLine": 479,
-      "startOffset": 19693,
-      "symbolId": "src/synthesisWorker.js::bulkApproveTrusted::function"
-    },
-    {
-      "endLine": 499,
-      "endOffset": 20434,
-      "kind": "function",
-      "name": "dismissLowImportance",
-      "startLine": 491,
-      "startOffset": 20095,
-      "symbolId": "src/synthesisWorker.js::dismissLowImportance::function"
     }
   ]
 }

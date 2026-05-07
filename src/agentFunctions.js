@@ -626,10 +626,32 @@ ${executionContext.autoMode ? 'AUTO MODE: Functions will execute immediately' : 
 Begin your work now.`;
 }
 
+/**
+ * Format a function execution result as human-readable string
+ */
+export function formatFunctionResult(functionName, result) {
+  if (result.success) {
+    let text = `✓ ${functionName} succeeded`;
+    if (result.content) {
+      text += `\n${result.content}`;
+    }
+    if (result.preview) {
+      const added = result.changes?.added ?? 0;
+      const removed = result.changes?.removed ?? 0;
+      text += `\n[preview] changes: +${added} -${removed}`;
+    }
+    return text;
+  } else {
+    const error = result.error || 'Unknown error';
+    return `✗ ${functionName} failed\n${error}`;
+  }
+}
+
 export default {
   FUNCTION_DEFINITIONS,
   setExecutionContext,
   getExecutionContext,
   executeFunction,
   buildFunctionInstructions,
+  formatFunctionResult,
 };

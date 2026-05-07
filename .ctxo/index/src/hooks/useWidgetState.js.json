@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/hooks/useWidgetState.js::useWidgetState::function"
+    }
+  ],
+  "contentHash": "4e37618b2a13d2f188c890c045f5dba0334c3c269db941c1343d8d44919a71bb",
+  "edges": [
+    {
+      "from": "src/hooks/useWidgetState.js::useWidgetState::function",
+      "kind": "calls",
+      "to": "src/hooks/useWidgetState.js::getDefaultOrder::function"
+    },
+    {
+      "from": "src/hooks/useWidgetState.js::useWidgetState::function",
+      "kind": "calls",
+      "to": "src/hooks/useWidgetState.js::getDefaultStates::function"
+    },
+    {
+      "from": "src/hooks/useWidgetState.js::useWidgetState::function",
+      "kind": "calls",
+      "to": "src/hooks/useWidgetState.js::migrate::function"
+    },
+    {
+      "from": "src/hooks/useWidgetState.js::useWidgetState::function",
+      "kind": "calls",
+      "to": "src/hooks/useWidgetState.js::migrate::function"
+    }
+  ],
+  "file": "src/hooks/useWidgetState.js",
+  "intent": [
+    {
+      "date": "2026-04-25T09:34:26+08:00",
+      "hash": "f3e5c061c35706060e14703c2850f1c7cf3b5e51",
+      "kind": "commit",
+      "message": "[U1-02] Alignment to Anchor+Contract: yes — Implement widget registry, drag-drop reordering, and settings panel"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 110,
+      "endOffset": 3001,
+      "kind": "function",
+      "name": "useWidgetState",
+      "startLine": 31,
+      "startOffset": 786,
+      "symbolId": "src/hooks/useWidgetState.js::useWidgetState::function"
+    }
+  ]
+}

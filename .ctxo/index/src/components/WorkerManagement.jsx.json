@@ -6,7 +6,7 @@
       "symbolId": "src/components/WorkerManagement.jsx::WorkerManagement::function"
     }
   ],
-  "contentHash": "a66dd4f8c9be240b1c855b24611c6e2cf34cdf4276f642e0c688a16af9498200",
+  "contentHash": "84b3bf07c97f8504b74e4e1f2130c6009c8fbbf04c3186f133cae8544672aa89",
   "edges": [
     {
       "from": "src/components/WorkerManagement.jsx::WorkerManagement::function",
@@ -37,6 +37,12 @@
   "file": "src/components/WorkerManagement.jsx",
   "intent": [
     {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
+    {
       "date": "2026-04-05T18:01:00+01:00",
       "hash": "27c520910d6c3f3bd89831db9e2541edadc1a64d",
       "kind": "commit",
@@ -55,15 +61,15 @@
       "message": "Add Worker Management UI with token generation"
     }
   ],
-  "lastModified": 1776715983,
+  "lastModified": 1777768873,
   "symbols": [
     {
-      "endLine": 528,
-      "endOffset": 20861,
+      "endLine": 741,
+      "endOffset": 25377,
       "kind": "function",
       "name": "WorkerManagement",
-      "startLine": 21,
-      "startOffset": 851,
+      "startLine": 24,
+      "startOffset": 861,
       "symbolId": "src/components/WorkerManagement.jsx::WorkerManagement::function"
     }
   ]

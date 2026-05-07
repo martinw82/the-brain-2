@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "0417c4caf231a7708c77e5cc08a5e71a573b39227bf56bc9f78558690126275a",
+  "edges": [],
+  "file": ".kilo/plans/frontend-hooks-update.js",
+  "intent": [
+    {
+      "date": "2026-04-29T01:45:33+01:00",
+      "hash": "b5dfb8f03bf57925da9f150b0093adc914d7e7f1",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1777768863,
+  "symbols": []
+}

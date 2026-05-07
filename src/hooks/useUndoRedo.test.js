@@ -3,7 +3,7 @@
  */
 
 import { renderHook, act } from '@testing-library/react';
-import useUndoRedo from '../../hooks/useUndoRedo';
+import useUndoRedo from './useUndoRedo';
 
 describe('useUndoRedo', () => {
   it('should initialize with empty history', () => {

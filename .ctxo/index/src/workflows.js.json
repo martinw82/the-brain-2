@@ -34,7 +34,7 @@
       "symbolId": "src/workflows.js::formatExecutionLog::function"
     }
   ],
-  "contentHash": "52975e2e7deef3d558aadfb5255de006e202d5729f8e0baf934103e88a5a05f8",
+  "contentHash": "cb45920eb80fede9a8d264a7339232822fb838847818636849f6f7465876445f",
   "edges": [
     {
       "from": "src/workflows.js::startWorkflow::function",
@@ -180,6 +180,12 @@
   "file": "src/workflows.js",
   "intent": [
     {
+      "date": "2026-04-22T10:02:47+08:00",
+      "hash": "171dcdb89a66bdb0006da1cd0d32381d7c5a9f02",
+      "kind": "commit",
+      "message": "fix: apply 4 bug fixes and add working workflows phases, UI overhaul roadmap"
+    },
+    {
       "date": "2026-04-05T23:40:51+01:00",
       "hash": "a16eb8ce29ec9b875decf77acb18779a98158890",
       "kind": "commit",
@@ -292,86 +298,80 @@
       "hash": "135e306f3d0e13226525bbb4944c5acb395655cb",
       "kind": "commit",
       "message": "Add development environment setup: ESLint, Prettier, Husky, Jest, Cypress, and update README"
-    },
-    {
-      "date": "2026-03-15T10:58:18+00:00",
-      "hash": "d757ac1654012e87553d3dc9b048c86723c7998f",
-      "kind": "commit",
-      "message": "Phase 6.1 + 5.6: Mode system (coach/assistant/silent) and agent task execution"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
-      "endLine": 242,
-      "endOffset": 7324,
+      "endLine": 245,
+      "endOffset": 7318,
       "kind": "function",
       "name": "startWorkflow",
-      "startLine": 196,
-      "startOffset": 5615,
+      "startLine": 199,
+      "startOffset": 5619,
       "symbolId": "src/workflows.js::startWorkflow::function"
     },
     {
-      "endLine": 545,
-      "endOffset": 18447,
+      "endLine": 566,
+      "endOffset": 18556,
       "kind": "function",
       "name": "executeStep",
-      "startLine": 249,
-      "startOffset": 7467,
+      "startLine": 252,
+      "startOffset": 7461,
       "symbolId": "src/workflows.js::executeStep::function"
     },
     {
-      "endLine": 661,
-      "endOffset": 22022,
+      "endLine": 683,
+      "endOffset": 22131,
       "kind": "function",
       "name": "onTaskComplete",
-      "startLine": 551,
-      "startOffset": 18550,
+      "startLine": 572,
+      "startOffset": 18659,
       "symbolId": "src/workflows.js::onTaskComplete::function"
     },
     {
-      "endLine": 676,
-      "endOffset": 22682,
+      "endLine": 698,
+      "endOffset": 22791,
       "kind": "function",
       "name": "getNextStep",
-      "startLine": 672,
-      "startOffset": 22459,
+      "startLine": 694,
+      "startOffset": 22568,
       "symbolId": "src/workflows.js::getNextStep::function"
     },
     {
-      "endLine": 768,
-      "endOffset": 25854,
+      "endLine": 798,
+      "endOffset": 26019,
       "kind": "function",
       "name": "resumeWorkflow",
-      "startLine": 684,
-      "startOffset": 22887,
+      "startLine": 706,
+      "startOffset": 22996,
       "symbolId": "src/workflows.js::resumeWorkflow::function"
     },
     {
-      "endLine": 804,
-      "endOffset": 26881,
+      "endLine": 834,
+      "endOffset": 27046,
       "kind": "function",
       "name": "getProgress",
-      "startLine": 775,
-      "startOffset": 25985,
+      "startLine": 805,
+      "startOffset": 26150,
       "symbolId": "src/workflows.js::getProgress::function"
     },
     {
-      "endLine": 846,
-      "endOffset": 28212,
+      "endLine": 876,
+      "endOffset": 28377,
       "kind": "function",
       "name": "seedSystemWorkflows",
-      "startLine": 810,
-      "startOffset": 26979,
+      "startLine": 840,
+      "startOffset": 27144,
       "symbolId": "src/workflows.js::seedSystemWorkflows::function"
     },
     {
-      "endLine": 873,
-      "endOffset": 28880,
+      "endLine": 903,
+      "endOffset": 29045,
       "kind": "function",
       "name": "formatExecutionLog",
-      "startLine": 853,
-      "startOffset": 28349,
+      "startLine": 883,
+      "startOffset": 28514,
       "symbolId": "src/workflows.js::formatExecutionLog::function"
     }
   ]

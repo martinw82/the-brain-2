@@ -345,7 +345,7 @@ const MetadataEditor = ({
                   marginLeft: 4,
                   cursor: 'help',
                 }}
-                title="Add your own key-value pairs for custom tagging (e.g. priority:high, owner:martin)"
+                title="Add your own key-value pairs for custom tagging (e.g. priority:high, owner:alex)"
               >
                 (?)
               </span>

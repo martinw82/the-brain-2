@@ -6,10 +6,16 @@
       "symbolId": "api/_lib/handlers/auth.js::handleAuth::function"
     }
   ],
-  "contentHash": "3cb6b566f10a17d752f42f87c8e890e89c4804b91006d1ac59922dea2cad04f7",
+  "contentHash": "fc4a3fef6f8b4267c01a8d2470123b1f3c0b19d5a43097a28bf41f41c3d9cadc",
   "edges": [],
   "file": "api/_lib/handlers/auth.js",
   "intent": [
+    {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
     {
       "date": "2026-03-30T18:50:11+01:00",
       "hash": "aa0fba9c873c1e22c2d6c82f74fc0e6551e83cb4",
@@ -23,11 +29,11 @@
       "message": "refactor: consolidate Vercel functions 12→7, fix worker schema bugs"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768864,
   "symbols": [
     {
-      "endLine": 77,
-      "endOffset": 3273,
+      "endLine": 104,
+      "endOffset": 3454,
       "kind": "function",
       "name": "handleAuth",
       "startLine": 10,

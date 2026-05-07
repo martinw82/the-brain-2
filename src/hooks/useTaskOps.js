@@ -115,6 +115,14 @@ export default function useTaskOps(deps) {
     return () => clearTimeout(timeoutId);
   }, [hasExecutingTasks]);
 
+  // Refresh tasks every 30 seconds
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      loadTasks();
+    }, 30000);
+    return () => clearInterval(intervalId);
+  }, []);
+
   const createTask = async (taskData) => {
     try {
       const result = await tasksApi.create(taskData);
@@ -125,6 +133,7 @@ export default function useTaskOps(deps) {
         loadTasks();
         setShowTaskModal(false);
         setTaskForm({
+          id: '',
           title: '',
           description: '',
           priority: 'medium',
@@ -163,5 +172,16 @@ export default function useTaskOps(deps) {
     }
   };
 
-  return { loadTasks, createTask, completeTask, deleteTask };
+  const updateTask = async (id, updates) => {
+    try {
+      await tasksApi.update(id, updates);
+      showToast('Task updated');
+      loadTasks();
+    } catch (e) {
+      console.error('Update task error:', e);
+      showToast('Failed to update task');
+    }
+  };
+
+  return { loadTasks, createTask, completeTask, deleteTask, updateTask };
 }

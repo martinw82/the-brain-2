@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "7e8f054ac7a56dc0a3c6f211bb14bf9189a43953b6979fbb6705b7668a1b834a",
+  "edges": [],
+  "file": "scripts/migrate-s2-framework-separation.js",
+  "intent": [
+    {
+      "date": "2026-04-29T16:01:01+08:00",
+      "hash": "d21897d72c55c9dc7d5f16a69542763a6517ef7c",
+      "kind": "commit",
+      "message": "P1: Project Templates & Frameworks Decoupling — COMPLETE"
+    }
+  ],
+  "lastModified": 1777768870,
+  "symbols": []
+}

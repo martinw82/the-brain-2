@@ -10,7 +10,7 @@
       "symbolId": "api/_lib/crypto.js::decryptApiKey::function"
     }
   ],
-  "contentHash": "7bcef8b5e05fa85190ab51d22297a1239d78cb6f630f7dc95f3efc841f6a30d7",
+  "contentHash": "429244bb4718394736d59a9cf357529a8d060c25ebf75f0e6284e5663a37581f",
   "edges": [
     {
       "from": "api/_lib/crypto.js::encryptApiKey::function",
@@ -26,30 +26,36 @@
   "file": "api/_lib/crypto.js",
   "intent": [
     {
+      "date": "2026-04-25T06:26:17+08:00",
+      "hash": "3f1fae716b5f457216eadc771e8083ded4a77f54",
+      "kind": "commit",
+      "message": "docs(tags): update canonical URI scheme to brain:// for core entities; remove deprecated entity-tags APIs"
+    },
+    {
       "date": "2026-03-18T03:21:29+00:00",
       "hash": "6bde806034e4a0c8a1078d5ffb8d4e627f7cdbdc",
       "kind": "commit",
       "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
     }
   ],
-  "lastModified": 1776715978,
+  "lastModified": 1777768863,
   "symbols": [
     {
-      "endLine": 17,
-      "endOffset": 724,
+      "endLine": 26,
+      "endOffset": 750,
       "kind": "function",
       "name": "encryptApiKey",
-      "startLine": 10,
-      "startOffset": 343,
+      "startLine": 16,
+      "startOffset": 356,
       "symbolId": "api/_lib/crypto.js::encryptApiKey::function"
     },
     {
-      "endLine": 31,
-      "endOffset": 1332,
+      "endLine": 40,
+      "endOffset": 1358,
       "kind": "function",
       "name": "decryptApiKey",
-      "startLine": 19,
-      "startOffset": 726,
+      "startLine": 28,
+      "startOffset": 752,
       "symbolId": "api/_lib/crypto.js::decryptApiKey::function"
     }
   ]

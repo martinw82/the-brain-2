@@ -1,0 +1,248 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.normalizeTitle::method"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.createTfidfVector::method"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.cosineSimilarity::method"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findExactDuplicates::method"
+    },
+    {
+      "cyclomatic": 7,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findTitleMatches::method"
+    },
+    {
+      "cyclomatic": 10,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method"
+    },
+    {
+      "cyclomatic": 18,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.mergeEntities::method"
+    },
+    {
+      "cyclomatic": 4,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.logDedup::method"
+    },
+    {
+      "cyclomatic": 2,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method"
+    },
+    {
+      "cyclomatic": 5,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method"
+    }
+  ],
+  "contentHash": "0433908269608197e7c63ecc632d3b8bcdd0ce9778619d9861703592f8ec0b5b",
+  "edges": [
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.findTitleMatches::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.normalizeTitle::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.findTitleMatches::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.normalizeTitle::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.createTfidfVector::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.createTfidfVector::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.cosineSimilarity::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.mergeEntities::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.logDedup::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.findExactDuplicates::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.findTitleMatches::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method"
+    },
+    {
+      "from": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method",
+      "kind": "calls",
+      "to": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method"
+    }
+  ],
+  "file": "src/deduplicationEngine.js",
+  "intent": [
+    {
+      "date": "2026-04-28T07:05:16+08:00",
+      "hash": "37ec4109eb83860947e1856d063fee2a918f8df2",
+      "kind": "commit",
+      "message": "S2-04: TASKS.md Sync & Decoupling — IMPLEMENTED"
+    },
+    {
+      "date": "2026-04-28T06:27:51+08:00",
+      "hash": "4715d0112ecd897d4d09f1702b7ba544d0e90341",
+      "kind": "commit",
+      "message": "$'S2-03: Deduplication & Contradiction Engine — IMPLEMENTED\\n\\n- DeduplicationEngine: added performMerge() to actually UPDATE existing entities (not just log).\\n- Fixed logDedup to use descriptive original_entity_uri instead of temp IDs.\\n- synthesisWorker: entity creation returns info; contradiction detection moved AFTER entity insertion (so URIs exist).\\n- Contradiction resolution: new entities flagged with status=\\'pending_review\\', status_detail=\\'contradiction_flagged\\'; auto_approved count adjusted.\\n- Contradictions API: new handlers (entity-contradictions GET, resolve-contradiction POST) with transaction safety.\\n- Preview endpoint: actual duplicate warnings (exact + title similarity) instead of placeholder.\\n- Entities handler: GET now returns contradiction_count and has_contradiction flag; supports single-entity fetch by uri.\\n- UI: ContradictionResolutionModal component created; ReviewTab wired to fetch contradictions and open modal; resolve refreshes list.\\n- EntityApprovalCard already displayed contradiction badge; now populates correctly.\\n- All aligned with S2-03-PLAN.md success criteria.\\n\\nNote: Cross-document deduplication deferred to S3 (as planned).\\n\\nAlignment: yes'"
+    },
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    },
+    {
+      "date": "2026-04-26T09:40:53+08:00",
+      "hash": "e4d22d1b8ba3b2ad70cab24f6e701ff940ee6db2",
+      "kind": "commit",
+      "message": "[S2-01] Fix LLM cascade to use AI_PROVIDERS registry; add deduplication logging; lint fixes"
+    },
+    {
+      "date": "2026-04-26T09:34:45+08:00",
+      "hash": "6db1f0429a12ab28c8e4ab51a40d5d3204fa832f",
+      "kind": "commit",
+      "message": "[S2-00] Schema lock, brain-capture fix, deprecations, migration, API wrapper — complete S2-00; S2-01 synthesisWorker v3 with correct LLM cascade (uses AI_PROVIDERS)"
+    }
+  ],
+  "lastModified": 1777768874,
+  "symbols": [
+    {
+      "endLine": 271,
+      "endOffset": 8467,
+      "kind": "class",
+      "name": "DeduplicationEngine",
+      "startLine": 13,
+      "startOffset": 404,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine::class"
+    },
+    {
+      "endLine": 25,
+      "endOffset": 700,
+      "kind": "method",
+      "name": "DeduplicationEngine.normalizeTitle",
+      "startLine": 17,
+      "startOffset": 509,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.normalizeTitle::method"
+    },
+    {
+      "endLine": 40,
+      "endOffset": 1097,
+      "kind": "method",
+      "name": "DeduplicationEngine.createTfidfVector",
+      "startLine": 30,
+      "startOffset": 776,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.createTfidfVector::method"
+    },
+    {
+      "endLine": 54,
+      "endOffset": 1436,
+      "kind": "method",
+      "name": "DeduplicationEngine.cosineSimilarity",
+      "startLine": 45,
+      "startOffset": 1172,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.cosineSimilarity::method"
+    },
+    {
+      "endLine": 70,
+      "endOffset": 2050,
+      "kind": "method",
+      "name": "DeduplicationEngine.findExactDuplicates",
+      "startLine": 62,
+      "startOffset": 1673,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findExactDuplicates::method"
+    },
+    {
+      "endLine": 92,
+      "endOffset": 2835,
+      "kind": "method",
+      "name": "DeduplicationEngine.findTitleMatches",
+      "startLine": 76,
+      "startOffset": 2165,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findTitleMatches::method"
+    },
+    {
+      "endLine": 123,
+      "endOffset": 3988,
+      "kind": "method",
+      "name": "DeduplicationEngine.findContentSimilar",
+      "startLine": 101,
+      "startOffset": 3089,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.findContentSimilar::method"
+    },
+    {
+      "endLine": 172,
+      "endOffset": 5477,
+      "kind": "method",
+      "name": "DeduplicationEngine.mergeEntities",
+      "startLine": 130,
+      "startOffset": 4160,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.mergeEntities::method"
+    },
+    {
+      "endLine": 187,
+      "endOffset": 6036,
+      "kind": "method",
+      "name": "DeduplicationEngine.logDedup",
+      "startLine": 178,
+      "startOffset": 5605,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.logDedup::method"
+    },
+    {
+      "endLine": 221,
+      "endOffset": 7072,
+      "kind": "method",
+      "name": "DeduplicationEngine.performMerge",
+      "startLine": 193,
+      "startOffset": 6184,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.performMerge::method"
+    },
+    {
+      "endLine": 270,
+      "endOffset": 8465,
+      "kind": "method",
+      "name": "DeduplicationEngine.dedupAgainstExisting",
+      "startLine": 230,
+      "startOffset": 7356,
+      "symbolId": "src/deduplicationEngine.js::DeduplicationEngine.dedupAgainstExisting::method"
+    }
+  ]
+}

@@ -1,608 +1,1126 @@
 /**
- * Synthesis Worker - Generates L0/L1 summaries for pending entities
- * Phase 09-03 — Fixed: skip logic, built-in server-side LLM cascade
+ * Synthesis Worker v3 — Core Engine for Smart Dump
  *
- * Fixes:
- * - Skip condition was checking l1_operational existence (wrong — light extraction
- *   populates it, then real LLM never runs). Now skips only on status_detail='llm_synthesis'
- * - aiCall was never passed from handleEntities, falling through to /api/agents (broken).
- *   Now has built-in cascade using server-side env keys — same cascade as diagnostics test.
+ * Processes Chat entities (status='pending_synthesis') through:
+ *  - Chunking with line tracking
+ *  - LLM extraction via synthesis_v4 prompt
+ *  - Cross-chunk duplicate merging
+ *  - Deduplication against existing REL
+ *  - Contradiction detection
+ *  - Derived entity creation (with Task dual-write)
+ *  - Observability logging
+ *
+ * Invocation: await runSynthesisWorker(db, { batchSize, dryRun, aiCall })
  */
 
-import { createNode } from './entityGraph.js';
+import { chunkText } from './lib/chunking.js';
+import crypto from 'crypto';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import DeduplicationEngine from './deduplicationEngine.js';
+import { logSynthesisAttempt } from './utils/synthesisLogger.js';
+import ContradictionResolver from './contradictionResolver.js';
+import { queueSync } from './utils/tasksMdSync.js';
+// Use the central provider registry to ensure cascade consistency with agent-execute
+import { AI_PROVIDERS } from '../api/_lib/providers.js';
+import { getSettings } from './lib/settings.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
-// ── SERVER-SIDE LLM CASCADE ────────────────────────────────────
-// Mirrors FREE_CASCADE in provider-diagnostics.js
-// Used when no external aiCall is provided (the normal case for handleEntities)
+/**
+ * Normalize title for relationship matching (same as deduplicationEngine)
+ */
+function normalizeTitle(title) {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, 100);
+}
 
-const ENV_API_KEYS = {
-  kilocode: () => process.env.KILOCODE_API_KEY,
-  mistral: () => process.env.MISTRAL_API_KEY,
-  google: () => process.env.GOOGLE_API_KEY,
-  groq: () => process.env.GROQ_API_KEY,
-  openrouter: () => process.env.OPENROUTER_API_KEY,
-  anthropic: () => process.env.ANTHROPIC_API_KEY,
-  openai: () => process.env.OPENAI_API_KEY,
+// Helper to write synthesis log entries to DB
+async function logPhase(
+  db,
+  chatUri,
+  phase,
+  message,
+  durationMs = null,
+  metadata = {}
+) {
+  try {
+    await db.execute(
+      `INSERT INTO synthesis_logs (chat_uri, phase, message, duration_ms, metadata) VALUES (?, ?, ?, ?, ?)`,
+      [chatUri, phase, message, durationMs, JSON.stringify(metadata)]
+    );
+    if (
+      [
+        'start',
+        'complete',
+        'failed',
+        'chunking',
+        'llm',
+        'dedup',
+        'contradiction',
+      ].includes(phase)
+    ) {
+      console.log(`[SynthesisLog] ✓ ${chatUri} | ${phase} | ${message}`);
+    }
+  } catch (e) {
+    console.error(
+      `[SynthesisLog] FAILED for ${chatUri} phase=${phase}:`,
+      e.message
+    );
+    console.error(
+      `[SynthesisLog] DB error details:`,
+      e.code,
+      e.sqlMessage || e.stack
+    );
+  }
+}
+
+// Auto-approve thresholds per entity type (confidence 0-1)
+// These are defaults; will be overridden by user settings in createDerivedEntity
+const DEFAULT_AUTO_APPROVE_THRESHOLDS = {
+  task: 0.9,
+  decision: 0.85,
+  note: 0.8,
+  insight: 0.8,
+  goal: 0.85,
+  metric: 0.8,
 };
 
-const CASCADE_OPTIONS = [
-  // Free tier first
+// ── LLM CASCADE ─────────────────────────────────────────────────────────────
+// Comprehensive free provider cascade per free-cascade-update.md (2026-04-28)
+// Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
+// max_tokens: 10000 (safe for most providers; adjust if needed)
+const FREE_CASCADE = [
+  // Kilo tier — KILO API KEY required
+  { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
+  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
+  { provider: 'kilocode', model: 'tencent/hy3-preview:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-1t:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
+  { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
   { provider: 'kilocode', model: 'kilo-auto/free' },
-  { provider: 'kilocode', model: 'corethink:free' },
+
+  // Mistral tier — MISTRAL_API_KEY required
+  { provider: 'mistral', model: 'mistral-tiny' },
   { provider: 'mistral', model: 'mistral-small-latest' },
+  { provider: 'mistral', model: 'open-mixtral-8x7b' },
+  { provider: 'mistral', model: 'codestral-latest' },
+  { provider: 'mistral', model: 'devstral-2512' },
+  { provider: 'mistral', model: 'devstral-medium-latest' },
+
+  // NVIDIA tier — NVIDIA_API_KEY required
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
+  { provider: 'nvidia', model: 'z-ai/glm-4.7' },
+  { provider: 'nvidia', model: 'minimaxai/minimax-m2.5' },
+  { provider: 'nvidia', model: 'google/gemma-4-31b-it' },
+  { provider: 'nvidia', model: 'mistralai/mistral-small-4-119b-2603' },
+  { provider: 'nvidia', model: 'stepfun-ai/step-3.5-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_2' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-thinking' },
+  { provider: 'nvidia', model: 'mistral-large-3-675b-instruct-2512' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_1-terminus' },
+  { provider: 'nvidia', model: 'bytedance/seed-oss-36b-instruct' },
+  { provider: 'nvidia', model: 'qwen/qwen3-coder-480b-a35b-instruct' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-instruct' },
+  { provider: 'nvidia', model: 'mistralai/mistral-medium-3-instruct' },
+  { provider: 'nvidia', model: 'meta/llama-4-maverick-17b-128e-instruct' },
+
+  // Google tier — GOOGLE_API_KEY required
   { provider: 'google', model: 'gemini-2.5-flash-lite' },
-  { provider: 'groq', model: 'llama-3.3-70b-versatile' },
   { provider: 'google', model: 'gemini-2.5-flash' },
-  { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free' },
-  // Paid fallback — only if all free fail
-  { provider: 'kilocode', model: 'kilo-auto/balanced' },
-  { provider: 'anthropic', model: 'claude-3-5-haiku-20241022' },
-  { provider: 'openai', model: 'gpt-4o-mini' },
+
+  // Groq tier — GROQ_API_KEY required
+  { provider: 'groq', model: 'qwen/qwen3-32b' },
+  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
+  { provider: 'groq', model: 'openai/gpt-oss-20b' },
+  { provider: 'groq', model: 'openai/gpt-oss-120b' },
+
+  // OpenRouter tier — OPENROUTER_API_KEY required
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
+  { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
+  { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
+  {
+    provider: 'openrouter',
+    model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free',
+  },
+  {
+    provider: 'openrouter',
+    model: 'nousresearch/hermes-3-llama-3.1-405b:free',
+  },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
+  { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
 ];
 
-// Provider configs — minimal set needed for synthesis (text-only, no tools)
-const PROVIDER_CONFIGS = {
-  kilocode: {
-    baseUrl: 'https://api.kilo.ai/api/gateway/chat/completions',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      max_tokens: 500,
-      temperature: 0.3,
-    }),
-    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
-  },
-  mistral: {
-    baseUrl: 'https://api.mistral.ai/v1/chat/completions',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      max_tokens: 500,
-    }),
-    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
-  },
-  google: {
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
-    headers: () => ({ 'Content-Type': 'application/json' }),
-    buildUrl: (base, model, key) =>
-      `${base}/${model}:generateContent?key=${key}`,
-    formatBody: (model, systemPrompt, userContent) => ({
-      system_instruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: userContent }] }],
-      generationConfig: { maxOutputTokens: 500, temperature: 0.3 },
-    }),
-    parseContent: (data) =>
-      data?.candidates?.[0]?.content?.parts?.[0]?.text || null,
-  },
-  groq: {
-    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      max_tokens: 500,
-    }),
-    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
-  },
-  openrouter: {
-    baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-      'HTTP-Referer': 'https://the-brain-2.vercel.app',
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      max_tokens: 500,
-    }),
-    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
-  },
-  anthropic: {
-    baseUrl: 'https://api.anthropic.com/v1/messages',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: userContent }],
-      max_tokens: 500,
-    }),
-    parseContent: (data) => data?.content?.[0]?.text || null,
-  },
-  openai: {
-    baseUrl: 'https://api.openai.com/v1/chat/completions',
-    headers: (key) => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    }),
-    buildUrl: (base) => base,
-    formatBody: (model, systemPrompt, userContent) => ({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      max_tokens: 500,
-    }),
-    parseContent: (data) => data?.choices?.[0]?.message?.content || null,
-  },
-};
+async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
+  const messages = [{ role: 'user', content: prompt }];
+  // Request 10k tokens output; most free providers support this or higher.
+  // If a provider rejects due to lower limit, it will error and cascade continues.
+  const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
 
-const SYNTHESIS_SYSTEM_PROMPT =
-  'You are a concise summarisation assistant. Extract structured summaries from content. ' +
-  'Always respond with valid JSON only, no markdown, no explanation.';
-
-/**
- * Built-in cascade LLM call — tries free providers first, paid as fallback.
- * Returns the text response string, or null if all fail.
- */
-async function cascadeLLMCall(userPrompt) {
-  for (const { provider, model } of CASCADE_OPTIONS) {
-    const config = PROVIDER_CONFIGS[provider];
-    if (!config) continue;
-
-    const apiKey = ENV_API_KEYS[provider]?.();
-    if (!apiKey) {
-      console.log(`[Synthesis] Skip ${provider}/${model} — no API key`);
+  for (const entry of FREE_CASCADE) {
+    const config = AI_PROVIDERS[entry.provider];
+    if (!config) {
+      console.log(`[Synthesis] Unknown provider: ${entry.provider}, skipping`);
       continue;
     }
 
-    const url = config.buildUrl(config.baseUrl, model, apiKey);
-    const body = config.formatBody(model, SYNTHESIS_SYSTEM_PROMPT, userPrompt);
+    // API key from environment (no user settings in synthesis context)
+    const envKey = `${config.key.toUpperCase()}_API_KEY`;
+    const apiKey = process.env[envKey];
+    if (!apiKey) {
+      console.log(
+        `[Synthesis] No API key for ${entry.provider} (${envKey}), skipping`
+      );
+      continue;
+    }
 
     try {
-      const start = Date.now();
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: config.headers(apiKey),
-        body: JSON.stringify(body),
+      // Build request using provider's formatRequest for correct shape
+      const requestBody = config.formatRequest(
+        null,
+        messages,
+        { ...settings, model: entry.model },
+        null
+      );
+
+      // Build URL if provider needs special path construction (e.g., google)
+      const requestUrl = config.buildUrl
+        ? config.buildUrl(config.baseUrl, entry.model, apiKey)
+        : config.baseUrl;
+
+      let res;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
+        res = await fetch(requestUrl, {
+          method: 'POST',
+          headers: config.headers(apiKey),
+          body: JSON.stringify(requestBody),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          logSynthesisAttempt({
+            phase: 'attempt',
+            chatUri:
+              typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+            chunkIndex,
+            provider: entry.provider,
+            model: entry.model,
+            error: 'Timeout (30s)',
+            isValid: false,
+          });
+          throw new Error(`${entry.provider} timeout`);
+        }
+        throw err; // re-raise other errors
+      }
+
+      // Retry once on 429 (rate limit) after brief delay
+      if (res.status === 429) {
+        const retryAfter =
+          parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
+        console.log(
+          `[Synthesis] rate limited (429) by ${entry.provider}, retrying after ${retryAfter}ms...`
+        );
+        await new Promise((r) => setTimeout(r, retryAfter));
+        res = await fetch(requestUrl, {
+          method: 'POST',
+          headers: config.headers(apiKey),
+          body: JSON.stringify(requestBody),
+        });
+      }
+
+      if (!res.ok) {
+        logSynthesisAttempt({
+          phase: 'attempt',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          error: `HTTP ${res.status}`,
+          isValid: false,
+        });
+        throw new Error(`${entry.provider} ${res.status}`);
+      }
+
+      const data = await res.json();
+      const parsed = config.parseResponse(data);
+
+      if (!parsed.content || parsed.content.trim().length === 0) {
+        logSynthesisAttempt({
+          phase: 'attempt',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          error: 'Empty content',
+          isValid: false,
+        });
+        throw new Error('Empty content in response');
+      }
+
+      // Attempt JSON validation before accepting
+      let jsonObj;
+      try {
+        jsonObj = JSON.parse(parsed.content);
+      } catch (e) {
+        const snippet = parsed.content.slice(0, 100);
+        logSynthesisAttempt({
+          phase: 'invalid_json',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          responseLength: parsed.content.length,
+          inputTokens: parsed.usage?.input_tokens,
+          outputTokens: parsed.usage?.output_tokens,
+          stopReason: parsed.stopReason,
+          snippet,
+          error: 'JSON parse failed',
+          isValid: false,
+        });
+        console.log(
+          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} returned invalid JSON — trying next provider.`
+        );
+        console.log(`[Synthesis]   snippet: ${snippet}...`);
+        throw new Error('Invalid JSON from provider');
+      }
+
+      // Sanity-check required fields
+      if (
+        !jsonObj.l1_summary ||
+        !jsonObj.rel_entities ||
+        !jsonObj.relationships
+      ) {
+        logSynthesisAttempt({
+          phase: 'invalid_json',
+          chatUri:
+            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+          chunkIndex,
+          provider: entry.provider,
+          model: entry.model,
+          responseLength: parsed.content.length,
+          inputTokens: parsed.usage?.input_tokens,
+          outputTokens: parsed.usage?.output_tokens,
+          stopReason: parsed.stopReason,
+          error: 'Missing required fields',
+          isValid: false,
+        });
+        console.log(
+          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} JSON missing required fields — trying next provider.`
+        );
+        throw new Error('JSON missing required fields');
+      }
+
+      // Success — valid JSON
+      const usageInfo = parsed.usage
+        ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
+        : 'no-usage';
+      const stopReason = parsed.stopReason || 'unknown';
+      const responseLen = parsed.content.length;
+      console.log(
+        `[Synthesis] ✅ ${entry.provider}/${entry.model} ` +
+          `→ ${responseLen} chars, ${usageInfo}, stop=${stopReason}` +
+          (chatUri !== undefined
+            ? ` | chat=${chatUri.substr(0, 12)} chunk=${chunkIndex}`
+            : '')
+      );
+
+      logSynthesisAttempt({
+        phase: 'success',
+        chatUri:
+          typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+        chunkIndex,
+        provider: entry.provider,
+        model: entry.model,
+        responseLength: responseLen,
+        inputTokens: parsed.usage?.input_tokens,
+        outputTokens: parsed.usage?.output_tokens,
+        stopReason,
+        isValid: true,
       });
 
-      if (!resp.ok) {
-        const errText = await resp.text().catch(() => '');
-        console.log(
-          `[Synthesis] ${provider}/${model} HTTP ${resp.status}: ${errText.substring(0, 80)}`
-        );
-        continue;
-      }
-
-      const data = await resp.json().catch(() => null);
-      const content = data ? config.parseContent(data) : null;
-
-      if (content) {
-        console.log(
-          `[Synthesis] ✓ ${provider}/${model} succeeded (${Date.now() - start}ms)`
-        );
-        return content;
-      }
-
-      console.log(`[Synthesis] ${provider}/${model} — empty response`);
+      return parsed.content;
     } catch (e) {
-      console.log(`[Synthesis] ${provider}/${model} error: ${e.message}`);
+      // Log attempt failure (already logged above per failure type; avoid double-piling for HTTP/empty/invalid)
+      // Just log to console for provider errors not already logged
+      const errorMsg = e.message;
+      // Only console-log here; file logging already done at point of failure above
+      console.log(
+        `[Synthesis] ${entry.provider} (${entry.model}) error: ${errorMsg}`
+      );
     }
   }
 
-  console.log('[Synthesis] All cascade providers failed');
-  return null;
+  // All providers failed — log final failure
+  logSynthesisAttempt({
+    phase: 'all_failed',
+    chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+    chunkIndex,
+    provider: 'cascade',
+    model: 'all',
+    error: 'All LLM providers failed for this chunk',
+    isValid: false,
+  });
+
+  throw new Error('All LLM providers failed');
 }
 
-// ── COMPLEXITY ANALYSIS ────────────────────────────────────────
+// ── HELPERS ────────────────────────────────────────────────────────────────
 
-export function analyzeContentComplexity(text) {
-  const length = text.trim().length;
+export function generateL1FromChunkSummaries(summaries) {
+  return summaries.slice(0, 3).join(' | ');
+}
 
-  const lower = text.toLowerCase();
-  if (
-    lower.includes('todo') ||
-    lower.includes('action item') ||
-    lower.includes('task:')
-  ) {
-    return { needsLLM: true, confidence: 'medium', reason: 'contains_tasks' };
+export function generateL2Insights(insights, contradictions) {
+  let base = insights.slice(0, 3).join(' | ');
+  if (contradictions && contradictions.length > 0) {
+    base += ` (${contradictions.length} contradictions flagged)`;
   }
-  if (
-    lower.includes('meeting') ||
-    lower.includes('notes:') ||
-    lower.includes('action:')
-  ) {
+  return base.substring(0, 500);
+}
+
+export function mergeCrossChunkDuplicates(entities) {
+  const map = new Map();
+  for (const ent of entities) {
+    const key = (ent.title || '').toLowerCase().trim();
+    if (!key) {
+      // No title? keep as-is
+      map.set(crypto.randomUUID(), ent);
+      continue;
+    }
+    if (map.has(key)) {
+      const existing = map.get(key);
+      // Determine winner by confidence
+      const keep = ent.confidence > existing.confidence ? ent : existing;
+      const discard = ent.confidence > existing.confidence ? existing : ent;
+      // Merge: keep longer content
+      keep.content =
+        (keep.content || '').length >= (discard.content || '').length
+          ? keep.content
+          : discard.content;
+      // Merge metadata: increment duplicate_count
+      keep.metadata = keep.metadata || {};
+      keep.metadata.duplicate_count = (keep.metadata.duplicate_count || 0) + 1;
+      // Preserve other fields from winner
+      map.set(key, keep);
+    } else {
+      ent.metadata = ent.metadata || {};
+      ent.metadata.duplicate_count = ent.metadata.duplicate_count || 0;
+      map.set(key, ent);
+    }
+  }
+  return Array.from(map.values());
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function resolveProject(db, suggestedProject, defaultProjectUri) {
+  if (!suggestedProject && !defaultProjectUri) {
+    return { projectUri: null, projectId: null, domain: 'general' };
+  }
+  const searchTerm = suggestedProject || defaultProjectUri;
+  const [projects] = await db.execute(
+    `SELECT uri, name FROM rel_entities WHERE type = 'Note' AND domain = 'project' AND (name LIKE ? OR uri LIKE ?) LIMIT 5`,
+    [`%${searchTerm}%`, `%${searchTerm}%`]
+  );
+  if (projects.length === 1) {
     return {
-      needsLLM: false,
-      confidence: 'high',
-      reason: 'structured_content',
+      projectUri: projects[0].uri,
+      projectId: projects[0].uri.split('/').pop(),
+      domain: (projects[0].name || '').toLowerCase() || 'project',
     };
   }
-  if (length < 20)
-    return { needsLLM: false, confidence: 'high', reason: 'short_content' };
-  if (length > 2000)
-    return { needsLLM: true, confidence: 'low', reason: 'long_content' };
-  if (
-    lower.includes('error') ||
-    lower.includes('failed') ||
-    lower.includes('exception')
-  ) {
-    return { needsLLM: true, confidence: 'medium', reason: 'log_analysis' };
+  if (projects.length > 1) {
+    return {
+      projectUri: defaultProjectUri || projects[0].uri,
+      projectId: (defaultProjectUri || projects[0].uri).split('/').pop(),
+      domain: (defaultProjectUri || projects[0].uri).split('/').pop(),
+      ambiguous_match: projects.map((p) => p.name),
+    };
   }
-  return { needsLLM: true, confidence: 'medium', reason: 'unclear_structure' };
+  return {
+    projectUri: defaultProjectUri || null,
+    projectId: null,
+    domain: 'general',
+  };
 }
 
-// ── LIGHT EXTRACTION ───────────────────────────────────────────
-
-function lightExtract(text) {
-  const lines = text.split('\n').filter((l) => l.trim());
-  const lower = text.toLowerCase();
-  if (
-    lower.includes('todo') ||
-    lower.includes('action item') ||
-    lower.includes('task:')
-  ) {
-    return { needsLLM: true, confidence: 'medium', reason: 'contains_tasks' };
+async function createDerivedEntity(db, chat, ent, options, results) {
+  // Ensure required fields exist; skip entity if title missing
+  if (!ent.title || ent.title.trim().length === 0) {
+    console.warn(`[Synthesis] Entity missing title, skipping:`, ent);
+    return null;
   }
-  const extracted = { type: 'Note', tags: [], entities: [] };
+  const confidence = ent.confidence || 0.5;
+  const baseType = ent.base_type || 'Note';
 
-  if (lower.includes('meeting') || lower.includes('discussed')) {
-    extracted.type = 'Conversation';
-    extracted.tags.push('meeting');
-  } else if (lower.includes('decision') || lower.includes('decided')) {
-    extracted.type = 'Decision';
-    extracted.tags.push('decision');
-  } else if (lower.includes('error') || lower.includes('failed')) {
-    extracted.type = 'Outcome';
-    extracted.tags.push('error');
-  } else if (lower.includes('rule') || lower.includes('guideline')) {
-    extracted.type = 'Guideline';
+  // Get user identifier (used for settings and task assignment)
+  const userId = chat.user_id || chat.metadata?.user_id || 'system';
+
+  // Get user settings for dynamic thresholds
+  const settings = await getSettings(db, userId);
+
+  // Use settings thresholds with fallback to defaults
+  const thresholdMap = {
+    task:
+      settings.auto_approve_threshold_task ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.task,
+    decision:
+      settings.auto_approve_threshold_decision ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.decision,
+    note:
+      settings.auto_approve_threshold_note ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.note,
+    insight:
+      settings.auto_approve_threshold_decision ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.decision, // insight uses decision threshold
+    goal:
+      settings.auto_approve_threshold_task ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.task, // goal uses task threshold
+    metric:
+      settings.auto_approve_threshold_note ??
+      DEFAULT_AUTO_APPROVE_THRESHOLDS.note, // metric uses note threshold
+  };
+
+  const threshold = thresholdMap[baseType.toLowerCase()] || 0.8;
+  const autoApprove = confidence >= threshold;
+
+  const project = await resolveProject(
+    db,
+    ent.suggested_project,
+    chat.metadata?.project_uri
+  );
+
+  let taskId = null;
+
+  if (baseType === 'Task' && autoApprove && !options.dryRun) {
+    taskId = crypto.randomUUID();
+    const priorityMap = { P0: 'high', P1: 'medium', P2: 'low', P3: 'lowest' };
+    const dbPriority = priorityMap[ent.metadata?.priority] || 'medium';
+    await db.execute(
+      `INSERT INTO tasks (id, user_id, project_id, title, description, priority, status, assignee_type, assignee_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'pending', 'human', 'user', NOW())`,
+      [taskId, userId, project.projectId, ent.title, ent.content, dbPriority]
+    );
+    results.auto_approved++;
+  } else if (baseType === 'Task') {
+    results.review_required++;
   }
 
-  const namePattern = /([A-Z][a-z]+ [A-Z][a-z]+)/g;
-  const names = text.match(namePattern);
-  if (names) extracted.entities = [...new Set(names)].slice(0, 5);
+  const entUri =
+    baseType === 'Task' && taskId
+      ? `task:${taskId}`
+      : `${baseType.toLowerCase()}:${crypto.randomUUID()}`;
+  let entStatus = autoApprove ? 'complete' : 'pending_review';
+  let entStatusDetail = autoApprove ? 'auto_approved' : 'llm_extracted';
+  if (confidence < 0.5) entStatusDetail = 'low_confidence';
 
-  extracted.l0_summary = text.substring(0, 200);
-  extracted.l2_insight =
-    lines.length > 0 && lines[0].length < 100
-      ? lines[0]
-      : `${extracted.type} - ${lines.length} items`;
+  const contentDigest = crypto
+    .createHash('sha256')
+    .update(ent.content || '')
+    .digest('hex');
 
-  return extracted;
+  await db.execute(
+    `INSERT INTO rel_entities 
+      (uri, name, type, domain, status, status_detail, l0_raw, l1_summary, l2_insight, confidence, user_id, metadata)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      entUri,
+      ent.title,
+      baseType,
+      ent.domain || project.domain || 'general',
+      entStatus,
+      entStatusDetail,
+      null,
+      ent.title,
+      ent.content?.substring(0, 500) || '',
+      confidence,
+      userId,
+      JSON.stringify({
+        source_uri: chat.uri,
+        source_table: baseType === 'Task' && taskId ? 'tasks' : null,
+        source_id: taskId,
+        priority: ent.metadata?.priority,
+        due_hint: ent.metadata?.due_hint,
+        tags: ent.metadata?.tags || [],
+        confidence,
+        confidence_factors: ent.confidence_factors || {},
+        auto_approved: autoApprove,
+        project_uri: project.projectUri,
+        digest: contentDigest, // ← store for exact deduplication
+      }),
+    ]
+  );
+
+  await db.execute(
+    `INSERT IGNORE INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'derived_from')`,
+    [entUri, chat.uri]
+  );
+  if (project.projectUri) {
+    await db.execute(
+      `INSERT IGNORE INTO rel_entity_links (source_uri, target_uri, relation_type) VALUES (?, ?, 'part_of')`,
+      [entUri, project.projectUri]
+    );
+  }
+
+  // Return info for contradiction handling
+  return {
+    uri: entUri,
+    title: ent.title,
+    content: ent.content,
+    base_type: baseType,
+    domain: ent.domain || project.domain || 'general',
+    confidence,
+    metadata: {
+      project_uri: project.projectUri,
+      priority: ent.metadata?.priority,
+    },
+    _autoApproved: autoApprove,
+  };
 }
 
-// ── MAIN WORKER ────────────────────────────────────────────────
+async function createContradictionEntity(db, chat, contra) {
+  const { entity_a_uri, entity_b_uri, type, severity, description } = contra;
+  await db.execute(
+    `INSERT INTO entity_contradictions (entity_a_uri, entity_b_uri, contradiction_type, severity, description) VALUES (?, ?, ?, ?, ?)`,
+    [entity_a_uri, entity_b_uri, type, severity, description]
+  );
+}
+
+async function getExistingProjects(db) {
+  const [rows] = await db.execute(
+    `SELECT name FROM rel_entities WHERE type='Note' AND domain='project' LIMIT 10`
+  );
+  return rows.map((r) => r.name).join(', ') || 'None';
+}
+
+// ── MAIN WORKER ─────────────────────────────────────────────────────────────
 
 /**
- * Run synthesis on a batch of pending entities.
- *
- * Skip logic (fixed):
- * - Skip if status_detail = 'llm_synthesis' (already processed by real LLM)
- * - Do NOT skip based on l1_operational existence — light extraction populates
- *   l1 but leaves status_detail as 'llm_fallback', which should be re-processed.
- *
- * @param {object} db - Database connection
- * @param {object} options - { batchSize, dryRun, aiCall }
- * @returns {Promise<object>} - { processed, errors, skipped }
+ * Run synthesis worker on pending Chat entities.
  */
-// TASKS.md Sync Hook - writes to .brain/rel-sync-log.md after extraction
-async function writeSyncLog(appliedChanges, l0, l1, sessionId) {
-  const fs = await import('fs');
-  const path = await import('path');
-  const syncLogPath = path.join(process.cwd(), '.brain', 'rel-sync-log.md');
-
-  const timestamp = new Date().toISOString();
-  const ops = appliedChanges.length;
-
-  const content = `<!-- rel-sync-log.md -->
-# REL Sync Log — Auto-generated from Synthesis
-<!-- LAST_SYNC: ${timestamp} -->
-<!-- SESSION: ${sessionId} -->
-
-## Session Digest
-**L0:** ${l0.substring(0, 80)}
-**L1:** ${l1.substring(0, 80)}
-
-## Changes Applied (${ops} ops)
-| Op | Type | Title | Priority |
-|----|------|-------|----------|
-${appliedChanges.map((e) => `| INSERT | ${e.type} | ${e.title.substring(0, 20)} | ${e.priority} |`).join('\n') || '| - | - | - | - |'}
-
-## State
-- **Updated:** ${timestamp}
-
-<!-- END_SYNC -->
-`;
-
-  try {
-    fs.writeFileSync(syncLogPath, content);
-    console.log(`[Sync] Wrote rel-sync-log.md (${ops} ops)`);
-  } catch (err) {
-    console.log(`[Sync] ERROR: ${err.message}`);
-  }
-}
-
 export async function runSynthesisWorker(db, options = {}) {
-  const batchSize = Math.max(
-    1,
-    Math.min(100, options.batchSize || DEFAULT_BATCH_SIZE)
-  );
-  const dryRun = options.dryRun === true;
-  // aiCall can be injected externally; falls back to built-in cascade
+  const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
+  const targetUri = options.uri;
   const aiCall = options.aiCall || cascadeLLMCall;
 
+  const where = targetUri
+    ? `uri = '${targetUri}'`
+    : `status = 'pending_synthesis' AND type = 'Chat'`;
   const [rows] = await db.execute(
-    `SELECT * FROM rel_entities 
-     WHERE status = 'pending_synthesis' 
-     ORDER BY created_at ASC 
-     LIMIT ${batchSize}`
+    `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`
   );
 
-  const results = { processed: [], errors: [], skipped: 0 };
+  // Get user settings for cost cap and thresholds (use first chat's user_id or system)
+  const userId = rows[0]?.user_id || rows[0]?.metadata?.user_id || 'system';
+  const settings = await getSettings(db, userId);
+
+  const results = {
+    processed: [],
+    errors: [],
+    skipped: 0,
+    duplicates_found: 0,
+    contradictions_detected: 0,
+    auto_approved: 0,
+    review_required: 0,
+  };
+  const dedupEngine = new DeduplicationEngine();
+  const contradictionResolver = new ContradictionResolver();
+
+  const startTime = Date.now();
+
+  // Check daily cost cap at start of batch
+  const todayCostResult = await db.execute(
+    `SELECT COALESCE(SUM(estimated_cost_usd), 0) as today_cost FROM synthesis_audit WHERE DATE(created_at) = CURDATE()`
+  );
+  const todayCost = parseFloat(todayCostResult[0]?.today_cost || 0);
+  const dailyCap = settings.daily_cost_cap_usd || 5.0;
+  const remaining = dailyCap - todayCost;
+
+  // If no remaining budget, skip batch
+  if (remaining <= 0) {
+    console.warn(
+      `[Synthesis] Daily cost cap reached ($${dailyCap}). Skipping batch.`
+    );
+    return { skipped: rows.length, reason: 'cost_cap_reached' };
+  }
+
+  // Estimate cost: $0.002 per chunk (hardcoded for now; Phase 7 adds real token counting)
+  const estimatedChunks = rows.reduce((sum, row) => {
+    const rawContent = row.l0_raw || '';
+    return sum + Math.ceil(rawContent.length / 2000);
+  }, 0);
+  const estimatedBatchCost = estimatedChunks * 0.002;
+
+  // If estimated batch cost exceeds remaining cap, skip batch
+  if (estimatedBatchCost > remaining) {
+    console.warn(
+      `[Synthesis] Batch cost $${estimatedBatchCost} exceeds remaining $${remaining}. Skipping batch.`
+    );
+    return { skipped: rows.length, reason: 'cost_cap_exceeded' };
+  }
 
   for (const entity of rows) {
+    const entityStart = Date.now();
     try {
-      // FIXED skip condition: only skip if already processed by real LLM
-      // 'llm_fallback' and 'light_extraction' should be re-processed
       if (entity.status_detail === 'llm_synthesis') {
         results.skipped++;
         continue;
       }
 
-      const raw = entity.l0_raw || entity.l1_summary || entity.metadata;
-      const synthesisText =
-        typeof raw === 'string' ? raw : JSON.stringify(raw || '');
-      if (!synthesisText || synthesisText.trim().length === 0) {
+      await logPhase(db, entity.uri, 'start', 'Beginning synthesis', 0);
+
+      const rawContent = entity.l0_raw;
+      if (!rawContent || rawContent.trim().length < 10) {
+        await db.execute(
+          `UPDATE rel_entities SET status_detail = 'skipped_empty' WHERE uri = ?`,
+          [entity.uri]
+        );
         results.skipped++;
+        await logPhase(
+          db,
+          entity.uri,
+          'skipped',
+          'Empty content',
+          Date.now() - entityStart
+        );
         continue;
       }
 
-      const { needsLLM, confidence } = analyzeContentComplexity(synthesisText);
+      await db.execute(
+        `UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ?`,
+        [entity.uri]
+      );
 
-      let summary,
-        l1,
-        source,
-        parsed = null,
-        extractedEntitiesFromLLM = [],
-        syncDiag = {};
+      // Chunk the content
+      const chunks =
+        rawContent.length > 2000
+          ? chunkText(rawContent)
+          : [
+              {
+                text: rawContent,
+                line_start: 0,
+                line_end: rawContent.split('\n').length - 1,
+                char_start: 0,
+                char_end: rawContent.length,
+                digest: crypto
+                  .createHash('sha256')
+                  .update(rawContent)
+                  .digest('hex'),
+              },
+            ];
 
-      if (needsLLM) {
-        // Load v3 synthesis prompt from external file
-        const fs = await import('fs');
-        const promptTemplate = fs.readFileSync(
-          './prompts/synthesis_v3.md',
-          'utf-8'
-        );
-        const prompt = promptTemplate.replace('{synthesisText}', synthesisText);
-        const llmResult = await aiCall(prompt);
-        console.log(
-          '[DEBUG] Raw LLM response (first 500 chars):',
-          llmResult ? llmResult.substring(0, 500) : 'NULL'
-        );
+      await logPhase(
+        db,
+        entity.uri,
+        'chunking',
+        `Created ${chunks.length} chunks`,
+        Date.now() - entityStart,
+        { chunkCount: chunks.length }
+      );
 
-        if (llmResult) {
-          try {
-            // Strip markdown code fences if present
-            const cleaned = llmResult.replace(/```json\n?|\n?```/g, '').trim();
-            const parsed = JSON.parse(cleaned);
-            console.log('[DEBUG] Parsed JSON keys:', Object.keys(parsed));
-            // Check if rel_entities exists
-            if (parsed.rel_entities) {
-              console.log(
-                '[DEBUG] Found rel_entities:',
-                parsed.rel_entities.length
-              );
-            } else if (parsed.extractedEntities) {
-              console.log(
-                '[DEBUG] Found extractedEntities (legacy):',
-                parsed.extractedEntities.length
-              );
-            } else {
-              console.log('[DEBUG] No entities array found in parsed JSON');
-            }
-            summary =
-              parsed.l0_summary || parsed.l0 || synthesisText.substring(0, 200);
-            l1 =
-              parsed.l1_insight || parsed.l1 || synthesisText.substring(0, 100);
+      // Clear any existing chunks for this chat (allow re-synthesis after reset)
+      await db.execute(`DELETE FROM synthesis_chunks WHERE chat_uri = ?`, [
+        entity.uri,
+      ]);
 
-            // Save extracted entities to outer scope for preview
-            extractedEntitiesFromLLM = parsed.rel_entities || [];
-            syncDiag = parsed.sync_diagnostics || {};
-
-            // Save extracted entities (Tasks)
-            const extractedEntities = extractedEntitiesFromLLM;
-            console.log(
-              '[DEBUG] extractedEntities count:',
-              extractedEntities ? extractedEntities.length : 0
-            );
-            if (extractedEntities && Array.isArray(extractedEntities)) {
-              for (const ent of extractedEntities) {
-                const entType = ent.base_type || 'Note'; // v3: base_type field
-                const entDomain = ent.domain || 'general';
-                const entTitle =
-                  ent.title || ent.content?.substring(0, 50) || 'Untitled';
-                const entContent = ent.content || ent.title || '';
-                const entStatus = ent.status || 'pending';
-                const entUri =
-                  entType.toLowerCase() +
-                  ':' +
-                  Date.now() +
-                  '-' +
-                  Math.random().toString(36).slice(2, 8);
-
-                // Preserve all v3 metadata including priority, confidence, source_context
-                const entMeta = {
-                  source_uri: entity.uri,
-                  source_type: 'Chat',
-                  priority: ent.metadata?.priority || 'unknown',
-                  confidence: ent.metadata?.confidence || 0.8,
-                  source_context: ent.metadata?.source_context || '',
-                  already_in_rel: ent.metadata?.already_in_rel || false,
-                  assigned_to: ent.metadata?.assigned_to || null,
-                  due_hint: ent.metadata?.due_hint || null,
-                  tags: ent.metadata?.tags || [],
-                };
-
-                try {
-                  await db.execute(
-                    `INSERT INTO rel_entities (uri, type, status, l1_summary, domain, metadata)
-                     VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE l1_summary = VALUES(l1_summary), status = VALUES(status)`,
-                    [
-                      entUri,
-                      entType,
-                      entStatus,
-                      entTitle,
-                      entDomain,
-                      JSON.stringify(entMeta),
-                    ]
-                  );
-                  console.log(
-                    `[Synthesis] Extracted ${entType}: ${entTitle.substring(0, 30)} (status: ${entStatus}, domain: ${entDomain}, priority: ${entMeta.priority})`
-                  );
-                } catch (entErr) {
-                  console.log(
-                    `[ERROR] Failed to save extracted task:`,
-                    entErr.message
-                  );
-                }
-              }
-            }
-            // GUARDRAIL: If 0 entities but substantial input, flag for review
-            const extractedCount =
-              parsed && parsed.rel_entities ? parsed.rel_entities.length : 0;
-            const diag = parsed && parsed.sync_diagnostics;
-            console.log(
-              `[Synthesis] v3 Diagnostics: ${extractedCount} entities, ${diag?.tasks_found || 0} tasks, ${diag?.new_items_count || 0} new, ${diag?.uncertain_items?.length || 0} uncertain`
-            );
-
-            if (extractedCount === 0 && synthesisText.length > 500) {
-              console.log(
-                `[Synthesis] WARNING: Zero extraction from substantial input (${synthesisText.length} chars) - flag for manual review`
-              );
-            }
-
-            // Phase 4: TASKS.md Sync Hook - always try
-            console.log(
-              '[DEBUG] About to call sync hook, extractedCount=',
-              extractedCount
-            );
-            try {
-              const appliedChanges = (parsed.rel_entities || []).map((e) => ({
-                type: e.base_type || 'Task',
-                title: e.title || 'Untitled',
-                priority: e.metadata?.priority || 'unknown',
-              }));
-              await writeSyncLog(appliedChanges, summary, l1, entity.uri);
-            } catch (syncErr) {
-              console.log('[DEBUG] Sync hook error:', syncErr.message);
-            }
-
-            source = 'llm_synthesis';
-          } catch {
-            // LLM returned text but not valid JSON — use as summary directly
-            summary = llmResult.substring(0, 200);
-            l1 = synthesisText.substring(0, 100);
-            source = 'llm_synthesis';
-          }
-        } else {
-          // Cascade completely failed — fall back to light extraction
-          const extracted = lightExtract(synthesisText);
-          summary = extracted.l0_summary;
-          l1 = extracted.l2_insight || extracted.l1_operational;
-          source = 'llm_fallback';
-        }
-      } else {
-        const extracted = lightExtract(synthesisText);
-        summary = extracted.l0_summary;
-        l1 = extracted.l2_insight || extracted.l1_operational;
-        source = 'light_extraction';
-      }
-
-      if (!dryRun) {
+      // Store chunks
+      for (const [idx, chunk] of chunks.entries()) {
         await db.execute(
-          `UPDATE rel_entities 
-           SET l1_summary = ?, l2_insight = ?, status_detail = ?, status = 'complete', updated_at = NOW()
-           WHERE uri = ?`,
-          [summary, l1, source, entity.uri]
+          `INSERT INTO synthesis_chunks (chat_uri, chunk_index, content, char_start, char_end, line_start, line_end, digest) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            entity.uri,
+            idx,
+            chunk.text,
+            chunk.char_start,
+            chunk.char_end,
+            chunk.line_start,
+            chunk.line_end,
+            chunk.digest,
+          ]
         );
       }
+
+      // Process each chunk
+      let allEntities = [];
+      let allContradictions = [];
+      let allRelationships = [];
+      const chunkSummaries = [];
+      const chunkInsights = [];
+
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        let prompt;
+        try {
+          prompt = await fs.readFile(
+            path.join(process.cwd(), 'prompts', 'synthesis_v4.md'),
+            'utf8'
+          );
+        } catch (e) {
+          console.error('Failed to load synthesis prompt:', e.message);
+          prompt = 'Extract entities from: {synthesisText}';
+        }
+        prompt = prompt
+          .replace('{synthesisText}', chunk.text)
+          .replace('{chunkIndex}', String(i))
+          .replace('{totalChunks}', String(chunks.length))
+          .replace('{lineStart}', String(chunk.line_start))
+          .replace('{lineEnd}', String(chunk.line_end))
+          .replace('{projectUri}', entity.metadata?.project_uri || 'null')
+          .replace('{existingProjects}', await getExistingProjects(db));
+
+        let llmResult;
+        try {
+          llmResult = await aiCall(prompt, entity.uri, i);
+          console.log(
+            `[Synthesis] LLM response received for chunk ${i}, length: ${llmResult.length} chars`
+          );
+        } catch (err) {
+          console.error(
+            `[Synthesis] LLM call failed for chunk ${i}:`,
+            err.message
+          );
+          throw err;
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(llmResult);
+        } catch (err) {
+          console.error(
+            '[Synthesis] LLM returned invalid JSON, attempting recovery...',
+            llmResult.substring(0, 200)
+          );
+          // Strip markdown code fences if present
+          let cleaned = llmResult
+            .replace(/^```json\n?/, '')
+            .replace(/\n?```$/, '');
+          // Extract first JSON object
+          const jsonMatch = cleaned.match(/{[\s\S]*}/);
+          if (jsonMatch) {
+            let candidate = jsonMatch[0];
+            // Repair: strip trailing commas before } or ]
+            candidate = candidate.replace(/,(\s*[}\]])/g, '$1');
+            try {
+              parsed = JSON.parse(candidate);
+              console.log('[Synthesis] JSON recovery succeeded (after repair)');
+            } catch (e2) {
+              console.error('[Synthesis] JSON recovery failed:', e2.message);
+              try {
+                await db.execute(
+                  `UPDATE rel_entities SET metadata = JSON_SET(COALESCE(metadata, '{}'), '$.llm_raw', ?, '$.parse_error', ?) WHERE uri = ?`,
+                  [
+                    llmResult,
+                    `Initial parse failed; recovery also failed: ${e2.message}`,
+                    entity.uri,
+                  ]
+                );
+              } catch (dbErr) {
+                console.error('Failed to store LLM raw output:', dbErr);
+              }
+              throw new Error('Invalid JSON from LLM', { cause: err });
+            }
+          } else {
+            try {
+              await db.execute(
+                `UPDATE rel_entities SET metadata = JSON_SET(COALESCE(metadata, '{}'), '$.llm_raw', ?, '$.parse_error', ?) WHERE uri = ?`,
+                [llmResult, err.message, entity.uri]
+              );
+            } catch (dbErr) {
+              console.error('Failed to store LLM raw output:', dbErr);
+            }
+            throw new Error('Invalid JSON from LLM', { cause: err });
+          }
+        }
+
+        // Adjust line references
+        if (parsed.rel_entities) {
+          for (const ent of parsed.rel_entities) {
+            if (ent.line_references) {
+              ent.line_references = {
+                line_start:
+                  chunk.line_start + (ent.line_references.line_start || 0),
+                line_end:
+                  chunk.line_start + (ent.line_references.line_end || 0),
+              };
+            }
+            ent.metadata = ent.metadata || {};
+            ent.metadata.chunk_index = i;
+          }
+        }
+
+        allEntities = allEntities.concat(parsed.rel_entities || []);
+        allContradictions = allContradictions.concat(
+          parsed.contradictions || []
+        );
+        allRelationships = allRelationships.concat(parsed.relationships || []);
+        chunkSummaries.push(parsed.l1_summary || '');
+        chunkInsights.push(parsed.l2_insight || '');
+
+        await sleep(500);
+      }
+
+      await logPhase(
+        db,
+        entity.uri,
+        'llm',
+        `Processed ${chunks.length} chunks, extracted ${allEntities.length} raw entities`,
+        Date.now() - entityStart,
+        {
+          chunkCount: chunks.length,
+          rawEntityCount: allEntities.length,
+        }
+      );
+
+      // Merge duplicates across chunks
+      const merged = mergeCrossChunkDuplicates(allEntities);
+      results.duplicates_found += allEntities.length - merged.length;
+
+      // Dedup against existing REL (with user isolation)
+      const deduped = await dedupEngine.dedupAgainstExisting(
+        db,
+        merged,
+        entity.user_id || entity.metadata?.user_id || 'system'
+      );
+
+      await logPhase(
+        db,
+        entity.uri,
+        'dedup',
+        `Deduplicated to ${deduped.length} entities`,
+        Date.now() - entityStart,
+        {
+          afterMerge: merged.length,
+          afterDedup: deduped.length,
+        }
+      );
+
+      // --- Create derived entities first (so they have URIs) ---
+      const createdEntityInfos = [];
+      for (const ent of deduped) {
+        const info = await createDerivedEntity(
+          db,
+          entity,
+          ent,
+          options,
+          results
+        );
+        if (info) {
+          createdEntityInfos.push(info);
+          // If this is an auto-approved Task, trigger a debounced sync to TASKS.md
+          if (info._autoApproved && info.base_type === 'Task') {
+            const syncUserId =
+              entity.user_id || entity.metadata?.user_id || 'system';
+            // Fire-and-forget; errors logged in queueSync
+            queueSync(db, syncUserId).catch((err) => {
+              console.error('Auto-sync after task auto-approve failed:', err);
+            });
+          }
+        }
+      }
+
+      // --- Persist LLM-extracted relationships (new feature) ---
+      if (allRelationships.length > 0 && createdEntityInfos.length > 0) {
+        console.log(
+          `[Synthesis] Persisting ${allRelationships.length} relationships`
+        );
+        // Build map: normalized title -> uri for newly created entities
+        const titleMap = new Map();
+        for (const info of createdEntityInfos) {
+          if (info.title) {
+            titleMap.set(normalizeTitle(info.title), info.uri);
+          }
+        }
+
+        // Insert each relationship if both ends resolve
+        let resolvedCount = 0;
+        for (const rel of allRelationships) {
+          const sourceTitle = normalizeTitle(
+            rel.source || rel.source_uri || ''
+          );
+          const targetTitle = normalizeTitle(
+            rel.target || rel.target_uri || ''
+          );
+          const relationType = rel.relation_type || rel.type || 'related_to';
+          const confidence = rel.confidence ?? 1.0;
+
+          if (!sourceTitle || !targetTitle) {
+            console.log(
+              '[Synthesis] Skipping relationship with missing source/target:',
+              rel
+            );
+            continue;
+          }
+
+          const sourceUri = titleMap.get(sourceTitle);
+          const targetUri = titleMap.get(targetTitle);
+
+          if (sourceUri && targetUri) {
+            try {
+              await db.execute(
+                `INSERT IGNORE INTO rel_entity_links 
+                  (source_uri, target_uri, relation_type, confidence) 
+                  VALUES (?, ?, ?, ?)`,
+                [sourceUri, targetUri, relationType, confidence]
+              );
+              resolvedCount++;
+            } catch (linkErr) {
+              console.error(
+                `[Synthesis] Failed to create relationship ${sourceTitle} -> ${targetTitle}:`,
+                linkErr.message
+              );
+            }
+          } else {
+            console.log(
+              `[Synthesis] Could not resolve relationship: "${sourceTitle}" -> "${targetTitle}"`
+            );
+          }
+        }
+        console.log(
+          `[Synthesis] ✅ Persisted ${resolvedCount}/${allRelationships.length} relationships`
+        );
+      }
+
+      // --- Contradiction detection (now that entities have URIs) ---
+      const contradictions = await contradictionResolver.detectContradictions(
+        db,
+        createdEntityInfos,
+        entity
+      );
+      results.contradictions_detected += contradictions.length;
+
+      await logPhase(
+        db,
+        entity.uri,
+        'contradiction',
+        `Detected ${contradictions.length} contradictions`,
+        Date.now() - entityStart,
+        { contradictionCount: contradictions.length }
+      );
+
+      // --- Create contradiction records and flag affected new entities ---
+      const newEntityUris = new Set(createdEntityInfos.map((e) => e.uri));
+      const affectedNewUris = new Set();
+
+      for (const contra of contradictions) {
+        await createContradictionEntity(db, entity, contra);
+        const { entity_a_uri: aUri, entity_b_uri: bUri } = contra;
+        if (newEntityUris.has(aUri)) affectedNewUris.add(aUri);
+        if (newEntityUris.has(bUri)) affectedNewUris.add(bUri);
+      }
+
+      // Flag affected new entities: set status='pending_review', status_detail='contradiction_flagged'
+      // Adjust auto_approved count if a task was auto-approved but now contradicted
+      for (const uri of affectedNewUris) {
+        const entInfo = createdEntityInfos.find((e) => e.uri === uri);
+        if (!entInfo) continue;
+        if (entInfo._autoApproved) {
+          results.auto_approved--;
+          results.review_required++;
+        }
+        await db.execute(
+          `UPDATE rel_entities SET status = 'pending_review', status_detail = 'contradiction_flagged' WHERE uri = ?`,
+          [uri]
+        );
+      }
+
+      // --- Finalize Chat status and summaries (include contradiction insights) ---
+      const finalL1 = generateL1FromChunkSummaries(chunkSummaries);
+      const finalL2 = generateL2Insights(chunkInsights, contradictions);
+
+      await db.execute(
+        `UPDATE rel_entities SET status = 'complete', status_detail = 'llm_synthesis', l1_summary = ?, l2_insight = ?, confidence = 1.0 WHERE uri = ?`,
+        [finalL1, finalL2, entity.uri]
+      );
+
+      await logPhase(
+        db,
+        entity.uri,
+        'complete',
+        `Created ${deduped.length} entities, ${contradictions.length} contradictions`,
+        Date.now() - entityStart,
+        {
+          entitiesCreated: deduped.length,
+          contradictionsCreated: contradictions.length,
+        }
+      );
 
       results.processed.push({
         uri: entity.uri,
-        confidence,
-        source,
-        needsLLM,
-        preview: {
-          l1_summary: summary,
-          l2_insight: l1,
-          extracted: extractedEntitiesFromLLM,
-          relationships: (parsed && parsed.relationships) || [],
-          diagnostics: syncDiag,
-        },
+        entities_extracted: deduped.length,
+        chunks: chunks.length,
       });
-    } catch (e) {
-      console.error(`[Synthesis] Error processing ${entity.uri}:`, e.message);
-      results.errors.push({ uri: entity.uri, error: e.message });
+    } catch (err) {
+      console.error(`[Synthesis] Error processing ${entity.uri}:`, err.message);
+      console.error(
+        `[Synthesis] Stack for ${entity.uri}:`,
+        err.stack?.split('\n').slice(0, 5).join('\n')
+      );
+      results.errors.push({ uri: entity.uri, error: err.message });
+      await db.execute(
+        `UPDATE rel_entities SET status = 'failed', status_detail = 'parse_error' WHERE uri = ?`,
+        [entity.uri]
+      );
+      await logPhase(
+        db,
+        entity.uri,
+        'failed',
+        err.message,
+        Date.now() - entityStart,
+        {
+          error: err.message,
+          stack: err.stack,
+        }
+      );
     }
   }
 
+  const runDuration = Date.now() - startTime;
+
+  // Calculate estimated cost for this batch: $0.002 per chunk
+  const totalChunks = results.processed.reduce((a, p) => a + p.chunks, 0);
+  const estimatedCost = totalChunks * 0.002;
+
+  // Audit log with cost tracking
+  await db.execute(
+    `INSERT INTO synthesis_audit (chat_uri, run_id, chunks_processed, entities_extracted, entities_merged, contradictions_detected, auto_approved, review_required, run_duration_ms, error_message, estimated_cost_usd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      targetUri || 'batch',
+      crypto.randomUUID(),
+      totalChunks,
+      results.processed.reduce((a, p) => a + p.entities_extracted, 0),
+      results.duplicates_found,
+      results.contradictions_detected,
+      results.auto_approved,
+      results.review_required,
+      runDuration,
+      results.errors.length ? results.errors[0].error : null,
+      estimatedCost,
+    ]
+  );
+
   return results;
-}
-
-// ── HELPERS ────────────────────────────────────────────────────
-
-export async function getPendingCount(db) {
-  const [rows] = await db.execute(
-    `SELECT COUNT(*) as count FROM rel_entities WHERE status = 'pending_synthesis'`
-  );
-  return rows[0].count;
-}
-
-export async function bulkApproveTrusted(db, trustSource = 'manual') {
-  const metadataFilter = `%${trustSource}%`;
-  const [result] = await db.execute(
-    `UPDATE rel_entities 
-     SET status = 'complete', status_detail = 'auto_approved', updated_at = NOW()
-     WHERE status = 'pending_synthesis' 
-     AND metadata LIKE ?`,
-    [metadataFilter]
-  );
-  return { affected: result.affectedRows };
-}
-
-export async function dismissLowImportance(db) {
-  const [result] = await db.execute(
-    `UPDATE rel_entities 
-     SET status = 'orphaned', status_detail = 'dismissed', updated_at = NOW()
-     WHERE status = 'pending_synthesis' 
-     AND (l1_summary IS NULL OR LENGTH(l1_summary) < 20)`
-  );
-  return { affected: result.affectedRows };
 }

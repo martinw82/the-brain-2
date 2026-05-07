@@ -7,9 +7,9 @@ import {
   C,
   S,
   BREAKPOINTS,
-  THAILAND_TARGET,
+  REVENUE_TARGET,
   BUIDL_VERSION,
-} from '../../utils/constants.js';
+} from './constants.js';
 
 describe('Constants', () => {
   describe('Colors (C)', () => {
@@ -99,9 +99,9 @@ describe('Constants', () => {
   });
 
   describe('App Constants', () => {
-    it('should have Thailand target', () => {
-      expect(THAILAND_TARGET).toBe(3000);
-      expect(typeof THAILAND_TARGET).toBe('number');
+    it('should have revenue target', () => {
+      expect(REVENUE_TARGET).toBe(3000);
+      expect(typeof REVENUE_TARGET).toBe('number');
     });
 
     it('should have BUIDL version', () => {

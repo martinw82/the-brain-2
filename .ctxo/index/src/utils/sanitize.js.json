@@ -27,7 +27,7 @@
       "message": "security: implement 10-fix hardening sprint across auth, encryption, XSS, and error handling"
     }
   ],
-  "lastModified": 1776715984,
+  "lastModified": 1777768875,
   "symbols": [
     {
       "endLine": 36,

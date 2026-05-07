@@ -1,0 +1,49 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 19,
+      "symbolId": "src/components/NoteDetailPanel.jsx::NoteDetailPanel::function"
+    }
+  ],
+  "contentHash": "5ef271ae692cee6e71678267c098756777a29ed28b05b6bd0796de062a9a308c",
+  "edges": [
+    {
+      "from": "src/components/NoteDetailPanel.jsx::NoteDetailPanel::function",
+      "kind": "imports",
+      "to": "src/api.ts::notes::function"
+    },
+    {
+      "from": "src/components/NoteDetailPanel.jsx::NoteDetailPanel::function",
+      "kind": "uses",
+      "to": "src/api.ts::notes::function"
+    }
+  ],
+  "file": "src/components/NoteDetailPanel.jsx",
+  "intent": [
+    {
+      "date": "2026-04-23T03:45:48+08:00",
+      "hash": "9a1e39186eea08c5e62df7aaba18b80785f58987",
+      "kind": "commit",
+      "message": "untracked files on main: 52715f5 docs: document orphan cleanup issues and unification session agenda"
+    },
+    {
+      "date": "2026-04-22T07:41:16+08:00",
+      "hash": "14d8a0be28b615d55d58244fac250b0bff92ce84",
+      "kind": "commit",
+      "message": "feat(S1-04-T2): add NoteDetailPanel component with link suggestion UI"
+    }
+  ],
+  "lastModified": 1777768872,
+  "symbols": [
+    {
+      "endLine": 117,
+      "endOffset": 3702,
+      "kind": "function",
+      "name": "NoteDetailPanel",
+      "startLine": 7,
+      "startOffset": 241,
+      "symbolId": "src/components/NoteDetailPanel.jsx::NoteDetailPanel::function"
+    }
+  ]
+}

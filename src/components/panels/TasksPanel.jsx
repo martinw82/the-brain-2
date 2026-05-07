@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { C, S } from '../../utils/constants.js';
 import BulkActionBar from '../BulkActionBar.jsx';
 import { tags as tagsApi, links as linksApi } from '../../api.js';
@@ -28,6 +29,7 @@ export default function TasksPanel({ ctx }) {
     setRelEntityTags,
     attachTag,
     detachTag,
+    focusId,
   } = ctx;
 
   const [filterStatus, setFilterStatus] = useState('all');
@@ -61,8 +63,13 @@ export default function TasksPanel({ ctx }) {
       const q = searchQuery.toLowerCase();
       result = result.filter((t) => t.title.toLowerCase().includes(q));
     }
-    // Sorting
+    // Sorting - Critical tasks always first, then by selected criteria
     result.sort((a, b) => {
+      // Critical tasks always come first
+      if (a.priority === 'critical' && b.priority !== 'critical') return -1;
+      if (b.priority === 'critical' && a.priority !== 'critical') return 1;
+
+      // Then apply selected sort criteria
       if (sortBy === 'due_date') {
         return (a.due_date || '').localeCompare(b.due_date || '');
       }
@@ -73,10 +80,9 @@ export default function TasksPanel({ ctx }) {
       if (sortBy === 'created') {
         return new Date(b.created_at) - new Date(a.created_at);
       }
-      if (sortBy === 'alpha') {
-        return a.title.localeCompare(b.title);
-      }
-      return 0;
+
+      // Default: sort by created date desc
+      return new Date(b.created_at) - new Date(a.created_at);
     });
     return result;
   }, [tasks, filterStatus, filterProject, filterAssignee, searchQuery, sortBy]);
@@ -87,7 +93,7 @@ export default function TasksPanel({ ctx }) {
       description: '',
       priority: 'medium',
       due_date: '',
-      project_id: '',
+      project_id: focusId || '',
       assignee_type: 'human',
       assignee_id: 'user',
     });
@@ -97,6 +103,7 @@ export default function TasksPanel({ ctx }) {
 
   const handleEdit = (task) => {
     setTaskForm({
+      id: task.id,
       title: task.title,
       description: task.description || '',
       priority: task.priority,
@@ -559,3 +566,61 @@ export default function TasksPanel({ ctx }) {
     </div>
   );
 }
+
+TasksPanel.propTypes = {
+  ctx: PropTypes.shape({
+    tasks: PropTypes.array,
+    setTasks: PropTypes.func,
+    tasksLoading: PropTypes.bool,
+    loadTasks: PropTypes.func,
+    createTask: PropTypes.func,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    projects: PropTypes.array,
+    ideas: PropTypes.array,
+    goals: PropTypes.array,
+    staging: PropTypes.array,
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    setShowTaskModal: PropTypes.func,
+    setTaskForm: PropTypes.func,
+    setTaskAgents: PropTypes.func,
+    QuickTagRow: PropTypes.elementType,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // ... others as needed
+  }).isRequired,
+};
+
+TasksPanel.propTypes = {
+  ctx: PropTypes.shape({
+    tasks: PropTypes.array,
+    setTasks: PropTypes.func,
+    tasksLoading: PropTypes.bool,
+    loadTasks: PropTypes.func,
+    createTask: PropTypes.func,
+    completeTask: PropTypes.func,
+    deleteTask: PropTypes.func,
+    projects: PropTypes.array,
+    ideas: PropTypes.array,
+    goals: PropTypes.array,
+    staging: PropTypes.array,
+    showToast: PropTypes.func,
+    showUndoableToast: PropTypes.func,
+    setShowTaskModal: PropTypes.func,
+    setTaskForm: PropTypes.func,
+    setTaskAgents: PropTypes.func,
+    QuickTagRow: PropTypes.elementType,
+    userTags: PropTypes.array,
+    setUserTags: PropTypes.func,
+    relEntityTags: PropTypes.array,
+    setRelEntityTags: PropTypes.func,
+    attachTag: PropTypes.func,
+    detachTag: PropTypes.func,
+    // ... others as needed
+  }).isRequired,
+};

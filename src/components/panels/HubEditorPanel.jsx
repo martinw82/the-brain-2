@@ -41,6 +41,7 @@ import FileSummaryViewer from '../FileSummaryViewer.jsx';
 import FolderSyncSetup from '../FolderSyncSetup.jsx';
 import { BadgeStatus, HealthBar, Dots } from '../UI/SmallComponents.jsx';
 import BulkActionBar from '../BulkActionBar.jsx';
+import SmartDumpPanel from '../SmartDumpPanel.jsx';
 import {
   projects as projectsApi,
   comments as commentsApi,
@@ -1130,6 +1131,16 @@ export default function HubEditorPanel({ ctx }) {
               })
             );
           })()}
+        </div>
+      )}
+
+      {hubTab === 'dump' && (
+        <div style={{ height: 'calc(100vh - 220px)', overflow: 'hidden' }}>
+          <SmartDumpPanel
+            initialProjectUri={`brain://project/${hubId}`}
+            isHubView={true}
+            defaultTab="capture"
+          />
         </div>
       )}
 

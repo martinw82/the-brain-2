@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { HealthBar, BadgeStatus, Dots } from './UI/SmallComponents.jsx';
 import QuickTagRow from './QuickTagRow.jsx';
 import { C, S } from '../utils/constants.js';
@@ -18,6 +19,7 @@ import { C, S } from '../utils/constants.js';
  *   onExport: (project) => void (optional - existing download action)
  *   attachTag, detachTag: tag operations (passed through to QuickTagRow if used)
  */
+
 export default function ProjectCard({
   project,
   areas,
@@ -270,6 +272,14 @@ export default function ProjectCard({
     </div>
   );
 }
+
+ProjectCard.propTypes = {
+  project: PropTypes.object.isRequired,
+  onClick: PropTypes.func.isRequired,
+  onPause: PropTypes.func,
+  onArchive: PropTypes.func,
+  onExport: PropTypes.func,
+};
 
 /**
  * Compact area pill for stats row

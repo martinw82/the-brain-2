@@ -1,0 +1,53 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 3,
+      "symbolId": "src/components/UI/CharCount.jsx::CharCount::function"
+    }
+  ],
+  "contentHash": "ad4fbc8c898919384fd62d293fa3b38b6de9c41a9b27094922ceff6d49bd5647",
+  "edges": [
+    {
+      "from": "src/components/UI/CharCount.jsx::CharCount::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::S::class"
+    },
+    {
+      "from": "src/components/UI/CharCount.jsx::CharCount::function",
+      "kind": "imports",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/UI/CharCount.jsx::CharCount::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::C::class"
+    },
+    {
+      "from": "src/components/UI/CharCount.jsx::CharCount::function",
+      "kind": "uses",
+      "to": "src/utils/constants.ts::S::class"
+    }
+  ],
+  "file": "src/components/UI/CharCount.jsx",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 26,
+      "endOffset": 607,
+      "kind": "function",
+      "name": "CharCount",
+      "startLine": 10,
+      "startOffset": 269,
+      "symbolId": "src/components/UI/CharCount.jsx::CharCount::function"
+    }
+  ]
+}

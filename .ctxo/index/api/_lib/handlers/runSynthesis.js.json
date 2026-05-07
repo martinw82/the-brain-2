@@ -1,0 +1,48 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 5,
+      "symbolId": "api/_lib/handlers/runSynthesis.js::handleRunSynthesis::function"
+    }
+  ],
+  "contentHash": "e7a9b439b72f21d0c68951b85a6254155e4e525baa909516fb111578b1cef76b",
+  "edges": [
+    {
+      "from": "api/_lib/handlers/runSynthesis.js::handleRunSynthesis::function",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    },
+    {
+      "from": "api/_lib/handlers/runSynthesis.js::handleRunSynthesis::function",
+      "kind": "calls",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    },
+    {
+      "from": "api/_lib/handlers/runSynthesis.js::handleRunSynthesis::function",
+      "kind": "uses",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    }
+  ],
+  "file": "api/_lib/handlers/runSynthesis.js",
+  "intent": [
+    {
+      "date": "2026-04-27T22:04:11+08:00",
+      "hash": "46e5137c4293d4ef35c964b1bfdefcfb59ba0624",
+      "kind": "commit",
+      "message": "[S2-02] Fix synthesis parse errors: reduce chunk size (2000→1000) and add llm_raw length logging"
+    }
+  ],
+  "lastModified": 1777768864,
+  "symbols": [
+    {
+      "endLine": 28,
+      "endOffset": 1120,
+      "kind": "function",
+      "name": "handleRunSynthesis",
+      "startLine": 4,
+      "startOffset": 138,
+      "symbolId": "api/_lib/handlers/runSynthesis.js::handleRunSynthesis::function"
+    }
+  ]
+}

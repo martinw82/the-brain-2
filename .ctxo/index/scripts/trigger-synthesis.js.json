@@ -1,0 +1,23 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "a31440351d3df63a61196b6e31e3fd21719d672a51b31a6c35fac7595efaddfd",
+  "edges": [
+    {
+      "from": "scripts/trigger-synthesis.js::trigger-synthesis::variable",
+      "kind": "imports",
+      "to": "src/synthesisWorker.ts::runSynthesisWorker::function"
+    }
+  ],
+  "file": "scripts/trigger-synthesis.js",
+  "intent": [
+    {
+      "date": "2026-04-27T23:47:06+08:00",
+      "hash": "a04a4eba9259a2ce3a923234f3fec90598bcc8b0",
+      "kind": "commit",
+      "message": "[S2-02] Optimize FREE_CASCADE order: prioritize high-output providers"
+    }
+  ],
+  "lastModified": 1777768871,
+  "symbols": []
+}

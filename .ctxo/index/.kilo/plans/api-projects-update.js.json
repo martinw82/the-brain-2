@@ -1,0 +1,17 @@
+{
+  "antiPatterns": [],
+  "complexity": [],
+  "contentHash": "cdf69cf3b1fd2dcda7a6aeae75d75ad24380a03f25d346c5eca3d82fd5b91332",
+  "edges": [],
+  "file": ".kilo/plans/api-projects-update.js",
+  "intent": [
+    {
+      "date": "2026-04-29T01:45:33+01:00",
+      "hash": "b5dfb8f03bf57925da9f150b0093adc914d7e7f1",
+      "kind": "commit",
+      "message": "Add files via upload"
+    }
+  ],
+  "lastModified": 1777768861,
+  "symbols": []
+}

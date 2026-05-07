@@ -1,0 +1,32 @@
+{
+  "antiPatterns": [],
+  "complexity": [
+    {
+      "cyclomatic": 1,
+      "symbolId": "src/components/WidgetDragHandle.jsx::WidgetDragHandle::function"
+    }
+  ],
+  "contentHash": "39b6f64bcb24fa5c30c00f3eaf7290e9d2c945593cceb078bac7d9792f982691",
+  "edges": [],
+  "file": "src/components/WidgetDragHandle.jsx",
+  "intent": [
+    {
+      "date": "2026-04-25T09:34:26+08:00",
+      "hash": "f3e5c061c35706060e14703c2850f1c7cf3b5e51",
+      "kind": "commit",
+      "message": "[U1-02] Alignment to Anchor+Contract: yes — Implement widget registry, drag-drop reordering, and settings panel"
+    }
+  ],
+  "lastModified": 1777768873,
+  "symbols": [
+    {
+      "endLine": 44,
+      "endOffset": 1048,
+      "kind": "function",
+      "name": "WidgetDragHandle",
+      "startLine": 8,
+      "startOffset": 190,
+      "symbolId": "src/components/WidgetDragHandle.jsx::WidgetDragHandle::function"
+    }
+  ]
+}
