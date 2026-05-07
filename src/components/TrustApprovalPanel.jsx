@@ -8,7 +8,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import PropTypes from 'prop-types';
 import { TIER_LABELS } from '../config/trustLadder.js';
 import { onTaskComplete } from '../workflows.js';
 

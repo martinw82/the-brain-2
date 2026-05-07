@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import PropTypes from 'prop-types';
 import { useUser } from './contexts/UserContext.jsx';
 import {
   projects as projectsApi,
