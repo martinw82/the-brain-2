@@ -30,12 +30,12 @@
 
 **Phase:** X1 cleanup deferred work (post-audit consolidation)
 
-**Active Ticket:** None (validation mode) — REL evaluation closed.
+**Active Ticket:** X1-34 (User Flow Validation Sweep — Live UI QA)
 
 **Next In Sequence:**
-1. ✅ X1-30, X1-31, X1-32, X1-33 archived — REL readiness complete.
-2. Begin remaining X1 backlog: X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach.
-3. Perform CTXO manual verification sweep for 🔍 flagged exports.
+1. 🔄 X1-34: Manual user flow sweep — in progress (signup → capture → REL → workflow)
+2. If all green: declare X1 phase complete; begin X1-02 Remotion, X1-03 Dumb Worker, X1-16 AICoach.
+3. CTXO manual verification sweep (🔍 flagged exports) — deferred until after X1-34.
 
 ---
 

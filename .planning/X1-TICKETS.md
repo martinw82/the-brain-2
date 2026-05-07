@@ -52,7 +52,8 @@
 | **X1-31** | **Remove workflow_steps table + cleanup guarded UPDATEs** | ✅ DONE | High | [X1-31_2026-05-07_complete.md](TICKET_ARCHIVE/X1-31_2026-05-07_complete.md) |
 | **X1-32** | **Add integration test for workflow schema integrity** | ✅ DONE | Medium | [X1-32_2026-05-07_complete.md](TICKET_ARCHIVE/X1-32_2026-05-07_complete.md) |
 | **X1-33** | **REL schema alignment — add missing columns (name,domain,l0_raw,l1_summary,l2_insight,confidence,user_id) to baseline** | ✅ DONE | Critical | [X1-33_2026-05-07_complete.md](TICKET_ARCHIVE/X1-33_2026-05-07_complete.md) |
-| X1-docs-01 | Documentation Updates — API_REFERENCE_V3.md auth model, .env.example service vars | ✅ DONE | Low | |
+| **X1-34** | **User Flow Validation Sweep — Live UI QA (signup → workflow)** | 🔄 IN PROGRESS | High | |
+| X1-docs-01 | Documentation Updates — API_REFERENCE_V3.md auth model, .env.example service vars | ✅ DONE | Low | [X1-docs-01_2026-05-03_complete.md](TICKET_ARCHIVE/X1-docs-01_2026-05-03_complete.md) |
 
 ---
 
