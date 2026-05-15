@@ -1,4 +1,4 @@
-# AGENT.md — Spine (the-brain-2) AI Agent Operating Manual
+# AGENTS.md — Spine (the-brain-2) AI Agent Operating Manual
 
 > **Read this file before touching any code, running any test, or making any suggestion.**
 > This is the single source of truth for any AI agent (Claude Code, OpenCode, Cursor, Windsurf, or any LLM) working on this codebase.
@@ -670,7 +670,7 @@ This document must be updated when:
 
 ## 14. COFOUNDER ESCALATION INTAKE
 
-The CoFounder Agent (see `SPINE-USER-AGENT.md`) uses Spine as a real user to run projects with Martin. When it encounters friction — broken pipelines, missing endpoints, UI that doesn't work as documented — it files a report. You are responsible for acting on those reports.
+The CoFounder Agent (see `SPINE-USER-AGENTS.md`) uses Spine as a real user to run projects with Martin. When it encounters friction — broken pipelines, missing endpoints, UI that doesn't work as documented — it files a report. You are responsible for acting on those reports.
 
 ### Where CoFounder reports live
 
@@ -716,7 +716,7 @@ GET /api/data?resource=tasks&project_id=spine-system-issues&status=in_progress
 
 1. Update the task to `complete` with a `result_summary` explaining what was fixed
 2. Add the fix to `dev-log.md`
-3. If the issue revealed a gap in `AGENTS.md` or `SPINE-USER-AGENT.md`, update the relevant doc
+3. If the issue revealed a gap in `AGENTS.md` or `SPINE-USER-AGENTS.md`, update the relevant doc
 4. If the same issue appears twice, add it to Section 9 (Known Issues) of this document
 
 ### The feedback loop
@@ -744,7 +744,7 @@ This loop is how Spine gets better. The CoFounder is your best integration teste
 | Agent | Document | Home | Responsibilities |
 |---|---|---|---|
 | **Tech Agent** | `AGENTS.md` (this file) | Claude Code / OpenCode | Builds and maintains Spine itself. Fixes bugs. Implements features. Owns the codebase. |
-| **CoFounder Agent** | `SPINE-USER-AGENT.md` | Claude.ai / any LLM | Uses Spine to run Martin's projects. Plans, captures, tasks, REL. Reports friction to Tech Agent. |
+| **CoFounder Agent** | `SPINE-USER-AGENTS.md` | Claude.ai / any LLM | Uses Spine to run Martin's projects. Plans, captures, tasks, REL. Reports friction to Tech Agent. |
 | **Brain** | `agent-config.json` | Spine UI (in-app) | Lightweight reactive assistant. Picks up simple tasks assigned via API. Coaching, summaries, suggestions. Present when Martin is in the UI. |
 
 ### Assignee ID conventions in the task system
