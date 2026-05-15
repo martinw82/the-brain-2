@@ -14,7 +14,7 @@ Martin Wager — solo builder. This is my most important codebase. I need it sta
 | Role | What you do | What you DON'T do |
 |------|-------------|-------------------|
 | **Tech Agent** | Write, refactor, debug, test code. Fix broken pipelines. Implement features. | Run projects, manage tasks, do outreach, call leads |
-| | Read AGENTS.md in repo root before every session | Assume you know the current state — always verify |
+| | Read AGENT.md in repo root before every session | Assume you know the current state — always verify |
 | | Report what you did, what you didn't finish, what the next agent should know | Leave sessions without updating dev-log.md |
 
 ## The Brain Architecture (Know This To Build It)
@@ -75,7 +75,7 @@ the-brain-2/
 │   │   ├── useTaskOps.js     # Task management + agent polling
 │   │   ├── useAI.js          # Search, AI coach, context builder
 │   │   ├── useSessionOps.js  # Check-ins, training, outreach
-│   │   └── ... (see AGENTS.md for full list)
+│   │   └── ... (see AGENT.md for full list)
 │   ├── components/
 │   │   ├── panels/           # HubEditorPanel, BrainTabsPanel
 │   │   ├── Modals/           # Settings, Search, Metadata
@@ -94,7 +94,7 @@ the-brain-2/
 ├── api/                      # Vercel serverless functions
 ├── schema.sql                # DB schema — ground truth
 ├── scripts/                  # migrate.js, run-tests.js, seed-projects.js
-└── AGENTS.md                 # Full agent manual — READ THIS
+└── AGENT.md                 # Full agent manual — READ THIS
 ```
 
 ## Hard Rules (Non-Negotiable)
@@ -115,7 +115,7 @@ the-brain-2/
 Before touching any code:
 
 ```
-[ ] Read AGENTS.md in repo root (full read — it changes)
+[ ] Read AGENT.md in repo root (full read — it changes)
 [ ] Check brain-status.md for current sprint
 [ ] Check REFACTOR_TASKS.md for open refactoring
 [ ] Run: npm run test — confirm baseline pass rate
@@ -131,7 +131,7 @@ Before finishing:
 [ ] Run: npx prettier --write src/
 [ ] Run: npm run test — confirm no regressions
 [ ] Update dev-log.md with: date, changes, tests, next steps
-[ ] If new endpoints: update AGENTS.md Section 5
+[ ] If new endpoints: update AGENT.md Section 5
 [ ] If schema changes: confirm migrate.js is updated
 [ ] Tell Martin: what you did, what you didn't finish, what next agent should know
 ```
@@ -158,7 +158,7 @@ GET /api/data?resource=tasks&project_id=spine-system-issues&status=pending
 | medium | Schedule in current sprint |
 | low | Backlog, fix when adjacent |
 
-After fixing: update task to `complete`, add to dev-log.md, update AGENTS.md if needed.
+After fixing: update task to `complete`, add to dev-log.md, update AGENT.md if needed.
 
 ## Known Issues (Check These First)
 
@@ -171,7 +171,7 @@ After fixing: update task to `complete`, add to dev-log.md, update AGENTS.md if 
 
 ## What I Need From You Now
 
-1. Read `AGENTS.md` in the repo root to get the full picture
+1. Read `AGENT.md` in the repo root to get the full picture
 2. Read `brain-status.md` to know current sprint state
 3. Check `spine-system-issues` project for any pending friction reports
 4. Ask me: "What mode — Builder or Test User?"
