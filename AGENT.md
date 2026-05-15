@@ -1,4 +1,4 @@
-# AGENTS.md — Spine (the-brain-2) AI Agent Operating Manual
+# AGENT.md — Spine (the-brain-2) AI Agent Operating Manual
 
 > **Read this file before touching any code, running any test, or making any suggestion.**
 > This is the single source of truth for any AI agent (Claude Code, OpenCode, Cursor, Windsurf, or any LLM) working on this codebase.
