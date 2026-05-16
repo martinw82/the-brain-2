@@ -2,61 +2,90 @@ import { AI_PROVIDERS } from '../../api/_lib/providers.js';
 import { logSynthesisAttempt } from '../utils/synthesisLogger.js';
 
 // ── FREE CASCADE ───────────────────────────────────────────────────────────
-// Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
+// Round-robin across providers: one model per provider per round.
+// This avoids burning through all models of one provider before trying others.
+// If a provider is rate-limited, we fail fast (15s) and catch a working one
+// in the same round rather than exhausting that provider's entire queue.
 const FREE_CASCADE = [
-  // Mistral tier — MISTRAL_API_KEY required (preferred fallback)
-  { provider: 'mistral', model: 'mistral-tiny' },
-  { provider: 'mistral', model: 'mistral-small-latest' },
-  { provider: 'mistral', model: 'open-mixtral-8x7b' },
-  { provider: 'mistral', model: 'codestral-latest' },
-  { provider: 'mistral', model: 'devstral-2512' },
-  { provider: 'mistral', model: 'devstral-medium-latest' },
-
-  // Kilo tier — KILOCODE_API_KEY required
-  { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
-  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-  { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
-  { provider: 'kilocode', model: 'tencent/hy3-preview:free' },
-  { provider: 'kilocode', model: 'inclusionai/ling-2-6-1t:free' },
-  { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
-  { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
-  { provider: 'kilocode', model: 'kilo-auto/free' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
-  { provider: 'nvidia', model: 'z-ai/glm-4.7' },
-  { provider: 'nvidia', model: 'minimaxai/minimax-m2.5' },
-  { provider: 'nvidia', model: 'google/gemma-4-31b-it' },
-  { provider: 'nvidia', model: 'mistralai/mistral-small-4-119b-2603' },
-  { provider: 'nvidia', model: 'stepfun-ai/step-3.5-flash' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_2' },
-  { provider: 'nvidia', model: 'moonshotai/kimi-k2-thinking' },
-  { provider: 'nvidia', model: 'mistral-large-3-675b-instruct-2512' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_1-terminus' },
-  { provider: 'nvidia', model: 'bytedance/seed-oss-36b-instruct' },
-  { provider: 'nvidia', model: 'qwen/qwen3-coder-480b-a35b-instruct' },
-  { provider: 'nvidia', model: 'moonshotai/kimi-k2-instruct' },
-  { provider: 'nvidia', model: 'mistralai/mistral-medium-3-instruct' },
-  { provider: 'nvidia', model: 'meta/llama-4-maverick-17b-128e-instruct' },
-  { provider: 'google', model: 'gemini-2.5-flash-lite' },
-  { provider: 'google', model: 'gemini-2.5-flash' },
-  { provider: 'groq', model: 'qwen/qwen3-32b' },
-  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
-  { provider: 'groq', model: 'openai/gpt-oss-20b' },
-  { provider: 'groq', model: 'openai/gpt-oss-120b' },
+  // ── Round 1: fastest/best free from each provider ──
+  { provider: 'mistral',    model: 'mistral-small-latest' },
+  { provider: 'kilocode',   model: 'stepfun/step-3-5-flash:free' },
+  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-flash' },
+  { provider: 'google',     model: 'gemini-2.5-flash-lite' },
+  { provider: 'groq',       model: 'qwen/qwen3-32b' },
   { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
-  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
+
+  // ── Round 2 ──
+  { provider: 'mistral',    model: 'open-mixtral-8x7b' },
+  { provider: 'kilocode',   model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-pro' },
+  { provider: 'google',     model: 'gemini-2.5-flash' },
+  { provider: 'groq',       model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
   { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
-  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
+
+  // ── Round 3 (Google exhausted from here) ──
+  { provider: 'mistral',    model: 'mistral-tiny' },
+  { provider: 'kilocode',   model: 'minimax/minimax-m2-5:free' },
+  { provider: 'nvidia',     model: 'z-ai/glm-4.7' },
+  { provider: 'groq',       model: 'openai/gpt-oss-20b' },
   { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
+
+  // ── Round 4 ──
+  { provider: 'mistral',    model: 'codestral-latest' },
+  { provider: 'kilocode',   model: 'tencent/hy3-preview:free' },
+  { provider: 'nvidia',     model: 'minimaxai/minimax-m2.5' },
+  { provider: 'groq',       model: 'openai/gpt-oss-120b' },
+  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
+
+  // ── Round 5 (Groq exhausted from here) ──
+  { provider: 'mistral',    model: 'devstral-2512' },
+  { provider: 'kilocode',   model: 'inclusionai/ling-2-6-1t:free' },
+  { provider: 'nvidia',     model: 'google/gemma-4-31b-it' },
   { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
+
+  // ── Round 6 ──
+  { provider: 'mistral',    model: 'devstral-medium-latest' },
+  { provider: 'kilocode',   model: 'inclusionai/ling-2-6-flash:free' },
+  { provider: 'nvidia',     model: 'stepfun-ai/step-3.5-flash' },
   { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
+
+  // ── Round 7 (Mistral exhausted from here) ──
+  { provider: 'kilocode',   model: 'google/gemma-4-26b-a4b-it:free' },
+  { provider: 'nvidia',     model: 'mistralai/mistral-small-4-119b-2603' },
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
+
+  // ── Round 8 ──
+  { provider: 'kilocode',   model: 'kilo-auto/free' },
+  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v3_2' },
   { provider: 'openrouter', model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free' },
+
+  // ── Round 9 (Kilocode exhausted from here) ──
+  { provider: 'nvidia',     model: 'moonshotai/kimi-k2-thinking' },
   { provider: 'openrouter', model: 'nousresearch/hermes-3-llama-3.1-405b:free' },
+
+  // ── Round 10 ──
+  { provider: 'nvidia',     model: 'mistral-large-3-675b-instruct-2512' },
   { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+
+  // ── Round 11 ──
+  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v3_1-terminus' },
   { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
+
+  // ── Round 12 ──
+  { provider: 'nvidia',     model: 'bytedance/seed-oss-36b-instruct' },
   { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
+
+  // ── Round 13 ──
+  { provider: 'nvidia',     model: 'qwen/qwen3-coder-480b-a35b-instruct' },
   { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+
+  // ── Round 14 ──
+  { provider: 'nvidia',     model: 'moonshotai/kimi-k2-instruct' },
   { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
+
+  // ── Round 15 (NVIDIA cleanup) ──
+  { provider: 'nvidia',     model: 'mistralai/mistral-medium-3-instruct' },
+  { provider: 'nvidia',     model: 'meta/llama-4-maverick-17b-128e-instruct' },
 ];
 
 async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
@@ -81,7 +110,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   let res;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => controller.abort(), 15000);
     res = await fetch(requestUrl, {
       method: 'POST',
       headers: config.headers(apiKey),
@@ -97,7 +126,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
         chunkIndex,
         provider: entry.provider,
         model: entry.model,
-        error: 'Timeout (30s)',
+        error: 'Timeout (15s)',
         isValid: false,
       });
       return null;
