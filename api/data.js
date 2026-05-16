@@ -948,7 +948,7 @@ async function handleAISettingsInline(req, res, context) {
     // PUT: save settings to users.settings JSON column (ai_provider_settings key)
     if (req.method === 'PUT') {
       if (!userId) return err(res, 'Unauthorised', 401);
-      const { provider, model, max_tokens, temperature, api_key } =
+      const { provider, model, max_tokens, temperature, api_key, base_url } =
         req.body || {};
       console.log('[AI-Settings] PUT:', {
         provider,
@@ -977,7 +977,19 @@ async function handleAISettingsInline(req, res, context) {
           model: model || 'meta-llama/llama-3.3-70b-instruct:free',
           max_tokens: max_tokens || 1000,
           temperature: temperature ?? 0.7,
+          api_key: api_key || allSettings.ai_provider_settings?.api_key || undefined,
+          base_url: base_url || allSettings.ai_provider_settings?.base_url || undefined,
         };
+        // If api_key or base_url explicitly set to empty string, remove them
+        if (req.body?.api_key === '') {
+          delete allSettings.ai_provider_settings.api_key;
+        }
+        if (req.body?.base_url === '') {
+          delete allSettings.ai_provider_settings.base_url;
+        }
+        if (req.body?.api_key === '') {
+          delete allSettings.ai_provider_settings.api_key;
+        }
         await localDb.execute('UPDATE users SET settings = ? WHERE id = ?', [
           JSON.stringify(allSettings),
           userId,
