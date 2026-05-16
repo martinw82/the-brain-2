@@ -175,7 +175,7 @@ Every write to a primary table (projects, files, tasks, staging, ideas, goals, c
 ## 8. Synthesis & Smart Dump
 
 1. **Capture:** `POST /api/data?resource=brain-capture` creates `Chat` entity (`status=pending_synthesis`, `status_detail='captured'`, full `l0_raw`).
-2. **Worker:** `src/synthesisWorker.js` reads pending chats, chunks content (`src/lib/chunking.js`), runs LLM with `prompts/synthesis_v4.md` (factor-level confidence JSON).
+2. **Worker:** `src/synthesisWorker.js` reads pending chats, chunks content (`src/lib/chunking.js`), calls LLM via `src/lib/llmCaller.js` with `prompts/synthesis_v4.md` (factor-level confidence JSON). `llmCaller` first tries user's configured AI gateway (`base_url` + `api_key` from settings), falls back to a round-robin FREE_CASCADE across 6 providers (Mistral → Kilo → NVIDIA → Google → Groq → OpenRouter, one model per provider per round to avoid rate limits, 15s timeout per model).
 3. **Processing per chunk:** extract entities (Task, Note, Goal, etc.) with `confidence`, `l0_raw`, `l1_summary`, `l2_insight`, line references.
 4. **Merge:** cross-chunk duplicate detection (exact digest, title similarity, TF-IDF), contradiction detection (negation, priority, temporal).
 5. **Review:** entities queued in Review tab (`/review`), user can Approve, Edit, Dismiss, or Resolve contradiction.
