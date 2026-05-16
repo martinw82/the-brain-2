@@ -1,0 +1,369 @@
+import { AI_PROVIDERS } from '../../api/_lib/providers.js';
+import { logSynthesisAttempt } from '../utils/synthesisLogger.js';
+
+// ── FREE CASCADE ───────────────────────────────────────────────────────────
+// Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
+const FREE_CASCADE = [
+  { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
+  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
+  { provider: 'kilocode', model: 'tencent/hy3-preview:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-1t:free' },
+  { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
+  { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
+  { provider: 'kilocode', model: 'kilo-auto/free' },
+  { provider: 'mistral', model: 'mistral-tiny' },
+  { provider: 'mistral', model: 'mistral-small-latest' },
+  { provider: 'mistral', model: 'open-mixtral-8x7b' },
+  { provider: 'mistral', model: 'codestral-latest' },
+  { provider: 'mistral', model: 'devstral-2512' },
+  { provider: 'mistral', model: 'devstral-medium-latest' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
+  { provider: 'nvidia', model: 'z-ai/glm-4.7' },
+  { provider: 'nvidia', model: 'minimaxai/minimax-m2.5' },
+  { provider: 'nvidia', model: 'google/gemma-4-31b-it' },
+  { provider: 'nvidia', model: 'mistralai/mistral-small-4-119b-2603' },
+  { provider: 'nvidia', model: 'stepfun-ai/step-3.5-flash' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_2' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-thinking' },
+  { provider: 'nvidia', model: 'mistral-large-3-675b-instruct-2512' },
+  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_1-terminus' },
+  { provider: 'nvidia', model: 'bytedance/seed-oss-36b-instruct' },
+  { provider: 'nvidia', model: 'qwen/qwen3-coder-480b-a35b-instruct' },
+  { provider: 'nvidia', model: 'moonshotai/kimi-k2-instruct' },
+  { provider: 'nvidia', model: 'mistralai/mistral-medium-3-instruct' },
+  { provider: 'nvidia', model: 'meta/llama-4-maverick-17b-128e-instruct' },
+  { provider: 'google', model: 'gemini-2.5-flash-lite' },
+  { provider: 'google', model: 'gemini-2.5-flash' },
+  { provider: 'groq', model: 'qwen/qwen3-32b' },
+  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
+  { provider: 'groq', model: 'openai/gpt-oss-20b' },
+  { provider: 'groq', model: 'openai/gpt-oss-120b' },
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
+  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
+  { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
+  { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
+  { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
+  { provider: 'openrouter', model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free' },
+  { provider: 'openrouter', model: 'nousresearch/hermes-3-llama-3.1-405b:free' },
+  { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
+  { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+  { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
+];
+
+async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
+  const config = AI_PROVIDERS[entry.provider];
+  if (!config) {
+    console.log(`[LLMCaller] Unknown provider: ${entry.provider}, skipping`);
+    return null;
+  }
+
+  const envKey = `${config.key.toUpperCase()}_API_KEY`;
+  const apiKey = process.env[envKey];
+  if (!apiKey) {
+    console.log(`[LLMCaller] No API key for ${entry.provider} (${envKey}), skipping`);
+    return null;
+  }
+
+  const requestBody = config.formatRequest(null, messages, { ...settings, model: entry.model }, null);
+  const requestUrl = config.buildUrl
+    ? config.buildUrl(config.baseUrl, entry.model, apiKey)
+    : config.baseUrl;
+
+  let res;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    res = await fetch(requestUrl, {
+      method: 'POST',
+      headers: config.headers(apiKey),
+      body: JSON.stringify(requestBody),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      logSynthesisAttempt({
+        phase: 'attempt',
+        chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+        chunkIndex,
+        provider: entry.provider,
+        model: entry.model,
+        error: 'Timeout (30s)',
+        isValid: false,
+      });
+      return null;
+    }
+    throw err;
+  }
+
+  if (res.status === 429) {
+    const retryAfter = parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
+    console.log(`[LLMCaller] rate limited (429) by ${entry.provider}, retrying after ${retryAfter}ms...`);
+    await new Promise((r) => setTimeout(r, retryAfter));
+    res = await fetch(requestUrl, {
+      method: 'POST',
+      headers: config.headers(apiKey),
+      body: JSON.stringify(requestBody),
+    });
+  }
+
+  if (!res.ok) {
+    logSynthesisAttempt({
+      phase: 'attempt',
+      chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+      chunkIndex,
+      provider: entry.provider,
+      model: entry.model,
+      error: `HTTP ${res.status}`,
+      isValid: false,
+    });
+    return null;
+  }
+
+  const data = await res.json();
+  const parsed = config.parseResponse(data);
+
+  if (!parsed.content || parsed.content.trim().length === 0) {
+    logSynthesisAttempt({
+      phase: 'attempt',
+      chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+      chunkIndex,
+      provider: entry.provider,
+      model: entry.model,
+      error: 'Empty content',
+      isValid: false,
+    });
+    return null;
+  }
+
+  let jsonObj;
+  try {
+    jsonObj = JSON.parse(parsed.content);
+  } catch (e) {
+    logSynthesisAttempt({
+      phase: 'invalid_json',
+      chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+      chunkIndex,
+      provider: entry.provider,
+      model: entry.model,
+      responseLength: parsed.content.length,
+      inputTokens: parsed.usage?.input_tokens,
+      outputTokens: parsed.usage?.output_tokens,
+      stopReason: parsed.stopReason,
+      snippet: parsed.content.slice(0, 100),
+      error: 'JSON parse failed',
+      isValid: false,
+    });
+    console.log(`[LLMCaller] ${entry.provider}/${entry.model} returned invalid JSON — trying next.`);
+    return null;
+  }
+
+  if (!jsonObj.l1_summary || !jsonObj.rel_entities || !jsonObj.relationships) {
+    logSynthesisAttempt({
+      phase: 'invalid_json',
+      chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+      chunkIndex,
+      provider: entry.provider,
+      model: entry.model,
+      responseLength: parsed.content.length,
+      error: 'Missing required fields',
+      isValid: false,
+    });
+    console.log(`[LLMCaller] ${entry.provider}/${entry.model} JSON missing required fields — trying next.`);
+    return null;
+  }
+
+  const usageInfo = parsed.usage
+    ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
+    : 'no-usage';
+  const stopReason = parsed.stopReason || 'unknown';
+  const responseLen = parsed.content.length;
+  console.log(`[LLMCaller] ${entry.provider}/${entry.model} → ${responseLen} chars, ${usageInfo}, stop=${stopReason}`);
+
+  logSynthesisAttempt({
+    phase: 'success',
+    chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+    chunkIndex,
+    provider: entry.provider,
+    model: entry.model,
+    responseLength: responseLen,
+    inputTokens: parsed.usage?.input_tokens,
+    outputTokens: parsed.usage?.output_tokens,
+    stopReason,
+    isValid: true,
+  });
+
+  return parsed.content;
+}
+
+/**
+ * Fall back to the hardcoded FREE_CASCADE of 50+ free models across 6 providers.
+ */
+async function callCascade(prompt, chatUri, chunkIndex) {
+  const messages = [{ role: 'user', content: prompt }];
+  const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
+
+  for (const entry of FREE_CASCADE) {
+    const result = await callProvider(entry, messages, settings, chatUri, chunkIndex);
+    if (result) return result;
+  }
+
+  logSynthesisAttempt({
+    phase: 'all_failed',
+    chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+    chunkIndex,
+    provider: 'cascade',
+    model: 'all',
+    error: 'All LLM providers failed for this chunk',
+    isValid: false,
+  });
+
+  throw new Error('All LLM providers failed');
+}
+
+/**
+ * Read user's AI provider settings from the database.
+ * Returns { provider, model, api_key, base_url } or null.
+ */
+async function getUserAISettings(db, userId) {
+  if (!db || !userId) return null;
+  try {
+    const [rows] = await db.execute(
+      'SELECT settings FROM users WHERE id = ?',
+      [userId]
+    );
+    if (!rows[0]?.settings) return null;
+    const allSettings = typeof rows[0].settings === 'string'
+      ? JSON.parse(rows[0].settings)
+      : rows[0].settings;
+    const aps = allSettings.ai_provider_settings;
+    if (!aps || !aps.api_key) return null;
+    return {
+      provider: aps.provider || 'openrouter',
+      model: aps.model || 'meta-llama/llama-3.3-70b-instruct:free',
+      api_key: aps.api_key,
+      base_url: aps.base_url || null,
+      max_tokens: aps.max_tokens || 10000,
+      temperature: aps.temperature ?? 0.1,
+    };
+  } catch (e) {
+    console.error('[LLMCaller] Error reading user AI settings:', e.message);
+    return null;
+  }
+}
+
+/**
+ * Make a direct OpenAI-compatible API call to a user-configured provider or gateway.
+ */
+async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
+  const config = AI_PROVIDERS[settings.provider];
+  if (!config) {
+    console.log(`[LLMCaller] Unknown provider in user settings: ${settings.provider}, falling back`);
+    return null;
+  }
+
+  const messages = [{ role: 'user', content: prompt }];
+  const callSettings = {
+    model: settings.model,
+    max_tokens: settings.max_tokens,
+    temperature: settings.temperature,
+  };
+  const requestBody = config.formatRequest(null, messages, callSettings, null);
+  const requestUrl = settings.base_url
+    ? settings.base_url.replace(/\/+$/, '') + '/chat/completions'
+    : config.buildUrl
+      ? config.buildUrl(config.baseUrl, settings.model, settings.api_key)
+      : config.baseUrl;
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    const res = await fetch(requestUrl, {
+      method: 'POST',
+      headers: config.headers(settings.api_key),
+      body: JSON.stringify(requestBody),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      console.log(`[LLMCaller] User gateway returned ${res.status}: ${body.slice(0, 200)}`);
+      return null;
+    }
+
+    const data = await res.json();
+    const parsed = config.parseResponse(data);
+
+    if (!parsed.content || parsed.content.trim().length === 0) {
+      console.log('[LLMCaller] User gateway returned empty content');
+      return null;
+    }
+
+    // Validate JSON structure
+    try {
+      const jsonObj = JSON.parse(parsed.content);
+      if (!jsonObj.l1_summary || !jsonObj.rel_entities || !jsonObj.relationships) {
+        console.log('[LLMCaller] User gateway response missing required JSON fields');
+        return null;
+      }
+    } catch (e) {
+      console.log('[LLMCaller] User gateway returned invalid JSON');
+      return null;
+    }
+
+    const usageInfo = parsed.usage
+      ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
+      : 'no-usage';
+    console.log(`[LLMCaller] User gateway (${settings.provider}) → ${parsed.content.length} chars, ${usageInfo}`);
+
+    logSynthesisAttempt({
+      phase: 'success',
+      chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+      chunkIndex,
+      provider: settings.provider,
+      model: settings.model,
+      responseLength: parsed.content.length,
+      inputTokens: parsed.usage?.input_tokens,
+      outputTokens: parsed.usage?.output_tokens,
+      stopReason: parsed.stopReason,
+      isValid: true,
+    });
+
+    return parsed.content;
+  } catch (e) {
+    console.log(`[LLMCaller] User gateway error: ${e.message}`);
+    return null;
+  }
+}
+
+/**
+ * Main entry: try user's configured AI gateway first, fall back to cascade.
+ *
+ * Called by synthesisWorker.runSynthesisWorker for each chunk.
+ * Signature matches the previous cascadeLLMCall so it's a drop-in replacement.
+ *
+ * @param {object}  db          Database connection
+ * @param {string}  userId       User ID for settings lookup
+ * @param {string}  prompt       The synthesis prompt text
+ * @param {string}  chatUri      URI of the Chat entity being processed
+ * @param {number}  chunkIndex   Index of the current chunk
+ * @returns {string}             JSON string with l1_summary, rel_entities, relationships
+ */
+export async function callLLM(db, userId, prompt, chatUri, chunkIndex) {
+  const settings = await getUserAISettings(db, userId);
+  if (settings && settings.api_key) {
+    const result = await callUserGateway(prompt, settings, chatUri, chunkIndex);
+    if (result) return result;
+    console.log('[LLMCaller] User gateway failed, falling back to cascade');
+  }
+  return callCascade(prompt, chatUri, chunkIndex);
+}
+
+export { FREE_CASCADE, callCascade, getUserAISettings, callUserGateway };

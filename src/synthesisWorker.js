@@ -19,12 +19,10 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import DeduplicationEngine from './deduplicationEngine.js';
-import { logSynthesisAttempt } from './utils/synthesisLogger.js';
 import ContradictionResolver from './contradictionResolver.js';
 import { queueSync } from './utils/tasksMdSync.js';
-// Use the central provider registry to ensure cascade consistency with agent-execute
-import { AI_PROVIDERS } from '../api/_lib/providers.js';
 import { getSettings } from './lib/settings.js';
+import { callLLM } from './lib/llmCaller.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
@@ -92,299 +90,10 @@ const DEFAULT_AUTO_APPROVE_THRESHOLDS = {
   metric: 0.8,
 };
 
-// ── LLM CASCADE ─────────────────────────────────────────────────────────────
-// Comprehensive free provider cascade per free-cascade-update.md (2026-04-28)
-// Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
-// max_tokens: 10000 (safe for most providers; adjust if needed)
-const FREE_CASCADE = [
-  // Kilo tier — KILO API KEY required
-  { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
-  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-  { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
-  { provider: 'kilocode', model: 'tencent/hy3-preview:free' },
-  { provider: 'kilocode', model: 'inclusionai/ling-2-6-1t:free' },
-  { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
-  { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
-  { provider: 'kilocode', model: 'kilo-auto/free' },
-
-  // Mistral tier — MISTRAL_API_KEY required
-  { provider: 'mistral', model: 'mistral-tiny' },
-  { provider: 'mistral', model: 'mistral-small-latest' },
-  { provider: 'mistral', model: 'open-mixtral-8x7b' },
-  { provider: 'mistral', model: 'codestral-latest' },
-  { provider: 'mistral', model: 'devstral-2512' },
-  { provider: 'mistral', model: 'devstral-medium-latest' },
-
-  // NVIDIA tier — NVIDIA_API_KEY required
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
-  { provider: 'nvidia', model: 'z-ai/glm-4.7' },
-  { provider: 'nvidia', model: 'minimaxai/minimax-m2.5' },
-  { provider: 'nvidia', model: 'google/gemma-4-31b-it' },
-  { provider: 'nvidia', model: 'mistralai/mistral-small-4-119b-2603' },
-  { provider: 'nvidia', model: 'stepfun-ai/step-3.5-flash' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_2' },
-  { provider: 'nvidia', model: 'moonshotai/kimi-k2-thinking' },
-  { provider: 'nvidia', model: 'mistral-large-3-675b-instruct-2512' },
-  { provider: 'nvidia', model: 'deepseek-ai/deepseek-v3_1-terminus' },
-  { provider: 'nvidia', model: 'bytedance/seed-oss-36b-instruct' },
-  { provider: 'nvidia', model: 'qwen/qwen3-coder-480b-a35b-instruct' },
-  { provider: 'nvidia', model: 'moonshotai/kimi-k2-instruct' },
-  { provider: 'nvidia', model: 'mistralai/mistral-medium-3-instruct' },
-  { provider: 'nvidia', model: 'meta/llama-4-maverick-17b-128e-instruct' },
-
-  // Google tier — GOOGLE_API_KEY required
-  { provider: 'google', model: 'gemini-2.5-flash-lite' },
-  { provider: 'google', model: 'gemini-2.5-flash' },
-
-  // Groq tier — GROQ_API_KEY required
-  { provider: 'groq', model: 'qwen/qwen3-32b' },
-  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
-  { provider: 'groq', model: 'openai/gpt-oss-20b' },
-  { provider: 'groq', model: 'openai/gpt-oss-120b' },
-
-  // OpenRouter tier — OPENROUTER_API_KEY required
-  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
-  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
-  { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
-  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
-  { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
-  { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
-  { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
-  {
-    provider: 'openrouter',
-    model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free',
-  },
-  {
-    provider: 'openrouter',
-    model: 'nousresearch/hermes-3-llama-3.1-405b:free',
-  },
-  { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-  { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
-  { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
-  { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
-  { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
-];
-
-async function cascadeLLMCall(prompt, chatUri, chunkIndex) {
-  const messages = [{ role: 'user', content: prompt }];
-  // Request 10k tokens output; most free providers support this or higher.
-  // If a provider rejects due to lower limit, it will error and cascade continues.
-  const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
-
-  for (const entry of FREE_CASCADE) {
-    const config = AI_PROVIDERS[entry.provider];
-    if (!config) {
-      console.log(`[Synthesis] Unknown provider: ${entry.provider}, skipping`);
-      continue;
-    }
-
-    // API key from environment (no user settings in synthesis context)
-    const envKey = `${config.key.toUpperCase()}_API_KEY`;
-    const apiKey = process.env[envKey];
-    if (!apiKey) {
-      console.log(
-        `[Synthesis] No API key for ${entry.provider} (${envKey}), skipping`
-      );
-      continue;
-    }
-
-    try {
-      // Build request using provider's formatRequest for correct shape
-      const requestBody = config.formatRequest(
-        null,
-        messages,
-        { ...settings, model: entry.model },
-        null
-      );
-
-      // Build URL if provider needs special path construction (e.g., google)
-      const requestUrl = config.buildUrl
-        ? config.buildUrl(config.baseUrl, entry.model, apiKey)
-        : config.baseUrl;
-
-      let res;
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 30000); // 30s timeout
-
-        res = await fetch(requestUrl, {
-          method: 'POST',
-          headers: config.headers(apiKey),
-          body: JSON.stringify(requestBody),
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          logSynthesisAttempt({
-            phase: 'attempt',
-            chatUri:
-              typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-            chunkIndex,
-            provider: entry.provider,
-            model: entry.model,
-            error: 'Timeout (30s)',
-            isValid: false,
-          });
-          throw new Error(`${entry.provider} timeout`);
-        }
-        throw err; // re-raise other errors
-      }
-
-      // Retry once on 429 (rate limit) after brief delay
-      if (res.status === 429) {
-        const retryAfter =
-          parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
-        console.log(
-          `[Synthesis] rate limited (429) by ${entry.provider}, retrying after ${retryAfter}ms...`
-        );
-        await new Promise((r) => setTimeout(r, retryAfter));
-        res = await fetch(requestUrl, {
-          method: 'POST',
-          headers: config.headers(apiKey),
-          body: JSON.stringify(requestBody),
-        });
-      }
-
-      if (!res.ok) {
-        logSynthesisAttempt({
-          phase: 'attempt',
-          chatUri:
-            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-          chunkIndex,
-          provider: entry.provider,
-          model: entry.model,
-          error: `HTTP ${res.status}`,
-          isValid: false,
-        });
-        throw new Error(`${entry.provider} ${res.status}`);
-      }
-
-      const data = await res.json();
-      const parsed = config.parseResponse(data);
-
-      if (!parsed.content || parsed.content.trim().length === 0) {
-        logSynthesisAttempt({
-          phase: 'attempt',
-          chatUri:
-            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-          chunkIndex,
-          provider: entry.provider,
-          model: entry.model,
-          error: 'Empty content',
-          isValid: false,
-        });
-        throw new Error('Empty content in response');
-      }
-
-      // Attempt JSON validation before accepting
-      let jsonObj;
-      try {
-        jsonObj = JSON.parse(parsed.content);
-      } catch (e) {
-        const snippet = parsed.content.slice(0, 100);
-        logSynthesisAttempt({
-          phase: 'invalid_json',
-          chatUri:
-            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-          chunkIndex,
-          provider: entry.provider,
-          model: entry.model,
-          responseLength: parsed.content.length,
-          inputTokens: parsed.usage?.input_tokens,
-          outputTokens: parsed.usage?.output_tokens,
-          stopReason: parsed.stopReason,
-          snippet,
-          error: 'JSON parse failed',
-          isValid: false,
-        });
-        console.log(
-          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} returned invalid JSON — trying next provider.`
-        );
-        console.log(`[Synthesis]   snippet: ${snippet}...`);
-        throw new Error('Invalid JSON from provider');
-      }
-
-      // Sanity-check required fields
-      if (
-        !jsonObj.l1_summary ||
-        !jsonObj.rel_entities ||
-        !jsonObj.relationships
-      ) {
-        logSynthesisAttempt({
-          phase: 'invalid_json',
-          chatUri:
-            typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-          chunkIndex,
-          provider: entry.provider,
-          model: entry.model,
-          responseLength: parsed.content.length,
-          inputTokens: parsed.usage?.input_tokens,
-          outputTokens: parsed.usage?.output_tokens,
-          stopReason: parsed.stopReason,
-          error: 'Missing required fields',
-          isValid: false,
-        });
-        console.log(
-          `[Synthesis] ⚠️ ${entry.provider}/${entry.model} JSON missing required fields — trying next provider.`
-        );
-        throw new Error('JSON missing required fields');
-      }
-
-      // Success — valid JSON
-      const usageInfo = parsed.usage
-        ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
-        : 'no-usage';
-      const stopReason = parsed.stopReason || 'unknown';
-      const responseLen = parsed.content.length;
-      console.log(
-        `[Synthesis] ✅ ${entry.provider}/${entry.model} ` +
-          `→ ${responseLen} chars, ${usageInfo}, stop=${stopReason}` +
-          (chatUri !== undefined
-            ? ` | chat=${chatUri.substr(0, 12)} chunk=${chunkIndex}`
-            : '')
-      );
-
-      logSynthesisAttempt({
-        phase: 'success',
-        chatUri:
-          typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-        chunkIndex,
-        provider: entry.provider,
-        model: entry.model,
-        responseLength: responseLen,
-        inputTokens: parsed.usage?.input_tokens,
-        outputTokens: parsed.usage?.output_tokens,
-        stopReason,
-        isValid: true,
-      });
-
-      return parsed.content;
-    } catch (e) {
-      // Log attempt failure (already logged above per failure type; avoid double-piling for HTTP/empty/invalid)
-      // Just log to console for provider errors not already logged
-      const errorMsg = e.message;
-      // Only console-log here; file logging already done at point of failure above
-      console.log(
-        `[Synthesis] ${entry.provider} (${entry.model}) error: ${errorMsg}`
-      );
-    }
-  }
-
-  // All providers failed — log final failure
-  logSynthesisAttempt({
-    phase: 'all_failed',
-    chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
-    chunkIndex,
-    provider: 'cascade',
-    model: 'all',
-    error: 'All LLM providers failed for this chunk',
-    isValid: false,
-  });
-
-  throw new Error('All LLM providers failed');
-}
+// ── LLM CALLER ──────────────────────────────────────────────────────────────
+// Dedicated module in src/lib/llmCaller.js handles:
+//   1. User-configured AI gateway (base_url + api_key from settings)
+//   2. Fallback FREE_CASCADE (50+ free models across 6 providers)
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
 
@@ -625,7 +334,6 @@ async function getExistingProjects(db) {
 export async function runSynthesisWorker(db, options = {}) {
   const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
   const targetUri = options.uri;
-  const aiCall = options.aiCall || cascadeLLMCall;
 
   const where = targetUri
     ? `uri = '${targetUri}'`
@@ -636,6 +344,7 @@ export async function runSynthesisWorker(db, options = {}) {
 
   // Get user settings for cost cap and thresholds (use first chat's user_id or system)
   const userId = rows[0]?.user_id || rows[0]?.metadata?.user_id || 'system';
+  const aiCall = options.aiCall || ((prompt, chatUri, chunkIndex) => callLLM(db, userId, prompt, chatUri, chunkIndex));
   const settings = await getSettings(db, userId);
 
   const results = {
