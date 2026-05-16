@@ -14,3 +14,5 @@
 {"ts":"2026-05-07T10:15:26.506Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"inclusionai/ling-2-6-flash:free","error":"HTTP 400","isValid":false}
 {"ts":"2026-05-07T10:15:26.723Z","phase":"attempt","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"google/gemma-4-26b-a4b-it:free","error":"HTTP 404","isValid":false}
 {"ts":"2026-05-07T10:16:22.777Z","phase":"success","chatUri":"chat:capture-1777491","chunkIndex":1,"provider":"kilocode","model":"kilo-auto/free","responseLength":2689,"inputTokens":800,"outputTokens":1560,"stopReason":"unknown","isValid":true}
+{"ts":"2026-05-16T11:22:19.800Z","phase":"all_failed","chatUri":"chat:capture-1778930","chunkIndex":0,"provider":"cascade","model":"all","error":"All LLM providers failed for this chunk","isValid":false}
+{"ts":"2026-05-16T11:51:22.039Z","phase":"attempt","chatUri":"chat:capture-1778927","chunkIndex":0,"provider":"kilocode","model":"stepfun/step-3-5-flash:free","error":"HTTP 400","isValid":false}

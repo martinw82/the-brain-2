@@ -1073,7 +1073,7 @@ export default async function handler(req, res) {
 
   const handlerFn =
     HANDLERS[resource] ||
-    (resource === 'user-ai-settings' ? () => null : undefined);
+    (resource === 'user-ai-settings' ? handleAISettingsInline : undefined);
   if (!handlerFn) return err(res, 'Unknown resource', 400);
 
   // Auth: require JWT or service token for all non-exempt resources
