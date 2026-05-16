@@ -4,6 +4,15 @@ import { logSynthesisAttempt } from '../utils/synthesisLogger.js';
 // ── FREE CASCADE ───────────────────────────────────────────────────────────
 // Order: Kilo → Mistral → NVIDIA → Google → Groq → OpenRouter
 const FREE_CASCADE = [
+  // Mistral tier — MISTRAL_API_KEY required (preferred fallback)
+  { provider: 'mistral', model: 'mistral-tiny' },
+  { provider: 'mistral', model: 'mistral-small-latest' },
+  { provider: 'mistral', model: 'open-mixtral-8x7b' },
+  { provider: 'mistral', model: 'codestral-latest' },
+  { provider: 'mistral', model: 'devstral-2512' },
+  { provider: 'mistral', model: 'devstral-medium-latest' },
+
+  // Kilo tier — KILOCODE_API_KEY required
   { provider: 'kilocode', model: 'stepfun/step-3-5-flash:free' },
   { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
   { provider: 'kilocode', model: 'minimax/minimax-m2-5:free' },
@@ -12,12 +21,6 @@ const FREE_CASCADE = [
   { provider: 'kilocode', model: 'inclusionai/ling-2-6-flash:free' },
   { provider: 'kilocode', model: 'google/gemma-4-26b-a4b-it:free' },
   { provider: 'kilocode', model: 'kilo-auto/free' },
-  { provider: 'mistral', model: 'mistral-tiny' },
-  { provider: 'mistral', model: 'mistral-small-latest' },
-  { provider: 'mistral', model: 'open-mixtral-8x7b' },
-  { provider: 'mistral', model: 'codestral-latest' },
-  { provider: 'mistral', model: 'devstral-2512' },
-  { provider: 'mistral', model: 'devstral-medium-latest' },
   { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-flash' },
   { provider: 'nvidia', model: 'deepseek-ai/deepseek-v4-pro' },
   { provider: 'nvidia', model: 'z-ai/glm-4.7' },
