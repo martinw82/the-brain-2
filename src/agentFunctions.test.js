@@ -18,7 +18,7 @@ jest.mock('./api.js', () => ({
     complete: jest.fn(),
   },
   projects: {
-    get: jest.fn(),
+    getFiles: jest.fn(),
     saveFile: jest.fn(),
   },
 }));
@@ -109,9 +109,9 @@ describe('Agent Functions', () => {
     it('should execute read_file function', async () => {
       const fileContent = '# README\n\nProject description.';
 
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ file: { content: fileContent } }),
-      });
+      projectsApi.getFiles.mockResolvedValueOnce([
+        { path: 'README.md', content: fileContent },
+      ]);
 
       const result = await executeFunction('read_file', {
         uri: 'brain://project/test-project/file/README.md',
@@ -128,12 +128,19 @@ describe('Agent Functions', () => {
         mode: 'preview',
       });
 
-      expect(result.success).toBe(true);
+      // Preview mode returns success:false with preview flag (autoMode is off)
+      expect(result.success).toBe(false);
       expect(result.preview).toBe(true);
-      expect(result.changes).toBeDefined();
+      expect(result.proposed).toBeDefined();
     });
 
     it('should execute write_file function in create mode', async () => {
+      setExecutionContext({
+        autoMode: true,
+        userId: 'user-123',
+        projectId: 'test-project',
+      });
+      projectsApi.getFiles.mockResolvedValueOnce([]);
       projectsApi.saveFile.mockResolvedValueOnce({ success: true });
 
       const result = await executeFunction('write_file', {
@@ -147,6 +154,11 @@ describe('Agent Functions', () => {
     });
 
     it('should execute create_task function', async () => {
+      setExecutionContext({
+        autoMode: true,
+        userId: 'user-123',
+        projectId: 'test-project',
+      });
       tasksApi.create.mockResolvedValueOnce({
         success: true,
         id: 'new-task-123',
@@ -171,6 +183,11 @@ describe('Agent Functions', () => {
     });
 
     it('should execute mark_complete function', async () => {
+      setExecutionContext({
+        autoMode: true,
+        userId: 'user-123',
+        projectId: 'test-project',
+      });
       tasksApi.complete.mockResolvedValueOnce({ success: true });
 
       const result = await executeFunction('mark_complete', {
@@ -188,17 +205,16 @@ describe('Agent Functions', () => {
     });
 
     it('should handle unknown functions', async () => {
-      const result = await executeFunction('unknown_function', {});
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Unknown function');
+      await expect(executeFunction('unknown_function', {})).rejects.toThrow(
+        'Unknown function'
+      );
     });
 
     it('should handle execution errors', async () => {
-      fetch.mockRejectedValueOnce(new Error('Network error'));
+      projectsApi.getFiles.mockRejectedValueOnce(new Error('Network error'));
 
       const result = await executeFunction('read_file', {
-        uri: 'brain://project/test/file.md',
+        uri: 'brain://project/test-project/file/test.md',
       });
 
       expect(result.success).toBe(false);

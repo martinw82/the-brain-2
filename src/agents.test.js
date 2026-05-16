@@ -56,62 +56,50 @@ describe('Agent Registry', () => {
     clearAgentCache();
   });
 
-  describe('getAgents', () => {
-    it('should load all system agents', async () => {
-      fetch.mockResolvedValueOnce({
-        ok: true,
-        text: async () => `---
-id: system-dev-v1
-version: 1
-name: Dev Agent
-icon: 🛠
-capabilities:
-  - code.write
-  - code.review
----
-You are a senior developer...`,
-      });
+  const SYSTEM_AGENT_COUNT = 25;
 
-      // Mock other agent files
-      for (let i = 0; i < 4; i++) {
-        fetch.mockResolvedValueOnce({
-          ok: true,
-          text: async () => `---
+  function mockAllAgents(agentOverrides = []) {
+    fetch.mockReset();
+    const defaultAgent = {
+      ok: true,
+      text: async () => `---
 id: system-other-v1
 name: Other Agent
 icon: 🤖
 capabilities: []
 ---
 Prompt...`,
-        });
-      }
+    };
+    for (let i = 0; i < SYSTEM_AGENT_COUNT; i++) {
+      const override = agentOverrides[i] || {};
+      fetch.mockResolvedValueOnce({ ...defaultAgent, ...override });
+    }
+  }
+
+  describe('getAgents', () => {
+    it('should load all system agents', async () => {
+      mockAllAgents();
 
       const agents = await getAgents();
 
       expect(agents.length).toBeGreaterThan(0);
-      expect(fetch).toHaveBeenCalledWith('/agents/system-dev.md');
+      expect(fetch).toHaveBeenCalledWith('/agents/system/dev.md');
     });
 
     it('should use cache on subsequent calls', async () => {
-      fetch.mockResolvedValue({
-        ok: true,
-        text: async () => `---
-id: test-agent
-name: Test
-capabilities: []
----
-Prompt`,
-      });
+      mockAllAgents();
 
       await getAgents();
       await getAgents(); // Second call
 
       // Should not fetch again within cache TTL
-      expect(fetch).toHaveBeenCalledTimes(5); // Only initial loads
+      expect(fetch).toHaveBeenCalledTimes(SYSTEM_AGENT_COUNT); // Only initial loads
     });
 
     it('should skip failed agent files', async () => {
-      fetch.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({
+      fetch.mockReset();
+      fetch.mockResolvedValueOnce({ ok: false });
+      fetch.mockResolvedValueOnce({
         ok: true,
         text: async () => `---
 id: working-agent
@@ -120,9 +108,7 @@ capabilities: []
 ---
 Prompt`,
       });
-
-      // Mock remaining files
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < SYSTEM_AGENT_COUNT - 2; i++) {
         fetch.mockResolvedValueOnce({ ok: false });
       }
 
@@ -135,20 +121,21 @@ Prompt`,
 
   describe('findByCapability', () => {
     beforeEach(async () => {
-      fetch.mockResolvedValue({
-        ok: true,
-        text: async () => `---
-id: system-dev-v1
-name: Dev Agent
-capabilities:
-  - code.write
-  - code.review
----
-Prompt`,
-      });
+      mockAllAgents();
     });
 
     it('should find agents by capability', async () => {
+      mockAllAgents([
+        {
+          text: async () => `---
+id: system-dev-v1
+name: Dev Agent
+icon: 🛠
+capabilities: [code.write, code.review, code.debug]
+---
+Prompt...`,
+        },
+      ]);
       const agents = await findByCapability('code.write');
 
       expect(agents.length).toBeGreaterThan(0);
@@ -156,6 +143,7 @@ Prompt`,
     });
 
     it('should return empty array for unknown capability', async () => {
+      mockAllAgents();
       const agents = await findByCapability('unknown.capability');
 
       expect(agents).toEqual([]);
@@ -164,18 +152,21 @@ Prompt`,
 
   describe('getAgent', () => {
     beforeEach(async () => {
-      fetch.mockResolvedValue({
-        ok: true,
-        text: async () => `---
-id: system-dev-v1
-name: Dev Agent
-capabilities: []
----
-Prompt`,
-      });
+      mockAllAgents();
     });
 
     it('should return agent by id', async () => {
+      mockAllAgents([
+        {
+          text: async () => `---
+id: system-dev-v1
+name: Dev Agent
+icon: 🛠
+capabilities: [code.write, code.review, code.debug]
+---
+Prompt...`,
+        },
+      ]);
       const agent = await getAgent('system-dev-v1');
 
       expect(agent).toBeDefined();
@@ -183,6 +174,7 @@ Prompt`,
     });
 
     it('should return null for unknown agent', async () => {
+      mockAllAgents();
       const agent = await getAgent('unknown-agent');
 
       expect(agent).toBeNull();
@@ -199,7 +191,7 @@ Prompt`,
         success_rate: 0.8,
       };
 
-      agentsApi.getStats.mockResolvedValueOnce(mockStats);
+      agentsApi.getStats.mockResolvedValueOnce({ stats: [mockStats] });
 
       const stats = await getAgentStats('system-dev-v1');
 
@@ -219,19 +211,6 @@ Prompt`,
 
   describe('selectAgent', () => {
     beforeEach(() => {
-      fetch.mockResolvedValue({
-        ok: true,
-        text: async () => `---
-id: system-dev-v1
-name: Dev Agent
-capabilities:
-  - code.write
-cost_per_task_estimate: 0.02
-avg_duration_minutes_estimate: 15
----
-Prompt`,
-      });
-
       agentsApi.getStats.mockResolvedValue({
         total_tasks: 10,
         completed_tasks: 10,
@@ -242,6 +221,22 @@ Prompt`,
     });
 
     it('should select best agent by capability', async () => {
+      fetch.mockReset();
+      for (let i = 0; i < SYSTEM_AGENT_COUNT; i++) {
+        fetch.mockResolvedValueOnce({
+          ok: true,
+          text: async () => `---
+id: system-dev-v1
+name: Dev Agent
+capabilities:
+  - code.write
+cost_per_task_estimate: 0.02
+avg_duration_minutes_estimate: 15
+---
+Prompt`,
+        });
+      }
+
       const agent = await selectAgent('code.write');
 
       expect(agent).toBeDefined();
@@ -249,16 +244,19 @@ Prompt`,
     });
 
     it('should return null for unknown capability', async () => {
-      fetch.mockResolvedValue({
-        ok: true,
-        text: async () => `---
+      fetch.mockReset();
+      for (let i = 0; i < SYSTEM_AGENT_COUNT; i++) {
+        fetch.mockResolvedValueOnce({
+          ok: true,
+          text: async () => `---
 id: other-agent
 name: Other
 capabilities:
   - other.skill
 ---
 Prompt`,
-      });
+        });
+      }
 
       const agent = await selectAgent('code.write');
 
@@ -268,16 +266,11 @@ Prompt`,
 
   describe('cloneAgent', () => {
     it('should create new agent from existing', async () => {
-      const baseAgent = {
-        id: 'system-dev-v1',
-        version: 1,
-        name: 'Dev Agent',
-        capabilities: ['code.write'],
-      };
-
-      fetch.mockResolvedValueOnce({
-        ok: true,
-        text: async () => `---
+      fetch.mockReset();
+      for (let i = 0; i < SYSTEM_AGENT_COUNT; i++) {
+        fetch.mockResolvedValueOnce({
+          ok: true,
+          text: async () => `---
 id: system-dev-v1
 version: 1
 name: Dev Agent
@@ -285,7 +278,8 @@ capabilities:
   - code.write
 ---
 Prompt`,
-      });
+        });
+      }
 
       const cloned = await cloneAgent('system-dev-v1', {
         name: 'My Custom Dev Agent',
@@ -299,7 +293,10 @@ Prompt`,
     });
 
     it('should throw if base agent not found', async () => {
-      fetch.mockResolvedValueOnce({ ok: false });
+      fetch.mockReset();
+      for (let i = 0; i < SYSTEM_AGENT_COUNT; i++) {
+        fetch.mockResolvedValueOnce({ ok: false });
+      }
 
       await expect(cloneAgent('unknown-agent')).rejects.toThrow(
         'Agent not found: unknown-agent'

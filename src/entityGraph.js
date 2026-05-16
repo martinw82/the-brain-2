@@ -282,6 +282,7 @@ export async function propagateTags(db, uri) {
       values.push([child.uri, tag]);
     }
   }
+  let propagated = 0;
   if (values.length > 0) {
     try {
       const placeholders = values
@@ -292,7 +293,7 @@ export async function propagateTags(db, uri) {
         `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES ${placeholders}`,
         flat
       );
-      count = values.length;
+      propagated = values.length;
     } catch (batchErr) {
       console.warn(
         '[entityGraph] Batch tag propagation failed, falling back to per-row:',
@@ -305,13 +306,13 @@ export async function propagateTags(db, uri) {
             `INSERT INTO rel_entity_tags (uri, tag, inherited) VALUES (?, ?, TRUE) ON DUPLICATE KEY UPDATE inherited = TRUE`,
             [childUri, tag]
           );
-          count++;
+          propagated++;
         } catch {}
       }
     }
   }
 
-  return count;
+  return propagated;
 }
 
 /**

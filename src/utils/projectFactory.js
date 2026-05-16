@@ -21,7 +21,7 @@ function generateFolderIndex(
   projectId,
   projectType,
   framework,
-  phase,
+  phase = 'planning',
   allFolders
 ) {
   const domainMap = {
@@ -197,7 +197,7 @@ function generateProjectRelIndex(
   projectId,
   projectType,
   framework,
-  phase,
+  phase = 'planning',
   allFolders
 ) {
   const domainMap = {
@@ -449,18 +449,18 @@ export const makeDefaultFiles = (
 export const makeProject = (
   id,
   name,
-  emoji,
-  phase,
-  status,
-  priority,
-  revenueReady,
-  desc,
-  nextAction,
-  blockers,
-  tags,
-  momentum,
-  lastTouched,
-  incomeTarget,
+  emoji = '📁',
+  phase = 'BOOTSTRAP',
+  status = 'active',
+  priority = 1,
+  revenueReady = false,
+  desc = '',
+  nextAction = '',
+  blockers = [],
+  tags = [],
+  momentum = 3,
+  lastTouched = null,
+  incomeTarget = 0,
   skills = [],
   customFolders = [],
   templateConfig = null

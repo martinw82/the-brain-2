@@ -5,7 +5,7 @@
  * Every mode-sensitive feature calls into this module.
  */
 
-const MODE_MATRIX = {
+export const MODE_MATRIX = {
   daily_checkin: { coach: 'mandatory', assistant: 'available', silent: 'off' },
   drift_alerts: { coach: 'alert', assistant: 'badge', silent: 'off' },
   outreach_enforcement: { coach: 'modal', assistant: 'tracked', silent: 'off' },

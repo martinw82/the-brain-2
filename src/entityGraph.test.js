@@ -18,10 +18,12 @@ import {
   createNode,
   realizeNode,
   linkNodes,
-  getConnected,
-  getPath,
-  pruneGraph,
-  findBestPath,
+  getDependencies,
+  getDependents,
+  getLineage,
+  propagateTags,
+  pruneOrphans,
+  queryGraph,
 } from './entityGraph.js';
 
 // ── Mock DB ─────────────────────────────────────────────────────
@@ -165,18 +167,22 @@ function createMockDb() {
         return [children];
       }
 
-      // INSERT INTO rel_entity_tags
+      // INSERT INTO rel_entity_tags — handles batch (uri, tag, uri, tag, …)
       if (sqlNorm.startsWith('INSERT INTO rel_entity_tags')) {
-        const [uri, tag] = params;
-        // TRUE is hardcoded in the SQL, not a param
         const isInherited = sqlNorm.includes('TRUE');
-        const existing = tags.find((t) => t.uri === uri && t.tag === tag);
-        if (existing) {
-          existing.inherited = true;
-          return [{ affectedRows: 1 }];
+        let affected = 0;
+        for (let i = 0; i < params.length; i += 2) {
+          const uri = params[i];
+          const tag = params[i + 1];
+          const existing = tags.find((t) => t.uri === uri && t.tag === tag);
+          if (existing) {
+            existing.inherited = true;
+          } else {
+            tags.push({ uri, tag, inherited: isInherited });
+          }
+          affected++;
         }
-        tags.push({ uri, tag, inherited: isInherited });
-        return [{ affectedRows: 1 }];
+        return [{ affectedRows: affected }];
       }
 
       // SELECT * FROM rel_entities WHERE uri = ? (for getLineage)
@@ -229,22 +235,24 @@ function createMockDb() {
         return [{ affectedRows: params.length }];
       }
 
-      // queryGraph: SELECT * FROM rel_entities ... ORDER BY ... LIMIT
+      // queryGraph: SELECT * FROM rel_entities ... ORDER BY ... LIMIT <n>
       if (
         sqlNorm.includes('FROM rel_entities') &&
         sqlNorm.includes('ORDER BY') &&
-        sqlNorm.includes('LIMIT ?')
+        sqlNorm.includes('LIMIT')
       ) {
         let results = Array.from(entities.values());
 
-        // Parse the WHERE clause to figure out which filters are applied
-        // Use regex with space-boundary to avoid 'memory_type' matching 'type'
+        // Parse the WHERE clause — filters are always placed as params before LIMIT/OFFSET
         const qFilterFields = [];
-        if (/ type = \?/.test(sqlNorm)) qFilterFields.push('type');
-        if (/ status = \?/.test(sqlNorm)) qFilterFields.push('status');
-        if (/ scope = \?/.test(sqlNorm)) qFilterFields.push('scope');
-        if (/memory_type = \?/.test(sqlNorm)) qFilterFields.push('memory_type');
-        if (/uri LIKE \?/.test(sqlNorm)) qFilterFields.push('uriPattern');
+        if (/ WHERE /.test(sqlNorm)) {
+          if (/ type = \?/.test(sqlNorm)) qFilterFields.push('type');
+          if (/ status = \?/.test(sqlNorm)) qFilterFields.push('status');
+          if (/ scope = \?/.test(sqlNorm)) qFilterFields.push('scope');
+          if (/memory_type = \?/.test(sqlNorm))
+            qFilterFields.push('memory_type');
+          if (/uri LIKE \?/.test(sqlNorm)) qFilterFields.push('uriPattern');
+        }
 
         let pi = 0;
         for (const field of qFilterFields) {
@@ -257,11 +265,7 @@ function createMockDb() {
           }
         }
 
-        // Last two params are always limit and offset
-        const qLimit = params[pi] || 50;
-        const qOffset = params[pi + 1] || 0;
-        results = results.slice(qOffset, qOffset + qLimit);
-
+        // Remaining params are already part of the SQL string (limit, offset are inlined)
         return [results];
       }
 

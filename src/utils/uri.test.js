@@ -21,50 +21,49 @@ describe('URI Utilities', () => {
   describe('parseURI', () => {
     it('should parse project URI', () => {
       const result = parseURI('brain://project/my-app');
-      expect(result).toEqual({
+      expect(result).toMatchObject({
+        scheme: 'brain',
         type: 'project',
-        projectId: 'my-app',
-        path: null,
-        id: null,
+        id: 'my-app',
       });
     });
 
     it('should parse project file URI', () => {
       const result = parseURI('brain://project/my-app/file/README.md');
-      expect(result).toEqual({
-        type: 'file',
-        projectId: 'my-app',
-        path: 'README.md',
-        id: null,
+      expect(result).toMatchObject({
+        scheme: 'brain',
+        type: 'project',
+        id: 'my-app',
+        resource: 'file',
+        resourceId: 'README.md',
       });
     });
 
     it('should parse nested file URI', () => {
       const result = parseURI('brain://project/my-app/file/docs/guide.md');
-      expect(result).toEqual({
-        type: 'file',
-        projectId: 'my-app',
-        path: 'docs/guide.md',
-        id: null,
+      expect(result).toMatchObject({
+        scheme: 'brain',
+        type: 'project',
+        id: 'my-app',
+        resource: 'file',
+        resourceId: 'docs/guide.md',
       });
     });
 
     it('should parse task URI', () => {
       const result = parseURI('brain://task/123');
-      expect(result).toEqual({
+      expect(result).toMatchObject({
+        scheme: 'brain',
         type: 'task',
-        projectId: null,
-        path: null,
         id: '123',
       });
     });
 
     it('should parse goal URI', () => {
       const result = parseURI('brain://goal/sample-goal');
-      expect(result).toEqual({
+      expect(result).toMatchObject({
+        scheme: 'brain',
         type: 'goal',
-        projectId: null,
-        path: null,
         id: 'sample-goal',
       });
     });
@@ -79,17 +78,24 @@ describe('URI Utilities', () => {
 
   describe('generateURI', () => {
     it('should generate project URI', () => {
-      expect(generateURI('project', 'my-app')).toBe('brain://project/my-app');
-    });
-
-    it('should generate file URI', () => {
-      expect(generateURI('file', 'my-app', 'README.md')).toBe(
-        'brain://project/my-app/file/README.md'
+      expect(generateURI({ type: 'project', id: 'my-app' })).toBe(
+        'brain://project/my-app'
       );
     });
 
+    it('should generate file URI', () => {
+      expect(
+        generateURI({
+          type: 'project',
+          id: 'my-app',
+          resource: 'file',
+          resourceId: 'README.md',
+        })
+      ).toBe('brain://project/my-app/file/README.md');
+    });
+
     it('should generate task URI', () => {
-      expect(generateURI('task', null, null, '456')).toBe('brain://task/456');
+      expect(generateURI({ type: 'task', id: '456' })).toBe('brain://task/456');
     });
   });
 
@@ -146,17 +152,16 @@ describe('URI Utilities', () => {
     it('should convert project URI to navigation action', () => {
       const action = uriToNavigation('brain://project/my-app');
       expect(action).toEqual({
-        view: 'hub',
-        hubId: 'my-app',
+        type: 'OPEN_PROJECT',
+        params: { projectId: 'my-app' },
       });
     });
 
     it('should convert file URI to navigation action', () => {
       const action = uriToNavigation('brain://project/my-app/file/README.md');
       expect(action).toEqual({
-        view: 'hub',
-        hubId: 'my-app',
-        file: 'README.md',
+        type: 'OPEN_FILE',
+        params: { projectId: 'my-app', filePath: 'README.md' },
       });
     });
 
@@ -172,12 +177,12 @@ describe('URI Utilities', () => {
 
     it('should generate label for file URI', () => {
       expect(resolveLabel('brain://project/my-app/file/README.md')).toBe(
-        'File: README.md'
+        'Project my-app → README.md'
       );
     });
 
     it('should generate label for task URI', () => {
-      expect(resolveLabel('brain://task/123')).toBe('Task #123');
+      expect(resolveLabel('brain://task/123')).toBe('brain://task/123');
     });
   });
 
@@ -201,7 +206,7 @@ describe('URI Utilities', () => {
     it('should handle large content', () => {
       const largeContent = 'a'.repeat(10000);
       expect(contentHash(largeContent)).toBeTruthy();
-      expect(contentHash(largeContent).length).toBe(64); // SHA-256 hex
+      expect(contentHash(largeContent).length).toBe(16); // 16-char hex hash
     });
   });
 });

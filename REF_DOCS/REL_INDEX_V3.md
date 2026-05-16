@@ -302,9 +302,9 @@ Introduced in Phase S2 to support intake, synthesis observability, and reconcili
 | Table | Purpose | Key Columns |
 |-------|---------|-------------|
 | `synthesis_chunks` | Stores each chunk from a Chat for audit/replay | `id`, `chat_uri`, `chunk_index`, `content`, `digest` |
-| `synthesis_audit` | Aggregate statistics per worker run | `id`, `chat_uri`, `run_id`, `chunks_processed`, `entities_extracted`, `duplicates_found`, `contradictions_detected`, `auto_approved`, `review_required`, `run_duration_ms`, `estimated_cost_usd` |
-| `deduplication_log` | Log every duplicate merge event | `id`, `incoming_uri`, `existing_uri`, `level`, `similarity`, `merged` |
-| `entity_contradictions` | Contradiction records between entities | `id`, `entity_a_uri`, `entity_b_uri`, `type`, `severity`, `description`, `resolution`, `resolved_at` |
+| `synthesis_audit` | Aggregate statistics per worker run | `id`, `chat_uri`, `run_id`, `chunks_processed`, `entities_extracted`, `entities_merged`, `contradictions_detected`, `auto_approved`, `review_required`, `run_duration_ms`, `estimated_cost_usd` |
+| `deduplication_log` | Log every duplicate merge event | `id`, `original_entity_uri`, `merged_into_uri`, `merge_level`, `similarity_score`, `action` |
+| `entity_contradictions` | Contradiction records between entities | `id`, `entity_a_uri`, `entity_b_uri`, `contradiction_type`, `severity`, `description`, `resolution_status`, `resolution_strategy`, `resolution_notes`, `resolved_at` |
 
 ---
 

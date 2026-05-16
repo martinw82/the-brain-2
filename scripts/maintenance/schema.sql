@@ -7,6 +7,8 @@
 CREATE DATABASE IF NOT EXISTS the_brain CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE the_brain;
 
+SET foreign_key_checks = 0;
+
 -- ── USERS ────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS users (
   id            VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
@@ -463,6 +465,7 @@ CREATE TABLE IF NOT EXISTS rel_entities (
   confidence      DECIMAL(3,2)  DEFAULT 0.00,
   user_id         VARCHAR(36)   DEFAULT NULL,
   content         TEXT          DEFAULT NULL,
+  metadata        JSON          DEFAULT NULL,
   checksum        VARCHAR(64)   DEFAULT NULL,
   scope           VARCHAR(20)   DEFAULT NULL,
   memory_type     VARCHAR(20)   DEFAULT NULL,
@@ -507,6 +510,93 @@ CREATE TABLE IF NOT EXISTS rel_entity_tags (
   FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
 );
 
+-- ── ENTITY SCHEMA HINTS ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS entity_schema_hints (
+  id            VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  type          VARCHAR(50)   NOT NULL,
+  domain        VARCHAR(50)   NOT NULL,
+  expected_metadata JSON     DEFAULT NULL,
+  description   TEXT          DEFAULT NULL,
+  created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_type_domain (type, domain)
+);
+
+INSERT IGNORE INTO entity_schema_hints (type, domain, expected_metadata, description) VALUES
+  ('Person', 'lead', '["business_name","phone","address","website_url","niche","score"]', 'Scraped business before contact'),
+  ('Person', 'client', '["business_name","phone","niche","deal_value","start_date"]', 'Converted lead'),
+  ('Asset', 'website', '["url","template","built_for_person_id","price_quoted","status"]', 'Built website for outreach'),
+  ('Campaign', 'outreach', '["niche","location","date_run","leads_scraped","leads_contacted"]', 'Outreach batch'),
+  ('Revenue_Event', 'sale', '["amount_gbp","client_person_id","service","date","status"]', 'Money received'),
+  ('Asset', 'video', '["topic","niche","script_url","video_url","platform","duration_seconds"]', 'Generated video'),
+  ('Campaign', 'content', '["topic","niche","style","date_run","videos_produced"]', 'Content production batch'),
+  ('Review', 'weekly', '["week_start","energy_rating","shipped","blocked","revenue_total","top_3_next"]', 'Weekly review output'),
+  ('Workflow', 'workflow_def', '["json_path","version","steps_count","framework"]', 'Workflow definition'),
+  ('WorkflowRun', 'execution', '["workflow_uri","started_at","status","steps_completed"]', 'Workflow execution instance'),
+  ('Task', 'workflow_step', '["run_uri","step_id","worker","gate","status"]', 'Step in workflow execution'),
+  ('Agent', 'worker', '["capabilities","host","status","last_seen"]', 'Worker/Agent'),
+  ('Campaign', 'meta_ads', '["budget","objective","status","start_date"]', 'Meta ad campaign'),
+  ('Metric', 'ad_performance', '["ctr","cpm","roas","spend_gbp"]', 'Ad performance data'),
+  ('Revenue_Event', 'ad_spend', '["amount_gbp","campaign_id","date","platform"]', 'Ad spend (negative revenue)'),
+  ('Revenue_Event', 'subscription', '["amount_gbp","client_id","service","billing_cycle"]', 'Recurring revenue');
+
+-- ── SYNTHESIS & QUALITY ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS synthesis_chunks (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  chat_uri VARCHAR(255) NOT NULL,
+  chunk_index INT NOT NULL,
+  content TEXT NOT NULL,
+  char_start INT NOT NULL,
+  char_end INT NOT NULL,
+  line_start INT NOT NULL,
+  line_end INT NOT NULL,
+  digest VARCHAR(64) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (chat_uri) REFERENCES rel_entities(uri) ON DELETE CASCADE,
+  UNIQUE KEY unique_chat_index (chat_uri, chunk_index)
+);
+
+CREATE TABLE IF NOT EXISTS entity_contradictions (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  entity_a_uri VARCHAR(255) NOT NULL,
+  entity_b_uri VARCHAR(255) NOT NULL,
+  contradiction_type ENUM('direct', 'partial', 'assumption', 'temporal', 'perspective') DEFAULT NULL,
+  severity ENUM('high', 'medium', 'low') DEFAULT 'medium',
+  description TEXT DEFAULT NULL,
+  resolution_status ENUM('pending', 'resolved', 'dismissed') DEFAULT 'pending',
+  resolution_strategy VARCHAR(50) DEFAULT NULL,
+  resolution_notes TEXT DEFAULT NULL,
+  resolved_at DATETIME DEFAULT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS deduplication_log (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  original_entity_uri VARCHAR(255) NOT NULL,
+  merged_into_uri VARCHAR(255) DEFAULT NULL,
+  merge_level ENUM('exact', 'semantic', 'fuzzy', 'cross_document') NOT NULL,
+  similarity_score DECIMAL(3,2) DEFAULT NULL,
+  action ENUM('merged', 'kept_both', 'replaced', 'dismissed') NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS synthesis_audit (
+  id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  chat_uri VARCHAR(255) NOT NULL,
+  run_id VARCHAR(36) NOT NULL,
+  chunks_processed INT DEFAULT 0,
+  entities_extracted INT DEFAULT 0,
+  entities_merged INT DEFAULT 0,
+  contradictions_detected INT DEFAULT 0,
+  auto_approved INT DEFAULT 0,
+  review_required INT DEFAULT 0,
+  run_duration_ms INT DEFAULT NULL,
+  llm_provider VARCHAR(50) DEFAULT NULL,
+  llm_model VARCHAR(100) DEFAULT NULL,
+  error_message TEXT DEFAULT NULL,
+  estimated_cost_usd DECIMAL(10,4) DEFAULT '0.00',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ── WORKER CAPABILITIES ─────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS worker_capabilities (
   worker_id     VARCHAR(255)  PRIMARY KEY,
@@ -515,6 +605,31 @@ CREATE TABLE IF NOT EXISTS worker_capabilities (
   status        VARCHAR(20)   DEFAULT 'offline',
   last_seen     DATETIME      DEFAULT NULL,
   INDEX idx_worker_status (status)
+);
+
+-- ── WORKER CONNECTIONS ──────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS worker_connections (
+  id              VARCHAR(64)   PRIMARY KEY,
+  worker_id       VARCHAR(64)   NOT NULL UNIQUE,
+  user_id         VARCHAR(36)   NOT NULL,
+  name            VARCHAR(255),
+  worker_type     ENUM('smart', 'dumb') DEFAULT 'dumb',
+  capabilities    JSON          DEFAULT NULL,
+  status          ENUM('online', 'offline', 'busy') DEFAULT 'offline',
+  version         VARCHAR(50)   DEFAULT NULL,
+  platform        VARCHAR(50)   DEFAULT NULL,
+  connection_type VARCHAR(20)   DEFAULT 'sse',
+  supported_protocols JSON     DEFAULT NULL,
+  metadata        JSON          DEFAULT NULL,
+  current_job_id  VARCHAR(64)   DEFAULT NULL,
+  connected_at    TIMESTAMP     NULL,
+  last_seen       TIMESTAMP     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_user_id (user_id),
+  INDEX idx_status (status),
+  INDEX idx_worker_type (worker_type),
+  INDEX idx_last_seen (last_seen)
 );
 
 -- ── EXECUTION LOG ───────────────────────────────────────────────
@@ -648,3 +763,210 @@ CREATE TABLE IF NOT EXISTS workflow_versions (
   INDEX idx_workflow_versions_template (workflow_template_id),
   INDEX idx_workflow_versions_version (version)
 );
+
+-- ── WORKFLOW EDGES ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS workflow_edges (
+  id                INT           NOT NULL AUTO_INCREMENT,
+  workflow_template_id VARCHAR(255) NOT NULL,
+  from_step_index   INT           NOT NULL,
+  to_step_index     INT           NOT NULL,
+  condition         JSON          DEFAULT NULL,
+  edge_type         ENUM('sequential','conditional','parallel_branch','parallel_merge') DEFAULT 'sequential',
+  created_at        DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_workflow_edges_template (workflow_template_id),
+  INDEX idx_workflow_edges_from (workflow_template_id, from_step_index),
+  INDEX idx_workflow_edges_to (workflow_template_id, to_step_index)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── COMMUNITY WORKFLOWS ────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS community_workflows (
+  id                    VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  original_workflow_id  VARCHAR(64)   DEFAULT NULL,
+  original_user_id      VARCHAR(36)   DEFAULT NULL,
+  name                  VARCHAR(64)   NOT NULL,
+  description           TEXT          DEFAULT NULL,
+  icon                  VARCHAR(8)    DEFAULT '📋',
+  category              VARCHAR(32)   DEFAULT 'general',
+  steps                 JSON          NOT NULL,
+  is_published          TINYINT(1)    DEFAULT 0,
+  stars                 INT           DEFAULT 0,
+  forks                 INT           DEFAULT 0,
+  usage_count           INT           DEFAULT 0,
+  avg_rating            FLOAT         DEFAULT 0,
+  rating_count          INT           DEFAULT 0,
+  published_at          DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at            DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_community_workflows_category (category),
+  INDEX idx_community_workflows_stars (stars),
+  INDEX idx_community_workflows_usage (usage_count)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── ENTITY METRICS ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS entity_metrics (
+  id              VARCHAR(36)   NOT NULL,
+  entity_uri      VARCHAR(500)  NOT NULL,
+  metric_name     VARCHAR(100)  NOT NULL,
+  metric_value    DECIMAL(10,4) DEFAULT NULL,
+  source          VARCHAR(100)  DEFAULT NULL,
+  recorded_at     DATETIME      NOT NULL,
+  metadata        JSON          DEFAULT NULL,
+  created_by      VARCHAR(36)   DEFAULT NULL,
+  PRIMARY KEY (id),
+  INDEX idx_entity_uri (entity_uri),
+  INDEX idx_metric_name (metric_name),
+  INDEX idx_recorded_at (recorded_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── FILE SUMMARIES ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS file_summaries (
+  id            VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  project_id    VARCHAR(64)   NOT NULL,
+  file_path     VARCHAR(512)  NOT NULL,
+  l0_abstract   TEXT          DEFAULT NULL,
+  l1_overview   TEXT          DEFAULT NULL,
+  content_hash  VARCHAR(64)   DEFAULT NULL,
+  token_count   INT           DEFAULT NULL,
+  generated_at  DATETIME      DEFAULT NULL,
+  updated_at    DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  generated_by  VARCHAR(64)   DEFAULT NULL,
+  user_id       VARCHAR(36)   DEFAULT NULL,
+  UNIQUE KEY unique_project_file_summary (project_id, file_path)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── INTEGRATION SYNC LOG ───────────────────────────────────────
+CREATE TABLE IF NOT EXISTS integration_sync_log (
+  id              VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  user_id         VARCHAR(36)   NOT NULL,
+  integration_id  VARCHAR(36)   NOT NULL,
+  provider        ENUM('github','google','slack','discord','email') NOT NULL,
+  sync_type       ENUM('full','incremental') DEFAULT 'incremental',
+  direction       ENUM('inbound','outbound','bidirectional') DEFAULT 'inbound',
+  status          ENUM('pending','running','completed','failed') DEFAULT 'pending',
+  items_synced    INT           DEFAULT 0,
+  errors          JSON          DEFAULT NULL,
+  started_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  completed_at    DATETIME      DEFAULT NULL,
+  INDEX idx_sync_log_user (user_id),
+  INDEX idx_sync_log_status (status),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (integration_id) REFERENCES user_integrations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── JOB QUEUE ───────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS job_queue (
+  id                INT           NOT NULL AUTO_INCREMENT,
+  job_id            VARCHAR(64)   NOT NULL,
+  user_id           VARCHAR(36)   NOT NULL,
+  job_type          VARCHAR(100)  NOT NULL,
+  payload           JSON          DEFAULT NULL,
+  status            ENUM('pending','assigned','running','completed','failed','cancelled') DEFAULT 'pending',
+  priority          INT           DEFAULT 0,
+  worker_id         VARCHAR(64)   DEFAULT NULL,
+  result            JSON          DEFAULT NULL,
+  error_message     TEXT          DEFAULT NULL,
+  progress_percent  INT           DEFAULT 0,
+  progress_message  VARCHAR(500)  DEFAULT NULL,
+  started_at        TIMESTAMP     NULL DEFAULT NULL,
+  completed_at      TIMESTAMP     NULL DEFAULT NULL,
+  created_at        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY job_id (job_id),
+  INDEX idx_user_id (user_id),
+  INDEX idx_status (status),
+  INDEX idx_job_type (job_type),
+  INDEX idx_worker_id (worker_id),
+  INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── MEMORIES ────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS memories (
+  id              VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  user_id         VARCHAR(36)   NOT NULL,
+  category        ENUM('profile','preferences','entities','events','cases','patterns') NOT NULL,
+  title           VARCHAR(255)  NOT NULL,
+  content         TEXT          NOT NULL,
+  source_type     ENUM('workflow','task','project','session','checkin','manual') DEFAULT 'manual',
+  source_id       VARCHAR(36)   DEFAULT NULL,
+  confidence      FLOAT         DEFAULT 0.5,
+  is_active       TINYINT(1)    DEFAULT 1,
+  last_accessed   DATETIME      DEFAULT NULL,
+  accessed_count  INT           DEFAULT 0,
+  created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_memories_user_category (user_id, category),
+  INDEX idx_memories_source (source_type, source_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── NOTIFICATIONS ──────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS notifications (
+  id            VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  user_id       VARCHAR(36)   NOT NULL,
+  type          VARCHAR(64)   NOT NULL,
+  message       TEXT          NOT NULL,
+  read          TINYINT(1)    DEFAULT 0,
+  action_url    VARCHAR(512)  DEFAULT NULL,
+  created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  expires_at    DATETIME      DEFAULT NULL,
+  INDEX idx_notifications_user_read (user_id, read),
+  INDEX idx_notifications_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── PROJECT INTEGRATIONS ───────────────────────────────────────
+CREATE TABLE IF NOT EXISTS project_integrations (
+  id            VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  project_id    VARCHAR(64)   NOT NULL,
+  provider      VARCHAR(32)   NOT NULL,
+  repo_owner    VARCHAR(128)  DEFAULT NULL,
+  repo_name     VARCHAR(128)  DEFAULT NULL,
+  branch        VARCHAR(64)   DEFAULT 'main',
+  access_token  TEXT          DEFAULT NULL,
+  sync_enabled  TINYINT(1)    DEFAULT 0,
+  last_sync_at  DATETIME      DEFAULT NULL,
+  created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_project_provider (project_id, provider)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── REL ENTITY EMBEDDINGS ──────────────────────────────────────
+CREATE TABLE IF NOT EXISTS rel_entity_embeddings (
+  uri         VARCHAR(255)  PRIMARY KEY,
+  embedding   JSON          DEFAULT NULL,
+  model       VARCHAR(50)   DEFAULT 'text-embedding-3-small',
+  tokens      INT           DEFAULT NULL,
+  created_at  DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (uri) REFERENCES rel_entities(uri) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── USER AI SETTINGS ───────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS user_ai_settings (
+  id                  VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  user_id             VARCHAR(36)   NOT NULL,
+  provider            VARCHAR(32)   DEFAULT 'anthropic',
+  model               VARCHAR(64)   DEFAULT 'claude-sonnet-4-20250514',
+  api_key_encrypted   TEXT          DEFAULT NULL,
+  created_at          DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at          DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY user_id (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ── USER INTEGRATIONS ──────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS user_integrations (
+  id                VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  user_id           VARCHAR(36)   NOT NULL,
+  provider          ENUM('github','google','slack','discord','email') NOT NULL,
+  access_token      TEXT          DEFAULT NULL,
+  refresh_token     TEXT          DEFAULT NULL,
+  token_expires_at  DATETIME      DEFAULT NULL,
+  metadata          JSON          DEFAULT NULL,
+  is_active         TINYINT(1)    DEFAULT 1,
+  created_at        DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_user_provider (user_id, provider),
+  INDEX idx_integrations_user (user_id),
+  INDEX idx_integrations_provider (provider),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+SET foreign_key_checks = 1;

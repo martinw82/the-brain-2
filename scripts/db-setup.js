@@ -31,7 +31,12 @@ async function setup() {
         ssl:
           process.env.DB_SSL === 'false'
             ? undefined
-            : { rejectUnauthorized: true },
+            : {
+                rejectUnauthorized: true,
+                ...(process.env.DB_SSL_CA
+                  ? { ca: readFileSync(process.env.DB_SSL_CA, 'utf8') }
+                  : {}),
+              },
         multipleStatements: true,
       };
 

@@ -34,8 +34,8 @@ describe('useTaskOps', () => {
   describe('loadTasks', () => {
     it('should load tasks and update state', async () => {
       const mockTasks = [
-        { id: 1, title: 'Task 1' },
-        { id: 2, title: 'Task 2' },
+        { id: 1, title: 'Task 1', uri: 'task:1', source: 'ui' },
+        { id: 2, title: 'Task 2', uri: 'task:2', source: 'ui' },
       ];
       tasksApi.myTasks.mockResolvedValueOnce({ tasks: mockTasks });
 

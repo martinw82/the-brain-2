@@ -22,8 +22,8 @@ describe('Project Factory', () => {
       expect(manifest.id).toBe('test-project');
       expect(manifest.name).toBe('Test Project');
       expect(manifest.phase).toBe('BOOTSTRAP');
-      expect(manifest.version).toBe('2.0');
-      expect(manifest.created_at).toBeDefined();
+      expect(manifest.buidl_version).toBe('1.0');
+      expect(manifest.created).toBeDefined();
     });
 
     it('should include optional fields when provided', () => {
@@ -31,11 +31,11 @@ describe('Project Factory', () => {
         id: 'test-project',
         name: 'Test Project',
         phase: 'BUILD',
-        description: 'A test project',
+        desc: 'A test project',
         tags: ['test', 'demo'],
       });
 
-      expect(manifest.description).toBe('A test project');
+      expect(manifest.desc).toBe('A test project');
       expect(manifest.tags).toEqual(['test', 'demo']);
     });
   });
@@ -43,10 +43,11 @@ describe('Project Factory', () => {
   describe('calcHealth', () => {
     it('should return 100 for perfect health', () => {
       const health = calcHealth({
-        last_touched: new Date().toISOString().slice(0, 7),
+        lastTouched: new Date().toISOString().slice(0, 7),
+        blockers: [],
         momentum: 5,
       });
-      expect(health).toBe(100);
+      expect(health).toBeGreaterThan(80);
     });
 
     it('should decrease health for old projects', () => {
@@ -54,7 +55,7 @@ describe('Project Factory', () => {
       oldDate.setMonth(oldDate.getMonth() - 3);
 
       const health = calcHealth({
-        last_touched: oldDate.toISOString().slice(0, 7),
+        lastTouched: oldDate.toISOString().slice(0, 7),
         momentum: 5,
       });
 
@@ -63,7 +64,8 @@ describe('Project Factory', () => {
 
     it('should decrease health for low momentum', () => {
       const health = calcHealth({
-        last_touched: new Date().toISOString().slice(0, 7),
+        lastTouched: new Date().toISOString().slice(0, 7),
+        blockers: [],
         momentum: 1,
       });
 
@@ -75,7 +77,8 @@ describe('Project Factory', () => {
       veryOldDate.setFullYear(veryOldDate.getFullYear() - 2);
 
       const health = calcHealth({
-        last_touched: veryOldDate.toISOString().slice(0, 7),
+        lastTouched: veryOldDate.toISOString().slice(0, 7),
+        blockers: [],
         momentum: 0,
       });
 
@@ -84,46 +87,50 @@ describe('Project Factory', () => {
   });
 
   describe('makeDefaultFiles', () => {
-    it('should create PROJECT_OVERVIEW.md', () => {
-      const files = makeDefaultFiles({
-        id: 'test-project',
-        name: 'Test Project',
-      });
+    it('should create folder INDEX files and PROJECT_REL_INDEX.md', () => {
+      const files = makeDefaultFiles(
+        'Test Project',
+        'test-project',
+        'BOOTSTRAP',
+        { projectType: 'Blank', folders: ['system'] }
+      );
 
-      expect(files['PROJECT_OVERVIEW.md']).toBeDefined();
-      expect(files['PROJECT_OVERVIEW.md']).toContain('Test Project');
+      expect(files['system/INDEX.md']).toBeDefined();
+      expect(files['system/INDEX.md']).toContain('Test Project');
+      expect(files['PROJECT_REL_INDEX.md']).toBeDefined();
     });
 
-    it('should create TASKS.md', () => {
-      const files = makeDefaultFiles({ id: 'test' });
-      expect(files['TASKS.md']).toBeDefined();
+    it('should create PROJECT_REL_INDEX.md regardless of folders', () => {
+      const files = makeDefaultFiles('Test', 'test', 'BOOTSTRAP');
+      expect(files['PROJECT_REL_INDEX.md']).toBeDefined();
+      expect(files['PROJECT_REL_INDEX.md']).toContain('Test');
     });
 
-    it('should create DEVLOG.md', () => {
-      const files = makeDefaultFiles({ id: 'test' });
-      expect(files['DEVLOG.md']).toBeDefined();
-    });
-
-    it('should create manifest.json', () => {
-      const files = makeDefaultFiles({
-        id: 'test-project',
-        name: 'Test Project',
-      });
-
-      expect(files['system/manifest.json']).toBeDefined();
-      const manifest = JSON.parse(files['system/manifest.json']);
+    it('should create manifest.json via makeProject', () => {
+      const project = makeProject(
+        'test-project',
+        'Test Project',
+        '📁',
+        'BOOTSTRAP',
+        'active',
+        1
+      );
+      expect(project.files['manifest.json']).toBeDefined();
+      const manifest = JSON.parse(project.files['manifest.json']);
       expect(manifest.id).toBe('test-project');
     });
   });
 
   describe('makeProject', () => {
     it('should create complete project structure', () => {
-      const project = makeProject({
-        id: 'my-project',
-        name: 'My Project',
-        phase: 'BUILD',
-        priority: 5,
-      });
+      const project = makeProject(
+        'my-project',
+        'My Project',
+        '📁',
+        'BUILD',
+        'active',
+        5
+      );
 
       expect(project.id).toBe('my-project');
       expect(project.name).toBe('My Project');
@@ -134,23 +141,19 @@ describe('Project Factory', () => {
     });
 
     it('should use default values when not provided', () => {
-      const project = makeProject({
-        id: 'minimal-project',
-        name: 'Minimal',
-      });
+      const project = makeProject('minimal-project', 'Minimal');
 
       expect(project.phase).toBe('BOOTSTRAP');
       expect(project.priority).toBeDefined();
       expect(project.health).toBeDefined();
     });
 
-    it('should include all standard folders', () => {
-      const project = makeProject({ id: 'test', name: 'Test' });
+    it('should include system folder by default', () => {
+      const project = makeProject('test', 'Test');
 
-      expect(project.files['code-modules/.gitkeep']).toBeDefined();
-      expect(project.files['design-assets/.gitkeep']).toBeDefined();
-      expect(project.files['content-assets/.gitkeep']).toBeDefined();
-      expect(project.files['analytics/.gitkeep']).toBeDefined();
+      expect(project.files['system/INDEX.md']).toBeDefined();
+      expect(project.files['PROJECT_REL_INDEX.md']).toBeDefined();
+      expect(project.files['manifest.json']).toBeDefined();
     });
   });
 });

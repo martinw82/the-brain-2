@@ -18,6 +18,7 @@ jest.mock('./api.js', () => ({
     start: jest.fn(),
     get: jest.fn(),
     completeStep: jest.fn(),
+    resume: jest.fn(),
   },
   tasks: {
     create: jest.fn(),
@@ -57,7 +58,8 @@ describe('Workflow Engine', () => {
 
       expect(workflowInstances.start).toHaveBeenCalledWith(
         'template-1',
-        'proj-1'
+        'proj-1',
+        {}
       );
       expect(result.success).toBe(true);
     });

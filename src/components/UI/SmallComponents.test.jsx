@@ -13,7 +13,7 @@ import {
   BadgeStatus,
   Modal,
   Toast,
-} from '../../../components/UI/SmallComponents.jsx';
+} from './SmallComponents.jsx';
 
 describe('SmallComponents', () => {
   describe('AreaPill', () => {
@@ -80,27 +80,27 @@ describe('SmallComponents', () => {
     it('should render correct number of dots', () => {
       const { container } = render(<Dots n={3} max={5} />);
 
-      const dots = container.querySelectorAll('div > div');
+      const dots = container.firstChild.querySelectorAll(':scope > div');
       expect(dots).toHaveLength(5);
     });
 
     it('should highlight correct number of dots', () => {
       const { container } = render(<Dots n={2} max={5} />);
 
-      const dots = container.querySelectorAll('div > div');
+      const dots = container.firstChild.querySelectorAll(':scope > div');
       // First 2 should have blue background (filled)
       expect(dots[0]).toHaveStyle({
-        background: expect.stringContaining('3b82f6'),
+        background: 'rgb(59, 130, 246)',
       });
       expect(dots[1]).toHaveStyle({
-        background: expect.stringContaining('3b82f6'),
+        background: 'rgb(59, 130, 246)',
       });
     });
 
     it('should use custom size', () => {
       const { container } = render(<Dots n={1} max={3} size={10} />);
 
-      const dots = container.querySelectorAll('div > div');
+      const dots = container.firstChild.querySelectorAll(':scope > div');
       expect(dots[0]).toHaveStyle({ width: '10px', height: '10px' });
     });
   });
@@ -112,7 +112,7 @@ describe('SmallComponents', () => {
       expect(screen.getByText('80')).toBeInTheDocument();
       // Should use green color
       expect(screen.getByText('80')).toHaveStyle({
-        color: expect.stringContaining('10b981'),
+        color: 'rgb(16, 185, 129)',
       });
     });
 
@@ -120,7 +120,7 @@ describe('SmallComponents', () => {
       render(<HealthBar score={50} />);
 
       expect(screen.getByText('50')).toHaveStyle({
-        color: expect.stringContaining('f59e0b'),
+        color: 'rgb(245, 158, 11)',
       });
     });
 
@@ -128,7 +128,7 @@ describe('SmallComponents', () => {
       render(<HealthBar score={30} />);
 
       expect(screen.getByText('30')).toHaveStyle({
-        color: expect.stringContaining('ef4444'),
+        color: 'rgb(239, 68, 68)',
       });
     });
 

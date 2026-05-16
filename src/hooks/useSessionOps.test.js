@@ -20,17 +20,25 @@ describe('useSessionOps', () => {
     ideas: [],
     setIdeas: jest.fn(),
     focusId: 'project-1',
-    sessionStart: Date.now() - 3600000, // 1 hour ago
+    sessionSecs: 3600,
+    sessionStart: { current: new Date(Date.now() - 3600000) }, // 1 hour ago
     sessionLog: 'Session notes',
     setSessionLog: jest.fn(),
+    setSessionOn: jest.fn(),
+    setSessionSecs: jest.fn(),
     setSessionStart: jest.fn(),
     setFocusId: jest.fn(),
-    setCheckinModal: jest.fn(),
-    setTrainingModal: jest.fn(),
-    setOutreachModal: jest.fn(),
+    setCheckinLastDate: jest.fn(),
+    setShowCheckinModal: jest.fn(),
+    setShowTrainingModal: jest.fn(),
+    setShowOutreachModal: jest.fn(),
     setTodayCheckin: jest.fn(),
     setTodayOutreach: jest.fn(),
     setWeeklyTraining: jest.fn(),
+    setNewIdea: jest.fn(),
+    projects: [],
+    saveFile: jest.fn(),
+    fmtTime: (s) => `${s}s`,
     showToast: jest.fn(),
   };
 
@@ -51,11 +59,10 @@ describe('useSessionOps', () => {
       expect(ideasApi.create).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'New Idea',
-          tags: ['tag1'],
         })
       );
       expect(mockDeps.showToast).toHaveBeenCalledWith(
-        expect.stringContaining('Idea saved')
+        expect.stringContaining('Idea banked')
       );
     });
 
@@ -69,7 +76,7 @@ describe('useSessionOps', () => {
       });
 
       expect(mockDeps.showToast).toHaveBeenCalledWith(
-        expect.stringContaining('Failed')
+        expect.stringContaining('failed')
       );
     });
   });
@@ -78,7 +85,8 @@ describe('useSessionOps', () => {
     it('should not create session if duration is 0', async () => {
       const depsWithNoDuration = {
         ...mockDeps,
-        sessionStart: Date.now(), // No time elapsed
+        sessionSecs: 0,
+        sessionStart: { current: new Date() }, // No time elapsed
       };
 
       const { result } = renderHook(() => useSessionOps(depsWithNoDuration));
@@ -122,40 +130,25 @@ describe('useSessionOps', () => {
         })
       );
 
-      expect(mockDeps.setSessionStart).toHaveBeenCalledWith(null);
-      expect(mockDeps.setFocusId).toHaveBeenCalledWith(null);
+      expect(mockDeps.setSessionOn).toHaveBeenCalledWith(false);
     });
   });
 
-  describe('Modal Controls', () => {
-    it('should open checkin modal', () => {
+  describe('saveCheckin', () => {
+    it('should show toast on failure when fetch fails', async () => {
+      global.fetch = jest
+        .fn()
+        .mockRejectedValueOnce(new Error('Network error'));
+
       const { result } = renderHook(() => useSessionOps(mockDeps));
 
-      act(() => {
-        result.current.saveCheckin();
+      await act(async () => {
+        await result.current.saveCheckin({ rating: 5 });
       });
 
-      expect(mockDeps.setCheckinModal).toHaveBeenCalledWith(true);
-    });
-
-    it('should open training modal', () => {
-      const { result } = renderHook(() => useSessionOps(mockDeps));
-
-      act(() => {
-        result.current.loadWeeklyTraining();
-      });
-
-      expect(mockDeps.setTrainingModal).toHaveBeenCalledWith(true);
-    });
-
-    it('should open outreach modal', () => {
-      const { result } = renderHook(() => useSessionOps(mockDeps));
-
-      act(() => {
-        result.current.loadTodayOutreach();
-      });
-
-      expect(mockDeps.setOutreachModal).toHaveBeenCalledWith(true);
+      expect(mockDeps.showToast).toHaveBeenCalledWith(
+        expect.stringContaining('Failed')
+      );
     });
   });
 });

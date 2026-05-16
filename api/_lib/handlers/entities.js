@@ -961,7 +961,7 @@ export default async function handleEntities(
   }
 
   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-   if (resource === 'entity') {
+    if (resource === 'entity' || resource === 'rel-entities') {
      if (req.method === 'GET') {
        const { status, type, tag, q, limit = 50, uri } = req.query;
        // Single entity by URI

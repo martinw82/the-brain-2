@@ -104,98 +104,191 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
     }
   }
 
-   // ── WIPE USER DATA ────────────────────────────────────────────
-   if (resource === 'wipe-user') {
-     if (req.method === 'POST') {
-       const { confirm } = req.body || {};
-       if (confirm !== 'DELETE_ALL_MY_DATA')
-         return err(res, 'confirmation required');
+  // ── WIPE USER DATA ────────────────────────────────────────────
+  if (resource === 'wipe-user') {
+    if (req.method === 'POST') {
+      const { confirm } = req.body || {};
+      if (confirm !== 'DELETE_ALL_MY_DATA')
+        return err(res, 'confirmation required');
 
-       // Delete all user data across all tables
-       // Order respects FK constraints — children before parents
-        // Delete all user data across all tables
-        // Order respects FK constraints — children before parents
-        const deletions = [
-          // ── REL / synthesis data ─────────────────────────────────────
-          { sql: 'DELETE FROM rel_entity_tags WHERE uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM rel_entity_links WHERE source_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM rel_entity_links WHERE target_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM rel_relationships WHERE source_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM rel_relationships WHERE target_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM rel_entity_embeddings WHERE uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM synthesis_logs WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM synthesis_chunks WHERE entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM synthesis_audit WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM rel_entities WHERE user_id = ?', params: [userId] },
+      // Delete all user data across all tables
+      // Order respects FK constraints — children before parents
+      // Delete all user data across all tables
+      // Order respects FK constraints — children before parents
+      const deletions = [
+        // ── REL / synthesis data ─────────────────────────────────────
+        {
+          sql: 'DELETE FROM rel_entity_tags WHERE uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM rel_entity_links WHERE source_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM rel_entity_links WHERE target_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM rel_relationships WHERE source_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM rel_relationships WHERE target_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM rel_entity_embeddings WHERE uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM synthesis_logs WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM synthesis_chunks WHERE chat_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM synthesis_audit WHERE chat_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM rel_entities WHERE user_id = ?', params: [userId] },
 
-          // ── Core data ─────────────────────────────────────────────────
-          { sql: 'DELETE FROM staging WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM ideas WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM sessions WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM comments WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM life_areas WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM goals WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM tags WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM daily_checkins WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM training_logs WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM outreach_log WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM weekly_reviews WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM templates WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM sync_file_state WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM sync_state WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM tasks WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM memories WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM notifications WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM refresh_tokens WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM user_integrations WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM ai_usage WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM deduplication_log WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM workflow_trust WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM goal_contributions WHERE goal_id IN (SELECT id FROM goals WHERE user_id = ?)', params: [userId] },
+        // ── Core data ─────────────────────────────────────────────────
+        { sql: 'DELETE FROM staging WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM ideas WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM sessions WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM comments WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM life_areas WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM goals WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM tags WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM daily_checkins WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM training_logs WHERE user_id = ?',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM outreach_log WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM weekly_reviews WHERE user_id = ?',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM templates WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM sync_file_state WHERE user_id = ?',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM sync_state WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM tasks WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM memories WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM notifications WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM refresh_tokens WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM user_integrations WHERE user_id = ?',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM ai_usage WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM deduplication_log WHERE original_entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?) OR merged_into_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId, userId],
+        },
+        {
+          sql: 'DELETE FROM workflow_trust WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM goal_contributions WHERE goal_id IN (SELECT id FROM goals WHERE user_id = ?)',
+          params: [userId],
+        },
 
-          // ── Project and file data ────────────────────────────────────
-          { sql: 'DELETE FROM project_custom_folders WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM project_files WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM project_integrations WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM file_summaries WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM file_metadata WHERE user_id = ?', params: [userId] },
+        // ── Project and file data ────────────────────────────────────
+        {
+          sql: 'DELETE FROM project_custom_folders WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM project_files WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM project_integrations WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM file_summaries WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM file_metadata WHERE user_id = ?',
+          params: [userId],
+        },
 
-          // ── Workflows and jobs ───────────────────────────────────────
-          { sql: 'DELETE FROM workflow_instances WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM workflow_templates WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM job_queue WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM execution_log WHERE user_id = ?', params: [userId] },
+        // ── Workflows and jobs ───────────────────────────────────────
+        {
+          sql: 'DELETE FROM workflow_instances WHERE user_id = ?',
+          params: [userId],
+        },
+        {
+          sql: 'DELETE FROM workflow_templates WHERE user_id = ?',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM job_queue WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM execution_log WHERE user_id = ?',
+          params: [userId],
+        },
 
-          // ── Legacy entities (if present) ─────────────────────────────
-          { sql: 'DELETE FROM entities WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM entity_links WHERE user_id = ?', params: [userId] },
-          { sql: 'DELETE FROM entity_metrics WHERE entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM entity_schema_hints WHERE entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
-          { sql: 'DELETE FROM entity_contradictions WHERE entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)', params: [userId] },
+        // ── Legacy entities (if present) ─────────────────────────────
+        { sql: 'DELETE FROM entities WHERE user_id = ?', params: [userId] },
+        { sql: 'DELETE FROM entity_links WHERE user_id = ?', params: [userId] },
+        {
+          sql: 'DELETE FROM entity_metrics WHERE entity_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId],
+        },
+        { sql: 'DELETE FROM entity_schema_hints', params: [] },
+        {
+          sql: 'DELETE FROM entity_contradictions WHERE entity_a_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?) OR entity_b_uri IN (SELECT uri FROM rel_entities WHERE user_id = ?)',
+          params: [userId, userId],
+        },
 
-          // ── Workers ───────────────────────────────────────────────────
-          { sql: 'DELETE FROM worker_connections WHERE user_id = ?', params: [userId] },
+        // ── Workers ───────────────────────────────────────────────────
+        {
+          sql: 'DELETE FROM worker_connections WHERE user_id = ?',
+          params: [userId],
+        },
 
-          // ── Projects (last — parent table with FKs) ──────────────────
-          { sql: 'DELETE FROM projects WHERE user_id = ?', params: [userId] },
-        ];
+        // ── Projects (last — parent table with FKs) ──────────────────
+        { sql: 'DELETE FROM projects WHERE user_id = ?', params: [userId] },
+      ];
 
-       let wiped = 0;
-       for (const op of deletions) {
-         try {
-           await db.execute(op.sql, op.params);
-           wiped++;
-         } catch (e) {
-           // Table might not exist yet — ignore
-           if (!e.message.includes('doesn\'t exist') && !e.message.includes('Unknown table')) {
-             console.warn('Wipe error (non-fatal):', e.message);
-           }
-         }
-       }
+      let wiped = 0;
+      for (const op of deletions) {
+        try {
+          await db.execute(op.sql, op.params);
+          wiped++;
+        } catch (e) {
+          // Table might not exist yet — ignore
+          if (
+            !e.message.includes("doesn't exist") &&
+            !e.message.includes('Unknown table')
+          ) {
+            console.warn('Wipe error (non-fatal):', e.message);
+          }
+        }
+      }
 
-       return ok(res, { success: true, wiped, operations: deletions.length });
-     }
-   }
+      return ok(res, { success: true, wiped, operations: deletions.length });
+    }
+  }
 
   // ── SETUP DATABASE ───────────────────────────────────────────
   // One-time endpoint to create missing tables and add missing columns

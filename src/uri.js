@@ -29,7 +29,8 @@ export function parseURI(uri) {
 
   // Ensure it starts with brain://
   if (!uri.startsWith(URI_SCHEME)) {
-    // Try to handle bare paths by assuming project/file
+    // Only handle bare paths - reject URLs with other schemes
+    if (uri.includes('://')) return null;
     if (uri.includes('/')) {
       const parts = uri.split('/');
       return {

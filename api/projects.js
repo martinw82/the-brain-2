@@ -17,7 +17,7 @@ function getDb() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'the_brain',
-    ssl: { rejectUnauthorized: true },
+    ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
   });
 }
 
@@ -373,18 +373,35 @@ export default async function handler(req, res) {
         } catch (e) {
           if (
             e.message.includes("Unknown column 'life_area_id'") ||
-            e.message.includes("Unknown column 'project_template_id'")
+            e.message.includes("Unknown column 'project_template_id'") ||
+            e.message.includes("Unknown column 'framework'") ||
+            e.message.includes("Unknown column 'framework_template_id'")
           ) {
-            // Fallback for very old schema — omit new columns
+            // Fallback — omit the 4 new columns
             await db.execute(
               `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, last_touched, description, next_action, blockers, tags, skills, integrations, active_file, health)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
               values.slice(0, 19)
             );
+          } else if (e.message.includes("Unknown column 'last_touched'")) {
+            // Older schema — also omit last_touched
+            const v = values.slice(0, 19);
+            await db.execute(
+              `INSERT INTO projects (id, user_id, name, emoji, phase, status, priority, revenue_ready, income_target, momentum, description, next_action, blockers, tags, skills, integrations, active_file, health)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [...v.slice(0, 10), ...v.slice(11)]
+            );
           } else {
             throw e;
           }
         }
+
+        // Ensure project REL entity exists (file entity links depend on it)
+        const projectRelUri = `brain://project/${id}`;
+        await db.execute(
+          `INSERT IGNORE INTO rel_entities (uri, name, type, status, scope) VALUES (?, ?, 'Project', 'active', 'project')`,
+          [projectRelUri, name]
+        );
 
         // Insert files if provided
         if (files) {
@@ -439,13 +456,23 @@ export default async function handler(req, res) {
           ]
         );
 
-        // Link project owner
-        await db.execute(
-          `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
-             VALUES (?, ?, 'owns')
-             ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
-          [`identity:${auth.userId}`, relUri]
-        );
+        // Link project owner (ensure identity entity exists first)
+        const identityUri = `identity:${auth.userId}`;
+        try {
+          await db.execute(
+            'INSERT IGNORE INTO rel_entities (uri, type, status, scope) VALUES (?, ? , ?, ?)',
+            [identityUri, 'Identity', 'active', 'user']
+          );
+          await db.execute(
+            `INSERT INTO rel_entity_links (source_uri, target_uri, relation_type)
+               VALUES (?, ?, 'owns')
+               ON DUPLICATE KEY UPDATE relation_type = 'owns'`,
+            [identityUri, relUri]
+          );
+        } catch (linkErr) {
+          // Non-fatal: ownership link is ancillary
+          console.warn('[PROJECTS] Failed to link project owner:', linkErr.message);
+        }
 
         // Tag REL entity with framework + project_type tags
         const allRelTags = new Set();
@@ -1037,8 +1064,8 @@ export default async function handler(req, res) {
 
     return err(res, 'Not found', 404);
   } catch (e) {
-    console.error('Projects error:', e);
-    return err(res, 'Server error', 500);
+    console.error('[PROJECTS]', e.message);
+    return err(res, `Server error: ${e.message}`, 500);
   } finally {
     if (db) await db.end();
   }

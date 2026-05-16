@@ -75,6 +75,7 @@ export default async function handleTasks(
 
       // Begin transaction: insert task + REL atomically
       await db.execute('BEGIN');
+      let relUri;
       try {
         // Insert task row
         await db.execute(
@@ -98,7 +99,7 @@ export default async function handleTasks(
         );
 
         // Dual-write to REL: create Task entity in knowledge graph
-        const relUri = `task:${newId}`;
+        relUri = `task:${newId}`;
         const metadata = {
           source_table: 'tasks',
           source_id: newId,

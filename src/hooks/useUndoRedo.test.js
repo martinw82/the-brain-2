@@ -119,7 +119,11 @@ describe('useUndoRedo', () => {
     // Should only keep last 3
     act(() => {
       result.current.undo();
+    });
+    act(() => {
       result.current.undo();
+    });
+    act(() => {
       result.current.undo();
     });
 

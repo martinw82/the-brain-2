@@ -59,7 +59,7 @@
 
 **Synthesis & Quality:** `synthesis_chunks`, `synthesis_audit`, `entity_contradictions`, `deduplication_log`.
 
-**Workflow & Worker:** `workflow_templates`, `workflow_runs`, `workflow_steps`, `worker_connections`, `worker_capabilities`, `execution_log`.
+**Workflow & Worker:** `workflow_templates`, `workflow_instances`, `worker_connections`, `worker_capabilities`, `execution_log`.
 
 Legacy tables (`entities`, `entity_links`, `entity_tags`) remain but are **empty** — superseded by REL.
 

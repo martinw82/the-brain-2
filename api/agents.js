@@ -44,7 +44,7 @@ function getDb() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'the_brain',
-    ssl: { rejectUnauthorized: true },
+    ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
   });
 }
 

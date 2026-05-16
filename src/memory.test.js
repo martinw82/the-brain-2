@@ -12,6 +12,13 @@ import {
   MEMORY_SOURCES,
 } from './memory.js';
 
+jest.mock('./api.js', () => ({
+  memories: {
+    list: jest.fn(),
+    create: jest.fn(),
+  },
+}));
+
 // Mock fetch
 global.fetch = jest.fn();
 
@@ -47,29 +54,23 @@ describe('Memory Module', () => {
         { id: 2, category: 'preferences', title: 'Pref' },
       ];
 
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ memories: mockMemories }),
-      });
+      const { memories } = require('./api.js');
+      memories.list.mockResolvedValueOnce({ memories: mockMemories });
 
       const result = await listMemories();
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining('resource=memories'),
-        expect.any(Object)
-      );
+      expect(memories.list).toHaveBeenCalled();
       expect(result.memories).toHaveLength(2);
     });
 
     it('should pass filter options', async () => {
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ memories: [] }),
-      });
+      const { memories } = require('./api.js');
+      memories.list.mockResolvedValueOnce({ memories: [] });
 
       await listMemories({ category: 'patterns', active: true });
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining('category=patterns'),
-        expect.any(Object)
+      expect(memories.list).toHaveBeenCalledWith(
+        expect.objectContaining({ category: 'patterns', active: true })
       );
     });
   });
@@ -82,19 +83,12 @@ describe('Memory Module', () => {
         content: 'Test content',
       };
 
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ success: true, id: 123 }),
-      });
+      const { memories } = require('./api.js');
+      memories.create.mockResolvedValueOnce({ success: true, id: 123 });
 
       const result = await createMemory(newMemory);
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining('resource=memories'),
-        expect.objectContaining({
-          method: 'POST',
-          body: JSON.stringify(newMemory),
-        })
-      );
+      expect(memories.create).toHaveBeenCalledWith(newMemory);
     });
   });
 
@@ -134,8 +128,7 @@ describe('Memory Module', () => {
       const result = await getMemoryInsights();
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining('resource=memory-insights'),
-        expect.any(Object)
+        expect.stringContaining('resource=memory-insights')
       );
     });
   });
@@ -157,9 +150,8 @@ describe('Memory Module', () => {
         },
       ];
 
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ memories: mockMemories }),
-      });
+      const { memories } = require('./api.js');
+      memories.list.mockResolvedValueOnce({ memories: mockMemories });
 
       const context = await getMemoryContext(10);
 
@@ -170,9 +162,8 @@ describe('Memory Module', () => {
     });
 
     it('should return empty string for no memories', async () => {
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ memories: [] }),
-      });
+      const { memories } = require('./api.js');
+      memories.list.mockResolvedValueOnce({ memories: [] });
 
       const context = await getMemoryContext();
 
@@ -189,9 +180,8 @@ describe('Memory Module', () => {
           accessed_count: i,
         }));
 
-      fetch.mockResolvedValueOnce({
-        json: async () => ({ memories: manyMemories }),
-      });
+      const { memories } = require('./api.js');
+      memories.list.mockResolvedValueOnce({ memories: manyMemories });
 
       const context = await getMemoryContext(5);
 

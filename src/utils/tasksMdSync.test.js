@@ -70,7 +70,7 @@ describe('tasksMdSync', () => {
       // Generated lines do not have leading dash; they start with '[ ]'
       const pendingLines = md
         .split('\n')
-        .filter((l) => l.trim().startsWith('['));
+        .filter((l) => l.trim().startsWith('- ['));
       // The first pending item should be critical
       expect(pendingLines[0]).toContain('**P0** Critical task');
       expect(pendingLines[1]).toContain('**P0** High priority task');

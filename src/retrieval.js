@@ -124,6 +124,7 @@ export async function analyzeIntent(query, aiCall) {
     const keywords = query
       .toLowerCase()
       .split(/\s+/)
+      .map((w) => w.replace(/[^a-z0-9]/g, ''))
       .filter(
         (w) =>
           w.length > 2 && !['the', 'and', 'for', 'with', 'from'].includes(w)
@@ -455,9 +456,71 @@ export async function retrieveContext(projectId, query, options = {}) {
   });
 }
 
+/**
+ * Rank directories by keyword relevance (pure function)
+ * @param {Array} directories - Directories to rank
+ * @param {string[]} keywords - Keywords to rank by
+ * @returns {Array} - Ranked directories with relevanceScore
+ */
+export function rankDirectories(directories, keywords) {
+  if (!keywords || keywords.length === 0) {
+    return directories.map((d) => ({ ...d, relevanceScore: 0 }));
+  }
+  const scored = directories.map((dir) => {
+    const dirText = `${dir.path} ${dir.l0_abstract || ''}`.toLowerCase();
+    const matches = keywords.filter((kw) => dirText.includes(kw.toLowerCase()));
+    return { ...dir, relevanceScore: matches.length / keywords.length };
+  });
+  return scored.sort((a, b) => b.relevanceScore - a.relevanceScore);
+}
+
+/**
+ * Explore a project directory via API
+ * @param {string} projectId - Project ID
+ * @param {string} dirPath - Directory path to explore
+ * @param {number} maxDepth - Max recursion depth
+ * @returns {Promise<object>} - Exploration result
+ */
+export async function exploreDirectory(projectId, dirPath, maxDepth = 3) {
+  try {
+    const res = await fetch(
+      `/api/data?resource=file-summaries&project=${projectId}&dir=${dirPath}&depth=${maxDepth}`
+    );
+    const data = await res.json();
+    return {
+      files: data.files || [],
+      subdirectories: data.subdirectories || [],
+      path: dirPath,
+      explored: true,
+      depth: maxDepth,
+    };
+  } catch (e) {
+    return {
+      path: dirPath,
+      explored: false,
+      depth: maxDepth,
+      error: e.message,
+    };
+  }
+}
+
+/**
+ * Format a retrieval trace for display
+ * @param {object} trace - Retrieval trace
+ * @returns {string} - Formatted trace string
+ */
+export function formatRetrievalTrace(trace) {
+  const explored = trace.explored?.length ? trace.explored.join(', ') : 'none';
+  const skipped = trace.skipped?.length ? trace.skipped.join(', ') : 'none';
+  return `Explored: ${explored}\nSkipped: ${skipped}`;
+}
+
 export default {
   RETRIEVAL_TRACE,
   analyzeIntent,
+  rankDirectories,
+  exploreDirectory,
+  formatRetrievalTrace,
   l0VectorSearch,
   l1Explore,
   getSubdirectories,

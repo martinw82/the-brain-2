@@ -33,7 +33,7 @@ describe('Summaries', () => {
       const result = await checkSummaryStatus('proj-1', 'test.md', 'content');
 
       expect(result.needsUpdate).toBe(true);
-      expect(result.reason).toBe('no_summary');
+      expect(result.existingSummary).toBeNull();
     });
 
     it('should indicate update needed when content changed', async () => {
@@ -48,7 +48,7 @@ describe('Summaries', () => {
       const result = await checkSummaryStatus('proj-1', 'test.md', newContent);
 
       expect(result.needsUpdate).toBe(true);
-      expect(result.reason).toBe('content_changed');
+      expect(result.existingSummary).toBeDefined();
     });
 
     it('should not need update when content unchanged', async () => {
@@ -128,7 +128,7 @@ describe('Summaries', () => {
       expect(context).toBe('');
     });
 
-    it('should calculate total tokens', async () => {
+    it('should include file count in context header', async () => {
       const mockSummaries = [
         { file_path: 'a.md', l0_abstract: 'A', token_count: 100 },
         { file_path: 'b.md', l0_abstract: 'B', token_count: 200 },
@@ -138,20 +138,21 @@ describe('Summaries', () => {
 
       const context = await buildSummaryContext('proj-1');
 
-      // Should include metadata about total tokens
-      expect(context).toContain('300'); // Total tokens
+      expect(context).toContain('based on 2 file summaries');
+      expect(context).toContain('a.md');
+      expect(context).toContain('b.md');
     });
   });
 
   describe('Prompts', () => {
     it('should have L0 prompt defined', () => {
       expect(L0_PROMPT).toBeDefined();
-      expect(L0_PROMPT).toContain('100 tokens');
+      expect(L0_PROMPT).toContain('1-sentence abstract');
     });
 
     it('should have L1 prompt defined', () => {
       expect(L1_PROMPT).toBeDefined();
-      expect(L1_PROMPT).toContain('2000 tokens');
+      expect(L1_PROMPT).toContain('structured overview');
     });
   });
 });

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node --check api/agent-execute.js && node --check api/data.js && node --check api/ai.js && node scripts/migrate.js && npx vite build",
+    "build": "node --check api/agent-execute.js && node --check api/data.js && node --check api/ai.js && npx vite build",
     "preview": "vite preview",
     "lint": "eslint src --ext .js,.jsx",
     "lint:fix": "eslint src --ext .js,.jsx --fix",
@@ -22,7 +22,7 @@
     "cypress:run": "cypress run",
     "postinstall": "npm install rollup@4.27.0 --save-exact --legacy-peer-deps || true",
     "db:setup": "node scripts/db-setup.js",
-    "db:migrate": "node scripts/migrate.js",
+    "db:migrate": "echo 'db:migrate is deprecated — use npm run db:setup instead (schema.sql is the single source)'",
     "db:backup": "node scripts/backup.js",
     "db:backup:user": "node scripts/backup.js --user",
     "test:critical": "node scripts/test-critical.js",
