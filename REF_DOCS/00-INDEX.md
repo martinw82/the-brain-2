@@ -24,6 +24,7 @@
 |------|---------|--------------|
 | `00-INDEX.md` | This file — navigation hub | First read |
 | `SYSTEM_REFERENCE_V3.md` | Complete system overview: stack, architecture, patterns, schema, REL model | To understand system design |
+| `SYNTHESIS_PIPELINE_V4.md` | Synthesis worker + LLM cascade: architecture, provider order, entity flow, debugging | When working on synthesis, cascade, or brain-capture |
 | `API_REFERENCE_V3.md` | All API endpoints with descriptions, request/response shapes | When working on backend or frontend API calls |
 | `REL_DICTIONARY_V3.md` | REL entity types, domains, status_detail values, relationship types, URI conventions | When working with entity graph |
 | `DEVELOPER_GUIDE_V3.md` | How to run, migrate, test, commit, deploy; pre-flight checklist | When setting up environment or releasing |
@@ -44,7 +45,7 @@
 
 ---
 
-## Current System Snapshot (2026-05-03)
+## Current System Snapshot (2026-05-17)
 
 **Database:**
 - 46 tables; REL active: `rel_entities` (108 rows), `rel_entity_links` (364), `rel_entity_tags` (many)
@@ -65,9 +66,13 @@
 - Verified: Projects, Tasks, Staging, Ideas, Goals, Goal Contributions, Files, Areas
 
 **Synthesis:**
-- Worker: `src/synthesisWorker.js`
-- Chunking: `src/lib/chunking.js` (line-numbered overlap)
-- Prompt: `prompts/synthesis_v4.md` (factor-level confidence JSON)
+- Worker: `src/synthesisWorker.js` — orchestrates capture→chunk→LLM→dedup→entity creation
+- Cascade: `src/lib/llmCaller.js` — user gateway → FREE_CASCADE (50+ models, 6 providers, round-robin)
+- Chunking: `src/lib/chunking.js` (6k max, 500 overlap)
+- Prompt: `prompts/synthesis_v4.md` (explicit JSON schema for entity/relationship/contradiction fields)
+- Handler: `api/_lib/handlers/runSynthesis.js` — async (fires worker in background, own DB conn)
+- Debug script: `scripts/debug-synthesis.js` — standalone runner with test user support
+- Logs: `logs/synthesis-steps.log` (step-level), `logs/synthesis-llm.jsonl` (per-call)
 - Output levels: L0 (raw), L1 (summary), L2 (insight), merged → REL entities
 
 ---
@@ -114,6 +119,6 @@
 
 ---
 
-**Maintainer:** Kilo (AI assistant)  
-**Last regenerated:** 2026-05-03 (post B4 audit, X1 consolidation kickoff)  
-**Next review:** After X1-17 codebase CTXO audit completes (will update `CTXO_AUDIT_SUMMARY.md`)
+**Maintainer:** Brain-1 + Martin  
+**Last regenerated:** 2026-05-17 (synthesis pipeline debug session)  
+**Next review:** After synthesis pipeline stabilises
