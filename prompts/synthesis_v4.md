@@ -16,10 +16,34 @@ existing_projects: {existingProjects}
 {
   "l1_summary": "One-sentence factual recap (max 200 chars)",
   "l2_insight": "Single most critical takeaway (max 500 chars)",
-  "rel_entities": [ ... ],
-  "relationships": [ ... ],
-  "contradictions": [ ... ],
-  "sync_diagnostics": { ... }
+  "rel_entities": [
+    {
+      "title": "Entity display name (use this field, NOT 'name' or 'id')",
+      "base_type": "Task | Note | Goal | Metric",
+      "domain": "business | technical | personal | general",
+      "content": "Detailed description of this entity",
+      "confidence": 0.95,
+      "suggested_project": null,
+      "metadata": { "status": "pending | completed" }
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Title of the source entity",
+      "target": "Title of the target entity",
+      "relation_type": "depends_on | implements | part_of | supports | contradicts | related_to",
+      "confidence": 1.0
+    }
+  ],
+  "contradictions": [
+    {
+      "entity_a_uri": "title_of_first_entity",
+      "entity_b_uri": "title_of_second_entity",
+      "type": "factual | priority | temporal | assumption",
+      "severity": "high | medium | low",
+      "description": "Why they contradict"
+    }
+  ]
 }
 
 ## Critical
@@ -27,6 +51,7 @@ existing_projects: {existingProjects}
 - Do NOT include markdown formatting, explanations, or any text outside the JSON.
 - Do NOT wrap the JSON in code fences.
 - Begin your response with `{` and end with `}`.
+- Entity objects MUST use the field name "title" (not "name" or "id").
 
 ## Relationship Pattern Dictionary
 Watch for these linguistic markers:

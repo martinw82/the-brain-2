@@ -179,8 +179,9 @@ async function resolveProject(db, suggestedProject, defaultProjectUri) {
 }
 
 async function createDerivedEntity(db, chat, ent, options, results) {
-  // Ensure required fields exist; skip entity if title missing
-  if (!ent.title || ent.title.trim().length === 0) {
+  // Normalize: accept title, name, or id as the entity's display name
+  ent.title = ent.title || ent.name || ent.id || '';
+  if (ent.title.trim().length === 0) {
     console.warn(`[Synthesis] Entity missing title, skipping:`, ent);
     return null;
   }
