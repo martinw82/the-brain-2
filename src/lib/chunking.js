@@ -8,8 +8,8 @@ export function sha256(text) {
 
 const CHUNK_CONFIG = {
   text: {
-    max_chunk_size: 2000,
-    overlap: 300,
+    max_chunk_size: 6000,
+    overlap: 500,
     preserve_lines: true,
     min_chunk_size: 100,
     priority: 'semantic',

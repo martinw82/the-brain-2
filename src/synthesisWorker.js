@@ -589,7 +589,7 @@ export async function runSynthesisWorker(db, options = {}) {
         chunkSummaries.push(parsed.l1_summary || '');
         chunkInsights.push(parsed.l2_insight || '');
 
-        await sleep(500);
+        await sleep(100);
       }
 
       await logPhase(
