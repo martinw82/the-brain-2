@@ -23,6 +23,7 @@ import ContradictionResolver from './contradictionResolver.js';
 import { queueSync } from './utils/tasksMdSync.js';
 import { getSettings } from './lib/settings.js';
 import { callLLM } from './lib/llmCaller.js';
+import { logStep } from './utils/stepLogger.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
@@ -400,7 +401,7 @@ export async function runSynthesisWorker(db, options = {}) {
         continue;
       }
 
-      await logPhase(db, entity.uri, 'start', 'Beginning synthesis', 0);
+      logStep({ uri: entity.uri, phase: 'start', message: `Entity: ${entity.name || entity.uri}`, detail: { contentLength: (entity.l0_raw || '').length, statusBefore: entity.status_detail } });
 
       const rawContent = entity.l0_raw;
       if (!rawContent || rawContent.trim().length < 10) {
@@ -450,6 +451,8 @@ export async function runSynthesisWorker(db, options = {}) {
         Date.now() - entityStart,
         { chunkCount: chunks.length }
       );
+
+      logStep({ uri: entity.uri, phase: 'chunking', message: `Content split into ${chunks.length} chunks`, detail: { totalChars: rawContent.length, chunkSizes: chunks.map(c => c.text.length) } });
 
       // Clear any existing chunks for this chat (allow re-synthesis after reset)
       await db.execute(`DELETE FROM synthesis_chunks WHERE chat_uri = ?`, [
@@ -503,17 +506,14 @@ export async function runSynthesisWorker(db, options = {}) {
           .replace('{projectUri}', entity.metadata?.project_uri || 'null')
           .replace('{existingProjects}', await getExistingProjects(db));
 
+        logStep({ uri: entity.uri, phase: 'llm_call', message: `Calling LLM for chunk ${i}/${chunks.length}`, detail: { chunkSize: chunk.text.length, promptSize: prompt.length } });
         let llmResult;
         try {
           llmResult = await aiCall(prompt, entity.uri, i);
-          console.log(
-            `[Synthesis] LLM response received for chunk ${i}, length: ${llmResult.length} chars`
-          );
+          const llmDuration = Date.now() - chunkStart;
+          logStep({ uri: entity.uri, phase: 'llm_response', message: `LLM responded for chunk ${i}`, detail: { responseLength: llmResult.length, durationMs: llmDuration } });
         } catch (err) {
-          console.error(
-            `[Synthesis] LLM call failed for chunk ${i}:`,
-            err.message
-          );
+          logStep({ uri: entity.uri, phase: 'llm_error', message: `LLM call failed for chunk ${i}: ${err.message}` });
           throw err;
         }
 
@@ -573,6 +573,8 @@ export async function runSynthesisWorker(db, options = {}) {
           }
         }
 
+        logStep({ uri: entity.uri, phase: 'llm_parsed', message: `Chunk ${i} parsed successfully`, detail: { entities: (parsed.rel_entities || []).length, relationships: (parsed.relationships || []).length, contradictions: (parsed.contradictions || []).length } });
+
         // Adjust line references
         if (parsed.rel_entities) {
           for (const ent of parsed.rel_entities) {
@@ -615,13 +617,16 @@ export async function runSynthesisWorker(db, options = {}) {
       // Merge duplicates across chunks
       const merged = mergeCrossChunkDuplicates(allEntities);
       results.duplicates_found += allEntities.length - merged.length;
+      logStep({ uri: entity.uri, phase: 'merge', message: `Cross-chunk merge`, detail: { before: allEntities.length, after: merged.length, duplicates: allEntities.length - merged.length } });
 
       // Dedup against existing REL (with user isolation)
+      const dedupedStart = Date.now();
       const deduped = await dedupEngine.dedupAgainstExisting(
         db,
         merged,
         entity.user_id || entity.metadata?.user_id || 'system'
       );
+      logStep({ uri: entity.uri, phase: 'dedup', message: `Dedup against existing REL`, detail: { before: merged.length, after: deduped.length, durationMs: Date.now() - dedupedStart } });
 
       await logPhase(
         db,
@@ -634,6 +639,8 @@ export async function runSynthesisWorker(db, options = {}) {
           afterDedup: deduped.length,
         }
       );
+
+      logStep({ uri: entity.uri, phase: 'entities_creating', message: `Creating ${deduped.length} derived entities` });
 
       // --- Create derived entities first (so they have URIs) ---
       const createdEntityInfos = [];
@@ -721,7 +728,10 @@ export async function runSynthesisWorker(db, options = {}) {
         );
       }
 
+      logStep({ uri: entity.uri, phase: 'entities_created', message: `Created ${createdEntityInfos.length} entities`, detail: { types: createdEntityInfos.map(e => e.base_type), autoApproved: results.auto_approved, reviewRequired: results.review_required } });
+
       // --- Contradiction detection (now that entities have URIs) ---
+      logStep({ uri: entity.uri, phase: 'contradiction_check', message: 'Running contradiction detection', detail: { entityCount: createdEntityInfos.length } });
       const contradictions = await contradictionResolver.detectContradictions(
         db,
         createdEntityInfos,
@@ -767,6 +777,9 @@ export async function runSynthesisWorker(db, options = {}) {
       // --- Finalize Chat status and summaries (include contradiction insights) ---
       const finalL1 = generateL1FromChunkSummaries(chunkSummaries);
       const finalL2 = generateL2Insights(chunkInsights, contradictions);
+      const totalDuration = Date.now() - entityStart;
+
+      logStep({ uri: entity.uri, phase: 'finalize', message: `Finalizing synthesis`, detail: { l1Summary: finalL1.substring(0, 80), l2Insight: finalL2.substring(0, 80), contradictions: contradictions.length, totalDurationMs: totalDuration } });
 
       await db.execute(
         `UPDATE rel_entities SET status = 'complete', status_detail = 'llm_synthesis', l1_summary = ?, l2_insight = ?, confidence = 1.0 WHERE uri = ?`,
@@ -778,12 +791,14 @@ export async function runSynthesisWorker(db, options = {}) {
         entity.uri,
         'complete',
         `Created ${deduped.length} entities, ${contradictions.length} contradictions`,
-        Date.now() - entityStart,
+        totalDuration,
         {
           entitiesCreated: deduped.length,
           contradictionsCreated: contradictions.length,
         }
       );
+
+      logStep({ uri: entity.uri, phase: 'complete', message: `Synthesis complete in ${totalDuration}ms`, detail: { entitiesCreated: deduped.length, contradictions: contradictions.length, chunks: chunks.length } });
 
       results.processed.push({
         uri: entity.uri,
@@ -796,6 +811,7 @@ export async function runSynthesisWorker(db, options = {}) {
         `[Synthesis] Stack for ${entity.uri}:`,
         err.stack?.split('\n').slice(0, 5).join('\n')
       );
+      logStep({ uri: entity.uri, phase: 'error', message: `Synthesis failed: ${err.message}`, detail: { stack: (err.stack || '').substring(0, 300) } });
       results.errors.push({ uri: entity.uri, error: err.message });
       await db.execute(
         `UPDATE rel_entities SET status = 'failed', status_detail = 'parse_error' WHERE uri = ?`,

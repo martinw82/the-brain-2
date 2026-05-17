@@ -1,5 +1,6 @@
 import { AI_PROVIDERS } from '../../api/_lib/providers.js';
 import { logSynthesisAttempt } from '../utils/synthesisLogger.js';
+import { logStep } from '../utils/stepLogger.js';
 
 // ── FREE CASCADE ───────────────────────────────────────────────────────────
 // Round-robin across providers: one model per provider per round.
@@ -85,14 +86,14 @@ const FREE_CASCADE = [
 async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   const config = AI_PROVIDERS[entry.provider];
   if (!config) {
-    console.log(`[LLMCaller] Unknown provider: ${entry.provider}, skipping`);
+    logStep({ uri: chatUri, phase: 'cascade_skip', message: `Unknown provider: ${entry.provider}` });
     return null;
   }
 
   const envKey = `${config.key.toUpperCase()}_API_KEY`;
   const apiKey = process.env[envKey];
   if (!apiKey) {
-    console.log(`[LLMCaller] No API key for ${entry.provider} (${envKey}), skipping`);
+    logStep({ uri: chatUri, phase: 'cascade_skip', message: `No API key for ${entry.provider} (${envKey})` });
     return null;
   }
 
@@ -100,6 +101,9 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   const requestUrl = config.buildUrl
     ? config.buildUrl(config.baseUrl, entry.model, apiKey)
     : config.baseUrl;
+
+  const modelStart = Date.now();
+  logStep({ uri: chatUri, phase: 'cascade_try', message: `Trying ${entry.provider}/${entry.model}`, detail: { provider: entry.provider, model: entry.model } });
 
   let res;
   try {
@@ -114,6 +118,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
     clearTimeout(timeout);
   } catch (err) {
     if (err.name === 'AbortError') {
+      logStep({ uri: chatUri, phase: 'cascade_timeout', message: `${entry.provider}/${entry.model} timeout (15s)`, detail: { durationMs: Date.now() - modelStart } });
       logSynthesisAttempt({
         phase: 'attempt',
         chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -125,12 +130,13 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
       });
       return null;
     }
+    logStep({ uri: chatUri, phase: 'cascade_error', message: `${entry.provider}/${entry.model} fetch error: ${err.message}`, detail: { durationMs: Date.now() - modelStart } });
     throw err;
   }
 
   if (res.status === 429) {
     const retryAfter = parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
-    console.log(`[LLMCaller] rate limited (429) by ${entry.provider}, retrying after ${retryAfter}ms...`);
+    logStep({ uri: chatUri, phase: 'cascade_retry', message: `${entry.provider}/${entry.model} rate limited (429), retry after ${retryAfter}ms` });
     await new Promise((r) => setTimeout(r, retryAfter));
     res = await fetch(requestUrl, {
       method: 'POST',
@@ -140,6 +146,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   }
 
   if (!res.ok) {
+    logStep({ uri: chatUri, phase: 'cascade_http_error', message: `${entry.provider}/${entry.model} HTTP ${res.status}`, detail: { durationMs: Date.now() - modelStart } });
     logSynthesisAttempt({
       phase: 'attempt',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -156,6 +163,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   const parsed = config.parseResponse(data);
 
   if (!parsed.content || parsed.content.trim().length === 0) {
+    logStep({ uri: chatUri, phase: 'cascade_empty', message: `${entry.provider}/${entry.model} empty content`, detail: { durationMs: Date.now() - modelStart } });
     logSynthesisAttempt({
       phase: 'attempt',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -172,6 +180,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   try {
     jsonObj = JSON.parse(parsed.content);
   } catch (e) {
+    logStep({ uri: chatUri, phase: 'cascade_bad_json', message: `${entry.provider}/${entry.model} invalid JSON`, detail: { snippet: parsed.content.slice(0, 100), durationMs: Date.now() - modelStart } });
     logSynthesisAttempt({
       phase: 'invalid_json',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -186,11 +195,11 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
       error: 'JSON parse failed',
       isValid: false,
     });
-    console.log(`[LLMCaller] ${entry.provider}/${entry.model} returned invalid JSON — trying next.`);
     return null;
   }
 
   if (!jsonObj.l1_summary || !jsonObj.rel_entities || !jsonObj.relationships) {
+    logStep({ uri: chatUri, phase: 'cascade_missing_fields', message: `${entry.provider}/${entry.model} missing required JSON fields` });
     logSynthesisAttempt({
       phase: 'invalid_json',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -201,16 +210,13 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
       error: 'Missing required fields',
       isValid: false,
     });
-    console.log(`[LLMCaller] ${entry.provider}/${entry.model} JSON missing required fields — trying next.`);
     return null;
   }
 
-  const usageInfo = parsed.usage
-    ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
-    : 'no-usage';
-  const stopReason = parsed.stopReason || 'unknown';
   const responseLen = parsed.content.length;
-  console.log(`[LLMCaller] ${entry.provider}/${entry.model} → ${responseLen} chars, ${usageInfo}, stop=${stopReason}`);
+  const modelDuration = Date.now() - modelStart;
+  logStep({ uri: chatUri, phase: 'cascade_success', message: `${entry.provider}/${entry.model} OK`, detail: { responseLength: responseLen, durationMs: modelDuration } });
+  console.log(`[LLMCaller] ${entry.provider}/${entry.model} → ${responseLen} chars, ${modelDuration}ms`);
 
   logSynthesisAttempt({
     phase: 'success',
@@ -221,7 +227,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
     responseLength: responseLen,
     inputTokens: parsed.usage?.input_tokens,
     outputTokens: parsed.usage?.output_tokens,
-    stopReason,
+    stopReason: parsed.stopReason || 'unknown',
     isValid: true,
   });
 
@@ -245,6 +251,8 @@ async function callCascade(prompt, chatUri, chunkIndex) {
     const result = await callProvider(entry, messages, settings, chatUri, chunkIndex);
     if (result) return result;
   }
+
+  logStep({ uri: chatUri, phase: 'cascade_all_failed', message: `All cascade models failed for chunk ${chunkIndex}` });
 
   logSynthesisAttempt({
     phase: 'all_failed',
