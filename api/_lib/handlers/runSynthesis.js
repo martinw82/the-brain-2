@@ -1,17 +1,75 @@
 // Handler for synthesis endpoint — triggers the synthesis worker asynchronously
-// Returns immediately; worker continues in background with its own DB connection.
-// This is SAFE because runSynthesisWorker only uses the passed db connection.
+// Returns immediately for normal runs; returns synchronously for dry-run tests.
+// Supports: run=true (process queue), dryRun=true (test with no DB writes)
 
 import { runSynthesisWorker } from '../../../src/synthesisWorker.js';
+import { callCascade } from '../../../src/lib/llmCaller.js';
 import mysql from 'mysql2/promise';
 
 export default async function handleRunSynthesis(req, res, { ok, err }) {
   if (req.method !== 'GET') return err(res, 'GET only', 405);
 
-  const { run, uri } = req.query;
+  const { run, uri, dryRun, text, customPrompt } = req.query;
   if (run !== 'true') return err(res, 'Missing run=true parameter', 400);
 
-  // Fire worker in background with its own DB connection
+  // ── DRY RUN: test the cascade without touching the DB ──────────────
+  if (dryRun === 'true') {
+    const testText = text || 'Test synthesis input. Extract entities from this short text.';
+    const prompt = customPrompt
+      ? `You are a synthesis worker. Follow these instructions:\n${customPrompt}\n\nInput:\n${testText}`
+      : testText;
+
+    const log = [];
+    const startTime = Date.now();
+    log.push(`[${new Date().toISOString()}] Dry-run synthesis starting`);
+    log.push(`[INFO] Test text: ${testText.length} chars`);
+    if (customPrompt) log.push(`[INFO] Using custom prompt (${customPrompt.length} chars)`);
+    log.push('');
+
+    try {
+      const result = await callCascade(prompt, 'dry-run', 0);
+      const totalTime = Date.now() - startTime;
+      log.push(`[${new Date().toISOString()}] Done in ${totalTime}ms`);
+
+      if (result) {
+        // Try to parse the JSON result for display
+        let parsed = null;
+        try {
+          parsed = JSON.parse(result);
+        } catch (e) {
+          log.push(`[WARN] Response is not valid JSON: ${e.message}`);
+        }
+
+        return ok(res, {
+          success: true,
+          dryRun: true,
+          totalTime,
+          response: result,
+          parsed,
+          log,
+        });
+      } else {
+        log.push('✗ All cascade providers failed');
+        return ok(res, {
+          success: false,
+          dryRun: true,
+          totalTime,
+          error: 'All cascade providers failed',
+          log,
+        });
+      }
+    } catch (e) {
+      log.push(`✗ Error: ${e.message}`);
+      return ok(res, {
+        success: false,
+        dryRun: true,
+        error: e.message,
+        log,
+      });
+    }
+  }
+
+  // ── PRODUCTION RUN: fire worker in background ──────────────────────
   mysql.createConnection({
     host: process.env.DB_HOST,
     port: parseInt(process.env.DB_PORT || '4000'),

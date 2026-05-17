@@ -406,4 +406,4 @@ export async function callLLM(db, userId, prompt, chatUri, chunkIndex) {
   return callCascade(prompt, chatUri, chunkIndex);
 }
 
-export { FREE_CASCADE, callCascade, getUserAISettings, callUserGateway };
+export { FREE_CASCADE, callCascade, callProvider, getUserAISettings, callUserGateway };

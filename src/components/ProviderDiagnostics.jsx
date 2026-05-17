@@ -797,18 +797,6 @@ function HistoryTab() {
 
 // ── SYNTHESIS TAB — server-side LLM cascade, verbose logging ──
 
-const FREE_CASCADE_ORDER = [
-  'kilo-auto/free',
-  'elephant-alpha',
-  'bytedance-seed/dola-seed-2.0-pro:free',
-  'mistral-small-latest',
-  'gemini-2.5-flash-lite',
-  'groq llama-3.3-70b',
-  'gemini-2.5-flash',
-  'openrouter/free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-];
-
 function RELTEntriesTab() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1131,205 +1119,141 @@ function LogLine({ line }) {
 }
 
 function SynthesisTab() {
-  const [pending, setPending] = useState(0);
+  const [status, setStatus] = useState(null);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [dryRun, setDryRun] = useState(true);
+  const [testText, setTestText] = useState(
+    'The Brain is a personal AI orchestration OS that manages projects, workflows, ideas, and all assets through a relational knowledge graph. It uses LLM synthesis to extract structured entities from raw chat transcripts and session logs, creating a searchable knowledge base.'
+  );
   const [useCustomPrompt, setUseCustomPrompt] = useState(false);
   const [customPrompt, setCustomPrompt] = useState('');
-  const [testPrompt, setTestPrompt] = useState(
-    'Summarise this content in one sentence: The Brain is a personal AI orchestration OS that manages projects, workflows, and all assets through a relational knowledge graph.'
-  );
 
-  useEffect(() => {
-    loadPending();
-  }, []);
-
-  const loadPending = async () => {
+  const loadStatus = async () => {
     setLoading(true);
     try {
-      const r = await dataApi.getData('synthesis', { status: 'pending' });
-      setPending(r.pending || 0);
+      const r = await dataApi.getData('synthesis-status');
+      setStatus(r);
     } catch (e) {
-      console.error('[SynthesisTab] load pending error:', e);
+      console.error('[SynthesisTab] load status error:', e);
     }
     setLoading(false);
   };
 
+  useEffect(() => {
+    loadStatus();
+  }, []);
+
   const addLog = (line) => setLogs((prev) => [...prev, line]);
 
-  const runSynthesisTest = async () => {
+  // ── Section 1: Run the live synthesis queue ───────────────────
+  const runQueue = async () => {
     setRunning(true);
     setResult(null);
     setLogs([]);
 
-    addLog(`[${new Date().toISOString()}] Starting synthesis LLM test`);
-    addLog(`[INFO] Prompt: "${testPrompt.substring(0, 80)}..."`);
-    addLog(
-      `[INFO] Cascade order: ${FREE_CASCADE_ORDER.slice(0, 3).join(' → ')} → ...`
-    );
+    const beforePending = status?.pending_synthesis || 0;
+    addLog(`[${new Date().toISOString()}] Triggering synthesis worker...`);
+    addLog(`[INFO] Pending before run: ${beforePending}`);
     addLog('');
 
     try {
-      let data;
-      try {
-        data = await providerDiagnostics.synthesizeTest(testPrompt, {
-          dryRun,
-          customPrompt: useCustomPrompt ? customPrompt : null,
-        });
-      } catch (fetchErr) {
-        addLog(`✗ Request failed: ${fetchErr.message}`);
-        setResult({ success: false, error: fetchErr.message });
-        setRunning(false);
-        return;
+      const r = await dataApi.getData('synthesis', { run: 'true' });
+
+      if (r.async) {
+        addLog('[INFO] Worker fired asynchronously. Polling for completion...');
+        addLog('');
+
+        // Poll synthesis-status every 3s until pending drops
+        let attempts = 0;
+        const maxAttempts = 20; // 60s max wait
+        let currentStatus = status;
+
+        while (attempts < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 3000));
+          attempts++;
+          const s = await dataApi.getData('synthesis-status');
+          currentStatus = s;
+
+          const processed = beforePending - (s.pending_synthesis || 0);
+          addLog(
+            `  [poll ${attempts}] pending: ${s.pending_synthesis}, processed: ${Math.max(0, processed)}`
+          );
+
+          if (s.pending_synthesis === 0 || s.pending_synthesis < beforePending) {
+            break;
+          }
+        }
+
+        addLog('');
+        const processed = Math.max(0, beforePending - (currentStatus.pending_synthesis || 0));
+        if (processed > 0) {
+          addLog(`✓ Done — ${processed} entities processed`);
+          setResult({ success: true, processed });
+        } else if (beforePending === 0) {
+          addLog('ℹ No pending entities to process');
+          setResult({ success: true, processed: 0, note: 'empty queue' });
+        } else {
+          addLog('⚠ Worker may still be running. Check status again.');
+          setResult({ success: false, error: 'Timed out waiting for completion' });
+        }
+
+        setStatus(currentStatus);
+      }
+    } catch (e) {
+      addLog(`✗ Error: ${e.message}`);
+      setResult({ error: e.message });
+    }
+
+    await loadStatus();
+    setRunning(false);
+  };
+
+  // ── Section 2: Dry-run synthesis test ─────────────────────────
+  const runDryRun = async () => {
+    setRunning(true);
+    setResult(null);
+    setLogs([]);
+
+    addLog(`[${new Date().toISOString()}] Starting dry-run synthesis test`);
+    addLog(`[INFO] Test text: ${testText.length} chars`);
+    if (useCustomPrompt) addLog(`[INFO] Using custom prompt (${customPrompt.length} chars)`);
+    addLog('[INFO] Cascade: server-side FREE_CASCADE (50+ models)');
+    addLog('');
+
+    try {
+      const params = { run: 'true', dryRun: 'true', text: testText };
+      if (useCustomPrompt && customPrompt) {
+        params.customPrompt = customPrompt;
       }
 
-      // Display cascade log from server
+      const data = await dataApi.getData('synthesis', params);
+
       if (data.log && Array.isArray(data.log)) {
         data.log.forEach((line) => addLog(line));
       }
 
       addLog('');
       if (data.success) {
-        addLog(`✓ SUCCESS — Provider: ${data.provider} / Model: ${data.model}`);
-        addLog(`  Latency: ${data.latency}ms`);
-        if (data.tokens)
-          addLog(`  Tokens: in=${data.tokens.input} out=${data.tokens.output}`);
+        if (data.parsed) {
+          addLog('✓ Parsed Result:');
+          addLog(`  L1 Summary: ${data.parsed.l1_summary || 'N/A'}`);
+          addLog(`  Entities: ${(data.parsed.rel_entities || []).length}`);
+          addLog(`  Relationships: ${(data.parsed.relationships || []).length}`);
+        }
         addLog('');
-        addLog(`  Response: ${data.response}`); // Full response, no truncation
+        addLog(`  Raw response (${data.response?.length || 0} chars):`);
+        addLog(`  ${data.response}`);
         setResult({
           success: true,
-          provider: data.provider,
-          model: data.model,
-          latency: data.latency,
+          latency: data.totalTime,
           response: data.response,
         });
       } else {
-        addLog(`✗ ALL PROVIDERS FAILED`);
-        addLog(`  Last error: ${data.lastError || 'Unknown'}`);
-        setResult({
-          success: false,
-          error: data.lastError || 'All cascade providers failed',
-        });
+        addLog(`✗ Cascade failed: ${data.error || 'All providers failed'}`);
+        setResult({ success: false, error: data.error });
       }
-    } catch (e) {
-      addLog(`✗ Network error: ${e.message}`);
-      setResult({ success: false, error: e.message });
-    }
-
-    setRunning(false);
-  };
-
-  // Test ALL providers - runs through the full cascade
-  const runAllProviders = async () => {
-    setRunning(true);
-    setResult(null);
-    setLogs([]);
-    addLog(
-      `[${new Date().toISOString()}] Testing FULL cascade (all free → all paid providers)`
-    );
-    addLog(`[INFO] Prompt length: ${testPrompt.length} chars`);
-    addLog('');
-
-    try {
-      // Just call the synthesize endpoint - it will run through all providers
-      const data = await providerDiagnostics.synthesizeTest(testPrompt, {
-        dryRun,
-        customPrompt: useCustomPrompt ? customPrompt : null,
-      });
-
-      // Log all the cascade attempts
-      if (data.log && Array.isArray(data.log)) {
-        data.log.forEach((line) => addLog(line));
-      }
-
-      if (data.success) {
-        addLog('');
-        addLog(
-          `✓ SUCCESS — Final Provider: ${data.provider} / Model: ${data.model}`
-        );
-        addLog(`  Latency: ${data.latency}ms`);
-        if (data.tokens)
-          addLog(`  Tokens: in=${data.tokens.input} out=${data.tokens.output}`);
-        addLog('');
-        addLog(`  Response: ${data.response}`); // FULL output
-        setResult({
-          success: true,
-          provider: data.provider,
-          model: data.model,
-          latency: data.latency,
-          response: data.response,
-        });
-      } else {
-        addLog(`✗ ALL PROVIDERS FAILED`);
-        addLog(`  Last error: ${data.lastError || 'Unknown'}`);
-      }
-    } catch (e) {
-      addLog(`✗ Error: ${e.message}`);
-    }
-    setRunning(false);
-  };
-
-  const runRealSynthesis = async () => {
-    setRunning(true);
-    setResult(null);
-    setLogs([]);
-    addLog(
-      `[${new Date().toISOString()}] Running synthesis on ${pending} pending entities...`
-    );
-    addLog('[INFO] Provider: Server-side cascade (env API keys)');
-    addLog('');
-
-    try {
-      const r = await dataApi.getData('synthesis', { run: 'true' });
-
-      // Show results
-      addLog(`  Processed: ${r.processed || 0}`);
-      addLog(`  Errors: ${r.errors || 0}`);
-      addLog(`  Skipped: ${r.skipped || 0}`);
-
-      // Show processed URIs
-      if (r.processedURIs && r.processedURIs.length > 0) {
-        addLog('');
-        addLog('  Processed entities:');
-        r.processedURIs.forEach((uri) => addLog(`    ✓ ${uri}`));
-      }
-
-      // Show error details
-      if (r.errorDetails && r.errorDetails.length > 0) {
-        addLog('');
-        addLog('  Errors:');
-        r.errorDetails.forEach((e) => addLog(`    ✗ ${e.uri}: ${e.error}`));
-      }
-
-      // Show preview content
-      if (r.preview && r.preview.length > 0) {
-        addLog('');
-        addLog('  Preview:');
-        r.preview.forEach((p) => addLog(`    ▶ ${p}`));
-      }
-
-      // Interpret result
-      if (r.processed > 0) {
-        addLog('');
-        addLog('✓ Synthesis complete - entities processed');
-        setResult({ success: true, processed: r.processed });
-      } else if (r.errors > 0) {
-        addLog('');
-        addLog('⚠ Some entities had errors');
-        setResult({ success: false, errors: r.errors });
-      } else {
-        // Check if entities are now 'llm_synthesis' (completed)
-        addLog('');
-        addLog(
-          'ℹ All done - no pending entities (check status: llm_synthesis)'
-        );
-        setResult({ success: true, processed: 0, note: 'completed' });
-      }
-
-      await loadPending();
     } catch (e) {
       addLog(`✗ Error: ${e.message}`);
       setResult({ error: e.message });
@@ -1339,187 +1263,113 @@ function SynthesisTab() {
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <h3
-          style={{
-            fontSize: 16,
-            fontWeight: 700,
-            color: '#e2e8f0',
-            margin: 0,
-            fontFamily: C.mono,
-          }}
-        >
-          Synthesis Worker
-        </h3>
-        <p
-          style={{
-            fontSize: 10,
-            color: C.muted,
-            marginTop: 4,
-            fontFamily: C.mono,
-          }}
-        >
-          Diagnose and run LLM synthesis for generating L0/L1/L2 summaries on
-          pending REL entities
-        </p>
-      </div>
-
-      {/* Pending count */}
+      {/* ── Status strip ── */}
       <div
         style={{
           background: C.surface,
           border: `1px solid ${C.border}`,
           borderRadius: 8,
-          padding: 16,
+          padding: 14,
           marginBottom: 16,
+          display: 'flex',
+          gap: 24,
+          flexWrap: 'wrap',
+          alignItems: 'center',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 20,
-            flexWrap: 'wrap',
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: 28,
-                fontWeight: 700,
-                color: pending > 0 ? C.amber : C.green,
-                fontFamily: C.mono,
-              }}
-            >
-              {loading ? '...' : pending}
+        {loading ? (
+          <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>Loading...</div>
+        ) : status ? (
+          <>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: (status.pending_synthesis || 0) > 0 ? C.amber : C.green, fontFamily: C.mono }}>
+                {status.pending_synthesis || 0}
+              </div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Pending</div>
             </div>
-            <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
-              Pending Synthesis
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: (status.pending_review || 0) > 0 ? C.blue2 : C.green, fontFamily: C.mono }}>
+                {status.pending_review || 0}
+              </div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Review</div>
             </div>
-          </div>
-          <button
-            onClick={runRealSynthesis}
-            disabled={running || pending === 0}
-            style={{ ...S.btn('primary'), minWidth: 160 }}
-          >
-            {running ? 'Running...' : `Run Real Synthesis (${pending})`}
-          </button>
-          <button
-            onClick={loadPending}
-            disabled={loading}
-            style={{ ...S.btn('ghost'), minWidth: 80 }}
-          >
-            Refresh
-          </button>
-        </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 18, fontWeight: 600, color: C.text, fontFamily: C.mono }}>
+                {status.last_run_ago_minutes != null ? `${status.last_run_ago_minutes}m` : '—'}
+              </div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Last Run</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 18, fontWeight: 600, color: status.cost_near_cap ? C.amber : C.text, fontFamily: C.mono }}>
+                ${(status.today_cost_usd || 0).toFixed(3)}
+              </div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>
+                Cost / ${status.daily_cap_usd || 5} cap
+              </div>
+            </div>
+            <button onClick={loadStatus} disabled={loading} style={{ ...S.btn('ghost'), minWidth: 60, marginLeft: 'auto' }}>
+              ↻
+            </button>
+          </>
+        ) : (
+          <div style={{ fontSize: 10, color: C.red, fontFamily: C.mono }}>Failed to load status</div>
+        )}
       </div>
 
-      {/* LLM Cascade Test */}
-      <div
-        style={{
-          background: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          padding: 16,
-          marginBottom: 16,
-        }}
-      >
+      {/* ── Section 1: Run Synthesis Queue ── */}
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
         <div style={{ marginBottom: 10 }}>
-          <div
-            style={{
-              fontSize: 13,
-              fontWeight: 600,
-              color: '#e2e8f0',
-              fontFamily: C.mono,
-              marginBottom: 4,
-            }}
-          >
-            LLM Cascade Test
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', fontFamily: C.mono, marginBottom: 4 }}>
+            Run Synthesis Queue
           </div>
           <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
-            Tests server-side LLM access using env API keys — free tier cascade
-            → paid fallback. Diagnosing why synthesis might not be using LLM.
+            Triggers the live synthesis pipeline to process all pending Chat entities using the production cascade
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button
+            onClick={runQueue}
+            disabled={running}
+            style={{ ...S.btn('primary'), minWidth: 180 }}
+          >
+            {running ? 'Running...' : `Run Synthesis Queue`}
+          </button>
+          {(status?.pending_synthesis || 0) > 0 && (
+            <span style={{ fontSize: 10, color: C.amber, fontFamily: C.mono }}>
+              {status.pending_synthesis} entities waiting
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── Section 2: Test Synthesis (Dry Run) ── */}
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', fontFamily: C.mono, marginBottom: 4 }}>
+            Test Synthesis (Dry Run)
+          </div>
+          <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
+            Runs the production cascade against custom text — no database writes. Full debug trace.
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-            marginBottom: 10,
-          }}
-        >
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 10 }}>
           <textarea
-            style={{
-              ...S.input,
-              flex: 1,
-              minWidth: 240,
-              minHeight: 120,
-              resize: 'vertical',
-              fontFamily: C.mono,
-              fontSize: 10,
-            }}
-            value={testPrompt}
-            onChange={(e) => setTestPrompt(e.target.value)}
-            placeholder="Test prompt for LLM synthesis..."
+            style={{ ...S.input, flex: 1, minWidth: 240, minHeight: 100, resize: 'vertical', fontFamily: C.mono, fontSize: 10 }}
+            value={testText}
+            onChange={(e) => setTestText(e.target.value)}
+            placeholder="Paste content to test synthesis extraction..."
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <label
-              style={{
-                fontSize: 10,
-                color: C.dim,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={dryRun}
-                onChange={(e) => setDryRun(e.target.checked)}
-                style={{ width: 14, height: 14 }}
-              />
-              Dry Run (no DB write)
-            </label>
-            <button
-              onClick={runSynthesisTest}
-              disabled={running}
-              style={{ ...S.btn('primary'), minWidth: 140 }}
-            >
-              {running ? 'Testing...' : 'Test LLM Cascade'}
-            </button>
-            <button
-              onClick={runAllProviders}
-              disabled={running}
-              style={{ ...S.btn('secondary'), minWidth: 180 }}
-            >
-              {running ? 'Testing...' : 'Test ALL Providers'}
+            <button onClick={runDryRun} disabled={running} style={{ ...S.btn('primary'), minWidth: 160 }}>
+              {running ? 'Running...' : 'Run Dry-Run Test'}
             </button>
           </div>
         </div>
 
         {/* Custom Prompt Editor */}
-        <div
-          style={{
-            marginBottom: 12,
-            border: `1px solid ${C.border}`,
-            borderRadius: 8,
-            padding: 10,
-            background: '#0a0f1a',
-          }}
-        >
-          <label
-            style={{
-              fontSize: 10,
-              color: C.dim,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 8,
-            }}
-          >
+        <div style={{ marginBottom: 6, border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, background: '#0a0f1a' }}>
+          <label style={{ fontSize: 10, color: C.dim, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <input
               type="checkbox"
               checked={useCustomPrompt}
@@ -1531,60 +1381,25 @@ function SynthesisTab() {
             </span>
           </label>
           {useCustomPrompt && (
-            <textarea
-              style={{
-                width: '100%',
-                minHeight: 100,
-                background: '#070b14',
-                border: `1px solid ${C.border}`,
-                borderRadius: 4,
-                padding: 8,
-                color: C.text,
-                fontFamily: C.mono,
-                fontSize: 10,
-                resize: 'vertical',
-              }}
-              value={customPrompt}
-              onChange={(e) => setCustomPrompt(e.target.value)}
-              placeholder="Enter your custom system prompt here..."
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <textarea
+                style={{ width: '100%', minHeight: 120, background: '#070b14', border: `1px solid ${C.border}`, borderRadius: 4, padding: 8, color: C.text, fontFamily: C.mono, fontSize: 10, resize: 'vertical' }}
+                value={customPrompt}
+                onChange={(e) => setCustomPrompt(e.target.value)}
+                placeholder="Enter custom system prompt (replaces the default synthesis prompt)..."
+              />
+              <button onClick={runDryRun} disabled={running} style={{ ...S.btn('secondary'), minWidth: 200, alignSelf: 'flex-end' }}>
+                {running ? 'Running...' : 'Run With Custom Prompt'}
+              </button>
+            </div>
           )}
         </div>
-
-        {/* Cascade order display */}
-        <div style={{ fontSize: 9, color: C.dim, fontFamily: C.mono }}>
-          Cascade: {FREE_CASCADE_ORDER.slice(0, 4).join(' → ')} → ... → paid
-          tier (Kilo) | Chars: {testPrompt.length.toLocaleString()}
-        </div>
-        {dryRun && (
-          <div style={{ fontSize: 9, color: C.green, marginTop: 4 }}>
-            🔬 DRY RUN MODE — results will NOT be written to database
-          </div>
-        )}
       </div>
 
-      {/* Log output */}
+      {/* ── Log output ── */}
       {logs.length > 0 && (
-        <div
-          style={{
-            background: '#070b14',
-            border: `1px solid ${C.border}`,
-            borderRadius: 8,
-            padding: 14,
-            marginBottom: 16,
-            maxHeight: 2000,
-            overflow: 'auto',
-            fontFamily: C.mono,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 9,
-              color: C.muted,
-              marginBottom: 8,
-              letterSpacing: '0.1em',
-            }}
-          >
+        <div style={{ background: '#070b14', border: `1px solid ${C.border}`, borderRadius: 8, padding: 14, marginBottom: 16, maxHeight: 2000, overflow: 'auto', fontFamily: C.mono }}>
+          <div style={{ fontSize: 9, color: C.muted, marginBottom: 8, letterSpacing: '0.1em' }}>
             ── DIAGNOSTIC LOG ──
           </div>
           {logs.map((line, i) => (
@@ -1593,72 +1408,27 @@ function SynthesisTab() {
         </div>
       )}
 
-      {/* Result summary */}
+      {/* ── Result summary ── */}
       {result && !running && (
-        <div
-          style={{
-            background:
-              result.success || result.processed > 0
-                ? `${C.green}12`
-                : result.error
-                  ? `${C.red}12`
-                  : `${C.amber}12`,
-            border: `1px solid ${result.success || result.processed > 0 ? C.green : result.error ? C.red : C.amber}`,
-            borderRadius: 8,
-            padding: 14,
-            fontFamily: C.mono,
-            fontSize: 11,
-          }}
-        >
+        <div style={{ background: result.success ? `${C.green}12` : `${C.red}12`, border: `1px solid ${result.success ? C.green : C.red}`, borderRadius: 8, padding: 14, fontFamily: C.mono, fontSize: 11 }}>
           {result.error ? (
             <span style={{ color: C.red }}>✗ {result.error}</span>
-          ) : result.success ? (
-            <span style={{ color: C.green }}>
-              ✓ LLM working — {result.provider} / {result.model} (
-              {result.latency}ms)
-            </span>
           ) : (
-            <span style={{ color: C.amber }}>
-              Processed: {result.processed || 0}, Skipped: {result.skipped || 0}
+            <span style={{ color: C.green }}>
+              ✓ {result.processed ? `Queue: ${result.processed} entities processed` : `Test complete (${result.latency}ms)`}
             </span>
           )}
         </div>
       )}
 
-      {/* Notes */}
-      <div
-        style={{
-          marginTop: 16,
-          padding: 12,
-          background: `${C.blue2}10`,
-          border: `1px solid ${C.blue2}30`,
-          borderRadius: 6,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 10,
-            color: C.muted,
-            fontFamily: C.mono,
-            lineHeight: 1.8,
-          }}
-        >
-          <div style={{ color: C.blue2, fontWeight: 600, marginBottom: 4 }}>
-            HOW THIS WORKS
-          </div>
-          <div>
-            • <strong style={{ color: '#e2e8f0' }}>LLM Cascade Test</strong> —
-            uses server-side env API keys (diagnostics only, free cascade first)
-          </div>
-          <div>
-            • <strong style={{ color: '#e2e8f0' }}>Run Real Synthesis</strong> —
-            uses your saved AI provider settings from dashboard (same as
-            workflows)
-          </div>
-          <div>
-            • If real synthesis shows 0 processed, use LLM Cascade Test to
-            confirm server-side LLM access works
-          </div>
+      {/* ── Notes ── */}
+      <div style={{ marginTop: 16, padding: 12, background: `${C.blue2}10`, border: `1px solid ${C.blue2}30`, borderRadius: 6 }}>
+        <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono, lineHeight: 1.8 }}>
+          <div style={{ color: C.blue2, fontWeight: 600, marginBottom: 4 }}>HOW THIS WORKS</div>
+          <div>• <strong style={{ color: '#e2e8f0' }}>Run Synthesis Queue</strong> — triggers the live pipeline on pending Chat entities. Async — polls status for completion.</div>
+          <div>• <strong style={{ color: '#e2e8f0' }}>Test Synthesis (Dry Run)</strong> — runs the same production cascade against test text. No DB writes. Full debug trace.</div>
+          <div>• <strong style={{ color: '#e2e8f0' }}>Custom Prompt</strong> — overrides the default synthesis prompt for experimental testing.</div>
+          <div>• Cascade uses the unified FREE_CASCADE (50+ models across 6 providers) from <code style={{ color: C.green }}>llmCaller.js</code>. Same code path as production.</div>
         </div>
       </div>
     </div>

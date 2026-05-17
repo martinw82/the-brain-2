@@ -18,3 +18,6 @@ node_modules/
 
 # Ctxo local cache (never committed)
 .ctxo/.cache/
+
+# Generated logs
+logs/
