@@ -108,7 +108,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   let res;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 60000);
     res = await fetch(requestUrl, {
       method: 'POST',
       headers: config.headers(apiKey),
