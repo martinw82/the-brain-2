@@ -7,14 +7,14 @@ import { logSynthesisAttempt } from '../utils/synthesisLogger.js';
 // If a provider is rate-limited, we fail fast (15s) and catch a working one
 // in the same round rather than exhausting that provider's entire queue.
 const FREE_CASCADE = [
-  // ── Round 1: known-working models (fast path) ──
-  { provider: 'kilocode',   model: 'kilo-auto/free' },
-  { provider: 'kilocode',   model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-flash' },
-  { provider: 'google',     model: 'gemini-2.5-flash-lite' },
-  { provider: 'groq',       model: 'qwen/qwen3-32b' },
+  // ── Round 1: fastest/free from each provider (Mistral first — most reliable) ──
   { provider: 'mistral',    model: 'mistral-small-latest' },
+  { provider: 'kilocode',   model: 'kilo-auto/free' },
+  { provider: 'groq',       model: 'qwen/qwen3-32b' },
+  { provider: 'kilocode',   model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'google',     model: 'gemini-2.5-flash-lite' },
   { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
+  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-flash' },
 
   // ── Round 2 ──
   { provider: 'mistral',    model: 'open-mixtral-8x7b' },
@@ -230,12 +230,18 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
 
 /**
  * Fall back to the hardcoded FREE_CASCADE of 50+ free models across 6 providers.
+ * Hard timeout: 90s total for the cascade (aborts early if all models fail fast).
  */
 async function callCascade(prompt, chatUri, chunkIndex) {
   const messages = [{ role: 'user', content: prompt }];
   const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
+  const cascadeStart = Date.now();
 
   for (const entry of FREE_CASCADE) {
+    if (Date.now() - cascadeStart > 90000) {
+      console.log(`[LLMCaller] Cascade timeout (90s) reached for ${chatUri} chunk ${chunkIndex}`);
+      break;
+    }
     const result = await callProvider(entry, messages, settings, chatUri, chunkIndex);
     if (result) return result;
   }

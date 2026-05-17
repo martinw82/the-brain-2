@@ -482,6 +482,8 @@ export async function runSynthesisWorker(db, options = {}) {
 
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
+        const chunkStart = Date.now();
+
         let prompt;
         try {
           prompt = await fs.readFile(
@@ -513,6 +515,12 @@ export async function runSynthesisWorker(db, options = {}) {
             err.message
           );
           throw err;
+        }
+
+        // Hard per-chunk timeout: if chunk took >120s, skip remaining chunks
+        if (Date.now() - chunkStart > 120000) {
+          console.warn(`[Synthesis] Chunk ${i} exceeded 120s timeout, skipping remaining chunks`);
+          break;
         }
 
         let parsed;
