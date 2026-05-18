@@ -540,6 +540,18 @@ INSERT IGNORE INTO entity_schema_hints (type, domain, expected_metadata, descrip
   ('Revenue_Event', 'subscription', '["amount_gbp","client_id","service","billing_cycle"]', 'Recurring revenue');
 
 -- ── SYNTHESIS & QUALITY ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS synthesis_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  chat_uri VARCHAR(255) NOT NULL,
+  phase VARCHAR(50) NOT NULL,
+  message TEXT,
+  duration_ms INT DEFAULT NULL,
+  metadata JSON DEFAULT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_synthesis_logs_chat (chat_uri),
+  INDEX idx_synthesis_logs_phase (phase)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS synthesis_chunks (
   id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
   chat_uri VARCHAR(255) NOT NULL,

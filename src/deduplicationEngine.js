@@ -205,15 +205,18 @@ export default class DeduplicationEngine {
     // Update metadata with new digest and merged_from info (already in merged.metadata)
     const metadataJson = JSON.stringify(merged.metadata);
 
+    // Fix: mysql2 requires null not undefined for bind params
+    const bind = (v) => (v === undefined ? null : v);
+
     await db.execute(
       `UPDATE rel_entities 
         SET l0_raw = ?, l1_summary = ?, l2_insight = ?, confidence = ?, metadata = ?, updated_at = NOW()
         WHERE uri = ?`,
       [
-        merged.l0_raw,
-        merged.l1_summary,
-        merged.l2_insight,
-        merged.confidence,
+        bind(merged.l0_raw),
+        bind(merged.l1_summary),
+        bind(merged.l2_insight),
+        bind(merged.confidence),
         metadataJson,
         merged.uri,
       ]

@@ -962,6 +962,69 @@ export default async function handleEntities(
 
   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
     if (resource === 'entity' || resource === 'rel-entities') {
+     if (req.method === 'POST') {
+       // CREATE new REL entity
+       const {
+         uri, name, type, domain, status, status_detail,
+         l0_raw, l1_summary, l2_insight, confidence,
+         content, metadata, tags
+       } = req.body || {};
+
+       if (!name && !uri) return err(res, 'name or uri required');
+
+       const entUri = uri || `brain://${type || 'Note'}/${crypto.randomUUID()}`;
+       const entType = type || 'Note';
+       const entDomain = domain || 'general';
+       const entStatus = status || 'active';
+       const entStatusDetail = status_detail || 'l0_complete';
+       const entConfidence = confidence !== undefined ? confidence : 0.85;
+
+       // Ensure metadata is valid JSON
+       let metaJson = null;
+       if (metadata) {
+         try {
+           metaJson = typeof metadata === 'string' ? metadata : JSON.stringify(metadata);
+         } catch (e) {
+           metaJson = JSON.stringify({});
+         }
+       }
+
+       await db.execute(
+         `INSERT INTO rel_entities
+           (uri, name, type, domain, status, status_detail, l0_raw, l1_summary, l2_insight, confidence, user_id, content, metadata)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON DUPLICATE KEY UPDATE
+            name = VALUES(name), type = VALUES(type), domain = VALUES(domain),
+            status = VALUES(status), status_detail = VALUES(status_detail),
+            l0_raw = VALUES(l0_raw), l1_summary = VALUES(l1_summary),
+            l2_insight = VALUES(l2_insight), confidence = VALUES(confidence),
+            content = VALUES(content), metadata = VALUES(metadata),
+            updated_at = NOW()`,
+         [
+           entUri, name || entUri, entType, entDomain,
+           entStatus, entStatusDetail,
+           l0_raw || null, l1_summary || null, l2_insight || null,
+           entConfidence, userId,
+           content || null, metaJson,
+         ]
+       );
+
+       // Attach tags if provided
+       if (tags && Array.isArray(tags) && tags.length > 0) {
+         const placeholders = tags.map(() => '(?, ?)').join(', ');
+         const flat = [];
+         for (const tag of tags) {
+           flat.push(entUri, tag);
+         }
+         await db.execute(
+           `INSERT IGNORE INTO rel_entity_tags (uri, tag) VALUES ${placeholders}`,
+           flat
+         );
+       }
+
+       return ok(res, { success: true, uri: entUri, name, type: entType }, 201);
+     }
+
      if (req.method === 'GET') {
        const { status, type, tag, q, limit = 50, uri } = req.query;
        // Single entity by URI

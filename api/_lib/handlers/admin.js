@@ -482,6 +482,84 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             UNIQUE KEY unique_run (run_id)
           )`,
         },
+        // ── SYNTHESIS TABLES (for synthesisWorker.js pipeline) ─────
+        {
+          name: 'synthesis_logs',
+          sql: `CREATE TABLE IF NOT EXISTS synthesis_logs (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            chat_uri VARCHAR(255) NOT NULL,
+            phase VARCHAR(50) NOT NULL,
+            message TEXT,
+            duration_ms INT DEFAULT NULL,
+            metadata JSON DEFAULT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_synthesis_logs_chat (chat_uri),
+            INDEX idx_synthesis_logs_phase (phase)
+          )`,
+        },
+        {
+          name: 'synthesis_chunks',
+          sql: `CREATE TABLE IF NOT EXISTS synthesis_chunks (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            chat_uri VARCHAR(255) NOT NULL,
+            chunk_index INT NOT NULL,
+            content TEXT NOT NULL,
+            char_start INT NOT NULL,
+            char_end INT NOT NULL,
+            line_start INT NOT NULL,
+            line_end INT NOT NULL,
+            digest VARCHAR(64) NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_chat_index (chat_uri, chunk_index)
+          )`,
+        },
+        {
+          name: 'entity_contradictions',
+          sql: `CREATE TABLE IF NOT EXISTS entity_contradictions (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            entity_a_uri VARCHAR(255) NOT NULL,
+            entity_b_uri VARCHAR(255) NOT NULL,
+            contradiction_type ENUM('direct','partial','assumption','temporal','perspective') DEFAULT NULL,
+            severity ENUM('high','medium','low') DEFAULT 'medium',
+            description TEXT DEFAULT NULL,
+            resolution_status ENUM('pending','resolved','dismissed') DEFAULT 'pending',
+            resolution_strategy VARCHAR(50) DEFAULT NULL,
+            resolution_notes TEXT DEFAULT NULL,
+            resolved_at DATETIME DEFAULT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )`,
+        },
+        {
+          name: 'deduplication_log',
+          sql: `CREATE TABLE IF NOT EXISTS deduplication_log (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            original_entity_uri VARCHAR(255) NOT NULL,
+            merged_into_uri VARCHAR(255) DEFAULT NULL,
+            merge_level ENUM('exact','semantic','fuzzy','cross_document') NOT NULL,
+            similarity_score DECIMAL(3,2) DEFAULT NULL,
+            action ENUM('merged','kept_both','replaced','dismissed') NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )`,
+        },
+        {
+          name: 'synthesis_audit',
+          sql: `CREATE TABLE IF NOT EXISTS synthesis_audit (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            chat_uri VARCHAR(255) NOT NULL,
+            run_id VARCHAR(36) NOT NULL,
+            chunks_processed INT DEFAULT 0,
+            entities_extracted INT DEFAULT 0,
+            entities_merged INT DEFAULT 0,
+            contradictions_detected INT DEFAULT 0,
+            auto_approved INT DEFAULT 0,
+            review_required INT DEFAULT 0,
+            run_duration_ms INT DEFAULT NULL,
+            error_message TEXT DEFAULT NULL,
+            estimated_cost_usd DECIMAL(10,6) DEFAULT 0.000000,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_synthesis_audit_chat (chat_uri)
+          )`,
+        },
       ];
 
       // Create tables
