@@ -1286,8 +1286,8 @@ export default async function handleWorkflows(
     if (!instanceRows.length) return err(res, 'Instance not found', 404);
     const instance = instanceRows[0];
 
-    const stepOutputs = instance.step_outputs
-      ? JSON.parse(instance.step_outputs)
+    const stepOutputs = instance.step_results
+      ? JSON.parse(instance.step_results)
       : {};
     const outputUris = [];
     for (const [, result] of Object.entries(stepOutputs)) {

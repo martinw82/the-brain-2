@@ -981,4 +981,32 @@ CREATE TABLE IF NOT EXISTS user_integrations (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- ── WORKFLOW INSTANCES MIGRATIONS ─────────────────────────────────────
+-- Add missing columns for orphan detection, pause/resume, and worker routing
+ALTER TABLE workflow_instances
+  ADD COLUMN last_activity_at DATETIME DEFAULT NULL AFTER updated_at,
+  ADD COLUMN pause_type VARCHAR(50) DEFAULT NULL AFTER last_activity_at,
+  ADD COLUMN pause_reason TEXT DEFAULT NULL AFTER pause_type,
+  ADD INDEX idx_workflow_instances_activity (last_activity_at);
+
+-- ── WORKFLOW DEAD LETTER QUEUE ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS workflow_dead_letter (
+  id              VARCHAR(36)   PRIMARY KEY DEFAULT (UUID()),
+  workflow_instance_id VARCHAR(36) NOT NULL,
+  step_id         VARCHAR(64)   DEFAULT NULL,
+  error_message   TEXT          DEFAULT NULL,
+  error_stack     TEXT          DEFAULT NULL,
+  step_input      JSON          DEFAULT NULL,
+  step_output     JSON          DEFAULT NULL,
+  worker_token    VARCHAR(512)  DEFAULT NULL,
+  status          ENUM('pending_review', 'retrying', 'resolved', 'archived') DEFAULT 'pending_review',
+  retry_count     INT           DEFAULT 0,
+  created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_dl_workflow (workflow_instance_id),
+  INDEX idx_dl_status (status),
+  INDEX idx_dl_created (created_at),
+  FOREIGN KEY (workflow_instance_id) REFERENCES workflow_instances(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 SET foreign_key_checks = 1;

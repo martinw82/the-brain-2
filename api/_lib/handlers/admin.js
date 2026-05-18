@@ -530,6 +530,27 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
           )`,
         },
         {
+          name: 'workflow_dead_letter',
+          sql: `CREATE TABLE IF NOT EXISTS workflow_dead_letter (
+            id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
+            workflow_instance_id VARCHAR(36) NOT NULL,
+            step_id VARCHAR(64) DEFAULT NULL,
+            error_message TEXT DEFAULT NULL,
+            error_stack TEXT DEFAULT NULL,
+            step_input JSON DEFAULT NULL,
+            step_output JSON DEFAULT NULL,
+            worker_token VARCHAR(512) DEFAULT NULL,
+            status ENUM('pending_review', 'retrying', 'resolved', 'archived') DEFAULT 'pending_review',
+            retry_count INT DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_dl_workflow (workflow_instance_id),
+            INDEX idx_dl_status (status),
+            INDEX idx_dl_created (created_at),
+            FOREIGN KEY (workflow_instance_id) REFERENCES workflow_instances(id) ON DELETE CASCADE
+          )`,
+        },
+        {
           name: 'deduplication_log',
           sql: `CREATE TABLE IF NOT EXISTS deduplication_log (
             id VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
@@ -607,6 +628,21 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
           table: 'workflow_instances',
           column: 'updated_at',
           sql: 'ALTER TABLE workflow_instances ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        },
+        {
+          table: 'workflow_instances',
+          column: 'last_activity_at',
+          sql: 'ALTER TABLE workflow_instances ADD COLUMN last_activity_at DATETIME DEFAULT NULL AFTER updated_at',
+        },
+        {
+          table: 'workflow_instances',
+          column: 'pause_type',
+          sql: 'ALTER TABLE workflow_instances ADD COLUMN pause_type VARCHAR(50) DEFAULT NULL AFTER last_activity_at',
+        },
+        {
+          table: 'workflow_instances',
+          column: 'pause_reason',
+          sql: 'ALTER TABLE workflow_instances ADD COLUMN pause_reason TEXT DEFAULT NULL AFTER pause_type',
         },
       ];
 

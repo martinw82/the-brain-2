@@ -2,6 +2,7 @@
 // Handles: registration, SSE stream, polling, job results
 // Single endpoint to conserve Vercel function slots
 
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { getCorsHeaders } from './_lib/cors.js';
