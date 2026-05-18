@@ -339,7 +339,9 @@ export default async function handleTasks(
 
         // Sync metadata fields (priority, due_date, project_id, assignee info)
         if (relRow[0].length > 0) {
-          const metadata = JSON.parse(relRow[0][0].metadata || '{}');
+          // Fix: TiDB returns JSON columns as already-parsed objects. Handle both string and object.
+          const rawMeta = relRow[0][0].metadata;
+          const metadata = (rawMeta && typeof rawMeta === 'object') ? rawMeta : JSON.parse(rawMeta || '{}');
           let changed = false;
           if (updates.priority !== undefined) {
             metadata.priority = updates.priority;
