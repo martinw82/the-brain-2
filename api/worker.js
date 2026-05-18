@@ -272,6 +272,13 @@ async function handleRegister(req, res) {
     metadata = {},
   } = req.body || {};
 
+  // Normalize capabilities: if array like ["web.scrape"], convert to {"web.scrape": true}
+  if (Array.isArray(capabilities)) {
+    const obj = {};
+    for (const cap of capabilities) obj[cap] = true;
+    capabilities = obj;
+  }
+
   if (!worker_id) {
     return res.status(400).json({ error: 'worker_id is required' });
   }
