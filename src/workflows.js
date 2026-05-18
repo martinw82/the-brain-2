@@ -43,6 +43,38 @@ function resolveOutputPaths(expectedOutputs, workflowInputs, instanceId) {
 }
 
 /**
+ * Resolve template variables ({variable}) in a payload object
+ * using workflow inputs. Recursively walks strings in the payload.
+ */
+function resolvePayloadVariables(payload, workflowInputs, instanceId) {
+  if (!payload || typeof payload !== 'object') return payload;
+
+  const date = new Date().toISOString().split('T')[0];
+  const runId = instanceId ? instanceId.slice(0, 8) : '';
+
+  const resolve = (val) => {
+    if (typeof val === 'string') {
+      return val
+        .replace(/\{business_type\}/g, workflowInputs?.business_type || '')
+        .replace(/\{location\}/g, workflowInputs?.location || '')
+        .replace(/\{topic\}/g, (workflowInputs?.topic || 'untitled').replace(/\s+/g, '-').toLowerCase())
+        .replace(/\{date\}/g, date)
+        .replace(/\{run_id\}/g, runId)
+        .replace(/\{workflow_id\}/g, instanceId || '');
+    }
+    if (Array.isArray(val)) return val.map(resolve);
+    if (val && typeof val === 'object') {
+      const result = {};
+      for (const [k, v] of Object.entries(val)) result[k] = resolve(v);
+      return result;
+    }
+    return val;
+  };
+
+  return resolve(payload);
+}
+
+/**
  * Queue a job for worker execution (local resources like Remotion)
  * @param {object} instance - Workflow instance
  * @param {object} step - Step definition
@@ -72,6 +104,15 @@ async function queueWorkerJob(instance, step, stepIndex) {
       // Generic shell execution
       payload = step.payload || {};
     }
+
+    // Resolve template variables ({business_type}, {location}, etc.)
+    // from workflow inputs so the worker receives concrete values
+    const workflowInputs = instance.inputs || {};
+    payload = resolvePayloadVariables(payload, workflowInputs, instance.id);
+
+    // Always pass workflow context so the worker can query Brain for details
+    payload.workflow_instance_id = instance.id;
+    payload.project_id = instance.project_id;
 
     // Queue the job
     const result = await workflowJob.queue({
@@ -845,6 +886,7 @@ export async function seedSystemWorkflows() {
     '/agents/workflows/b2b-outreach-system.json',
     '/agents/workflows/competition-batch-submit.json',
     '/agents/workflows/inbound-management.json',
+    '/agents/workflows/scraping-pipeline.json',
     '/agents/workflows/quick-video.json',
   ];
 

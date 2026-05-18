@@ -1,0 +1,90 @@
+{
+  "id": "scraping-pipeline",
+  "name": "Scrape Local Business Leads",
+  "description": "Scrape Thomson Local for business leads, filter for no-website targets, and export daily call queue. Designed for worker dispatch (Box A) with Brain-side post-processing.",
+  "icon": "🔍",
+  "inputs": [
+    {
+      "key": "business_type",
+      "label": "Business Type (e.g. plumbers, electricians, builders)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "location",
+      "label": "Location (town/city, e.g. Birmingham, Coventry)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "max_results",
+      "label": "Max results per source",
+      "type": "number",
+      "required": false
+    }
+  ],
+  "steps": [
+    {
+      "id": "research_prospects",
+      "label": "Scrape Thomson Local",
+      "capability": "web.scrape",
+      "execution_location": "worker",
+      "auto_assign": true,
+      "sop": "Scrape Thomson Local for {business_type} in {location}. Extract: business name, phone, address, website. Deduplicate against existing leads in REL graph. Post each unique lead to Brain as rel_entity with type='lead'. Return list of created URIs.",
+      "payload": {
+        "action": "scrape",
+        "sources": ["thomson"],
+        "business_type": "{business_type}",
+        "location": "{location}",
+        "max_per_source": 30,
+        "check_websites": false,
+        "post_to_brain": true
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "id": "score_and_filter",
+      "label": "Filter & Score Leads",
+      "capability": "data.extract",
+      "execution_location": "brain",
+      "auto_assign": true,
+      "sop": "Query REL entities from this workflow instance to find scraped leads. For each lead: check if website exists, check social media presence, check Google Business Profile. Score conversion likelihood 1-5. Flag leads with NO website as priority. Store scores and flags in lead metadata via REL entity update. Output a sorted list of lead URIs grouped by priority.",
+      "depends_on": ["research_prospects"],
+      "rel_context_template": "MATCH (l:lead)-[:part_of]->(w:workflow {id: '{workflow_id}'}) RETURN l ORDER BY l.created_at"
+    },
+    {
+      "id": "export_daily_queue",
+      "label": "Build Call Queue",
+      "capability": "data.format",
+      "execution_location": "brain",
+      "auto_assign": true,
+      "sop": "From scored leads, select ~20 highest-priority uncalled leads for today's call queue. Group by area for efficient calling. Format as markdown call list with: business name, phone, address, priority score, pitch angle (e.g. 'No website — offer £500 site build'). Store as file in project and return output URI.",
+      "depends_on": ["score_and_filter"]
+    },
+    {
+      "id": "review_and_approve",
+      "label": "Review & Approve Call List",
+      "trust_gate": true,
+      "auto_assign": false,
+      "approval_required": true,
+      "sop": "Review the generated call list. Approve to start calling, or request revisions to the filter criteria.",
+      "depends_on": ["export_daily_queue"]
+    }
+  ],
+  "edges": [
+    {
+      "from_step_index": 0,
+      "to_step_index": 1
+    },
+    {
+      "from_step_index": 1,
+      "to_step_index": 2
+    },
+    {
+      "from_step_index": 2,
+      "to_step_index": 3
+    }
+  ],
+  "triggers": ["manual"],
+  "is_system": true
+}
