@@ -5,6 +5,7 @@
  * and reports results back.
  */
 
+import os from 'os';
 import EventEmitter from 'events';
 import chalk from 'chalk';
 import { SSEConnector } from './connector/SSEConnector.js';
@@ -28,6 +29,7 @@ export class SpineWorker extends EventEmitter {
     this.executors = {
       'video.render': new RemotionExecutor(this),
       'shell.execute': new ShellExecutor(this),
+      'web.scrape': new ShellExecutor(this),
     };
   }
 
@@ -110,7 +112,7 @@ export class SpineWorker extends EventEmitter {
         worker_id: this.config.worker_id,
         capabilities: this.capabilities,
         platform: `${process.platform}/${process.arch}`,
-        hostname: require('os').hostname(),
+        hostname: os.hostname(),
         supported_protocols: ['sse', 'polling']
       })
     });

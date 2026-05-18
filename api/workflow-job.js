@@ -1,6 +1,7 @@
 // api/workflow-job.js — Queue workflow steps for worker execution
 // Handles steps that require local resources (Remotion, heavy compute)
 
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { getCorsHeaders } from './_lib/cors.js';
@@ -45,14 +46,10 @@ async function queueJob(
 
   await db.execute(
     `INSERT INTO job_queue
-     (id, job_id, workflow_id, task_id, project_id, user_id, job_type, status, priority, payload, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, NOW())`,
+     (job_id, user_id, job_type, status, priority, payload, created_at)
+     VALUES (?, ?, ?, 'pending', ?, ?, NOW())`,
     [
       jobId,
-      jobId,
-      workflow_id,
-      task_id,
-      project_id,
       user_id,
       job_type,
       priority,
@@ -163,7 +160,7 @@ async function checkWorkerAvailability(db, user_id, capability) {
  */
 async function getJobStatus(db, job_id, user_id) {
   const [jobs] = await db.execute(
-    `SELECT * FROM job_queue WHERE id = ? AND user_id = ?`,
+    `SELECT * FROM job_queue WHERE job_id = ? AND user_id = ?`,
     [job_id, user_id]
   );
 

@@ -545,6 +545,22 @@ async function handlePoll(req, res) {
       `[Worker Poll] Starting poll for ${worker_id}, user ${user_id}`
     );
 
+    // ── Stale job cleanup ───────────────────────────────────────────
+    // Release jobs assigned >10 minutes ago (worker probably crashed)
+    console.log('[Worker Poll] Cleaning stale assigned jobs...');
+    const [staleResult] = await db.execute(
+      `UPDATE job_queue 
+       SET status = 'pending', assigned_to = NULL, updated_at = NOW()
+       WHERE user_id = ?
+         AND status = 'assigned'
+         AND updated_at < NOW() - INTERVAL 10 MINUTE`,
+      [user_id]
+    );
+    if (staleResult.affectedRows > 0) {
+      console.log(`[Worker Poll] Released ${staleResult.affectedRows} stale job(s)`);
+    }
+    // ────────────────────────────────────────────────────────────────
+
     // Update last_seen
     console.log('[Worker Poll] Updating last_seen...');
     await db.execute(

@@ -53,6 +53,50 @@
 5. `scripts/local-server.js` registers SIGTERM/SIGINT handlers that **ignore** the signal to stay alive. Regular `kill <PID>` won't stop it. Use `kill -9 <PID>` (SIGKILL) to force restart when needed.
 6. Ensure `.env` has the correct TiDB Cloud credentials before starting the server. If the server was connected to a stale database, it will serve stale data silently — the health check at `/api/health` will still return `ok`.
 
+## Diagnostics & Synthesis Verification
+
+**Rule: Do NOT duplicate cascade lists.** The canonical `FREE_CASCADE` and `callCascade` live in `src/lib/llmCaller.js`. All diagnostics/synthesis code must import from there — no inline model lists.
+
+### Diagnostics Tab (`/diagnostics`)
+UI at `src/components/ProviderDiagnostics.jsx` — two main sections relevant to synthesis:
+
+**1. Synthesis Status Strip**
+- Reads `synthesis-status` endpoint (at `GET /api/data?resource=synthesis-status`)
+- Shows: `pending_synthesis`, `pending_review`, `last_run_ago_minutes`, `today_cost_usd`, `daily_cap_usd`
+- "Run Synthesis Queue" button fires `POST /api/data?resource=synthesis&action=run&run=true` (async)
+- Polls `synthesis-status` every 5s while queue is active
+
+**2. Test Synthesis (Dry Run)**
+- Text area for input text + optional "Custom Prompt" toggle
+- Fires `GET /api/data?resource=synthesis&action=run&run=true&dryRun=true&text=...&customPrompt=...` (synchronous)
+- Hits `runSynthesis.js` handler which calls `callCascade` from `llmCaller.js` directly — no DB writes
+- Returns full debug log + result inline
+
+### Key Endpoints
+
+| Endpoint | File | Purpose |
+|----------|------|---------|
+| `POST /api/data?resource=synthesis&action=run&run=true` | `api/_lib/handlers/runSynthesis.js` | Normal: fires synthesis worker (async/no response) |
+| `GET /api/data?resource=synthesis&action=run&run=true&dryRun=true&text=...` | same | Dry-run: synchronous, returns result + debug log |
+| `GET /api/data?resource=synthesis-status` | `api/_lib/handlers/synthesisStatus.js` | Queue health (pending, cost, last run) |
+
+### Cascade Architecture
+```
+callLLM(text, model)
+  ↓
+callCascade(text)
+  ↓ user has AI settings? → callUserGateway(model, text) → return
+  ↓ no user settings
+FREE_CASCADE (50+ free models, round-robin) → callProvider(model, text) per model (60s timeout)
+  ↓ all free models fail?
+PAID_CASCADE (paid models, round-robin) → callProvider(model, text) (60s timeout)
+```
+
+- `callProvider` (in `src/lib/llmCaller.js`) is the actual HTTP fetch + timeout logic
+- `callCascade` orchestrates the entire fallback chain
+- NEVER write duplicate fetch/cascade code. Always import from `llmCaller.js`.
+- `api/provider-diagnostics.js` imports `callProvider` + `FREE_CASCADE` from `llmCaller.js` — always keep it that way
+
 ## Session protocol
 
 **Start**: Read AGENTS.md + brain-status.md + REFACTOR_TASKS.md → `npm run test` baseline → ask Martin mode (Builder/Test User) + broken things.

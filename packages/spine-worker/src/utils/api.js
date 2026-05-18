@@ -5,6 +5,7 @@
  */
 
 import fs from 'fs-extra';
+import os from 'os';
 
 export class SpineAPI {
   constructor(config) {
@@ -54,7 +55,7 @@ export class SpineAPI {
         worker_id: workerId,
         capabilities,
         platform: `${process.platform}/${process.arch}`,
-        hostname: require('os').hostname(),
+        hostname: os.hostname(),
         supported_protocols: ['sse', 'polling'],
       }),
     });

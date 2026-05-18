@@ -426,13 +426,15 @@ export default async function handleAdmin(req, res, { db, userId, ok, err }) {
             status ENUM('pending','assigned','running','completed','failed','cancelled') DEFAULT 'pending',
             priority INT DEFAULT 0,
             worker_id VARCHAR(64),
+            assigned_to VARCHAR(64),
             result JSON,
             error_message TEXT,
             progress_percent INT DEFAULT 0,
             progress_message VARCHAR(500),
             started_at TIMESTAMP NULL,
             completed_at TIMESTAMP NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
           )`,
         },
         {
