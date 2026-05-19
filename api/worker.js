@@ -291,7 +291,7 @@ async function handleRegister(req, res) {
       [worker_id, user.userId]
     );
 
-    const connectionId = existing[0]?.id || crypto.randomUUID();
+    let connectionId = existing[0]?.id || crypto.randomUUID();
     const now = new Date();
 
     if (existing.length > 0) {
@@ -319,16 +319,16 @@ async function handleRegister(req, res) {
         ]
       );
     } else {
-      // Create new
-      await db.execute(
+      // Create new — id is AUTO_INCREMENT, let DB handle it
+      const [insertResult] = await db.execute(
         `INSERT INTO worker_connections
-         (id, worker_id, user_id, connection_type, status, capabilities,
+         (worker_id, user_id, name, connection_type, status, capabilities,
           worker_type, platform, supported_protocols, metadata, connected_at, last_seen)
          VALUES (?, ?, ?, 'sse', 'online', ?, ?, ?, ?, ?, ?, ?)`,
         [
-          connectionId,
           worker_id,
           user.userId,
+          worker_id,
           JSON.stringify(capabilities),
           worker_type,
           platform,
@@ -338,6 +338,8 @@ async function handleRegister(req, res) {
           now,
         ]
       );
+      // Use the auto-generated id for response consistency
+      connectionId = insertResult.insertId;
     }
 
     // Generate token
@@ -717,7 +719,7 @@ async function handleResult(req, res) {
     }
 
     // ── Process output files ──
-    const resultData = typeof result === 'object' ? result : {};
+    const resultData = result && typeof result === 'object' ? result : {};
     const outputFiles = resultData.files || [];
     const registeredUris = [];
 
