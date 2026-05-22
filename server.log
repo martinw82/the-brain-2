@@ -1,0 +1,13 @@
+[AgentExecute] Available API keys: mistral, openrouter, kilocode, google, groq
+=== SERVER STARTUP 2026-05-18T22:04:08.714Z ===
+Server listen error: Error: listen EADDRINUSE: address already in use 0.0.0.0:3100
+    at Server.setupListenHandle [as _listen2] (node:net:1811:16)
+    at listenInCluster (node:net:1859:12)
+    at doListen (node:net:2008:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3100
+}

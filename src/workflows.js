@@ -57,7 +57,12 @@ function resolvePayloadVariables(payload, workflowInputs, instanceId) {
       return val
         .replace(/\{business_type\}/g, workflowInputs?.business_type || '')
         .replace(/\{location\}/g, workflowInputs?.location || '')
-        .replace(/\{topic\}/g, (workflowInputs?.topic || 'untitled').replace(/\s+/g, '-').toLowerCase())
+        .replace(
+          /\{topic\}/g,
+          (workflowInputs?.topic || 'untitled')
+            .replace(/\s+/g, '-')
+            .toLowerCase()
+        )
         .replace(/\{date\}/g, date)
         .replace(/\{run_id\}/g, runId)
         .replace(/\{workflow_id\}/g, instanceId || '');

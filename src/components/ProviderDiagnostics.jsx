@@ -1181,13 +1181,19 @@ function SynthesisTab() {
             `  [poll ${attempts}] pending: ${s.pending_synthesis}, processed: ${Math.max(0, processed)}`
           );
 
-          if (s.pending_synthesis === 0 || s.pending_synthesis < beforePending) {
+          if (
+            s.pending_synthesis === 0 ||
+            s.pending_synthesis < beforePending
+          ) {
             break;
           }
         }
 
         addLog('');
-        const processed = Math.max(0, beforePending - (currentStatus.pending_synthesis || 0));
+        const processed = Math.max(
+          0,
+          beforePending - (currentStatus.pending_synthesis || 0)
+        );
         if (processed > 0) {
           addLog(`✓ Done — ${processed} entities processed`);
           setResult({ success: true, processed });
@@ -1196,7 +1202,10 @@ function SynthesisTab() {
           setResult({ success: true, processed: 0, note: 'empty queue' });
         } else {
           addLog('⚠ Worker may still be running. Check status again.');
-          setResult({ success: false, error: 'Timed out waiting for completion' });
+          setResult({
+            success: false,
+            error: 'Timed out waiting for completion',
+          });
         }
 
         setStatus(currentStatus);
@@ -1218,7 +1227,8 @@ function SynthesisTab() {
 
     addLog(`[${new Date().toISOString()}] Starting dry-run synthesis test`);
     addLog(`[INFO] Test text: ${testText.length} chars`);
-    if (useCustomPrompt) addLog(`[INFO] Using custom prompt (${customPrompt.length} chars)`);
+    if (useCustomPrompt)
+      addLog(`[INFO] Using custom prompt (${customPrompt.length} chars)`);
     addLog('[INFO] Cascade: server-side FREE_CASCADE (50+ models)');
     addLog('');
 
@@ -1240,7 +1250,9 @@ function SynthesisTab() {
           addLog('✓ Parsed Result:');
           addLog(`  L1 Summary: ${data.parsed.l1_summary || 'N/A'}`);
           addLog(`  Entities: ${(data.parsed.rel_entities || []).length}`);
-          addLog(`  Relationships: ${(data.parsed.relationships || []).length}`);
+          addLog(
+            `  Relationships: ${(data.parsed.relationships || []).length}`
+          );
         }
         addLog('');
         addLog(`  Raw response (${data.response?.length || 0} chars):`);
@@ -1278,52 +1290,114 @@ function SynthesisTab() {
         }}
       >
         {loading ? (
-          <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>Loading...</div>
+          <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
+            Loading...
+          </div>
         ) : status ? (
           <>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: (status.pending_synthesis || 0) > 0 ? C.amber : C.green, fontFamily: C.mono }}>
+              <div
+                style={{
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color:
+                    (status.pending_synthesis || 0) > 0 ? C.amber : C.green,
+                  fontFamily: C.mono,
+                }}
+              >
                 {status.pending_synthesis || 0}
               </div>
-              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Pending</div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>
+                Pending
+              </div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 24, fontWeight: 700, color: (status.pending_review || 0) > 0 ? C.blue2 : C.green, fontFamily: C.mono }}>
+              <div
+                style={{
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: (status.pending_review || 0) > 0 ? C.blue2 : C.green,
+                  fontFamily: C.mono,
+                }}
+              >
                 {status.pending_review || 0}
               </div>
-              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Review</div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 18, fontWeight: 600, color: C.text, fontFamily: C.mono }}>
-                {status.last_run_ago_minutes != null ? `${status.last_run_ago_minutes}m` : '—'}
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>
+                Review
               </div>
-              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>Last Run</div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 18, fontWeight: 600, color: status.cost_near_cap ? C.amber : C.text, fontFamily: C.mono }}>
+              <div
+                style={{
+                  fontSize: 18,
+                  fontWeight: 600,
+                  color: C.text,
+                  fontFamily: C.mono,
+                }}
+              >
+                {status.last_run_ago_minutes != null
+                  ? `${status.last_run_ago_minutes}m`
+                  : '—'}
+              </div>
+              <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>
+                Last Run
+              </div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div
+                style={{
+                  fontSize: 18,
+                  fontWeight: 600,
+                  color: status.cost_near_cap ? C.amber : C.text,
+                  fontFamily: C.mono,
+                }}
+              >
                 ${(status.today_cost_usd || 0).toFixed(3)}
               </div>
               <div style={{ fontSize: 9, color: C.muted, fontFamily: C.mono }}>
                 Cost / ${status.daily_cap_usd || 5} cap
               </div>
             </div>
-            <button onClick={loadStatus} disabled={loading} style={{ ...S.btn('ghost'), minWidth: 60, marginLeft: 'auto' }}>
+            <button
+              onClick={loadStatus}
+              disabled={loading}
+              style={{ ...S.btn('ghost'), minWidth: 60, marginLeft: 'auto' }}
+            >
               ↻
             </button>
           </>
         ) : (
-          <div style={{ fontSize: 10, color: C.red, fontFamily: C.mono }}>Failed to load status</div>
+          <div style={{ fontSize: 10, color: C.red, fontFamily: C.mono }}>
+            Failed to load status
+          </div>
         )}
       </div>
 
       {/* ── Section 1: Run Synthesis Queue ── */}
-      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
+      <div
+        style={{
+          background: C.surface,
+          border: `1px solid ${C.border}`,
+          borderRadius: 8,
+          padding: 16,
+          marginBottom: 16,
+        }}
+      >
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', fontFamily: C.mono, marginBottom: 4 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#e2e8f0',
+              fontFamily: C.mono,
+              marginBottom: 4,
+            }}
+          >
             Run Synthesis Queue
           </div>
           <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
-            Triggers the live synthesis pipeline to process all pending Chat entities using the production cascade
+            Triggers the live synthesis pipeline to process all pending Chat
+            entities using the production cascade
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -1343,33 +1417,87 @@ function SynthesisTab() {
       </div>
 
       {/* ── Section 2: Test Synthesis (Dry Run) ── */}
-      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
+      <div
+        style={{
+          background: C.surface,
+          border: `1px solid ${C.border}`,
+          borderRadius: 8,
+          padding: 16,
+          marginBottom: 16,
+        }}
+      >
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', fontFamily: C.mono, marginBottom: 4 }}>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#e2e8f0',
+              fontFamily: C.mono,
+              marginBottom: 4,
+            }}
+          >
             Test Synthesis (Dry Run)
           </div>
           <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono }}>
-            Runs the production cascade against custom text — no database writes. Full debug trace.
+            Runs the production cascade against custom text — no database
+            writes. Full debug trace.
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 10 }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 8,
+            alignItems: 'flex-start',
+            flexWrap: 'wrap',
+            marginBottom: 10,
+          }}
+        >
           <textarea
-            style={{ ...S.input, flex: 1, minWidth: 240, minHeight: 100, resize: 'vertical', fontFamily: C.mono, fontSize: 10 }}
+            style={{
+              ...S.input,
+              flex: 1,
+              minWidth: 240,
+              minHeight: 100,
+              resize: 'vertical',
+              fontFamily: C.mono,
+              fontSize: 10,
+            }}
             value={testText}
             onChange={(e) => setTestText(e.target.value)}
             placeholder="Paste content to test synthesis extraction..."
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <button onClick={runDryRun} disabled={running} style={{ ...S.btn('primary'), minWidth: 160 }}>
+            <button
+              onClick={runDryRun}
+              disabled={running}
+              style={{ ...S.btn('primary'), minWidth: 160 }}
+            >
               {running ? 'Running...' : 'Run Dry-Run Test'}
             </button>
           </div>
         </div>
 
         {/* Custom Prompt Editor */}
-        <div style={{ marginBottom: 6, border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, background: '#0a0f1a' }}>
-          <label style={{ fontSize: 10, color: C.dim, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        <div
+          style={{
+            marginBottom: 6,
+            border: `1px solid ${C.border}`,
+            borderRadius: 8,
+            padding: 10,
+            background: '#0a0f1a',
+          }}
+        >
+          <label
+            style={{
+              fontSize: 10,
+              color: C.dim,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 8,
+            }}
+          >
             <input
               type="checkbox"
               checked={useCustomPrompt}
@@ -1383,12 +1511,31 @@ function SynthesisTab() {
           {useCustomPrompt && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <textarea
-                style={{ width: '100%', minHeight: 120, background: '#070b14', border: `1px solid ${C.border}`, borderRadius: 4, padding: 8, color: C.text, fontFamily: C.mono, fontSize: 10, resize: 'vertical' }}
+                style={{
+                  width: '100%',
+                  minHeight: 120,
+                  background: '#070b14',
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 4,
+                  padding: 8,
+                  color: C.text,
+                  fontFamily: C.mono,
+                  fontSize: 10,
+                  resize: 'vertical',
+                }}
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="Enter custom system prompt (replaces the default synthesis prompt)..."
               />
-              <button onClick={runDryRun} disabled={running} style={{ ...S.btn('secondary'), minWidth: 200, alignSelf: 'flex-end' }}>
+              <button
+                onClick={runDryRun}
+                disabled={running}
+                style={{
+                  ...S.btn('secondary'),
+                  minWidth: 200,
+                  alignSelf: 'flex-end',
+                }}
+              >
                 {running ? 'Running...' : 'Run With Custom Prompt'}
               </button>
             </div>
@@ -1398,8 +1545,26 @@ function SynthesisTab() {
 
       {/* ── Log output ── */}
       {logs.length > 0 && (
-        <div style={{ background: '#070b14', border: `1px solid ${C.border}`, borderRadius: 8, padding: 14, marginBottom: 16, maxHeight: 2000, overflow: 'auto', fontFamily: C.mono }}>
-          <div style={{ fontSize: 9, color: C.muted, marginBottom: 8, letterSpacing: '0.1em' }}>
+        <div
+          style={{
+            background: '#070b14',
+            border: `1px solid ${C.border}`,
+            borderRadius: 8,
+            padding: 14,
+            marginBottom: 16,
+            maxHeight: 2000,
+            overflow: 'auto',
+            fontFamily: C.mono,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 9,
+              color: C.muted,
+              marginBottom: 8,
+              letterSpacing: '0.1em',
+            }}
+          >
             ── DIAGNOSTIC LOG ──
           </div>
           {logs.map((line, i) => (
@@ -1410,25 +1575,72 @@ function SynthesisTab() {
 
       {/* ── Result summary ── */}
       {result && !running && (
-        <div style={{ background: result.success ? `${C.green}12` : `${C.red}12`, border: `1px solid ${result.success ? C.green : C.red}`, borderRadius: 8, padding: 14, fontFamily: C.mono, fontSize: 11 }}>
+        <div
+          style={{
+            background: result.success ? `${C.green}12` : `${C.red}12`,
+            border: `1px solid ${result.success ? C.green : C.red}`,
+            borderRadius: 8,
+            padding: 14,
+            fontFamily: C.mono,
+            fontSize: 11,
+          }}
+        >
           {result.error ? (
             <span style={{ color: C.red }}>✗ {result.error}</span>
           ) : (
             <span style={{ color: C.green }}>
-              ✓ {result.processed ? `Queue: ${result.processed} entities processed` : `Test complete (${result.latency}ms)`}
+              ✓{' '}
+              {result.processed
+                ? `Queue: ${result.processed} entities processed`
+                : `Test complete (${result.latency}ms)`}
             </span>
           )}
         </div>
       )}
 
       {/* ── Notes ── */}
-      <div style={{ marginTop: 16, padding: 12, background: `${C.blue2}10`, border: `1px solid ${C.blue2}30`, borderRadius: 6 }}>
-        <div style={{ fontSize: 10, color: C.muted, fontFamily: C.mono, lineHeight: 1.8 }}>
-          <div style={{ color: C.blue2, fontWeight: 600, marginBottom: 4 }}>HOW THIS WORKS</div>
-          <div>• <strong style={{ color: '#e2e8f0' }}>Run Synthesis Queue</strong> — triggers the live pipeline on pending Chat entities. Async — polls status for completion.</div>
-          <div>• <strong style={{ color: '#e2e8f0' }}>Test Synthesis (Dry Run)</strong> — runs the same production cascade against test text. No DB writes. Full debug trace.</div>
-          <div>• <strong style={{ color: '#e2e8f0' }}>Custom Prompt</strong> — overrides the default synthesis prompt for experimental testing.</div>
-          <div>• Cascade uses the unified FREE_CASCADE (50+ models across 6 providers) from <code style={{ color: C.green }}>llmCaller.js</code>. Same code path as production.</div>
+      <div
+        style={{
+          marginTop: 16,
+          padding: 12,
+          background: `${C.blue2}10`,
+          border: `1px solid ${C.blue2}30`,
+          borderRadius: 6,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 10,
+            color: C.muted,
+            fontFamily: C.mono,
+            lineHeight: 1.8,
+          }}
+        >
+          <div style={{ color: C.blue2, fontWeight: 600, marginBottom: 4 }}>
+            HOW THIS WORKS
+          </div>
+          <div>
+            • <strong style={{ color: '#e2e8f0' }}>Run Synthesis Queue</strong>{' '}
+            — triggers the live pipeline on pending Chat entities. Async — polls
+            status for completion.
+          </div>
+          <div>
+            •{' '}
+            <strong style={{ color: '#e2e8f0' }}>
+              Test Synthesis (Dry Run)
+            </strong>{' '}
+            — runs the same production cascade against test text. No DB writes.
+            Full debug trace.
+          </div>
+          <div>
+            • <strong style={{ color: '#e2e8f0' }}>Custom Prompt</strong> —
+            overrides the default synthesis prompt for experimental testing.
+          </div>
+          <div>
+            • Cascade uses the unified FREE_CASCADE (50+ models across 6
+            providers) from <code style={{ color: C.green }}>llmCaller.js</code>
+            . Same code path as production.
+          </div>
         </div>
       </div>
     </div>

@@ -37,6 +37,7 @@ export default class DeduplicationEngine {
     const norm = Math.sqrt(
       Object.values(freq).reduce((sum, c) => sum + c * c, 0)
     );
+    // BUGFIX: always use existing.uri since we are updating a DB record
     return { vector: freq, norm };
   }
 
@@ -164,8 +165,9 @@ export default class DeduplicationEngine {
       duplicate_count: (existingMeta.duplicate_count || 0) + 1,
     };
 
+    // BUGFIX: always use existing.uri since we are updating a DB record
     return {
-      uri: keep.uri,
+      uri: existing.uri || keep.uri || 'unknown',
       l0_raw: mergedL0Raw,
       l1_summary: mergedL1,
       l2_insight: mergedL2,
@@ -218,7 +220,7 @@ export default class DeduplicationEngine {
         bind(merged.l2_insight),
         bind(merged.confidence),
         metadataJson,
-        merged.uri,
+        bind(merged.uri),
       ]
     );
 

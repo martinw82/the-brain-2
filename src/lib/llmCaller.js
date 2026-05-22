@@ -8,102 +8,67 @@ import { logStep } from '../utils/stepLogger.js';
 // If a provider is rate-limited, we fail fast (15s) and catch a working one
 // in the same round rather than exhausting that provider's entire queue.
 const FREE_CASCADE = [
-  // ── Round 1: fastest/free from each provider (Mistral first — most reliable) ──
-  { provider: 'mistral',    model: 'mistral-small-latest' },
-  { provider: 'kilocode',   model: 'kilo-auto/free' },
-  { provider: 'groq',       model: 'qwen/qwen3-32b' },
-  { provider: 'kilocode',   model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-  { provider: 'google',     model: 'gemini-2.5-flash-lite' },
-  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-thinking:free' },
-  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-flash' },
+  // Reliable fast providers (tested <3s from brain box)
+  { provider: 'mistral', model: 'mistral-small-latest' },
+  { provider: 'groq', model: 'qwen/qwen3-32b' },
+  { provider: 'google', model: 'gemini-2.5-flash-lite' },
+  { provider: 'mistral', model: 'open-mixtral-8x7b' },
+  { provider: 'groq', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
 
-  // ── Round 2 ──
-  { provider: 'mistral',    model: 'open-mixtral-8x7b' },
-  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v4-pro' },
-  { provider: 'google',     model: 'gemini-2.5-flash' },
-  { provider: 'groq',       model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
-  { provider: 'openrouter', model: 'nvidia/nemotron-3-nano-30b-a3b:free' },
+  // Kilo-specific free models (NOT kilo-auto/free — that hangs >5min)
+  { provider: 'kilocode', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
+  { provider: 'kilocode', model: 'stepfun/step-3.5-flash:free' },
+  { provider: 'kilocode', model: 'poolside/laguna-m.1:free' },
+  {
+    provider: 'kilocode',
+    model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  },
+  { provider: 'kilocode', model: 'baidu/cobuddy:free' },
+  { provider: 'kilocode', model: 'poolside/laguna-xs.2:free' },
 
-  // ── Round 3 ──
-  { provider: 'mistral',    model: 'mistral-tiny' },
-  { provider: 'nvidia',     model: 'z-ai/glm-4.7' },
-  { provider: 'groq',       model: 'openai/gpt-oss-20b' },
-  { provider: 'openrouter', model: 'openai/gpt-oss-120b:free' },
-
-  // ── Round 4 ──
-  { provider: 'mistral',    model: 'codestral-latest' },
-  { provider: 'nvidia',     model: 'minimaxai/minimax-m2.5' },
-  { provider: 'groq',       model: 'openai/gpt-oss-120b' },
-  { provider: 'openrouter', model: 'qwen/qwen3-next-80b-a3b-instruct:free' },
-
-  // ── Round 5 ──
-  { provider: 'mistral',    model: 'devstral-2512' },
-  { provider: 'nvidia',     model: 'google/gemma-4-31b-it' },
-  { provider: 'openrouter', model: 'z-ai/glm-4.5-air:free' },
-
-  // ── Round 6 ──
-  { provider: 'mistral',    model: 'devstral-medium-latest' },
-  { provider: 'nvidia',     model: 'stepfun-ai/step-3.5-flash' },
-  { provider: 'openrouter', model: 'qwen/qwen3-coder:free' },
-
-  // ── Round 7 ──
-  { provider: 'nvidia',     model: 'mistralai/mistral-small-4-119b-2603' },
-  { provider: 'openrouter', model: 'liquid/lfm-2.5-1.2b-instruct:free' },
-
-  // ── Round 8 ──
-  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v3_2' },
-  { provider: 'openrouter', model: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free' },
-
-  // ── Round 9 ──
-  { provider: 'nvidia',     model: 'moonshotai/kimi-k2-thinking' },
-  { provider: 'openrouter', model: 'nousresearch/hermes-3-llama-3.1-405b:free' },
-
-  // ── Round 10 ──
-  { provider: 'nvidia',     model: 'mistral-large-3-675b-instruct-2512' },
-  { provider: 'openrouter', model: 'nvidia/nemotron-3-super-120b-a12b:free' },
-
-  // ── Round 11 ──
-  { provider: 'nvidia',     model: 'deepseek-ai/deepseek-v3_1-terminus' },
-  { provider: 'openrouter', model: 'minimax/minimax-m2.5:free' },
-
-  // ── Round 12 ──
-  { provider: 'nvidia',     model: 'bytedance/seed-oss-36b-instruct' },
-  { provider: 'openrouter', model: 'tencent/hy3-preview:free' },
-
-  // ── Round 13 ──
-  { provider: 'nvidia',     model: 'qwen/qwen3-coder-480b-a35b-instruct' },
-  { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
-
-  // ── Round 14 ──
-  { provider: 'nvidia',     model: 'moonshotai/kimi-k2-instruct' },
-  { provider: 'openrouter', model: 'google/gemma-4-31b-it:free' },
-
-  // ── Round 15 ──
-  { provider: 'nvidia',     model: 'mistralai/mistral-medium-3-instruct' },
-  { provider: 'nvidia',     model: 'meta/llama-4-maverick-17b-128e-instruct' },
+  // Google fallback models
+  { provider: 'google', model: 'gemini-2.5-flash' },
 ];
 
 async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   const config = AI_PROVIDERS[entry.provider];
   if (!config) {
-    logStep({ uri: chatUri, phase: 'cascade_skip', message: `Unknown provider: ${entry.provider}` });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_skip',
+      message: `Unknown provider: ${entry.provider}`,
+    });
     return null;
   }
 
   const envKey = `${config.key.toUpperCase()}_API_KEY`;
   const apiKey = process.env[envKey];
   if (!apiKey) {
-    logStep({ uri: chatUri, phase: 'cascade_skip', message: `No API key for ${entry.provider} (${envKey})` });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_skip',
+      message: `No API key for ${entry.provider} (${envKey})`,
+    });
     return null;
   }
 
-  const requestBody = config.formatRequest(null, messages, { ...settings, model: entry.model }, null);
+  const requestBody = config.formatRequest(
+    null,
+    messages,
+    { ...settings, model: entry.model },
+    null
+  );
   const requestUrl = config.buildUrl
     ? config.buildUrl(config.baseUrl, entry.model, apiKey)
     : config.baseUrl;
 
   const modelStart = Date.now();
-  logStep({ uri: chatUri, phase: 'cascade_try', message: `Trying ${entry.provider}/${entry.model}`, detail: { provider: entry.provider, model: entry.model } });
+  logStep({
+    uri: chatUri,
+    phase: 'cascade_try',
+    message: `Trying ${entry.provider}/${entry.model}`,
+    detail: { provider: entry.provider, model: entry.model },
+  });
 
   let res;
   try {
@@ -118,10 +83,16 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
     clearTimeout(timeout);
   } catch (err) {
     if (err.name === 'AbortError') {
-      logStep({ uri: chatUri, phase: 'cascade_timeout', message: `${entry.provider}/${entry.model} timeout (15s)`, detail: { durationMs: Date.now() - modelStart } });
+      logStep({
+        uri: chatUri,
+        phase: 'cascade_timeout',
+        message: `${entry.provider}/${entry.model} timeout (60s)`,
+        detail: { durationMs: Date.now() - modelStart },
+      });
       logSynthesisAttempt({
         phase: 'attempt',
-        chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
+        chatUri:
+          typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
         chunkIndex,
         provider: entry.provider,
         model: entry.model,
@@ -130,13 +101,23 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
       });
       return null;
     }
-    logStep({ uri: chatUri, phase: 'cascade_error', message: `${entry.provider}/${entry.model} fetch error: ${err.message}`, detail: { durationMs: Date.now() - modelStart } });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_error',
+      message: `${entry.provider}/${entry.model} fetch error: ${err.message}`,
+      detail: { durationMs: Date.now() - modelStart },
+    });
     throw err;
   }
 
   if (res.status === 429) {
-    const retryAfter = parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
-    logStep({ uri: chatUri, phase: 'cascade_retry', message: `${entry.provider}/${entry.model} rate limited (429), retry after ${retryAfter}ms` });
+    const retryAfter =
+      parseInt(res.headers.get('Retry-After') || '2', 10) * 1000;
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_retry',
+      message: `${entry.provider}/${entry.model} rate limited (429), retry after ${retryAfter}ms`,
+    });
     await new Promise((r) => setTimeout(r, retryAfter));
     res = await fetch(requestUrl, {
       method: 'POST',
@@ -146,7 +127,12 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   }
 
   if (!res.ok) {
-    logStep({ uri: chatUri, phase: 'cascade_http_error', message: `${entry.provider}/${entry.model} HTTP ${res.status}`, detail: { durationMs: Date.now() - modelStart } });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_http_error',
+      message: `${entry.provider}/${entry.model} HTTP ${res.status}`,
+      detail: { durationMs: Date.now() - modelStart },
+    });
     logSynthesisAttempt({
       phase: 'attempt',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -163,7 +149,12 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   const parsed = config.parseResponse(data);
 
   if (!parsed.content || parsed.content.trim().length === 0) {
-    logStep({ uri: chatUri, phase: 'cascade_empty', message: `${entry.provider}/${entry.model} empty content`, detail: { durationMs: Date.now() - modelStart } });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_empty',
+      message: `${entry.provider}/${entry.model} empty content`,
+      detail: { durationMs: Date.now() - modelStart },
+    });
     logSynthesisAttempt({
       phase: 'attempt',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -180,7 +171,15 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   try {
     jsonObj = JSON.parse(parsed.content);
   } catch (e) {
-    logStep({ uri: chatUri, phase: 'cascade_bad_json', message: `${entry.provider}/${entry.model} invalid JSON`, detail: { snippet: parsed.content.slice(0, 100), durationMs: Date.now() - modelStart } });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_bad_json',
+      message: `${entry.provider}/${entry.model} invalid JSON`,
+      detail: {
+        snippet: parsed.content.slice(0, 100),
+        durationMs: Date.now() - modelStart,
+      },
+    });
     logSynthesisAttempt({
       phase: 'invalid_json',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -199,7 +198,11 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
   }
 
   if (!jsonObj.l1_summary || !jsonObj.rel_entities || !jsonObj.relationships) {
-    logStep({ uri: chatUri, phase: 'cascade_missing_fields', message: `${entry.provider}/${entry.model} missing required JSON fields` });
+    logStep({
+      uri: chatUri,
+      phase: 'cascade_missing_fields',
+      message: `${entry.provider}/${entry.model} missing required JSON fields`,
+    });
     logSynthesisAttempt({
       phase: 'invalid_json',
       chatUri: typeof chatUri === 'string' ? chatUri.substring(0, 20) : chatUri,
@@ -215,8 +218,15 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
 
   const responseLen = parsed.content.length;
   const modelDuration = Date.now() - modelStart;
-  logStep({ uri: chatUri, phase: 'cascade_success', message: `${entry.provider}/${entry.model} OK`, detail: { responseLength: responseLen, durationMs: modelDuration } });
-  console.log(`[LLMCaller] ${entry.provider}/${entry.model} → ${responseLen} chars, ${modelDuration}ms`);
+  logStep({
+    uri: chatUri,
+    phase: 'cascade_success',
+    message: `${entry.provider}/${entry.model} OK`,
+    detail: { responseLength: responseLen, durationMs: modelDuration },
+  });
+  console.log(
+    `[LLMCaller] ${entry.provider}/${entry.model} → ${responseLen} chars, ${modelDuration}ms`
+  );
 
   logSynthesisAttempt({
     phase: 'success',
@@ -245,14 +255,26 @@ async function callCascade(prompt, chatUri, chunkIndex) {
 
   for (const entry of FREE_CASCADE) {
     if (Date.now() - cascadeStart > 90000) {
-      console.log(`[LLMCaller] Cascade timeout (90s) reached for ${chatUri} chunk ${chunkIndex}`);
+      console.log(
+        `[LLMCaller] Cascade timeout (90s) reached for ${chatUri} chunk ${chunkIndex}`
+      );
       break;
     }
-    const result = await callProvider(entry, messages, settings, chatUri, chunkIndex);
+    const result = await callProvider(
+      entry,
+      messages,
+      settings,
+      chatUri,
+      chunkIndex
+    );
     if (result) return result;
   }
 
-  logStep({ uri: chatUri, phase: 'cascade_all_failed', message: `All cascade models failed for chunk ${chunkIndex}` });
+  logStep({
+    uri: chatUri,
+    phase: 'cascade_all_failed',
+    message: `All cascade models failed for chunk ${chunkIndex}`,
+  });
 
   logSynthesisAttempt({
     phase: 'all_failed',
@@ -274,14 +296,14 @@ async function callCascade(prompt, chatUri, chunkIndex) {
 async function getUserAISettings(db, userId) {
   if (!db || !userId) return null;
   try {
-    const [rows] = await db.execute(
-      'SELECT settings FROM users WHERE id = ?',
-      [userId]
-    );
+    const [rows] = await db.execute('SELECT settings FROM users WHERE id = ?', [
+      userId,
+    ]);
     if (!rows[0]?.settings) return null;
-    const allSettings = typeof rows[0].settings === 'string'
-      ? JSON.parse(rows[0].settings)
-      : rows[0].settings;
+    const allSettings =
+      typeof rows[0].settings === 'string'
+        ? JSON.parse(rows[0].settings)
+        : rows[0].settings;
     const aps = allSettings.ai_provider_settings;
     if (!aps || !aps.api_key) return null;
     return {
@@ -304,7 +326,9 @@ async function getUserAISettings(db, userId) {
 async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
   const config = AI_PROVIDERS[settings.provider];
   if (!config) {
-    console.log(`[LLMCaller] Unknown provider in user settings: ${settings.provider}, falling back`);
+    console.log(
+      `[LLMCaller] Unknown provider in user settings: ${settings.provider}, falling back`
+    );
     return null;
   }
 
@@ -334,7 +358,9 @@ async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
 
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      console.log(`[LLMCaller] User gateway returned ${res.status}: ${body.slice(0, 200)}`);
+      console.log(
+        `[LLMCaller] User gateway returned ${res.status}: ${body.slice(0, 200)}`
+      );
       return null;
     }
 
@@ -349,8 +375,14 @@ async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
     // Validate JSON structure
     try {
       const jsonObj = JSON.parse(parsed.content);
-      if (!jsonObj.l1_summary || !jsonObj.rel_entities || !jsonObj.relationships) {
-        console.log('[LLMCaller] User gateway response missing required JSON fields');
+      if (
+        !jsonObj.l1_summary ||
+        !jsonObj.rel_entities ||
+        !jsonObj.relationships
+      ) {
+        console.log(
+          '[LLMCaller] User gateway response missing required JSON fields'
+        );
         return null;
       }
     } catch (e) {
@@ -361,7 +393,9 @@ async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
     const usageInfo = parsed.usage
       ? `input=${parsed.usage.input_tokens}, output=${parsed.usage.output_tokens}`
       : 'no-usage';
-    console.log(`[LLMCaller] User gateway (${settings.provider}) → ${parsed.content.length} chars, ${usageInfo}`);
+    console.log(
+      `[LLMCaller] User gateway (${settings.provider}) → ${parsed.content.length} chars, ${usageInfo}`
+    );
 
     logSynthesisAttempt({
       phase: 'success',
@@ -406,4 +440,10 @@ export async function callLLM(db, userId, prompt, chatUri, chunkIndex) {
   return callCascade(prompt, chatUri, chunkIndex);
 }
 
-export { FREE_CASCADE, callCascade, callProvider, getUserAISettings, callUserGateway };
+export {
+  FREE_CASCADE,
+  callCascade,
+  callProvider,
+  getUserAISettings,
+  callUserGateway,
+};
