@@ -20,7 +20,15 @@ for f in $STAGED; do
   echo "$f" | grep -qE "$WHITELIST_P" && continue
   s=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null)
   [ "$s" -gt 1048576 ] 2>/dev/null && continue
-  L=$(grep -nE "$SECRET_P" "$f" 2>/dev/null | grep -vE "(YOUR_|EXAMPLE|PLACEHOLDER|FIXME|undefined)" || true)
+  # Drop obvious false positives: placeholder text, import/comment lines and
+  # quoted module/asset paths (their slash-separated runs trip the generic
+  # base64 blob rule, e.g. './components/Modals/KeyboardShortcutsModal.jsx').
+  L=$(grep -nE "$SECRET_P" "$f" 2>/dev/null \
+    | grep -vE "(YOUR_|EXAMPLE|PLACEHOLDER|FIXME|undefined)" \
+    | grep -vE "^[0-9]+:[[:space:]]*(import |export |//|/\*|\*|from )" \
+    | grep -vE "['\"][^'\"]*\.(jsx?|json|css|md|png|svg|sql)['\"]" \
+    | grep -vE "['\"]\./" \
+    || true)
   if [ -n "$L" ]; then
     echo -e "${RED}Potential secret in $f:${NC}"
     echo "$L" | head -5
