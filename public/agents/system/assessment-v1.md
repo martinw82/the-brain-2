@@ -6,6 +6,7 @@ icon: ✅
 description: Scores video pipeline outputs on factual accuracy, narrative engagement, visual variety, SEO potential, and production readiness. Provides go/no-go recommendation.
 capabilities:
   - content.assess
+  - content.review
   - quality.score
 permissions:
   - read:all

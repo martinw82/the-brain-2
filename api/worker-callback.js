@@ -92,56 +92,18 @@ export default async function handler(req, res) {
       updateResult.affectedRows
     );
 
-    // Find the workflow instance waiting for this job
-    // For now, find most recent running instance for this user
-    // In production, we'd track job_id -> workflow_instance mapping
-    const [instances] = await db.execute(
-      `SELECT id, workflow_template_id, current_step_index, step_results 
-       FROM workflow_instances 
-       WHERE status = 'running'
-       ORDER BY started_at DESC
-       LIMIT 1`
+    // Bind the result to its workflow instance via job_queue.workflow_id.
+    // Advancement is owned by the server-side step executor
+    // (api/_lib/executor/stepExecutor.js), which consumes completed jobs.
+    const [jobRows] = await db.execute(
+      `SELECT workflow_id, workflow_step_index FROM job_queue WHERE id = ?`,
+      [job_id]
     );
-
-    // Store the result for the workflow runner to pick up
-    // Using a simple in-memory store for now (can use Redis/DB for production)
-    global.WORKER_CALLBACK_RESULTS =
-      global.WORKER_CALLBACK_RESULTS || new Map();
-    global.WORKER_CALLBACK_RESULTS.set(job_id, {
-      job_id,
-      task_id,
-      status,
-      result,
-      error,
-      usage,
-      manifest,
-      insights,
-      received_at: new Date().toISOString(),
-    });
-
-    // Also update workflow instance if found
-    if (instances.length > 0) {
-      const instance = instances[0];
-      console.log(`[Worker Callback] Found workflow instance: ${instance.id}`);
-
-      // Update instance step_results with worker result
-      let stepResults = {};
-      try {
-        const raw = instance.step_results || '{}';
-        stepResults = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      } catch {}
-
-      stepResults.worker_results = stepResults.worker_results || {};
-      stepResults.worker_results[job_id] = {
-        status,
-        provider_used,
-        model_used,
-        received_at: new Date().toISOString(),
-      };
-
-      await db.execute(
-        `UPDATE workflow_instances SET step_results = ? WHERE id = ?`,
-        [JSON.stringify(stepResults), instance.id]
+    const boundWorkflowId = jobRows[0]?.workflow_id || null;
+    const boundStepIndex = jobRows[0]?.workflow_step_index ?? null;
+    if (boundWorkflowId) {
+      console.log(
+        `[Worker Callback] Job ${job_id} bound to workflow ${boundWorkflowId} step ${boundStepIndex}`
       );
     }
 
@@ -151,7 +113,7 @@ export default async function handler(req, res) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         job_id,
-        instances[0]?.workflow_template_id || null,
+        boundWorkflowId,
         'worker-callback',
         provider_used || 'unknown',
         usage?.cost_gbp || 0,

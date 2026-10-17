@@ -8,6 +8,7 @@ capabilities:
   - web.scrape
   - web.search
   - data.extract
+  - data.format
 permissions:
   - read:all
   - write:project-artifacts

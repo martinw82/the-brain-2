@@ -876,12 +876,17 @@ CREATE TABLE IF NOT EXISTS job_queue (
   priority          INT           DEFAULT 0,
   worker_id         VARCHAR(64)   DEFAULT NULL,
   assigned_to       VARCHAR(64)   DEFAULT NULL,
+  workflow_id       VARCHAR(64)   DEFAULT NULL,   -- binds job to workflow_instances.id
+  workflow_step_index INT         DEFAULT NULL,   -- which step the job executes
+  task_id           VARCHAR(64)   DEFAULT NULL,
+  project_id        VARCHAR(36)   DEFAULT NULL,
   result            JSON          DEFAULT NULL,
   error_message     TEXT          DEFAULT NULL,
   progress_percent  INT           DEFAULT 0,
   progress_message  VARCHAR(500)  DEFAULT NULL,
   started_at        TIMESTAMP     NULL DEFAULT NULL,
   completed_at      TIMESTAMP     NULL DEFAULT NULL,
+  consumed_at       TIMESTAMP     NULL DEFAULT NULL, -- set by step executor after advancing
   created_at        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
   updated_at        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -890,6 +895,7 @@ CREATE TABLE IF NOT EXISTS job_queue (
   INDEX idx_status (status),
   INDEX idx_job_type (job_type),
   INDEX idx_worker_id (worker_id),
+  INDEX idx_job_queue_workflow (workflow_id, workflow_step_index),
   INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 

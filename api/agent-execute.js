@@ -15,6 +15,7 @@ import {
   logProviderForensic,
 } from './_lib/providers.js';
 import { registerOutputFiles, applyFileMetadata } from './_lib/relTracking.js';
+import { resolveAgentRef } from './_lib/agentRegistry.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
@@ -500,7 +501,7 @@ async function getUserAISettings(db, userId) {
 }
 
 // Build system prompt for agent
-async function buildAgentPrompt(db, userId, agentId, context = {}) {
+export async function buildAgentPrompt(db, userId, agentId, context = {}) {
   const [userRows] = await db.execute(
     'SELECT name, settings FROM users WHERE id = ?',
     [userId]
@@ -520,24 +521,42 @@ async function buildAgentPrompt(db, userId, agentId, context = {}) {
   let ignorePatterns = [];
 
   if (agentId) {
-    // Try to load from agents folder
+    // A3: explicit registry resolution (id / path stem / file stem / capability)
     try {
-      // For now, use defaults based on agent ID
-      if (agentId.includes('dev')) {
-        agentPrompt = `You are a senior developer. Write clean, working code. Follow project conventions. Always read existing files before modifying.`;
-        ignorePatterns = ['node_modules/', '.git/', '*.test.js', 'legal/'];
-      } else if (agentId.includes('content')) {
-        agentPrompt = `You are a content writer. Write authentic, engaging copy. Your voice: builder-first, anti-corporate, genuine.`;
-        ignorePatterns = ['.git/', 'node_modules/'];
-      } else if (agentId.includes('strategy')) {
-        agentPrompt = `You are a strategic advisor. Think critically, prioritize ruthlessly. Your north star: revenue and growth.`;
-        ignorePatterns = ['.git/'];
-      } else if (agentId.includes('design')) {
-        agentPrompt = `You are a UI/UX designer. Create dark minimalist designs. Style: monospace, nearly kawaii, functional.`;
-        ignorePatterns = ['.git/', 'node_modules/', '*.psd'];
-      } else if (agentId.includes('research')) {
-        agentPrompt = `You are a researcher. Always cite sources. Map insights to decisions. Be thorough.`;
-        ignorePatterns = ['.git/'];
+      const agent = resolveAgentRef(agentId);
+      if (agent) {
+        if (agent.body) agentPrompt = agent.body;
+        ignorePatterns = [
+          ...new Set([
+            'node_modules/',
+            '.git/',
+            ...(agent.ignore_patterns || []),
+          ]),
+        ];
+        console.log(
+          `[AgentExecute] agent "${agentId}" -> registry id "${agent.id}"`
+        );
+      } else {
+        console.warn(
+          `[AgentExecute] agent "${agentId}" not in registry; using legacy fallback`
+        );
+        // Legacy substring ladder (pre-A3) — only for unknown refs
+        if (agentId.includes('dev')) {
+          agentPrompt = `You are a senior developer. Write clean, working code. Follow project conventions. Always read existing files before modifying.`;
+          ignorePatterns = ['node_modules/', '.git/', '*.test.js', 'legal/'];
+        } else if (agentId.includes('content')) {
+          agentPrompt = `You are a content writer. Write authentic, engaging copy. Your voice: builder-first, anti-corporate, genuine.`;
+          ignorePatterns = ['.git/', 'node_modules/'];
+        } else if (agentId.includes('strategy')) {
+          agentPrompt = `You are a strategic advisor. Think critically, prioritize ruthlessly. Your north star: revenue and growth.`;
+          ignorePatterns = ['.git/'];
+        } else if (agentId.includes('design')) {
+          agentPrompt = `You are a UI/UX designer. Create dark minimalist designs. Style: monospace, nearly kawaii, functional.`;
+          ignorePatterns = ['.git/', 'node_modules/', '*.psd'];
+        } else if (agentId.includes('research')) {
+          agentPrompt = `You are a researcher. Always cite sources. Map insights to decisions. Be thorough.`;
+          ignorePatterns = ['.git/'];
+        }
       }
     } catch (e) {
       console.error('[AgentExecute] Failed to load agent:', e);
