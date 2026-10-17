@@ -421,7 +421,7 @@ export default async function handleWorkflows(
       if (instance_id) {
         // Get specific instance
         const [instances] = await db.execute(
-          `SELECT wi.*, wt.name as template_name, wt.icon as template_icon, wt.steps as template_steps, wt.inputs as template_inputs
+          `SELECT wi.*, wt.name as template_name, wt.steps as template_steps, wt.inputs as template_inputs
              FROM workflow_instances wi
              JOIN workflow_templates wt ON wi.workflow_template_id = wt.id
              WHERE wi.id = ? AND wi.user_id = ?`,
@@ -445,7 +445,7 @@ export default async function handleWorkflows(
       }
 
       // List instances
-      let query = `SELECT wi.*, wt.name as template_name, wt.icon as template_icon, wt.steps as template_steps
+      let query = `SELECT wi.*, wt.name as template_name, wt.steps as template_steps
                    FROM workflow_instances wi
                    JOIN workflow_templates wt ON wi.workflow_template_id = wt.id
                    WHERE wi.user_id = ?`;
