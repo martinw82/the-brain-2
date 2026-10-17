@@ -11,6 +11,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { resolveAgentForStep } from '../agentRegistry.js';
+import { notifyGate } from '../notify.js';
 
 const API_SELF_URL = process.env.BRAIN_API_SELF_URL || 'http://127.0.0.1:3100';
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -257,7 +258,8 @@ async function finishInstance(db, inst, reason) {
 
 // Pick the next step: first undone step whose depends_on are all complete.
 // Falls back to the first undone step (avoids deadlock on unmet/typo'd deps).
-function computeNextIndex(steps, stepResults) {
+// Exported so the trust resume path advances with the same DAG rules.
+export function computeNextIndex(steps, stepResults) {
   const done = new Set(Object.keys(stepResults));
   for (let i = 0; i < steps.length; i++) {
     if (done.has(steps[i].id)) continue;
@@ -497,6 +499,18 @@ async function pauseAtGate(db, inst, step, stepIndex) {
   const existing = await findStepTask(db, inst.id, step.id);
   if (!existing) await createStepTask(db, inst, step, { approval: true });
   await logLine(db, inst.id, `Paused at gate: ${step.id}`);
+
+  // A5: in-app notification + optional Telegram/mobile push. Never throws.
+  const notified = await notifyGate(db, inst, step);
+  if (notified?.notificationId || notified?.telegram) {
+    await logLine(
+      db,
+      inst.id,
+      `Gate notified: notification=${notified.notificationId ? 'yes' : 'no'} telegram=${
+        notified.telegram ? 'yes' : 'no'
+      }`
+    );
+  }
 }
 
 // Process a single step of one instance. Returns an action describing what it

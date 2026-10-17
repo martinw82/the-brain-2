@@ -2,6 +2,18 @@
 // Merged from api/trust.js into data.js handler pattern
 
 import { recordGateDecision } from '../trustLadder.js';
+import { computeNextIndex } from '../executor/stepExecutor.js';
+
+/** Parse a JSON column that mysql2 may hand back as object or string. */
+function parseJson(value) {
+  if (value == null) return null;
+  if (typeof value === 'object') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Resume a workflow after trust gate approval, manual resume, or orphan recovery.
@@ -38,11 +50,69 @@ export async function resumeWorkflow(db, instanceId, resumeType) {
     // Determine resume path based on current status (or override)
     let resumed_via = resumeType;
     let statusUpdate = "status = 'running'";
+    let stepResultsUpdate = null; // JSON string, or null to leave untouched
+    let nextIndex = null; // integer, or null to leave current_step_index alone
 
     if (currentStatus === 'awaiting_approval') {
       // Trust gate approval path - clear the pending gate
       if (!resumed_via) resumed_via = 'trust_approval';
       statusUpdate = "status = 'running', pending_gate = NULL";
+
+      // A5/A1 fix: mirror the browser path (src/workflows.js
+      // resumeWorkflowAfterApproval) — mark the gate step complete AND advance
+      // past it. Without this the executor re-evaluates the same gate forever:
+      // approval never takes effect and a new notification fires each cycle.
+      try {
+        const pendingGate = parseJson(instance.pending_gate);
+        const stepResults = parseJson(instance.step_results) || {};
+
+        // template_steps lives on workflow_templates, not workflow_instances
+        let steps = parseJson(instance.template_steps) || [];
+        if (steps.length === 0 && instance.workflow_template_id) {
+          const [tpl] = await db.execute(
+            'SELECT steps FROM workflow_templates WHERE id = ?',
+            [instance.workflow_template_id]
+          );
+          steps = parseJson(tpl[0]?.steps) || [];
+        }
+
+        if (pendingGate?.step_id) {
+          stepResults[pendingGate.step_id] = {
+            step_id: pendingGate.step_id,
+            status: 'complete',
+            approved: true,
+            completed_at: new Date().toISOString(),
+            output_uris: pendingGate.output_uris || [],
+          };
+          stepResultsUpdate = JSON.stringify(stepResults);
+
+          // Close the approval task this gate created (the Brain UI does the
+          // same after its own decision POST) so no stale "Approve:" task lingers.
+          try {
+            await db.execute(
+              `UPDATE tasks SET status = 'complete', completed_at = NOW()
+                WHERE workflow_instance_id = ? AND workflow_step_id = ?
+                  AND status = 'pending'`,
+              [instanceId, pendingGate.step_id]
+            );
+          } catch (taskErr) {
+            console.warn(
+              '[resumeWorkflow] failed to close approval task:',
+              taskErr.message
+            );
+          }
+        }
+
+        nextIndex = steps.length
+          ? computeNextIndex(steps, stepResults)
+          : (instance.current_step_index || 0) + 1;
+      } catch (gateErr) {
+        console.warn(
+          '[resumeWorkflow] gate advance failed (falling back to +1):',
+          gateErr.message
+        );
+        nextIndex = (instance.current_step_index || 0) + 1;
+      }
     } else if (currentStatus === 'paused') {
       // Manual resume path - preserve state, just flip status
       if (!resumed_via) resumed_via = 'manual_resume';
@@ -52,9 +122,20 @@ export async function resumeWorkflow(db, instanceId, resumeType) {
     }
 
     // Update status and activity timestamp for ALL resume paths
+    const sets = [statusUpdate, 'last_activity_at = NOW()'];
+    const params = [];
+    if (stepResultsUpdate) {
+      sets.push('step_results = ?');
+      params.push(stepResultsUpdate);
+    }
+    if (nextIndex !== null) {
+      sets.push('current_step_index = ?');
+      params.push(nextIndex);
+    }
+    params.push(instanceId);
     await db.execute(
-      `UPDATE workflow_instances SET ${statusUpdate}, last_activity_at = NOW() WHERE id = ?`,
-      [instanceId]
+      `UPDATE workflow_instances SET ${sets.join(', ')} WHERE id = ?`,
+      params
     );
 
     // Record to execution_log for audit trail
@@ -164,8 +245,14 @@ export default async function handleTrust(req, res, { db, userId, ok, err }) {
 
     // POST — record a trust gate decision
     if (req.method === 'POST') {
-      const { workflow_id, run_id, gate_name, decision, notes, instance_id } =
-        req.body || {};
+      const {
+        workflow_id,
+        run_id = null, // optional — must default to null (mysql2 rejects undefined)
+        gate_name,
+        decision,
+        notes = null,
+        instance_id,
+      } = req.body || {};
 
       if (!workflow_id || !gate_name || !decision) {
         return err(res, 'workflow_id, gate_name, and decision are required');
