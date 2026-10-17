@@ -28,6 +28,14 @@
 - **API routing fixes**: `projects` and `rel-entities` resources now registered in `api/data.js` HANDLERS map.
 - **Node**: 24.x. `legacy-peer-deps=true` in `.npmrc`. Postinstall pins `rollup@4.27.0`.
 
+## Approval gates & notifications (A5)
+
+- **Gate pause:** `api/_lib/executor/stepExecutor.js` `pauseAtGate()` sets `workflow_instances.status='awaiting_approval'` + `pending_gate`, creates the approval task, then calls `notifyGate()`.
+- **Notify:** `api/_lib/notify.js` — inserts a `notifications` row (`type=gate_approval`, `action_url=?hub=<project_id>` so the Bell navigates to that project) and POSTs to Telegram when `TELEGRAM_BOT_TOKEN` **and** `TELEGRAM_CHAT_ID` are set in `.env`. Unconfigured = silent skip; failures are logged, never thrown (must not break the executor loop).
+- **Approval:** POST `/api/data?resource=trust` with `{workflow_id, gate_name, decision:'approved', instance_id}` → `resumeWorkflow()` marks the gate step complete in `step_results`, advances `current_step_index` via `computeNextIndex` (exported from `stepExecutor.js`, DAG-aware) and closes the approval task. **Never "resume" a gate by only flipping status** — the executor would re-hit the same gate forever (that was a real bug, fixed 2026-10-17).
+- `template_steps` lives on **`workflow_templates`**, not `workflow_instances`.
+- **Restart to apply:** `sudo systemctl restart brain-step-executor` (executor) or `kill -9` + relaunch `scripts/local-server.js` (api handlers).
+
 ## Testing quirks
 
 - CI (`phase0-gate.yml`) runs only `entityGraph.test.js` on PR/push to main
