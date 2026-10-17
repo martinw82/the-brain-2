@@ -12,6 +12,8 @@ node_modules/
 .env.backup
 .env.example
 .env.keys.backup
+# Any other env variant/backup (e.g. .env.tidb-backup)
+.env.*
 
 # Detect-secrets baseline (track this file in git)
 # .secrets.baseline contains hashes only, no secrets
@@ -21,3 +23,18 @@ node_modules/
 
 # Generated logs
 logs/
+*.log
+
+# Local runtime artifacts
+server.log
+
+# Backup / editor artifacts (never commit)
+*.bak
+*.bak.*
+backups/
+
+# Python (agent runtime)
+__pycache__/
+*.pyc
+.venv/
+venv/
