@@ -38,7 +38,7 @@ export default async function handleStaging(
       if (!name) return err(res, 'name required');
       const newId = id || crypto.randomUUID();
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Insert staging row
         await db.execute(
@@ -86,9 +86,9 @@ export default async function handleStaging(
           );
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Staging creation failed: ' + e.message);
       }
 
@@ -130,7 +130,7 @@ export default async function handleStaging(
           );
 
           // Begin atomic transaction
-          await db.execute('BEGIN');
+          await db.query('BEGIN');
           try {
             // Move file: insert into project target, delete from staging
             if (stagingFileRows.length > 0) {
@@ -182,9 +182,9 @@ export default async function handleStaging(
               relUri
             );
 
-            await db.execute('COMMIT');
+            await db.query('COMMIT');
           } catch (e) {
-            await db.execute('ROLLBACK');
+            await db.query('ROLLBACK');
             throw e;
           }
 
@@ -214,7 +214,7 @@ export default async function handleStaging(
         values.push(project_id);
       }
       if (fields.length) {
-        await db.execute('BEGIN');
+        await db.query('BEGIN');
         try {
           values.push(resourceId, userId);
           await db.execute(
@@ -249,16 +249,16 @@ export default async function handleStaging(
             );
           }
 
-          await db.execute('COMMIT');
+          await db.query('COMMIT');
         } catch (e) {
-          await db.execute('ROLLBACK');
+          await db.query('ROLLBACK');
           return err(res, 'Staging update failed: ' + e.message);
         }
       }
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         await db.execute('DELETE FROM staging WHERE id = ? AND user_id = ?', [
           resourceId,
@@ -271,9 +271,9 @@ export default async function handleStaging(
         );
         await db.execute('DELETE FROM rel_entity_tags WHERE uri = ?', [relUri]);
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [relUri]);
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true });
@@ -301,7 +301,7 @@ export default async function handleStaging(
       if (!title) return err(res, 'title required');
       const newId = id || crypto.randomUUID();
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Insert into ideas table (content may be null)
         await db.execute(
@@ -352,9 +352,9 @@ export default async function handleStaging(
           }
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Idea creation failed: ' + e.message);
       }
 
@@ -388,7 +388,7 @@ export default async function handleStaging(
 
       if (updates.length === 0) return err(res, 'No fields to update');
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         values.push(resourceId, userId);
         await db.execute(
@@ -454,16 +454,16 @@ export default async function handleStaging(
           }
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Idea update failed: ' + e.message);
       }
 
       return ok(res, { success: true });
     }
     if (req.method === 'DELETE' && resourceId) {
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Delete from ideas
         await db.execute('DELETE FROM ideas WHERE id = ? AND user_id = ?', [
@@ -480,9 +480,9 @@ export default async function handleStaging(
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [ideaUri]);
         // tags cascade via FK
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Idea delete failed: ' + e.message);
       }
 

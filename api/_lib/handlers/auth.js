@@ -101,5 +101,31 @@ export default async function handleAuth(req, res, { db, userId, ok, err }) {
     return ok(res, { success: true });
   }
 
+  // POST ?action=change-password
+  if (req.method === 'POST' && action === 'change-password') {
+    if (!userId) return err(res, 'Unauthorised', 401);
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword)
+      return err(res, 'Current password and new password required');
+    if (newPassword.length < 8)
+      return err(res, 'New password must be at least 8 characters');
+
+    const [users] = await db.execute(
+      'SELECT id, password_hash FROM users WHERE id = ?',
+      [userId]
+    );
+    if (!users.length) return err(res, 'User not found', 404);
+
+    const valid = await bcrypt.compare(currentPassword, users[0].password_hash);
+    if (!valid) return err(res, 'Current password is incorrect', 401);
+
+    const hash = await bcrypt.hash(newPassword, 12);
+    await db.execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+      hash,
+      userId,
+    ]);
+    return ok(res, { success: true });
+  }
+
   return err(res, 'Not found', 404);
 }

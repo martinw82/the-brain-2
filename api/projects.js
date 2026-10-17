@@ -361,7 +361,7 @@ export default async function handler(req, res) {
       ];
 
       // ── Begin transaction for atomic project creation ─────────────────────────
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Insert project row (with schema fallback for old DBs)
         try {
@@ -488,10 +488,10 @@ export default async function handler(req, res) {
         }
 
         // Commit transaction
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
         // Rollback on any error
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
 
@@ -541,7 +541,7 @@ export default async function handler(req, res) {
       }
 
       // Begin transaction for atomic update + REL sync
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         if (fields.length) {
           values.push(projectId, auth.userId);
@@ -601,9 +601,9 @@ export default async function handler(req, res) {
           }
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
 
@@ -612,7 +612,7 @@ export default async function handler(req, res) {
 
     // ── DELETE project ───────────────────────────────────────
     if (req.method === 'DELETE' && action === 'delete' && projectId) {
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Cascade delete core dependent data
         await db.execute('DELETE FROM file_metadata WHERE project_id = ?', [
@@ -685,9 +685,9 @@ export default async function handler(req, res) {
           ['Task', projectId]
         );
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true });
@@ -700,7 +700,7 @@ export default async function handler(req, res) {
 
       const filePath = path.replace(/^\//, '');
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Upsert project_files row (handle schema variation for deleted_at)
         try {
@@ -727,9 +727,9 @@ export default async function handler(req, res) {
           metadata: { created_via: 'save_file' },
         });
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true });
@@ -744,7 +744,7 @@ export default async function handler(req, res) {
       const filePath = path.replace(/^\//, '');
       const fileUri = `brain://project/${projectId}/${filePath}`;
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Delete from project_files (soft delete preferred, fallback to hard delete)
         try {
@@ -783,9 +783,9 @@ export default async function handler(req, res) {
         ]);
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [fileUri]);
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true });
@@ -910,7 +910,7 @@ export default async function handler(req, res) {
           .json({ error: 'Project exists', code: 'CONFLICT', projectId });
       }
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         if (overwrite && existing.length) {
           // Update existing project, keep files that exist, add new files
@@ -1043,9 +1043,9 @@ export default async function handler(req, res) {
           fileCount++;
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         console.error('Import error:', e);
         return err(res, `Import failed: ${e.message}`);
       }

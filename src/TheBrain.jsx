@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useUser } from './contexts/UserContext.jsx';
 import {
+  auth as authApi,
   projects as projectsApi,
   comments as commentsApi,
   goals as goalsApi,
@@ -359,6 +360,43 @@ export default function TheBrain({
     fontSize: 11,
     assistance_mode: 'coach',
   });
+
+  // ── CHANGE PASSWORD STATE ───────────────────────────────────
+  const [pwCurrent, setPwCurrent] = useState('');
+  const [pwNew, setPwNew] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwOk, setPwOk] = useState(false);
+
+  const handleChangePassword = async () => {
+    setPwMsg('');
+    if (!pwCurrent || !pwNew || !pwConfirm) {
+      setPwMsg('All fields are required');
+      setPwOk(false);
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setPwMsg('New passwords do not match');
+      setPwOk(false);
+      return;
+    }
+    if (pwNew.length < 8) {
+      setPwMsg('New password must be at least 8 characters');
+      setPwOk(false);
+      return;
+    }
+    try {
+      await authApi.changePassword(pwCurrent, pwNew);
+      setPwMsg('Password updated successfully');
+      setPwOk(true);
+      setPwCurrent('');
+      setPwNew('');
+      setPwConfirm('');
+    } catch (e) {
+      setPwMsg(e.message || 'Failed to update password');
+      setPwOk(false);
+    }
+  };
 
   // ── UNDO/REDO STATE ─────────────────────────────────────────
   const fileHistory = useUndoRedo(50); // Track last 50 file edits
@@ -3513,6 +3551,57 @@ export default function TheBrain({
               >
                 Manage Goals
               </button>
+            </div>
+
+            {/* Change Password */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <label style={{ fontSize: 10, color: C.muted, fontWeight: 600 }}>
+                Change Password
+              </label>
+              <input
+                type="password"
+                placeholder="Current password"
+                value={pwCurrent}
+                onChange={(e) => setPwCurrent(e.target.value)}
+                style={S.input('11px')}
+              />
+              <input
+                type="password"
+                placeholder="New password"
+                value={pwNew}
+                onChange={(e) => setPwNew(e.target.value)}
+                style={S.input('11px')}
+              />
+              <input
+                type="password"
+                placeholder="Confirm new password"
+                value={pwConfirm}
+                onChange={(e) => setPwConfirm(e.target.value)}
+                style={S.input('11px')}
+              />
+              <button
+                style={{
+                  ...S.btn('ghost'),
+                  fontSize: 9,
+                  alignSelf: 'flex-start',
+                  borderColor: C.green,
+                  color: C.green,
+                }}
+                onClick={handleChangePassword}
+              >
+                Update Password
+              </button>
+              {pwMsg && (
+                <div
+                  style={{
+                    fontSize: 9,
+                    color: pwOk ? C.green : C.red,
+                    marginTop: 2,
+                  }}
+                >
+                  {pwMsg}
+                </div>
+              )}
             </div>
 
             {/* AI Provider Settings */}

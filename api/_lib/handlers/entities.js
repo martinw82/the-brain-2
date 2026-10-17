@@ -163,7 +163,7 @@ export default async function handleEntities(
         return err(res, 'title and target_amount required');
       const newId = id || crypto.randomUUID();
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         await db.execute(
           `INSERT INTO goals (id, user_id, title, target_amount, current_amount, currency, timeframe, category, description, parent_goal_id, status)
@@ -202,9 +202,9 @@ export default async function handleEntities(
           ]
         );
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Goal creation failed: ' + e.message);
       }
 
@@ -238,7 +238,7 @@ export default async function handleEntities(
         return err(res, 'No fields to update');
       }
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Update goals table if any fields
         if (fields.length) {
@@ -274,9 +274,9 @@ export default async function handleEntities(
           }
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Goal update failed: ' + e.message);
       }
 
@@ -302,7 +302,7 @@ export default async function handleEntities(
       // Build brain://goal URIs for all affected goals
       const allUris = allGoalIds.map((id) => `brain://goal/${id}`);
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Delete REL links where goal is source or target (covers entire subtree)
         if (allUris.length > 0) {
@@ -329,9 +329,9 @@ export default async function handleEntities(
           userId,
         ]);
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Goal delete failed: ' + e.message);
       }
 
@@ -480,7 +480,7 @@ export default async function handleEntities(
         return err(res, 'goal_id and amount required');
       const id = crypto.randomUUID();
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         await db.execute(
           'INSERT INTO goal_contributions (id, goal_id, user_id, project_id, source_label, amount, date, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -500,9 +500,9 @@ export default async function handleEntities(
           [amount, gid, userId]
         );
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         return err(res, 'Goal contribution failed: ' + e.message);
       }
 
@@ -516,7 +516,7 @@ export default async function handleEntities(
       if (rows.length) {
         const { goal_id: gid, amount } = rows[0];
 
-        await db.execute('BEGIN');
+        await db.query('BEGIN');
         try {
           await db.execute(
             'DELETE FROM goal_contributions WHERE id = ? AND user_id = ?',
@@ -527,9 +527,9 @@ export default async function handleEntities(
             [amount, gid, userId]
           );
 
-          await db.execute('COMMIT');
+          await db.query('COMMIT');
         } catch (e) {
-          await db.execute('ROLLBACK');
+          await db.query('ROLLBACK');
           return err(res, 'Goal contribution delete failed: ' + e.message);
         }
       }
@@ -946,8 +946,9 @@ export default async function handleEntities(
         params.push(`%${q}%`, `%${q}%`);
       }
 
-      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
+      const limitVal = Math.max(1, Math.min(15000, parseInt(limit) || 50));
+      const offsetVal = Math.max(0, parseInt(req.query.offset) || 0);
+      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal} OFFSET ${offsetVal}`;
 
       const [rows] = await db.execute(query, params);
 
@@ -1070,16 +1071,70 @@ export default async function handleEntities(
         params.push(`%${q}%`, `%${q}%`);
       }
 
-      const limitVal = Math.max(1, Math.min(100, parseInt(limit) || 50));
-      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal}`;
+       const limitVal = Math.max(1, Math.min(15000, parseInt(limit) || 50));
+       const offsetVal = Math.max(0, parseInt(req.query.offset) || 0);
+       query += ` ORDER BY r.created_at DESC LIMIT ${limitVal} OFFSET ${offsetVal}`;
 
-      const [rows] = await db.execute(query, params);
+       const [rows] = await db.execute(query, params);
 
-      for (const r of rows) {
-        r.has_contradiction = (r.contradiction_count || 0) > 0;
+       for (const r of rows) {
+         r.has_contradiction = (r.contradiction_count || 0) > 0;
+       }
+
+       return ok(res, { entities: rows, count: rows.length });
+    }
+
+    if (req.method === 'PUT') {
+      const { uri } = req.query;
+      if (!uri) return err(res, 'uri query parameter required', 400);
+
+      const body = req.body || {};
+      const allowed = [
+        'name',
+        'type',
+        'domain',
+        'status',
+        'status_detail',
+        'l0_raw',
+        'l1_summary',
+        'l2_insight',
+        'confidence',
+        'content',
+        'metadata',
+      ];
+      const sets = [];
+      const params = [];
+      for (const field of allowed) {
+        if (body[field] === undefined) continue;
+        sets.push(`${field} = ?`);
+        if (field === 'metadata') {
+          params.push(
+            typeof body.metadata === 'string'
+              ? body.metadata
+              : JSON.stringify(body.metadata)
+          );
+        } else {
+          params.push(body[field]);
+        }
       }
+      if (sets.length === 0) {
+        return err(res, 'No updatable fields in body', 400);
+      }
+      sets.push('updated_at = NOW()');
+      params.push(uri, userId);
 
-      return ok(res, { entities: rows, count: rows.length });
+      const [result] = await db.execute(
+        `UPDATE rel_entities SET ${sets.join(', ')} WHERE uri = ? AND user_id = ?`,
+        params
+      );
+      if (result.affectedRows === 0) {
+        return err(res, 'Entity not found', 404);
+      }
+      const [[entity]] = await db.execute(
+        `SELECT * FROM rel_entities WHERE uri = ? AND user_id = ?`,
+        [uri, userId]
+      );
+      return ok(res, { success: true, entity });
     }
   }
 

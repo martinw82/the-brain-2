@@ -74,7 +74,7 @@ export default async function handleTasks(
       const newId = id || crypto.randomUUID();
 
       // Begin transaction: insert task + REL atomically
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       let relUri;
       try {
         // Insert task row
@@ -124,9 +124,9 @@ export default async function handleTasks(
           ]
         );
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
 
@@ -153,7 +153,7 @@ export default async function handleTasks(
     }
     if (req.method === 'PUT' && resourceId) {
        if (action === 'start') {
-         await db.execute('BEGIN');
+         await db.query('BEGIN');
          try {
            await db.execute(
              'UPDATE tasks SET status = ?, started_at = NOW() WHERE id = ? AND user_id = ?',
@@ -165,9 +165,9 @@ export default async function handleTasks(
               WHERE uri = ?`,
              [relUri]
            );
-           await db.execute('COMMIT');
+           await db.query('COMMIT');
          } catch (e) {
-           await db.execute('ROLLBACK');
+           await db.query('ROLLBACK');
            throw e;
          }
          // SYNC TO TASKS.md FILE (decoupled)
@@ -219,7 +219,7 @@ export default async function handleTasks(
            const today = new Date().toISOString().split('T')[0];
            // Use SQL REPLACE to find and update the TODO line
            await db.execute(
-             `UPDATE project_files SET content = REPLACE(content, ?,?), updated_at = NOW()
+             `UPDATE project_files SET content = REPLACE(content, ?, ?), updated_at = NOW()
               WHERE project_id = ? AND deleted_at IS NULL AND (path LIKE '%DEVLOG%' OR path LIKE '%TASKS%')`,
              [
                `TODO: ${task.title}`,
@@ -240,7 +240,7 @@ export default async function handleTasks(
       }
        if (action === 'block') {
          const { reason } = req.body || {};
-         await db.execute('BEGIN');
+         await db.query('BEGIN');
          try {
            await db.execute(
              'UPDATE tasks SET status = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
@@ -251,16 +251,16 @@ export default async function handleTasks(
              `UPDATE rel_entities SET status = 'blocked', status_detail = 'blocked_via_ui', updated_at = NOW() WHERE uri = ?`,
              [relUri]
            );
-           await db.execute('COMMIT');
+           await db.query('COMMIT');
          } catch (e) {
-           await db.execute('ROLLBACK');
+           await db.query('ROLLBACK');
            throw e;
          }
          return ok(res, { success: true });
        }
       if (action === 'assign') {
         const { assignee_type: at, assignee_id: aid, reason } = req.body || {};
-        await db.execute('BEGIN');
+        await db.query('BEGIN');
         try {
           await db.execute(
             'UPDATE tasks SET assignee_type = ?, assignee_id = ?, assignment_reason = ? WHERE id = ? AND user_id = ?',
@@ -271,9 +271,9 @@ export default async function handleTasks(
             `UPDATE rel_entities SET metadata = JSON_SET(metadata, '$.assignee_type', ?, '$.assignee_id', ?) WHERE uri = ?`,
             [at, aid, relUri]
           );
-          await db.execute('COMMIT');
+          await db.query('COMMIT');
         } catch (e) {
-          await db.execute('ROLLBACK');
+          await db.query('ROLLBACK');
           throw e;
         }
         return ok(res, { success: true });
@@ -305,7 +305,7 @@ export default async function handleTasks(
       const relRow = await db.execute('SELECT metadata FROM rel_entities WHERE uri = ?', [relUri]);
 
       // Begin transaction for atomic task + REL updates
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         if (fields.length) {
           values.push(resourceId, userId);
@@ -373,9 +373,9 @@ export default async function handleTasks(
           }
         }
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
 
@@ -390,7 +390,7 @@ export default async function handleTasks(
     }
     if (req.method === 'DELETE' && resourceId) {
       // Delete from tasks table and REL atomically
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         await db.execute('DELETE FROM tasks WHERE id = ? AND user_id = ?', [
           resourceId,
@@ -398,9 +398,9 @@ export default async function handleTasks(
         ]);
         const relUri = `task:${resourceId}`;
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [relUri]);
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       // SYNC TO TASKS.md FILE (decoupled)

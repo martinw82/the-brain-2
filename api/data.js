@@ -74,9 +74,11 @@ import handleProviders from './provider-diagnostics.js';
 import {
   handleEntityContradictions,
   handleResolveContradiction,
+  handlePendingContradictions,
 } from './_lib/handlers/contradictions.js';
 import handleSynthesisStatus from './_lib/handlers/synthesisStatus.js';
 import { initStartup } from './_lib/startup.js';
+import { ensureFileEntity } from './_lib/relTracking.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET)
@@ -275,6 +277,7 @@ const HANDLERS = {
   // contradictions
   'entity-contradictions': handleEntityContradictions,
   'resolve-contradiction': handleResolveContradiction,
+  'pending-contradictions': handlePendingContradictions,
 
   // sessions group
   sessions: handleSessions,
@@ -377,6 +380,22 @@ ${content}
         `INSERT INTO project_files (project_id, user_id, path, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)`,
         [projectId, effectiveUserId, filename, fileContent]
       );
+
+      // Also create REL entity for the session file
+      try {
+        await ensureFileEntity(db, {
+          projectId,
+          filePath: filename,
+          type: 'Chat',
+          metadata: {
+            source: source || 'manual',
+            tags: tags || [],
+            capture_uri: uri,
+          },
+        });
+      } catch (relErr) {
+        console.log('[brain-capture] REL entity creation skipped:', relErr.message);
+      }
     } catch (fileErr) {
       console.log('[brain-capture] File save skipped:', fileErr.message);
     }
@@ -433,16 +452,24 @@ ${content}
     );
     const taskCount = tasks.length;
 
+    // Get pending contradictions count (user-scoped)
+    const [contraCount] = await db.execute(
+      `SELECT COUNT(*) as count FROM entity_contradictions WHERE resolution_status = 'pending'`
+    );
+
     // Steering logic
     const pendingCount = pending[0]?.count || 0;
     const stagingPending = stagingStats[0]?.pending || 0;
     const stagingTotal = stagingStats[0]?.total || 0;
+    const contraTotal = contraCount[0]?.count || 0;
     const steering =
-      pendingCount > 15
-        ? 'System is getting foggy — run full synthesis before new work.'
-        : stagingPending > 0
-          ? `You have ${stagingPending} staging items awaiting synthesis. File them to trigger extraction.`
-          : 'Context clean. Recommended: finish session capture then tackle next P0.';
+      contraTotal > 0
+        ? `⚠️ ${contraTotal} unresolved contradictions — review before making new decisions.`
+        : pendingCount > 15
+          ? 'System is getting foggy — run full synthesis before new work.'
+          : stagingPending > 0
+            ? `You have ${stagingPending} staging items awaiting synthesis. File them to trigger extraction.`
+            : 'Context clean. Recommended: finish session capture then tackle next P0.';
 
     return ok(res, {
       timestamp: new Date().toISOString(),
@@ -450,7 +477,7 @@ ${content}
       prime_directive: PRIME_DIRECTIVE,
       active_projects: projects.map((p) => `${p.name}: ${p.l1_summary}`),
       recent_activity: recent.map((r) => `${r.name} (${r.type})`),
-      system_health: `${pendingCount} items pending synthesis`,
+      system_health: `${pendingCount} items pending synthesis, ${contraTotal} unresolved contradictions`,
       active_tasks: {
         count: taskCount,
         items: tasks.map((t) => {
@@ -471,6 +498,10 @@ ${content}
         total: stagingTotal,
         pending: stagingPending,
         ready_to_file: stagingTotal - stagingPending,
+      },
+      contradictions: {
+        pending: contraTotal,
+        message: contraTotal > 0 ? `${contraTotal} unresolved contradictions — check /api/data?resource=pending-contradictions` : 'None pending',
       },
       steering_suggestion:
         taskCount > 0

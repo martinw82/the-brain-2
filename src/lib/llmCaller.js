@@ -5,7 +5,7 @@ import { logStep } from '../utils/stepLogger.js';
 // ── FREE CASCADE ───────────────────────────────────────────────────────────
 // Round-robin across providers: one model per provider per round.
 // This avoids burning through all models of one provider before trying others.
-// If a provider is rate-limited, we fail fast (15s) and catch a working one
+// If a provider is rate-limited, we fail fast (60s) and catch a working one
 // in the same round rather than exhausting that provider's entire queue.
 const FREE_CASCADE = [
   // Reliable fast providers (tested <3s from brain box)
@@ -96,7 +96,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
         chunkIndex,
         provider: entry.provider,
         model: entry.model,
-        error: 'Timeout (15s)',
+        error: 'Timeout (60s)',
         isValid: false,
       });
       return null;

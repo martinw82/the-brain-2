@@ -32,7 +32,6 @@ export default async function handleRunSynthesis(req, res, { ok, err }) {
       log.push(`[${new Date().toISOString()}] Done in ${totalTime}ms`);
 
       if (result) {
-        // Try to parse the JSON result for display
         let parsed = null;
         try {
           parsed = JSON.parse(result);
@@ -49,7 +48,7 @@ export default async function handleRunSynthesis(req, res, { ok, err }) {
           log,
         });
       } else {
-        log.push('✗ All cascade providers failed');
+        log.push('\u2717 All cascade providers failed');
         return ok(res, {
           success: false,
           dryRun: true,
@@ -59,7 +58,7 @@ export default async function handleRunSynthesis(req, res, { ok, err }) {
         });
       }
     } catch (e) {
-      log.push(`✗ Error: ${e.message}`);
+      log.push(`\u2717 Error: ${e.message}`);
       return ok(res, {
         success: false,
         dryRun: true,
@@ -70,13 +69,18 @@ export default async function handleRunSynthesis(req, res, { ok, err }) {
   }
 
   // ── PRODUCTION RUN: fire worker in background ──────────────────────
+  const ssl =
+    process.env.DB_SSL === 'false'
+      ? undefined
+      : { rejectUnauthorized: true };
+
   mysql.createConnection({
     host: process.env.DB_HOST,
     port: parseInt(process.env.DB_PORT || '4000'),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'the_brain',
-    ssl: { rejectUnauthorized: true },
+    ssl,
   }).then((workerDb) => {
     runSynthesisWorker(workerDb, { uri: uri || undefined })
       .then((result) => {

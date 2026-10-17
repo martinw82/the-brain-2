@@ -186,6 +186,12 @@ export const auth = {
   updateProfile: (data) =>
     put(`${BASE}/api/data?resource=auth&action=me`, data),
 
+  changePassword: (currentPassword, newPassword) =>
+    post(`${BASE}/api/data?resource=auth&action=change-password`, {
+      currentPassword,
+      newPassword,
+    }),
+
   logout: () => token.clear(),
 };
 

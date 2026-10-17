@@ -35,7 +35,7 @@ export default async function handleFiles(
       } = req.body || {};
       if (!pid || !fp) return err(res, 'project_id and file_path required');
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Insert file_metadata row
         await db.execute(
@@ -58,9 +58,9 @@ export default async function handleFiles(
           metadata: { category, status, user_id: userId },
         });
 
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true }, 201);
@@ -93,7 +93,7 @@ export default async function handleFiles(
         const { project_id, file_path } = metaRows[0];
 
         values.push(resourceId, userId);
-        await db.execute('BEGIN');
+        await db.query('BEGIN');
         try {
           // Update file_metadata row
           await db.execute(
@@ -109,9 +109,9 @@ export default async function handleFiles(
             metadata: { category, status, updated: true },
           });
 
-          await db.execute('COMMIT');
+          await db.query('COMMIT');
         } catch (e) {
-          await db.execute('ROLLBACK');
+          await db.query('ROLLBACK');
           throw e;
         }
       }
@@ -128,7 +128,7 @@ export default async function handleFiles(
       }
       const { project_id, file_path } = metaRows[0];
 
-      await db.execute('BEGIN');
+      await db.query('BEGIN');
       try {
         // Delete file_metadata row
         await db.execute(
@@ -145,9 +145,9 @@ export default async function handleFiles(
           fileUri,
         ]);
         await db.execute('DELETE FROM rel_entities WHERE uri = ?', [fileUri]);
-        await db.execute('COMMIT');
+        await db.query('COMMIT');
       } catch (e) {
-        await db.execute('ROLLBACK');
+        await db.query('ROLLBACK');
         throw e;
       }
       return ok(res, { success: true });
