@@ -98,6 +98,7 @@ function makeEnv({
   };
   const derived = new Map();
   const links = [];
+  const audits = [];
 
   const db = {
     execute: jest.fn(async (sql, params = []) => {
@@ -114,16 +115,28 @@ function makeEnv({
         return [[{ today_cost: 0 }]];
       }
       if (
-        s.startsWith(
-          "UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ? AND status = 'pending_synthesis'"
-        )
+        s.startsWith("UPDATE rel_entities SET status_detail = 'processing'")
       ) {
         const e = rels[params[0]];
+        const staleSec = Number(/INTERVAL (\d+) SECOND/.exec(s)?.[1] || 600);
+        const updatedMs = e?.updated_at
+          ? Date.parse(
+              String(e.updated_at).replace(' ', 'T') +
+                (String(e.updated_at).endsWith('Z') ? '' : 'Z')
+            )
+          : Date.now();
+        const isFreshProcessing =
+          e?.status_detail === 'processing' &&
+          Date.now() - updatedMs < staleSec * 1000;
         const match =
-          e &&
-          e.status === 'pending_synthesis' &&
-          e.status_detail !== 'processing';
-        if (match) e.status_detail = 'processing';
+          e && e.status === 'pending_synthesis' && !isFreshProcessing;
+        if (match) {
+          e.status_detail = 'processing';
+          e.updated_at = new Date()
+            .toISOString()
+            .slice(0, 19)
+            .replace('T', ' ');
+        }
         return [{ affectedRows: match ? 1 : 0 }];
       }
       if (s.includes("SET status_detail = 'skipped_empty'")) {
@@ -173,12 +186,16 @@ function makeEnv({
         links.push(params);
         return [{ affectedRows: 1, insertId: 1 }];
       }
+      if (s.startsWith('INSERT INTO synthesis_audit')) {
+        audits.push({ sql: s, params });
+        return [{ affectedRows: 1, insertId: 1 }];
+      }
       if (s.startsWith('SELECT')) return [[]];
       return [{ affectedRows: 1, insertId: 1 }];
     }),
   };
 
-  return { uri, rels, sessions, derived, links, db };
+  return { uri, rels, sessions, derived, links, audits, db };
 }
 
 beforeEach(() => {
@@ -391,5 +408,60 @@ describe('runSynthesisWorker agent checkpoints', () => {
       synthesis_status: 'pending',
       synthesis_cursor: 0,
     });
+  });
+
+  test('reclaims stale processing locks but skips fresh processing locks', async () => {
+    const staleEnv = makeEnv({ messageSeqEnd: 5 });
+    staleEnv.rels[staleEnv.uri].status_detail = 'processing';
+    staleEnv.rels[staleEnv.uri].updated_at = new Date(
+      Date.now() - 20 * 60 * 1000
+    )
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+    const staleRun = await runSynthesisWorker(staleEnv.db, {
+      uri: staleEnv.uri,
+      aiCall: okAi,
+    });
+    expect(staleRun.processed).toHaveLength(1);
+    expect(staleEnv.sessions['sess-1'].synthesis_cursor).toBe(5);
+
+    const freshEnv = makeEnv({ messageSeqEnd: 5 });
+    freshEnv.rels[freshEnv.uri].status_detail = 'processing';
+    freshEnv.rels[freshEnv.uri].updated_at = new Date()
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+    const freshAi = jest.fn(okAi);
+    const freshRun = await runSynthesisWorker(freshEnv.db, {
+      uri: freshEnv.uri,
+      aiCall: freshAi,
+    });
+    expect(freshRun.skipped).toBe(1);
+    expect(freshAi).not.toHaveBeenCalled();
+    expect(freshEnv.sessions['sess-1'].synthesis_cursor).toBe(0);
+  });
+
+  test('records run_id, provider, model, duration, cost and counts in synthesis_audit', async () => {
+    const { uri, sessions, audits, db } = makeEnv({ messageSeqEnd: 4 });
+    const aiCall = jest.fn(async (prompt, chatUri, idx, meta) => {
+      if (meta) {
+        meta.provider = 'mistral';
+        meta.model = 'mistral-small-latest';
+      }
+      return okAi(prompt, chatUri, idx);
+    });
+    await runSynthesisWorker(db, { uri, aiCall });
+    expect(audits).toHaveLength(1);
+    expect(audits[0].sql).toContain('llm_provider, llm_model');
+    const p = audits[0].params;
+    expect(p[0]).toBe(uri);
+    expect(typeof p[1]).toBe('string');
+    expect(p[1].length).toBeGreaterThan(20);
+    expect(typeof p[8]).toBe('number');
+    expect(typeof p[10]).toBe('number');
+    expect(p[11]).toBe('mistral');
+    expect(p[12]).toBe('mistral-small-latest');
+    expect(sessions['sess-1'].synthesis_cursor).toBe(4);
   });
 });

@@ -248,7 +248,7 @@ async function callProvider(entry, messages, settings, chatUri, chunkIndex) {
  * Fall back to the hardcoded FREE_CASCADE of 50+ free models across 6 providers.
  * Hard timeout: 90s total for the cascade (aborts early if all models fail fast).
  */
-async function callCascade(prompt, chatUri, chunkIndex) {
+async function callCascade(prompt, chatUri, chunkIndex, meta) {
   const messages = [{ role: 'user', content: prompt }];
   const settings = { model: null, max_tokens: 10000, temperature: 0.1 };
   const cascadeStart = Date.now();
@@ -267,7 +267,13 @@ async function callCascade(prompt, chatUri, chunkIndex) {
       chatUri,
       chunkIndex
     );
-    if (result) return result;
+    if (result) {
+      if (meta) {
+        meta.provider = entry.provider;
+        meta.model = entry.model;
+      }
+      return result;
+    }
   }
 
   logStep({
@@ -323,7 +329,7 @@ async function getUserAISettings(db, userId) {
 /**
  * Make a direct OpenAI-compatible API call to a user-configured provider or gateway.
  */
-async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
+async function callUserGateway(prompt, settings, chatUri, chunkIndex, meta) {
   const config = AI_PROVIDERS[settings.provider];
   if (!config) {
     console.log(
@@ -410,6 +416,11 @@ async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
       isValid: true,
     });
 
+    if (meta) {
+      meta.provider = settings.provider || 'user-gateway';
+      meta.model = settings.model || null;
+    }
+
     return parsed.content;
   } catch (e) {
     console.log(`[LLMCaller] User gateway error: ${e.message}`);
@@ -430,14 +441,20 @@ async function callUserGateway(prompt, settings, chatUri, chunkIndex) {
  * @param {number}  chunkIndex   Index of the current chunk
  * @returns {string}             JSON string with l1_summary, rel_entities, relationships
  */
-export async function callLLM(db, userId, prompt, chatUri, chunkIndex) {
+export async function callLLM(db, userId, prompt, chatUri, chunkIndex, meta) {
   const settings = await getUserAISettings(db, userId);
   if (settings && settings.api_key) {
-    const result = await callUserGateway(prompt, settings, chatUri, chunkIndex);
+    const result = await callUserGateway(
+      prompt,
+      settings,
+      chatUri,
+      chunkIndex,
+      meta
+    );
     if (result) return result;
     console.log('[LLMCaller] User gateway failed, falling back to cascade');
   }
-  return callCascade(prompt, chatUri, chunkIndex);
+  return callCascade(prompt, chatUri, chunkIndex, meta);
 }
 
 export {

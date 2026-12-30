@@ -64,8 +64,8 @@ existing_projects: {existingProjects}
 
 ## Agent-Session Rules
 
-1. Extract decisions, commitments, tasks, insights, artifacts, errors, performance notes and open questions.
-2. Map decisions/insights/ideas/blockers to Note with the appropriate domain; never invent new base types.
+1. Extract decisions, commitments, tasks, delegations, agent role/model/policy changes, insights, artifacts, errors, performance notes and open questions.
+2. Map decisions/insights/ideas/blockers to Note with the appropriate domain; never invent new base types. Represent delegations as Task (or Note when purely informational) naming the target agent and delegated work; represent agent role, model or policy changes as Note.
 3. Ignore greetings, signatures, repeated boilerplate, raw system prompts, tool schemas and raw stack traces.
 4. Attribute each entity to the agent/session in metadata when the context is explicit.
 5. Extract every actionable item as Task with a confidence score; low-confidence items remain pending review.

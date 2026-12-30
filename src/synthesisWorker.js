@@ -348,10 +348,15 @@ export async function runSynthesisWorker(db, options = {}) {
     )
   );
   const targetUri = options.uri;
+  const staleSec = Math.max(
+    30,
+    parseInt(process.env.SYNTHESIS_LOCK_STALE_SECONDS || '600', 10) || 600
+  );
+  const lockAvailable = `(status_detail IS NULL OR status_detail <> 'processing' OR updated_at < DATE_SUB(NOW(), INTERVAL ${staleSec} SECOND))`;
 
   const where = targetUri
     ? 'uri = ?'
-    : `status = 'pending_synthesis' AND type = 'Chat'`;
+    : `status = 'pending_synthesis' AND type = 'Chat' AND ${lockAvailable}`;
   const selectParams = targetUri ? [targetUri] : [];
   const [rows] = await db.execute(
     `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`,
@@ -360,10 +365,12 @@ export async function runSynthesisWorker(db, options = {}) {
 
   // Get user settings for cost cap and thresholds (use first chat's user_id or system)
   const userId = rows[0]?.user_id || rows[0]?.metadata?.user_id || 'system';
+  let observedProvider = null;
+  let observedModel = null;
   const aiCall =
     options.aiCall ||
-    ((prompt, chatUri, chunkIndex) =>
-      callLLM(db, userId, prompt, chatUri, chunkIndex));
+    ((prompt, chatUri, chunkIndex, meta) =>
+      callLLM(db, userId, prompt, chatUri, chunkIndex, meta));
   const settings = await getSettings(db, userId);
 
   const results = {
@@ -415,7 +422,7 @@ export async function runSynthesisWorker(db, options = {}) {
     const entityStart = Date.now();
     try {
       const [claim] = await db.execute(
-        `UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ? AND status = 'pending_synthesis' AND status_detail <> 'processing'`,
+        `UPDATE rel_entities SET status_detail = 'processing', updated_at = NOW() WHERE uri = ? AND status = 'pending_synthesis' AND ${lockAvailable}`,
         [entity.uri]
       );
       if (
@@ -567,7 +574,10 @@ export async function runSynthesisWorker(db, options = {}) {
         });
         let llmResult;
         try {
-          llmResult = await aiCall(prompt, entity.uri, i);
+          const chunkMeta = {};
+          llmResult = await aiCall(prompt, entity.uri, i, chunkMeta);
+          if (chunkMeta.provider) observedProvider = chunkMeta.provider;
+          if (chunkMeta.model) observedModel = chunkMeta.model;
           const llmDuration = Date.now() - chunkStart;
           logStep({
             uri: entity.uri,
@@ -983,7 +993,7 @@ export async function runSynthesisWorker(db, options = {}) {
 
   // Audit log with cost tracking
   await db.execute(
-    `INSERT INTO synthesis_audit (chat_uri, run_id, chunks_processed, entities_extracted, entities_merged, contradictions_detected, auto_approved, review_required, run_duration_ms, error_message, estimated_cost_usd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO synthesis_audit (chat_uri, run_id, chunks_processed, entities_extracted, entities_merged, contradictions_detected, auto_approved, review_required, run_duration_ms, error_message, estimated_cost_usd, llm_provider, llm_model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       targetUri || 'batch',
       crypto.randomUUID(),
@@ -996,6 +1006,8 @@ export async function runSynthesisWorker(db, options = {}) {
       runDuration,
       results.errors.length ? results.errors[0].error : null,
       estimatedCost,
+      observedProvider || (options.aiCall ? 'mock' : null),
+      observedModel || (options.aiCall ? 'mock' : null),
     ]
   );
 
