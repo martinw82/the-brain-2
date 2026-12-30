@@ -129,6 +129,32 @@ export default async function handleAgentSessions(
           }
         }
       }
+      if (body.status !== undefined) {
+        const allowed = [
+          'created',
+          'active',
+          'completed',
+          'failed',
+          'interrupted',
+          'cancelled',
+        ];
+        if (!allowed.includes(body.status)) {
+          return err(
+            res,
+            'Invalid status; allowed: ' + allowed.join(', '),
+            400
+          );
+        }
+      }
+      if (
+        ['completed', 'failed', 'interrupted', 'cancelled'].includes(
+          body.status
+        ) &&
+        body.ended_at === undefined
+      ) {
+        updates.push('ended_at = ?');
+        params.push(new Date());
+      }
       if (updates.length === 0) return ok(res, { success: true });
       params.push(id, userId);
       await db.execute(
@@ -137,6 +163,12 @@ export default async function handleAgentSessions(
           ' WHERE id = ? AND user_id = ?',
         params
       );
+      if (body.status !== undefined) {
+        await db.execute(
+          "UPDATE rel_entities SET status = ?, updated_at = NOW() WHERE uri = ? AND type = 'AgentSession'",
+          [body.status, 'brain://agent-session/' + id]
+        );
+      }
       return ok(res, { success: true });
     }
   }
