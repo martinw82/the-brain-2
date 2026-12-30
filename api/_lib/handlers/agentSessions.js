@@ -11,13 +11,14 @@ export default async function handleAgentSessions(
   { db, userId, ok, err, captureToREL }
 ) {
   const { resource, id, action, session_id } = req.query;
+  if (!userId) return err(res, 'Unauthorised', 401);
 
   if (resource === 'agent-sessions') {
     if (req.method === 'GET') {
       if (id) {
         const [rows] = await db.execute(
-          'SELECT * FROM agent_sessions WHERE id = ? AND user_id = ?',
-          [id, userId]
+          'SELECT * FROM agent_sessions WHERE id = ?',
+          [id]
         );
         if (rows.length === 0) return err(res, 'Not found', 404);
         const session = rows[0];
@@ -34,8 +35,8 @@ export default async function handleAgentSessions(
         return ok(res, { session });
       }
       const { status, project_id, agent_id, parent_session_id } = req.query;
-      let query = 'SELECT * FROM agent_sessions WHERE user_id = ?';
-      const params = [userId];
+      let query = 'SELECT * FROM agent_sessions WHERE 1=1';
+      const params = [];
       if (status) {
         query += ' AND status = ?';
         params.push(status);
@@ -156,11 +157,9 @@ export default async function handleAgentSessions(
         params.push(new Date());
       }
       if (updates.length === 0) return ok(res, { success: true });
-      params.push(id, userId);
+      params.push(id);
       await db.execute(
-        'UPDATE agent_sessions SET ' +
-          updates.join(', ') +
-          ' WHERE id = ? AND user_id = ?',
+        'UPDATE agent_sessions SET ' + updates.join(', ') + ' WHERE id = ?',
         params
       );
       if (body.status !== undefined) {
