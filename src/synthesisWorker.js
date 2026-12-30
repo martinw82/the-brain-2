@@ -24,31 +24,13 @@ import { queueSync } from './utils/tasksMdSync.js';
 import { getSettings } from './lib/settings.js';
 import { callLLM } from './lib/llmCaller.js';
 import { logStep } from './utils/stepLogger.js';
+import {
+  parseEntityMetadata,
+  updateAgentSessionSynthesis,
+  checkpointFailureStatus,
+} from './lib/agentSessionSynthesis.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
-
-function parseEntityMetadata(entity) {
-  const raw = entity?.metadata;
-  if (!raw) return {};
-  if (typeof raw === 'string') {
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return {};
-    }
-  }
-  return raw;
-}
-
-async function updateAgentSessionSynthesis(db, entity, status, cursor) {
-  const meta = parseEntityMetadata(entity);
-  if (meta.source !== 'agent-session' || !meta.session_id) return;
-  const cursorValue = cursor === undefined ? meta.message_seq_end : cursor;
-  await db.execute(
-    `UPDATE agent_sessions SET synthesis_status = ?, synthesis_cursor = COALESCE(?, synthesis_cursor) WHERE id = ?`,
-    [status, cursorValue ?? null, meta.session_id]
-  );
-}
 
 /**
  * Normalize title for relationship matching (same as deduplicationEngine)
@@ -357,14 +339,23 @@ async function getExistingProjects(db) {
  * Run synthesis worker on pending Chat entities.
  */
 export async function runSynthesisWorker(db, options = {}) {
-  const batchSize = Math.min(50, options.batchSize || DEFAULT_BATCH_SIZE);
+  const batchSize = Math.max(
+    1,
+    Math.min(
+      50,
+      parseInt(options.batchSize || DEFAULT_BATCH_SIZE, 10) ||
+        DEFAULT_BATCH_SIZE
+    )
+  );
   const targetUri = options.uri;
 
   const where = targetUri
-    ? `uri = '${targetUri}'`
+    ? 'uri = ?'
     : `status = 'pending_synthesis' AND type = 'Chat'`;
+  const selectParams = targetUri ? [targetUri] : [];
   const [rows] = await db.execute(
-    `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`
+    `SELECT * FROM rel_entities WHERE ${where} ORDER BY created_at ASC LIMIT ${batchSize}`,
+    selectParams
   );
 
   // Get user settings for cost cap and thresholds (use first chat's user_id or system)
@@ -423,6 +414,18 @@ export async function runSynthesisWorker(db, options = {}) {
   for (const entity of rows) {
     const entityStart = Date.now();
     try {
+      const [claim] = await db.execute(
+        `UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ? AND status = 'pending_synthesis' AND status_detail <> 'processing'`,
+        [entity.uri]
+      );
+      if (
+        claim &&
+        typeof claim.affectedRows === 'number' &&
+        claim.affectedRows === 0
+      ) {
+        results.skipped++;
+        continue;
+      }
       if (entity.status_detail === 'llm_synthesis') {
         results.skipped++;
         continue;
@@ -455,10 +458,6 @@ export async function runSynthesisWorker(db, options = {}) {
         continue;
       }
 
-      await db.execute(
-        `UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ?`,
-        [entity.uri]
-      );
       await updateAgentSessionSynthesis(db, entity, 'processing');
 
       // Chunk the content
@@ -956,9 +955,10 @@ export async function runSynthesisWorker(db, options = {}) {
         detail: { stack: (err.stack || '').substring(0, 300) },
       });
       results.errors.push({ uri: entity.uri, error: err.message });
+      const failureState = checkpointFailureStatus(entity);
       await db.execute(
-        `UPDATE rel_entities SET status = 'failed', status_detail = 'parse_error' WHERE uri = ?`,
-        [entity.uri]
+        `UPDATE rel_entities SET status = ?, status_detail = ? WHERE uri = ?`,
+        [failureState.status, failureState.statusDetail, entity.uri]
       );
       await updateAgentSessionSynthesis(db, entity, 'failed');
       await logPhase(
