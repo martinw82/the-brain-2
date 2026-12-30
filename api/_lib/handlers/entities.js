@@ -900,25 +900,25 @@ export default async function handleEntities(
       );
     }
 
-     // GET: Query rel entities
-     if (req.method === 'GET') {
-       const { status, type, tag, q, limit = 50, uri } = req.query;
-       // Single entity fetch by URI
-       if (uri) {
-         const [[entity]] = await db.execute(
-           `SELECT r.*,
+    // GET: Query rel entities
+    if (req.method === 'GET') {
+      const { status, type, tag, q, limit = 50, uri } = req.query;
+      // Single entity fetch by URI
+      if (uri) {
+        const [[entity]] = await db.execute(
+          `SELECT r.*,
                (SELECT COUNT(*) FROM entity_contradictions 
                  WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
                    AND resolution_status = 'pending') AS contradiction_count
               FROM rel_entities r WHERE r.uri = ? AND r.user_id = ?`,
-           [uri, userId]
-         );
-         if (!entity) return err(res, 'Entity not found', 404);
-         entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-         return ok(res, { entity });
-       }
+          [uri, userId]
+        );
+        if (!entity) return err(res, 'Entity not found', 404);
+        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+        return ok(res, { entity });
+      }
 
-       let query = `
+      let query = `
            SELECT 
              r.*,
              (SELECT COUNT(*) FROM entity_contradictions 
@@ -926,7 +926,7 @@ export default async function handleEntities(
                  AND resolution_status = 'pending') AS contradiction_count
              FROM rel_entities r
              WHERE r.user_id = ?`;
-       const params = [userId];
+      const params = [userId];
 
       if (status) {
         query += ' AND r.status = ?';
@@ -962,36 +962,47 @@ export default async function handleEntities(
   }
 
   // ── ENTITY (alias for rel_entities) ─────────────────────────────────
-    if (resource === 'entity' || resource === 'rel-entities') {
-     if (req.method === 'POST') {
-       // CREATE new REL entity
-       const {
-         uri, name, type, domain, status, status_detail,
-         l0_raw, l1_summary, l2_insight, confidence,
-         content, metadata, tags
-       } = req.body || {};
+  if (resource === 'entity' || resource === 'rel-entities') {
+    if (req.method === 'POST') {
+      // CREATE new REL entity
+      const {
+        uri,
+        name,
+        type,
+        domain,
+        status,
+        status_detail,
+        l0_raw,
+        l1_summary,
+        l2_insight,
+        confidence,
+        content,
+        metadata,
+        tags,
+      } = req.body || {};
 
-       if (!name && !uri) return err(res, 'name or uri required');
+      if (!name && !uri) return err(res, 'name or uri required');
 
-       const entUri = uri || `brain://${type || 'Note'}/${crypto.randomUUID()}`;
-       const entType = type || 'Note';
-       const entDomain = domain || 'general';
-       const entStatus = status || 'active';
-       const entStatusDetail = status_detail || 'l0_complete';
-       const entConfidence = confidence !== undefined ? confidence : 0.85;
+      const entUri = uri || `brain://${type || 'Note'}/${crypto.randomUUID()}`;
+      const entType = type || 'Note';
+      const entDomain = domain || 'general';
+      const entStatus = status || 'active';
+      const entStatusDetail = status_detail || 'l0_complete';
+      const entConfidence = confidence !== undefined ? confidence : 0.85;
 
-       // Ensure metadata is valid JSON
-       let metaJson = null;
-       if (metadata) {
-         try {
-           metaJson = typeof metadata === 'string' ? metadata : JSON.stringify(metadata);
-         } catch (e) {
-           metaJson = JSON.stringify({});
-         }
-       }
+      // Ensure metadata is valid JSON
+      let metaJson = null;
+      if (metadata) {
+        try {
+          metaJson =
+            typeof metadata === 'string' ? metadata : JSON.stringify(metadata);
+        } catch (e) {
+          metaJson = JSON.stringify({});
+        }
+      }
 
-       await db.execute(
-         `INSERT INTO rel_entities
+      await db.execute(
+        `INSERT INTO rel_entities
            (uri, name, type, domain, status, status_detail, l0_raw, l1_summary, l2_insight, confidence, user_id, content, metadata)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON DUPLICATE KEY UPDATE
@@ -1001,49 +1012,57 @@ export default async function handleEntities(
             l2_insight = VALUES(l2_insight), confidence = VALUES(confidence),
             content = VALUES(content), metadata = VALUES(metadata),
             updated_at = NOW()`,
-         [
-           entUri, name || entUri, entType, entDomain,
-           entStatus, entStatusDetail,
-           l0_raw || null, l1_summary || null, l2_insight || null,
-           entConfidence, userId,
-           content || null, metaJson,
-         ]
-       );
+        [
+          entUri,
+          name || entUri,
+          entType,
+          entDomain,
+          entStatus,
+          entStatusDetail,
+          l0_raw || null,
+          l1_summary || null,
+          l2_insight || null,
+          entConfidence,
+          userId,
+          content || null,
+          metaJson,
+        ]
+      );
 
-       // Attach tags if provided
-       if (tags && Array.isArray(tags) && tags.length > 0) {
-         const placeholders = tags.map(() => '(?, ?)').join(', ');
-         const flat = [];
-         for (const tag of tags) {
-           flat.push(entUri, tag);
-         }
-         await db.execute(
-           `INSERT IGNORE INTO rel_entity_tags (uri, tag) VALUES ${placeholders}`,
-           flat
-         );
-       }
+      // Attach tags if provided
+      if (tags && Array.isArray(tags) && tags.length > 0) {
+        const placeholders = tags.map(() => '(?, ?)').join(', ');
+        const flat = [];
+        for (const tag of tags) {
+          flat.push(entUri, tag);
+        }
+        await db.execute(
+          `INSERT IGNORE INTO rel_entity_tags (uri, tag) VALUES ${placeholders}`,
+          flat
+        );
+      }
 
-       return ok(res, { success: true, uri: entUri, name, type: entType }, 201);
-     }
+      return ok(res, { success: true, uri: entUri, name, type: entType }, 201);
+    }
 
-     if (req.method === 'GET') {
-       const { status, type, tag, q, limit = 50, uri } = req.query;
-       // Single entity by URI
-       if (uri) {
-         const [[entity]] = await db.execute(
-           `SELECT r.*,
+    if (req.method === 'GET') {
+      const { status, type, tag, q, limit = 50, uri } = req.query;
+      // Single entity by URI
+      if (uri) {
+        const [[entity]] = await db.execute(
+          `SELECT r.*,
                (SELECT COUNT(*) FROM entity_contradictions 
                  WHERE (entity_a_uri = r.uri OR entity_b_uri = r.uri) 
                    AND resolution_status = 'pending') AS contradiction_count
               FROM rel_entities r WHERE r.uri = ? AND r.user_id = ?`,
-           [uri, userId]
-         );
-         if (!entity) return err(res, 'Entity not found', 404);
-         entity.has_contradiction = (entity.contradiction_count || 0) > 0;
-         return ok(res, { entity });
-       }
+          [uri, userId]
+        );
+        if (!entity) return err(res, 'Entity not found', 404);
+        entity.has_contradiction = (entity.contradiction_count || 0) > 0;
+        return ok(res, { entity });
+      }
 
-       let query = `
+      let query = `
            SELECT 
              r.*,
              (SELECT COUNT(*) FROM entity_contradictions 
@@ -1051,7 +1070,7 @@ export default async function handleEntities(
                  AND resolution_status = 'pending') AS contradiction_count
              FROM rel_entities r
              WHERE r.user_id = ?`;
-       const params = [userId];
+      const params = [userId];
 
       if (status) {
         query += ' AND r.status = ?';
@@ -1071,17 +1090,17 @@ export default async function handleEntities(
         params.push(`%${q}%`, `%${q}%`);
       }
 
-       const limitVal = Math.max(1, Math.min(15000, parseInt(limit) || 50));
-       const offsetVal = Math.max(0, parseInt(req.query.offset) || 0);
-       query += ` ORDER BY r.created_at DESC LIMIT ${limitVal} OFFSET ${offsetVal}`;
+      const limitVal = Math.max(1, Math.min(15000, parseInt(limit) || 50));
+      const offsetVal = Math.max(0, parseInt(req.query.offset) || 0);
+      query += ` ORDER BY r.created_at DESC LIMIT ${limitVal} OFFSET ${offsetVal}`;
 
-       const [rows] = await db.execute(query, params);
+      const [rows] = await db.execute(query, params);
 
-       for (const r of rows) {
-         r.has_contradiction = (r.contradiction_count || 0) > 0;
-       }
+      for (const r of rows) {
+        r.has_contradiction = (r.contradiction_count || 0) > 0;
+      }
 
-       return ok(res, { entities: rows, count: rows.length });
+      return ok(res, { entities: rows, count: rows.length });
     }
 
     if (req.method === 'PUT') {
@@ -1253,6 +1272,31 @@ export default async function handleEntities(
     }
   }
 
+  if (resource === 'rel-links') {
+    if (req.method === 'POST') {
+      const { source_uri, target_uri, relation_type } = req.body || {};
+      if (!source_uri || !target_uri || !relation_type)
+        return err(res, 'source_uri, target_uri, relation_type required', 400);
+      await db.execute(
+        `INSERT IGNORE INTO rel_entity_links (id, source_uri, target_uri, relation_type) VALUES (?, ?, ?, ?)`,
+        [crypto.randomUUID(), source_uri, target_uri, relation_type]
+      );
+      return ok(res, { success: true }, 201);
+    }
+    if (req.method === 'GET') {
+      const { source_uri, target_uri } = req.query;
+      if (!source_uri) return err(res, 'source_uri required', 400);
+      let query = 'SELECT * FROM rel_entity_links WHERE source_uri = ?';
+      const params = [source_uri];
+      if (target_uri) {
+        query += ' AND target_uri = ?';
+        params.push(target_uri);
+      }
+      const [rows] = await db.execute(query, params);
+      return ok(res, { links: rows });
+    }
+  }
+
   // ── SYNTHESIS WORKER ─────────────────────────────────────────────────
   if (resource === 'synthesis') {
     // GET: pending count or run worker
@@ -1280,6 +1324,7 @@ export default async function handleEntities(
         const results = await runSynthesisWorker(db, {
           batchSize: batch_size ? parseInt(batch_size) : undefined,
           dryRun: dry_run === 'true',
+          uri: req.query.uri,
         });
 
         return ok(res, {

@@ -27,6 +27,29 @@ import { logStep } from './utils/stepLogger.js';
 
 const DEFAULT_BATCH_SIZE = parseInt(process.env.SYNTHESIS_BATCH_SIZE) || 10;
 
+function parseEntityMetadata(entity) {
+  const raw = entity?.metadata;
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  return raw;
+}
+
+async function updateAgentSessionSynthesis(db, entity, status, cursor) {
+  const meta = parseEntityMetadata(entity);
+  if (meta.source !== 'agent-session' || !meta.session_id) return;
+  const cursorValue = cursor === undefined ? meta.message_seq_end : cursor;
+  await db.execute(
+    `UPDATE agent_sessions SET synthesis_status = ?, synthesis_cursor = COALESCE(?, synthesis_cursor) WHERE id = ?`,
+    [status, cursorValue ?? null, meta.session_id]
+  );
+}
+
 /**
  * Normalize title for relationship matching (same as deduplicationEngine)
  */
@@ -436,6 +459,7 @@ export async function runSynthesisWorker(db, options = {}) {
         `UPDATE rel_entities SET status_detail = 'processing' WHERE uri = ?`,
         [entity.uri]
       );
+      await updateAgentSessionSynthesis(db, entity, 'processing');
 
       // Chunk the content
       const chunks =
@@ -508,9 +532,14 @@ export async function runSynthesisWorker(db, options = {}) {
         const chunkStart = Date.now();
 
         let prompt;
+        const entityMeta = parseEntityMetadata(entity);
+        const isAgentCheckpoint = entityMeta.source === 'agent-session';
+        const promptFile = isAgentCheckpoint
+          ? 'synthesis_v5.md'
+          : 'synthesis_v4.md';
         try {
           prompt = await fs.readFile(
-            path.join(process.cwd(), 'prompts', 'synthesis_v4.md'),
+            path.join(process.cwd(), 'prompts', promptFile),
             'utf8'
           );
         } catch (e) {
@@ -523,8 +552,13 @@ export async function runSynthesisWorker(db, options = {}) {
           .replace('{totalChunks}', String(chunks.length))
           .replace('{lineStart}', String(chunk.line_start))
           .replace('{lineEnd}', String(chunk.line_end))
-          .replace('{projectUri}', entity.metadata?.project_uri || 'null')
-          .replace('{existingProjects}', await getExistingProjects(db));
+          .replace('{projectUri}', entityMeta.project_uri || 'null')
+          .replace('{existingProjects}', await getExistingProjects(db))
+          .replace('{agentId}', entityMeta.agent_id || 'unknown')
+          .replace('{sessionId}', entityMeta.session_id || 'unknown')
+          .replace('{parentSessionId}', entityMeta.parent_session_id || 'null')
+          .replace('{seqRange}', String(entityMeta.message_seq_end ?? ''))
+          .replace('{objective}', entityMeta.objective || 'none');
 
         logStep({
           uri: entity.uri,
@@ -879,6 +913,7 @@ export async function runSynthesisWorker(db, options = {}) {
         `UPDATE rel_entities SET status = 'complete', status_detail = 'llm_synthesis', l1_summary = ?, l2_insight = ?, confidence = 1.0 WHERE uri = ?`,
         [finalL1, finalL2, entity.uri]
       );
+      await updateAgentSessionSynthesis(db, entity, 'complete');
 
       await logPhase(
         db,
@@ -925,6 +960,7 @@ export async function runSynthesisWorker(db, options = {}) {
         `UPDATE rel_entities SET status = 'failed', status_detail = 'parse_error' WHERE uri = ?`,
         [entity.uri]
       );
+      await updateAgentSessionSynthesis(db, entity, 'failed');
       await logPhase(
         db,
         entity.uri,

@@ -14,8 +14,6 @@ import { createServer } from 'http';
 import fs from 'fs';
 import 'dotenv/config';
 
-
-
 // Import all the Vercel API handlers (relative path from scripts/)
 import dataHandler from '../api/data.js';
 import agentExecuteHandler from '../api/agent-execute.js';
@@ -57,13 +55,7 @@ process.on('warning', (warning) => {
   console.warn('[WARN]', warning);
 });
 
-process.on('SIGINT', () => {
-  console.log('[SIGNAL] Received SIGINT');
-});
-
-process.on('SIGTERM', () => {
-  console.log('[SIGNAL] Received SIGTERM');
-});
+// Note: SIGTERM/SIGINT are handled after the server is created (graceful shutdown).
 
 // Create Express app
 const app = express();
@@ -176,8 +168,9 @@ app.get('/api/health', (req, res) => {
 const server = createServer(app);
 
 try {
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`
+  server
+    .listen(PORT, '0.0.0.0', () => {
+      console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║           THE BRAIN - Local Server                       ║
 ║                                                           ║
@@ -187,11 +180,12 @@ try {
 ║  Ready to use! Point your frontend to this API.          ║
 ╚═══════════════════════════════════════════════════════════╝
     `);
-    console.log('Server listening on port', PORT);
-  }).on('error', (err) => {
-    console.error('Server listen error:', err);
-    process.exit(1);
-  });
+      console.log('Server listening on port', PORT);
+    })
+    .on('error', (err) => {
+      console.error('Server listen error:', err);
+      process.exit(1);
+    });
 
   // Force keep-alive
   let keepAliveInterval = setInterval(() => {
@@ -203,29 +197,28 @@ try {
     // Keep alive on connections
   });
 
-  // Ignore termination signals to stay alive
-  process.on('SIGTERM', () => {
-    console.log('[SIGNAL] Ignoring SIGTERM - server staying alive');
-  });
-
-process.on('SIGINT', () => {
-  console.log('[SIGNAL] Ignoring SIGINT - server staying alive');
-});
-
-process.on('SIGTERM', () => {
-  console.log('[SIGNAL] Ignoring SIGTERM - server staying alive');
-});
-
-  // Clean shutdown only on USR1 signal
-  process.on('SIGUSR1', () => {
-    console.log('=== SERVER SHUTDOWN ===');
+  // Graceful shutdown on SIGTERM/SIGINT (systemd sends SIGTERM)
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`=== SERVER SHUTDOWN (${signal}) ===`);
     clearInterval(keepAliveInterval);
     server.close(() => {
       console.log('Server shut down cleanly');
       process.exit(0);
     });
-  });
+    setTimeout(() => {
+      console.error('Forced shutdown after timeout');
+      process.exit(1);
+    }, 10000).unref();
+  };
 
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+
+  // Backwards-compatible manual clean shutdown
+  process.on('SIGUSR1', () => shutdown('SIGUSR1'));
 } catch (err) {
   console.error('Server startup error:', err);
   process.exit(1);

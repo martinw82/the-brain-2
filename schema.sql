@@ -717,6 +717,7 @@ CREATE TABLE IF NOT EXISTS workflow_templates (
   user_id VARCHAR(36) DEFAULT NULL,
   name VARCHAR(255) NOT NULL,
   description TEXT,
+  icon VARCHAR(8) DEFAULT '🔄',
   category VARCHAR(64) DEFAULT 'custom',
   steps JSON NOT NULL,
   inputs JSON DEFAULT NULL,                      -- workflow input fields (topic, niche, etc.)
@@ -1018,3 +1019,63 @@ CREATE TABLE IF NOT EXISTS workflow_dead_letter (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 SET foreign_key_checks = 1;
+
+
+-- ── AGENT OS: Sessions, Messages, Events ────────────────────────
+CREATE TABLE IF NOT EXISTS agent_sessions (
+  id                VARCHAR(36)   PRIMARY KEY,
+  user_id           VARCHAR(36)   NOT NULL,
+  agent_id          VARCHAR(100)  NOT NULL,
+  agent_version     VARCHAR(50)   DEFAULT NULL,
+  project_id        VARCHAR(64)   DEFAULT NULL,
+  parent_session_id VARCHAR(36)   DEFAULT NULL,
+  runtime           VARCHAR(32)   DEFAULT 'native',
+  model             VARCHAR(100)  DEFAULT NULL,
+  status            ENUM('created','active','completed','failed','interrupted','cancelled') DEFAULT 'created',
+  synthesis_status  ENUM('none','pending','processing','complete','failed') DEFAULT 'none',
+  synthesis_cursor  INT           DEFAULT 0,
+  started_at        DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  ended_at          DATETIME      DEFAULT NULL,
+  token_usage       JSON          DEFAULT NULL,
+  cost_usd          DECIMAL(10,4) DEFAULT 0.0000,
+  metadata          JSON          DEFAULT NULL,
+  created_at        DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_agent_sessions_user_id (user_id, created_at),
+  INDEX idx_agent_sessions_agent_id (agent_id),
+  INDEX idx_agent_sessions_project_id (project_id),
+  INDEX idx_agent_sessions_parent (parent_session_id),
+  INDEX idx_agent_sessions_status (status),
+  INDEX idx_agent_sessions_synth (synthesis_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agent_messages (
+  id          VARCHAR(36)   PRIMARY KEY,
+  session_id  VARCHAR(36)   NOT NULL,
+  seq         INT           NOT NULL,
+  role        ENUM('system','user','assistant','tool','event') NOT NULL,
+  content     MEDIUMTEXT    DEFAULT NULL,
+  tool_calls  JSON          DEFAULT NULL,
+  tool_results JSON         DEFAULT NULL,
+  tokens      JSON          DEFAULT NULL,
+  metadata    JSON          DEFAULT NULL,
+  created_at  DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_session_seq (session_id, seq),
+  INDEX idx_agent_messages_session (session_id, seq),
+  CONSTRAINT fk_agent_messages_session FOREIGN KEY (session_id) REFERENCES agent_sessions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agent_events (
+  id        VARCHAR(36)   PRIMARY KEY,
+  session_id VARCHAR(36) NOT NULL,
+  kind      VARCHAR(50)  NOT NULL,
+  severity  ENUM('info','warn','error') DEFAULT 'info',
+  summary   VARCHAR(500) DEFAULT NULL,
+  payload   JSON         DEFAULT NULL,
+  rel_uri   VARCHAR(255) DEFAULT NULL,
+  created_at DATETIME    DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_agent_events_session (session_id, created_at),
+  INDEX idx_agent_events_kind (kind),
+  INDEX idx_agent_events_sev (severity),
+  CONSTRAINT fk_agent_events_session FOREIGN KEY (session_id) REFERENCES agent_sessions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

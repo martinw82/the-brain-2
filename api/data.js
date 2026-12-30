@@ -51,6 +51,7 @@ import handleStaging from './_lib/handlers/staging.js';
 import handleEntities from './_lib/handlers/entities.js';
 import handleRelExplorer from './_lib/handlers/relExplorer.js';
 import handleSessions from './_lib/handlers/sessions.js';
+import handleAgentSessions from './_lib/handlers/agentSessions.js';
 import handleTasks from './_lib/handlers/tasks.js';
 import handleFiles from './_lib/handlers/files.js';
 import handleSettings from './_lib/handlers/settings.js';
@@ -228,7 +229,7 @@ function sanitizeObject(obj) {
 // ── AUTH-EXEMPT RESOURCES ────────────────────────────────────
 // These resources skip JWT check. Currently only 'auth' (login/register) is exempt.
 // All other endpoints require either JWT (user) or service token (machine-to-machine).
-const AUTH_EXEMPT = new Set(['auth']);
+const AUTH_EXEMPT = new Set(['auth', 'agents']);
 
 // ── HANDLER REGISTRY ─────────────────────────────────────────
 const HANDLERS = {
@@ -248,6 +249,7 @@ const HANDLERS = {
   rel: handleEntities,
   entity: handleEntities,
   'rel-entities': handleEntities,
+  'rel-links': handleEntities,
   'smart-dump': handleEntities,
   synthesis: handleRunSynthesis,
   temporal: handleEntities,
@@ -285,6 +287,31 @@ const HANDLERS = {
   'daily-checkins': handleSessions,
   'training-logs': handleSessions,
   'weekly-review': handleSessions,
+
+  // agent sessions
+  'agent-sessions': handleAgentSessions,
+  'agent-messages': handleAgentSessions,
+  'agent-events': handleAgentSessions,
+
+  // agents registry
+  agents: async (req, res, ctx) => {
+    try {
+      const agentsRoot =
+        process.env.AGENTS_ROOT || '/home/ubuntu/agent-os/agents';
+      const { pathToFileURL } = await import('url');
+      const loaderPath = '/home/ubuntu/agent-os/packages/agent-loader/index.js';
+      const loader = await import(pathToFileURL(loaderPath).href);
+      const result = loader.loadAgents(agentsRoot);
+      if (req.query.id) {
+        const agent = result.agents.find((a) => a.id === req.query.id);
+        if (!agent) return res.status(404).json({ error: 'Not found' });
+        return res.json({ agent });
+      }
+      return res.json({ agents: result.agents });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+  },
 
   // tasks
   tasks: handleTasks,
@@ -394,7 +421,10 @@ ${content}
           },
         });
       } catch (relErr) {
-        console.log('[brain-capture] REL entity creation skipped:', relErr.message);
+        console.log(
+          '[brain-capture] REL entity creation skipped:',
+          relErr.message
+        );
       }
     } catch (fileErr) {
       console.log('[brain-capture] File save skipped:', fileErr.message);
@@ -501,7 +531,10 @@ ${content}
       },
       contradictions: {
         pending: contraTotal,
-        message: contraTotal > 0 ? `${contraTotal} unresolved contradictions — check /api/data?resource=pending-contradictions` : 'None pending',
+        message:
+          contraTotal > 0
+            ? `${contraTotal} unresolved contradictions — check /api/data?resource=pending-contradictions`
+            : 'None pending',
       },
       steering_suggestion:
         taskCount > 0
@@ -1008,8 +1041,10 @@ async function handleAISettingsInline(req, res, context) {
           model: model || 'meta-llama/llama-3.3-70b-instruct:free',
           max_tokens: max_tokens || 1000,
           temperature: temperature ?? 0.7,
-          api_key: api_key || allSettings.ai_provider_settings?.api_key || undefined,
-          base_url: base_url || allSettings.ai_provider_settings?.base_url || undefined,
+          api_key:
+            api_key || allSettings.ai_provider_settings?.api_key || undefined,
+          base_url:
+            base_url || allSettings.ai_provider_settings?.base_url || undefined,
         };
         // If api_key or base_url explicitly set to empty string, remove them
         if (req.body?.api_key === '') {

@@ -1,0 +1,17 @@
+[Unit]
+Description=Brain Python agent runtime (worker)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/the-brain-2/packages/agent-runtime
+ExecStart=/bin/bash -c "set -a; . /home/ubuntu/the-brain-2/.env; export BRAIN_URL=http://127.0.0.1:3100 WORKER_ID=brain-python-runtime USER_ID=5ac1f97d-017e-4db3-b877-a1824a354147; exec /usr/bin/python3 /home/ubuntu/the-brain-2/packages/agent-runtime/agent_runtime.py"
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/ubuntu/the-brain-2/logs/agent-runtime.log
+StandardError=append:/home/ubuntu/the-brain-2/logs/agent-runtime.log
+
+[Install]
+WantedBy=multi-user.target

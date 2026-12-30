@@ -137,7 +137,8 @@ export default async function handleWorkflows(
 
   if (resource === 'workflows') {
     // GET /api/data?resource=workflows — list templates
-    if (req.method === 'GET') {
+    // (action=versions is handled below — must not be shadowed by this branch)
+    if (req.method === 'GET' && action !== 'versions') {
       const [templates] = await db.execute(
         `SELECT id, name, description, icon, steps, inputs, triggers, is_system, created_at
          FROM workflow_templates
@@ -181,34 +182,35 @@ export default async function handleWorkflows(
         })
       );
 
-       // 04-01: Load edges for all templates in one batch (D-03: batch fetch)
-       try {
-         const templateIds = parsedTemplates.map(t => t.id);
-         const [allEdges] = await db.execute(
-           `SELECT * FROM workflow_edges WHERE workflow_template_id IN (?)`,
-           [templateIds]
-         );
-         // Group edges by template_id
-         const edgesByTemplate = allEdges.reduce((acc, e) => {
-           (acc[e.workflow_template_id] = acc[e.workflow_template_id] || []).push(e);
-           return acc;
-         }, {});
-         // Attach to each template
-         for (const template of parsedTemplates) {
-           const edges = edgesByTemplate[template.id] || [];
-           if (edges.length > 0) {
-             template.edges = edges.map((e) => ({
-               from_step_index: e.from_step_index,
-               to_step_index: e.to_step_index,
-               condition: safeJson(e.condition, null),
-               edge_type: e.edge_type,
-             }));
-           }
-         }
-       } catch (edgeErr) {
-         // workflow_edges table might not exist yet - skip edges
-         console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
-       }
+      // 04-01: Load edges for all templates in one batch (D-03: batch fetch)
+      try {
+        const templateIds = parsedTemplates.map((t) => t.id);
+        const [allEdges] = await db.execute(
+          `SELECT * FROM workflow_edges WHERE workflow_template_id IN (?)`,
+          [templateIds]
+        );
+        // Group edges by template_id
+        const edgesByTemplate = allEdges.reduce((acc, e) => {
+          (acc[e.workflow_template_id] =
+            acc[e.workflow_template_id] || []).push(e);
+          return acc;
+        }, {});
+        // Attach to each template
+        for (const template of parsedTemplates) {
+          const edges = edgesByTemplate[template.id] || [];
+          if (edges.length > 0) {
+            template.edges = edges.map((e) => ({
+              from_step_index: e.from_step_index,
+              to_step_index: e.to_step_index,
+              condition: safeJson(e.condition, null),
+              edge_type: e.edge_type,
+            }));
+          }
+        }
+      } catch (edgeErr) {
+        // workflow_edges table might not exist yet - skip edges
+        console.warn('[WorkflowAPI] Could not load edges:', edgeErr.message);
+      }
       console.log(
         `[WorkflowAPI] Returning ${parsedTemplates.length} templates, first has inputs:`,
         JSON.stringify(parsedTemplates[0]?.inputs)?.substring(0, 100)
@@ -219,7 +221,8 @@ export default async function handleWorkflows(
     }
 
     // POST /api/data?resource=workflows — create template
-    if (req.method === 'POST') {
+    // (action=rollback is handled below — must not be shadowed by this branch)
+    if (req.method === 'POST' && action !== 'rollback') {
       const {
         id: wfId,
         name,
@@ -273,30 +276,30 @@ export default async function handleWorkflows(
         'inputs'
       );
 
-       // 04-01: Insert workflow edges in batch (D-03: batch insert)
-       if (edges && Array.isArray(edges) && edges.length > 0) {
-         // Clear existing edges for this template (upsert behavior)
-         await db.execute(
-           'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
-           [wfId]
-         );
+      // 04-01: Insert workflow edges in batch (D-03: batch insert)
+      if (edges && Array.isArray(edges) && edges.length > 0) {
+        // Clear existing edges for this template (upsert behavior)
+        await db.execute(
+          'DELETE FROM workflow_edges WHERE workflow_template_id = ?',
+          [wfId]
+        );
 
-         // Batch insert all edges in one query
-         const values = edges.flatMap((edge) => [
-           wfId,
-           edge.from_step_index,
-           edge.to_step_index,
-           edge.condition ? JSON.stringify(edge.condition) : null,
-           edge.edge_type || 'sequential',
-         ]);
-         const placeholders = edges.map(() => '(?, ?, ?, ?, ?)').join(',');
-         await db.execute(
-           `INSERT INTO workflow_edges 
+        // Batch insert all edges in one query
+        const values = edges.flatMap((edge) => [
+          wfId,
+          edge.from_step_index,
+          edge.to_step_index,
+          edge.condition ? JSON.stringify(edge.condition) : null,
+          edge.edge_type || 'sequential',
+        ]);
+        const placeholders = edges.map(() => '(?, ?, ?, ?, ?)').join(',');
+        await db.execute(
+          `INSERT INTO workflow_edges 
             (workflow_template_id, from_step_index, to_step_index, condition, edge_type)
             VALUES ${placeholders}`,
-           values
-         );
-       }
+          values
+        );
+      }
 
       // 05-02: Create version record on save
       try {
@@ -660,6 +663,27 @@ export default async function handleWorkflows(
         );
 
         return ok(res, { success: true });
+      }
+
+      if (updateAction === 'start') {
+        // Explicit server-side start: pending -> running. The executor only
+        // picks up running/waiting_for_worker, so this is the safe trigger for
+        // API/Mission Control starts (as opposed to the legacy browser flow).
+        if (instance.status !== 'pending') {
+          return err(
+            res,
+            "Can only start workflows with status 'pending'",
+            400
+          );
+        }
+        await db.execute(
+          `UPDATE workflow_instances
+             SET status = 'running', started_at = COALESCE(started_at, NOW()),
+                 last_activity_at = NOW(), updated_at = NOW()
+           WHERE id = ? AND user_id = ?`,
+          [id, userId]
+        );
+        return ok(res, { success: true, status: 'running' });
       }
 
       if (updateAction === 'pause') {

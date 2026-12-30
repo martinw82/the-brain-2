@@ -26,6 +26,7 @@ const SCHEMA = [
     user_id VARCHAR(36) DEFAULT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT,
+    icon VARCHAR(8) DEFAULT '🔄',
     category VARCHAR(64) DEFAULT 'custom',
     steps JSON NOT NULL,
     inputs JSON DEFAULT NULL,
@@ -86,6 +87,8 @@ const JOB_QUEUE_COLUMNS = [
   ['consumed_at', 'TIMESTAMP NULL DEFAULT NULL'],
 ];
 
+const TEMPLATE_COLUMNS = [['icon', "VARCHAR(8) DEFAULT '🔄'"]];
+
 const AUTO_ADVANCE = { coach: true, assistant: true, silent: false };
 
 function safeParse(value, fallback) {
@@ -101,7 +104,7 @@ function safeParse(value, fallback) {
 export async function ensureExecutorSchema(db) {
   const created = [];
   const [existingRows] = await db.execute(
-    "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()"
+    'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()'
   );
   const existing = new Set(existingRows.map((r) => r.t.toLowerCase()));
   for (const sql of SCHEMA) {
@@ -120,6 +123,20 @@ export async function ensureExecutorSchema(db) {
     } catch (e) {
       if (!/duplicate column/i.test(e.message)) {
         console.error(`[Executor] alter job_queue.${name}:`, e.message);
+      }
+    }
+  }
+  for (const [name, def] of TEMPLATE_COLUMNS) {
+    try {
+      await db.execute(
+        `ALTER TABLE workflow_templates ADD COLUMN ${name} ${def}`
+      );
+    } catch (e) {
+      if (!/duplicate column/i.test(e.message)) {
+        console.error(
+          `[Executor] alter workflow_templates.${name}:`,
+          e.message
+        );
       }
     }
   }
@@ -191,19 +208,26 @@ function isGate(step) {
   if (step.approval_required === true) return true;
   if (Array.isArray(step.gates)) {
     return step.gates.some(
-      (g) => g && g.type === 'trust' && (g.tier === 'T1' || g.risk_category === 'HIGH')
+      (g) =>
+        g &&
+        g.type === 'trust' &&
+        (g.tier === 'T1' || g.risk_category === 'HIGH')
     );
   }
   return false;
 }
 
 function isWorkerStep(step) {
-  return step?.worker_required === true || step?.execution_location === 'worker';
+  return (
+    step?.worker_required === true || step?.execution_location === 'worker'
+  );
 }
 
 function resolvePayload(step, inputs) {
   const base = safeParse(step.payload, {});
-  const topic = (inputs?.topic || 'untitled').replace(/\s+/g, '-').toLowerCase();
+  const topic = (inputs?.topic || 'untitled')
+    .replace(/\s+/g, '-')
+    .toLowerCase();
   const date = new Date().toISOString().split('T')[0];
   const walk = (val) => {
     if (typeof val === 'string') {
@@ -326,7 +350,11 @@ async function consumeBoundJob(db, inst, steps, stepIndex, auto) {
       : [];
   // The worker result API registers REL URIs but does not echo them back into
   // job_queue.result; derive them from result.files so downstream steps see them.
-  if (outputUris.length === 0 && Array.isArray(result?.files) && inst.project_id) {
+  if (
+    outputUris.length === 0 &&
+    Array.isArray(result?.files) &&
+    inst.project_id
+  ) {
     outputUris = result.files
       .filter((f) => f && f.path)
       .map((f) => `brain://project/${inst.project_id}/file/${f.path}`);
@@ -350,13 +378,18 @@ async function consumeBoundJob(db, inst, steps, stepIndex, auto) {
     job.id,
   ]);
 
-  return { action: 'advanced_from_worker', jobId: job.job_id, status: job.status };
+  return {
+    action: 'advanced_from_worker',
+    jobId: job.job_id,
+    status: job.status,
+  };
 }
 
 // Execute a brain/agent step by reusing the existing agent runtime over HTTP.
 async function executeAgentStep(db, inst, step) {
   const token = mintUserJwt(inst.user_id);
-  if (!token) throw new Error('JWT_SECRET not configured; cannot run agent step');
+  if (!token)
+    throw new Error('JWT_SECRET not configured; cannot run agent step');
   const stepResults = safeParse(inst.step_results, {});
   // A3: resolve step.agent / step.capability via the registry so agent-execute
   // receives the canonical frontmatter id (falls back to the raw refs).
@@ -474,7 +507,10 @@ async function createStepTask(db, inst, step, { approval = false } = {}) {
       inst.user_id,
       inst.project_id,
       approval ? `Approve: ${step.label}` : step.label,
-      step.sop || (approval ? `Review and approve: ${step.label}` : `Complete: ${step.label}`),
+      step.sop ||
+        (approval
+          ? `Review and approve: ${step.label}`
+          : `Complete: ${step.label}`),
       approval ? 'high' : 'medium',
       inst.id,
       step.id,
@@ -552,14 +588,18 @@ async function stepOnce(db, inst) {
       inst,
       steps,
       stepIndex,
-      { status: 'complete', output_uris: safeParse(existingTask.output_uris, []) },
+      {
+        status: 'complete',
+        output_uris: safeParse(existingTask.output_uris, []),
+      },
       true
     );
     return { action: 'advanced_from_task', taskId: existingTask.id };
   }
 
   if (isAgentStep(step)) {
-    if (existingTask) return { action: 'waiting_task', taskId: existingTask.id };
+    if (existingTask)
+      return { action: 'waiting_task', taskId: existingTask.id };
     try {
       const result = await executeAgentStep(db, inst, step);
       const uris = Array.isArray(result?.output_uris) ? result.output_uris : [];
@@ -571,7 +611,10 @@ async function stepOnce(db, inst) {
         {
           status: 'complete',
           output_uris: uris,
-          outputs: { files_created: result?.files_created || 0, provider: result?.provider },
+          outputs: {
+            files_created: result?.files_created || 0,
+            provider: result?.provider,
+          },
         },
         true
       );
@@ -583,7 +626,12 @@ async function stepOnce(db, inst) {
     } catch (e) {
       await logLine(db, inst.id, `Agent step ${step.id} failed: ${e.message}`);
       const task = await createStepTask(db, inst, step);
-      return { action: 'agent_failed_task_created', step: step.id, error: e.message, taskId: task.id };
+      return {
+        action: 'agent_failed_task_created',
+        step: step.id,
+        error: e.message,
+        taskId: task.id,
+      };
     }
   }
 

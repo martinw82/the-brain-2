@@ -17,7 +17,8 @@ function getDb() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'the_brain',
-    ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
+    ssl:
+      process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
   });
 }
 
@@ -299,6 +300,7 @@ export default async function handler(req, res) {
         project_template_id,
         framework_template_id,
         framework,
+        parent_id,
       } = data;
       if (!id || !name) return err(res, 'id and name required');
 
@@ -333,6 +335,7 @@ export default async function handler(req, res) {
         'project_template_id',
         'framework_template_id',
         'framework',
+        'parent_id',
       ];
       const values = [
         id,
@@ -358,6 +361,7 @@ export default async function handler(req, res) {
         data.project_template_id || null,
         data.framework_template_id || null,
         data.framework || null,
+        parent_id || null,
       ];
 
       // ── Begin transaction for atomic project creation ─────────────────────────
@@ -471,7 +475,10 @@ export default async function handler(req, res) {
           );
         } catch (linkErr) {
           // Non-fatal: ownership link is ancillary
-          console.warn('[PROJECTS] Failed to link project owner:', linkErr.message);
+          console.warn(
+            '[PROJECTS] Failed to link project owner:',
+            linkErr.message
+          );
         }
 
         // Tag REL entity with framework + project_type tags
@@ -517,6 +524,7 @@ export default async function handler(req, res) {
         health: 'health',
         incomeTarget: 'income_target',
         activeFile: 'active_file',
+        parent_id: 'parent_id',
       };
       for (const [k, col] of Object.entries(map)) {
         if (data[k] !== undefined) {
